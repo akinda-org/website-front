@@ -77,6 +77,16 @@ const webinars = [
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
+        category: "Risk Management",
+        image: "/Image.png",
+    },
+    {
+        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
+        category: "Risk Management",
+        image: "/Image.png",
+    },
+    {
+        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Instruments",
         image: "/Image.png",
     },
