@@ -3,10 +3,10 @@ import { PageTitle } from "../../components/PageTitle/PageTitle";
 import styles from "./index.module.css"
 import { useState } from "react";
 import { CategoriesList } from "../../components/CategoriesList/CategoriesList";
-import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { PlusOutlined } from "@ant-design/icons";
 import Select from "../../components/CustomAntdComponents/Select";
+import { WebinarCard } from "../../components/WebinarCard/WebinarCard";
 
 const categories = [
     {
@@ -39,54 +39,46 @@ const categories = [
     },
 ]
 
-const articles = [
+const webinars = [
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Strategies",
         image: "/Image.png",
-        readTime: "5 min read",
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Fundamentals",
         image: "/Image.png",
-        readTime: "5 min read",
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Risk Management",
         image: "/Image.png",
-        readTime: "5 min read",
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Instruments",
         image: "/Image.png",
-        readTime: "5 min read",
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Strategies",
         image: "/Image.png",
-        readTime: "5 min read",
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Fundamentals",
         image: "/Image.png",
-        readTime: "5 min read",
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Risk Management",
         image: "/Image.png",
-        readTime: "5 min read",
     },
     {
         title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
         category: "Instruments",
         image: "/Image.png",
-        readTime: "5 min read",
     },
 ]
 
@@ -96,7 +88,7 @@ export default function Articles() {
     return (
         <div>
             <Flex align="center" justify="space-between" className={styles.top}>
-                <PageTitle>Articles</PageTitle>
+                <PageTitle>Akinda Webinars</PageTitle>
                 <Button type="primary" size="large" icon={<PlusOutlined />} >Create Webinar</Button>
             </Flex>
             <Divider className={styles.divider} />
@@ -115,8 +107,8 @@ export default function Articles() {
                 <aside className={styles.right}>
                     <div className={styles.cards}>
                         {
-                            articles.filter((article) => activeCategory === "View all" || article.category === activeCategory).map((article) => (
-                                <ArticleCard article={article} />
+                            webinars.filter((webinar) => activeCategory === "View all" || webinar.category === activeCategory).map((webinar) => (
+                                <WebinarCard webinar={webinar} />
                             ))
                         }
                     </div>

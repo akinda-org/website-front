@@ -5,10 +5,10 @@
 }
 
 .cards{
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-    height: calc(100vh - 220px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    height: calc(100vh - 250px);
     overflow: auto;
 }
 

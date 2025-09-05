@@ -97,7 +97,7 @@ export default function Articles() {
         <div>
             <Flex align="center" justify="space-between" className={styles.top}>
                 <PageTitle>Articles</PageTitle>
-                <Button type="primary" size="large" icon={<PlusOutlined />} >Create Webinar</Button>
+                <Button type="primary" size="large" icon={<PlusOutlined />} >Create Article</Button>
             </Flex>
             <Divider className={styles.divider} />
             <Select value={activeCategory} onChange={(value) => { setActiveCategory(value) }} className={styles.categoriesSelect}>
