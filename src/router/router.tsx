@@ -5,7 +5,6 @@ import { AuthLayout } from "../UI/layouts/AuthLayout";
 import { CenteredLayout } from "../UI/layouts/CenteredLayout";
 import { Layout } from "../UI/layouts/Layout";
 import { Paths } from "./paths";
-import { ProtectedRoute } from "./ProtectedRoute";
 import { PublicRoute } from "./PublicRoute";
 
 // Create a reusable loading component
@@ -126,7 +125,7 @@ export const router = createBrowserRouter([
         ],
     },
     {
-        element: <ProtectedRoute />,
+        element: <PublicRoute />,
         children: [
             {
                 element: <Layout />,
