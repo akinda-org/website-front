@@ -37,6 +37,8 @@ const CreateReport = lazy(() => import("../UI/pages/CreateReport"));
 const Finance = lazy(() => import("../UI/pages/Finance"));
 const Articles = lazy(() => import("../UI/pages/Articles"));
 const Webinars = lazy(() => import("../UI/pages/Webinar"));
+const CreateWebinar = lazy(() => import("../UI/pages/CreateWebinar"));
+const CreateArticle = lazy(() => import("../UI/pages/CreateArticle"));
 
 
 
@@ -246,10 +248,26 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: Paths.ARTICLES_CREATE,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <CreateArticle />
+                            </Suspense>
+                        ),
+                    },
+                    {
                         path: Paths.WEBINARS,
                         element: (
                             <Suspense fallback={<LoadingSpinner />}>
                                 <Webinars />
+                            </Suspense>
+                        ),
+                    },
+                    {
+                        path: Paths.WEBINARS_CREATE,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <CreateWebinar />
                             </Suspense>
                         ),
                     },

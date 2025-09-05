@@ -7,6 +7,8 @@ import { Button } from "../../components/CustomAntdComponents/Button";
 import { PlusOutlined } from "@ant-design/icons";
 import Select from "../../components/CustomAntdComponents/Select";
 import { WebinarCard } from "../../components/WebinarCard/WebinarCard";
+import { Link } from "react-router-dom";
+import { Paths } from "../../../router/paths";
 
 const categories = [
     {
@@ -99,7 +101,9 @@ export default function Articles() {
         <div>
             <Flex align="center" justify="space-between" className={styles.top}>
                 <PageTitle>Akinda Webinars</PageTitle>
-                <Button type="primary" size="large" icon={<PlusOutlined />} >Create Webinar</Button>
+                <Link to={Paths.WEBINARS_CREATE}>
+                    <Button type="primary" size="large" icon={<PlusOutlined />} >Create Webinar</Button>
+                </Link>
             </Flex>
             <Divider className={styles.divider} />
             <Select value={activeCategory} onChange={(value) => { setActiveCategory(value) }} className={styles.categoriesSelect}>
