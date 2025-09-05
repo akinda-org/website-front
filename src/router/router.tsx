@@ -35,6 +35,9 @@ const TopHalalStock = lazy(() => import("../UI/pages/TopHalalStock"));
 const ReportDetail = lazy(() => import("../UI/pages/ReportDetail"));
 const CreateReport = lazy(() => import("../UI/pages/CreateReport"));
 const Finance = lazy(() => import("../UI/pages/Finance"));
+const Articles = lazy(() => import("../UI/pages/Articles"));
+const Webinars = lazy(() => import("../UI/pages/Webinar"));
+
 
 
 // Dashboard and other components
@@ -44,8 +47,6 @@ const Subscriptions = () => <>it is empty</>
 const WebsiteAnalytics = () => <>it is empty</>
 const StockReport = () => <>it is empty</>
 const Portfolios = () => <>it is empty</>
-const Articles = () => <>it is empty</>
-const Webinars = () => <>it is empty</>
 const SupportTickets = () => <>it is empty</>
 const Notifications = () => <>it is empty</>
 const NotFound = () => <>it is empty</>
