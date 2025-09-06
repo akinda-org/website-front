@@ -31,6 +31,7 @@ export const Paths = {
   PERSONAL_INFO: "/personal-info",
   REPORT_DETAIL_ID: "/report-detail/:id",
   ARTICLE_DETAIL_ID: "/article-detail/:id",
+  WEBINAR_DETAIL_ID: "/article-detail/:id",
   CREATE_REPORT: "/create-report"
 };
 
@@ -39,4 +40,5 @@ export const PathGenerators = {
   ADMIN_ROLES_DETAILS_ID: (id: string) => Paths.ADMIN_ROLES_DETAILS_ID.replace(':id', id),
   REPORT_DETAIL_ID: (id: string) => Paths.REPORT_DETAIL_ID.replace(':id', id),
   ARTICLE_DETAIL_ID: (id: string) => Paths.ARTICLE_DETAIL_ID.replace(':id', id),
+  WEBINAR_DETAIL_ID: (id: string) => Paths.WEBINAR_DETAIL_ID.replace(':id', id),
 }
