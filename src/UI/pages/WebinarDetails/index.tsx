@@ -2,27 +2,6 @@ import { Divider } from "antd";
 import styles from "./index.module.css";
 
 
-const articles = [
-    {
-        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-        category: "Strategies",
-        image: "/Image.png",
-        readTime: "5 min read",
-    },
-    {
-        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-        category: "Fundamentals",
-        image: "/Image.png",
-        readTime: "5 min read",
-    },
-    {
-        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-        category: "Risk Management",
-        image: "/Image.png",
-        readTime: "5 min read",
-    },
-]
-
 export default function ArticleDetails() {
 
     return (
