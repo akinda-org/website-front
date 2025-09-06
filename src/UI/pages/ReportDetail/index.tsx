@@ -1,7 +1,28 @@
 import { createUseStyles } from 'react-jss';
-import { LinkOutlined } from '@ant-design/icons';
-import { Button } from '../../components/CustomAntdComponents/Button';
+import { ArticleContent } from '../../components/ArticleContent/ArticleContent';
 import Table from '../../components/CustomAntdComponents/Table';
+import { ArticleCard } from '../../components/ArticleCard/ArticleCard';
+
+const articles = [
+    {
+        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
+        category: "Strategies",
+        image: "/Image.png",
+        readTime: "5 min read",
+    },
+    {
+        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
+        category: "Fundamentals",
+        image: "/Image.png",
+        readTime: "5 min read",
+    },
+    {
+        title: "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
+        category: "Risk Management",
+        image: "/Image.png",
+        readTime: "5 min read",
+    }
+]
 
 const useStyles = createUseStyles({
     container: {
@@ -118,28 +139,16 @@ function ReportDetail() {
     return (
         <div className={classes.container}>
             <div>
-                <h1 className={classes.title}>Klarna's neobank pivot: Another IPO attempt in sight?</h1>
-                <p className={classes.subtitle}>Report Subtitle</p>
-                <Button icon={<LinkOutlined />} className={classes.copyButton}>
-                    Copy link
-                </Button>
+                <ArticleContent />
 
                 <div className={classes.recommendedSection}>
                     <h2 className={classes.recommendedTitle}>Recommended for you</h2>
                     <div className={classes.cardGrid}>
-                        {[1, 2, 3].map((item) => (
-                            <div key={item} className={classes.card}>
-                                <img
-                                    src={"/Auth.jpg"}
-                                    alt=""
-                                    className={classes.cardImage}
-                                />
-                                <div className={classes.cardContent}>
-                                    <h3 className={classes.cardTitle}>Card Title</h3>
-                                    <p className={classes.cardSubtitle}>Card Subtitle</p>
-                                </div>
-                            </div>
-                        ))}
+                        {
+                            articles.map((article) => (
+                                <ArticleCard article={article} />
+                            ))
+                        }
                     </div>
                 </div>
             </div>

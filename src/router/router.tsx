@@ -32,6 +32,7 @@ const PersonalInfo = lazy(() => import("../UI/pages/PersonalInfo"));
 const StockAnalyses = lazy(() => import("../UI/pages/StockAnalyses"));
 const TopHalalStock = lazy(() => import("../UI/pages/TopHalalStock"));
 const ReportDetail = lazy(() => import("../UI/pages/ReportDetail"));
+const ArticleDetail = lazy(() => import("../UI/pages/ArticleDetails"));
 const CreateReport = lazy(() => import("../UI/pages/CreateReport"));
 const Finance = lazy(() => import("../UI/pages/Finance"));
 const Articles = lazy(() => import("../UI/pages/Articles"));
@@ -307,6 +308,14 @@ export const router = createBrowserRouter([
                         element: (
                             <Suspense fallback={<LoadingSpinner />}>
                                 <ReportDetail />
+                            </Suspense>
+                        ),
+                    },
+                    {
+                        path: Paths.ARTICLE_DETAIL_ID,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <ArticleDetail />
                             </Suspense>
                         ),
                     },

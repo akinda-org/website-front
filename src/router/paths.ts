@@ -30,6 +30,7 @@ export const Paths = {
   PASSWORD_RESET: "/password-reset",
   PERSONAL_INFO: "/personal-info",
   REPORT_DETAIL_ID: "/report-detail/:id",
+  ARTICLE_DETAIL_ID: "/article-detail/:id",
   CREATE_REPORT: "/create-report"
 };
 
@@ -37,4 +38,5 @@ export const PathGenerators = {
   USERS_DETAILS_ID: (id: string) => Paths.USERS_DETAILS_ID.replace(':id', id),
   ADMIN_ROLES_DETAILS_ID: (id: string) => Paths.ADMIN_ROLES_DETAILS_ID.replace(':id', id),
   REPORT_DETAIL_ID: (id: string) => Paths.REPORT_DETAIL_ID.replace(':id', id),
+  ARTICLE_DETAIL_ID: (id: string) => Paths.ARTICLE_DETAIL_ID.replace(':id', id),
 }
