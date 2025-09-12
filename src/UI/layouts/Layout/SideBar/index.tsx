@@ -67,7 +67,11 @@ export const Sidebar = () => {
             style={{ position: "relative", top: "4px", left: "4px", zIndex: 2 }}
         >
             <div className={classes.contentBlock}>
-                {menuItems.map((item) => (
+                <div className={classes.logo}>
+                    <Link to={Paths.HOME}>
+                        <img src="/Logo.svg" alt="logo" />
+                    </Link>
+                </div>                {menuItems.map((item) => (
                     <Menu items={item} />
                 ))}
             </div>
