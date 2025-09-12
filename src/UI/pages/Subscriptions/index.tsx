@@ -2,6 +2,11 @@ import { Divider, Flex } from "antd"
 import { PageTitle } from "../../components/PageTitle/PageTitle"
 import Plan from "./components/Plan"
 import styles from "./index.module.css"
+import { HelpCircleIcon } from "../../../assets/icons"
+import { useState } from "react"
+import { Button } from "../../components/CustomAntdComponents/Button"
+import { CheckOutlined } from "@ant-design/icons"
+import BooleanValue from "./components/BooleanValue"
 
 interface Plan {
     id: number,
@@ -38,19 +43,29 @@ const plansData = [
 ]
 
 function Subscriptions() {
-    // const OnSaveChangesClick = () => {
-    // }
+    const [pageMode, setPageMode] = useState<"read" | "edit">("read")
 
-    // const onCancel = () => {
-    // }
+    const OnSaveChangesClick = () => {
+        setPageMode("read")
+    }
+
+    const onCancel = () => {
+        setPageMode("read")
+    }
+
+    const onEdit = () => {
+        setPageMode("edit")
+    }
+
+    const pageTitle = pageMode === "edit" ? "Edit Subscription Plans" : "Subscription Plans"
 
     return <div>
         <Flex align="center" justify="space-between">
-            <PageTitle withoutMb>Subscription Plans</PageTitle>
-            {/* <Flex gap={16}>
+            <PageTitle withoutMb>{pageTitle}</PageTitle>
+            {pageMode === "edit" && <Flex gap={16}>
                 <Button onClick={onCancel}>Cancel</Button>
                 <Button icon={<CheckOutlined />} type="primary" onClick={OnSaveChangesClick}>Save changes</Button>
-            </Flex> */}
+            </Flex>}
         </Flex>
         <Divider />
         <div className={styles.subscriptionPlans}>
@@ -64,6 +79,81 @@ function Subscriptions() {
                 />
             ))}
         </div>
+        <div className={styles.sections}>
+            <div className={styles.section}>
+                <div className={styles.sectionTitle}>
+                    Shariah Compliance
+                </div>
+                <div className={styles.sectionRows}>
+                    <div className={styles.sectionRow}>
+                        <div className={styles.sectionRowTitle}>
+                            Stock Halal Status <HelpCircleIcon />
+                        </div>
+                        <div className={styles.value}>
+                            <BooleanValue isEditable={pageMode === "edit"} value={true} />
+                        </div>
+                        <div className={styles.value}>
+                            <BooleanValue isEditable={pageMode === "edit"} value={false} />
+                        </div>
+                        <div className={styles.value}>
+                            <BooleanValue isEditable={pageMode === "edit"} value={true} />
+                        </div>
+                        <div className={styles.value}>
+                            <BooleanValue isEditable={pageMode === "edit"} value={true} />
+                        </div>
+                    </div>
+                    <div className={styles.sectionRow}>
+                        <div className={styles.sectionRowTitle}>
+                            Stock Detailed Compilance Report <HelpCircleIcon />
+                        </div>
+                        <div className={styles.value}>
+                            -
+                        </div>
+                        <div className={styles.value}>
+                            50
+                        </div>
+                        <div className={styles.value}>
+                            150
+                        </div>
+                        <div className={styles.value}>
+                            unlimited
+                        </div>
+                    </div>
+                    <div className={styles.sectionRow}>
+                        <div className={styles.sectionRowTitle}>
+                            Stock Detailed Compilance Report <HelpCircleIcon />
+                        </div>
+                        <div className={styles.value}>
+                            -
+                        </div>
+                        <div className={styles.value}>
+                            50
+                        </div>
+                        <div className={styles.value}>
+                            150
+                        </div>
+                        <div className={styles.value}>
+                            unlimited
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {pageMode !== "edit" && <div className={styles.editButtons}>
+            <div></div>
+            <button className={styles.modeButton} onClick={onEdit}>
+                Edit
+            </button>
+            <button className={styles.modeButton} onClick={onEdit}>
+                Edit
+            </button>
+            <button className={styles.modeButton} onClick={onEdit}>
+                Edit
+            </button>
+            <button className={styles.modeButton} onClick={onEdit}>
+                Edit
+            </button>
+        </div>}
     </div >
 
 }
