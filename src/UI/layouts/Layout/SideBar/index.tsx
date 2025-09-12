@@ -66,9 +66,6 @@ export const Sidebar = () => {
             theme="light"
             style={{ position: "relative", top: "4px", left: "4px", zIndex: 2 }}
         >
-            <div className={classes.header}>
-                <Image preview={false} src="/Logo.svg" alt="logo" width={160} height={32} />
-            </div>
             <div className={classes.contentBlock}>
                 {menuItems.map((item) => (
                     <Menu items={item} />
