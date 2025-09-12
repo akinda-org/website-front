@@ -40,6 +40,9 @@ const Articles = lazy(() => import("../UI/pages/Articles"));
 const Webinars = lazy(() => import("../UI/pages/Webinar"));
 const CreateWebinar = lazy(() => import("../UI/pages/CreateWebinar"));
 const CreateArticle = lazy(() => import("../UI/pages/CreateArticle"));
+const Notifications = lazy(() => import("../UI/pages/Notifications"));
+const CreateNotifications = lazy(() => import("../UI/pages/CreateNotifications"));
+const NotificationSettings = lazy(() => import("../UI/pages/NotificationSettings"));
 
 
 
@@ -51,7 +54,6 @@ const WebsiteAnalytics = () => <>it is empty</>
 const StockReport = () => <>it is empty</>
 const Portfolios = () => <>it is empty</>
 const SupportTickets = () => <>it is empty</>
-const Notifications = () => <>it is empty</>
 const NotFound = () => <>it is empty</>
 
 export const router = createBrowserRouter([
@@ -293,6 +295,30 @@ export const router = createBrowserRouter([
                         element: (
                             <Suspense fallback={<LoadingSpinner />}>
                                 <Notifications />
+                            </Suspense>
+                        ),
+                    },
+                    {
+                        path: Paths.NOTIFICATIONS_CREATE,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <CreateNotifications />
+                            </Suspense>
+                        ),
+                    },
+                    {
+                        path: Paths.NOTIFICATIONS_DETAILS_ID,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <CreateNotifications />
+                            </Suspense>
+                        ),
+                    },
+                    {
+                        path: Paths.NOTIFICATIONS_SETTINGS,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <NotificationSettings />
                             </Suspense>
                         ),
                     },

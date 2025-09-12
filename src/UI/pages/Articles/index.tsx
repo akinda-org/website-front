@@ -98,7 +98,7 @@ export default function Articles() {
     return (
         <div>
             <Flex align="center" justify="space-between" className={styles.top}>
-                <PageTitle>Articles</PageTitle>
+                <PageTitle withoutMb>Articles</PageTitle>
                 <Link to={Paths.ARTICLES_CREATE}>
                     <Button type="primary" size="large" icon={<PlusOutlined />} >Create Article</Button>
                 </Link>

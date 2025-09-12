@@ -100,7 +100,7 @@ export default function Articles() {
     return (
         <div>
             <Flex align="center" justify="space-between" className={styles.top}>
-                <PageTitle>Akinda Webinars</PageTitle>
+                <PageTitle withoutMb>Akinda Webinars</PageTitle>
                 <Link to={Paths.WEBINARS_CREATE}>
                     <Button type="primary" size="large" icon={<PlusOutlined />} >Create Webinar</Button>
                 </Link>

@@ -5,6 +5,7 @@ import { BellIcon, SearchIcon } from "../../../../assets/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
 import { Input } from "../../../components/CustomAntdComponents/Input";
 import { ProfileMenu } from "./ProfileMenu";
+import { NotificationsMenu } from "./NotificationsMenu";
 const { Header: AntdHeader } = Layout;
 
 
@@ -42,10 +43,6 @@ const useStyles = createUseStyles({
         alignItems: "center",
         gap: "16px"
     },
-    notificationIcon: {
-        fontSize: "20px",
-        cursor: "pointer"
-    },
     avatar: {
         cursor: "pointer",
         width: "40px",
@@ -69,9 +66,7 @@ export const Header = () => {
                         <Input prefix={<SearchIcon />} placeholder="Search" width={"320px"} className={classes.searchInput} />
                     </div>
                     <div className={classes.headerRight}>
-                        <Badge count={5} size="small" style={{ background: "#17B26A" }}>
-                            <BellIcon className={classes.notificationIcon} />
-                        </Badge>
+                        <NotificationsMenu />
                         <ProfileMenu />
                     </div>
                 </div>

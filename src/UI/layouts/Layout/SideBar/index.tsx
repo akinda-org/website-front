@@ -8,6 +8,8 @@ import { Paths } from "../../../../router/paths";
 import { Menu } from "./Menu";
 import { menuItems } from "./menuItems";
 import { Color } from "../../../../assets/colors";
+import { ProfileMenu } from "../Header/ProfileMenu";
+import { NotificationsMenu } from "../Header/NotificationsMenu";
 
 const useStyle = createUseStyles(() => ({
     header: {
@@ -61,13 +63,15 @@ export const Sidebar = () => {
             </Drawer>
         </>
     ) : (
-        <Sider width={300} theme="light" style={{ position: "relative", top: "4px", left: "4px", zIndex: 2 }}>
+        <Sider
+            width={300}
+            theme="light"
+            style={{ position: "relative", top: "4px", left: "4px", zIndex: 2 }}
+        >
+            <div className={classes.header}>
+                <Image preview={false} src="/Logo.svg" alt="logo" width={160} height={32} />
+            </div>
             <div className={classes.contentBlock}>
-                <div className={classes.logo}>
-                    <Link to={Paths.HOME}>
-                        <img src="/Logo.svg" alt="logo" />
-                    </Link>
-                </div>
                 {menuItems.map((item) => (
                     <Menu items={item} />
                 ))}

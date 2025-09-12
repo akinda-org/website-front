@@ -53,7 +53,7 @@ const links = [
     {
         icon: <BellIcon />,
         label: "Notification settings",
-        path: Paths.NOTIFICATIONS
+        path: Paths.NOTIFICATIONS_SETTINGS
     },
     {
         icon: <HelpCircleIcon />,

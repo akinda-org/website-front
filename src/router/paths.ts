@@ -20,6 +20,9 @@ export const Paths = {
   WEBINARS_CREATE: "/webinars-create",
   SUPPORT_TICKETS: "/support-tickets",
   NOTIFICATIONS: "/notifications",
+  NOTIFICATIONS_CREATE: "/notifications-create",
+  NOTIFICATIONS_DETAILS_ID: "/notifications/details/:id",
+  NOTIFICATIONS_SETTINGS: "/notifications-settings",
   SETTINGS: "/settings",
   NOT_FOUND: "*",
   LOGIN: "/login",
@@ -41,4 +44,5 @@ export const PathGenerators = {
   REPORT_DETAIL_ID: (id: string) => Paths.REPORT_DETAIL_ID.replace(':id', id),
   ARTICLE_DETAIL_ID: (id: string) => Paths.ARTICLE_DETAIL_ID.replace(':id', id),
   WEBINAR_DETAIL_ID: (id: string) => Paths.WEBINAR_DETAIL_ID.replace(':id', id),
+  NOTIFICATIONS_DETAIL_ID: (id: string) => Paths.NOTIFICATIONS_DETAILS_ID.replace(':id', id),
 }
