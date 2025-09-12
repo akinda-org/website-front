@@ -43,13 +43,13 @@ const CreateArticle = lazy(() => import("../UI/pages/CreateArticle"));
 const Notifications = lazy(() => import("../UI/pages/Notifications"));
 const CreateNotifications = lazy(() => import("../UI/pages/CreateNotifications"));
 const NotificationSettings = lazy(() => import("../UI/pages/NotificationSettings"));
+const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
 
 
 
 // Dashboard and other components
 const Dashboard = () => <> it is empty</>;
 const Profile = () => <>it is empty</>
-const Subscriptions = () => <>it is empty</>
 const WebsiteAnalytics = () => <>it is empty</>
 const StockReport = () => <>it is empty</>
 const Portfolios = () => <>it is empty</>

@@ -1,0 +1,17 @@
+.subscriptionPlans{
+    position: relative;
+    display: grid;
+    grid-template-columns: 200px repeat(4, 1fr);
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.subscriptionPlans::before{
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 1px;
+    background-color: #E9EAEB;
+    top: 46px;
+    left: 0;
+}

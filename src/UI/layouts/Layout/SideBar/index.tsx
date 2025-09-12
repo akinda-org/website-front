@@ -2,14 +2,12 @@ import { Layout as AntLayout, Button, Drawer, Flex, Image } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link } from "react-router-dom";
+import { Color } from "../../../../assets/colors";
 import { MenuIcon } from "../../../../assets/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
 import { Paths } from "../../../../router/paths";
 import { Menu } from "./Menu";
 import { menuItems } from "./menuItems";
-import { Color } from "../../../../assets/colors";
-import { ProfileMenu } from "../Header/ProfileMenu";
-import { NotificationsMenu } from "../Header/NotificationsMenu";
 
 const useStyle = createUseStyles(() => ({
     header: {

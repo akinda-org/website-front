@@ -1,11 +1,11 @@
-import { Badge, Layout } from "antd";
+import { Layout } from "antd";
 import { createUseStyles } from "react-jss";
 import { Color } from "../../../../assets/colors";
-import { BellIcon, SearchIcon } from "../../../../assets/icons";
+import { SearchIcon } from "../../../../assets/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
 import { Input } from "../../../components/CustomAntdComponents/Input";
-import { ProfileMenu } from "./ProfileMenu";
 import { NotificationsMenu } from "./NotificationsMenu";
+import { ProfileMenu } from "./ProfileMenu";
 const { Header: AntdHeader } = Layout;
 
 
