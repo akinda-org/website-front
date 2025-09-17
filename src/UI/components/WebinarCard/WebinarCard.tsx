@@ -2,12 +2,16 @@ import type React from "react"
 import styles from "./WebinarCard.module.css"
 import { Link } from "react-router-dom"
 import { PathGenerators } from "../../../router/paths"
+import { Avatar } from "antd"
+import { UserIcon } from "../../../assets/icons"
 
 interface props {
     webinar: {
         title: string
         category: string
         image: string
+        author?: string
+        authorImage?: string
     }
 }
 
@@ -21,6 +25,12 @@ export const WebinarCard: React.FC<props> = ({ webinar }) => {
                 </div>
                 <div className={styles.cardBody}>
                     <div className={styles.cardTitle}>{webinar.title}</div>
+                    <div className={styles.authorInfo}>
+                        <Avatar src={webinar.authorImage} icon={<UserIcon />} />
+                        <div className={styles.cardAuthor}>
+                            {webinar.author}
+                        </div>
+                    </div>
                 </div>
             </div>
         </Link>

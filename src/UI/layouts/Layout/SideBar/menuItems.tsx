@@ -1,4 +1,4 @@
-import { BarChartSquareIcon, BarLineChartDottedIcon, BellIcon, BriefCaseIcon, CheckVerifiedIcon, HelpCircleIcon, LineChartUpIcon, LineChartUpSquareIcon, PieChartIcon, SertificateIcon, UsersIcon, UsersUpIcon, YoutubeIcon } from "../../../../assets/icons";
+import { BarChartSquareIcon, BarLineChartDottedIcon, BellIcon, BookOpenIcon, BriefCaseIcon, CheckVerifiedIcon, HelpCircleIcon, LineChartUpIcon, LineChartUpSquareIcon, PieChartIcon, SertificateIcon, UsersIcon, UsersUpIcon, YoutubeIcon } from "../../../../assets/icons";
 import { Paths } from "../../../../router/paths";
 
 const mainMenuItems = [
@@ -63,6 +63,11 @@ const financeMenuItems = [
 
 const mediaMenuItems = [
     {
+        key: Paths.ACADEMY,
+        label: "Akinda Academy",
+        icon: <BookOpenIcon />
+    },
+    {
         key: Paths.ARTICLES,
         label: "Articles",
         icon: <SertificateIcon />
@@ -71,7 +76,7 @@ const mediaMenuItems = [
         key: Paths.WEBINARS,
         label: "Webinars",
         icon: <YoutubeIcon />
-    }
+    },
 ];
 
 const extraMenuItems = [

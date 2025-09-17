@@ -103,7 +103,6 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({ type, onSubmit }) => {
                     <Select.Option value="backend">Backend</Select.Option>
                     <Select.Option value="design">Design</Select.Option>
                     <Select.Option value="management">Management</Select.Option>
-                    <Select.Option value="marketing">Marketing</Select.Option>
                 </Select>
             </Form.Item>
             <Form.Item

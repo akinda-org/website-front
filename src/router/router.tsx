@@ -10,7 +10,7 @@ import { PublicRoute } from "./PublicRoute";
 // Create a reusable loading component
 const LoadingSpinner = () => (
     <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "300px" }}>
-        <Spin size="large" tip="Loading...">
+        <Spin size="large">
             <div style={{ width: 0, height: 0 }} /> {/* чтобы tip отобразился */}
         </Spin>
     </div>
@@ -44,6 +44,7 @@ const Notifications = lazy(() => import("../UI/pages/Notifications"));
 const CreateNotifications = lazy(() => import("../UI/pages/CreateNotifications"));
 const NotificationSettings = lazy(() => import("../UI/pages/NotificationSettings"));
 const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
+const Academy = lazy(() => import("../UI/pages/Academy"));
 
 
 
@@ -359,6 +360,14 @@ export const router = createBrowserRouter([
                         element: (
                             <Suspense fallback={<LoadingSpinner />}>
                                 <CreateReport />
+                            </Suspense>
+                        ),
+                    },
+                    {
+                        path: Paths.ACADEMY,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <Academy />
                             </Suspense>
                         ),
                     },

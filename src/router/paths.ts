@@ -35,7 +35,8 @@ export const Paths = {
   REPORT_DETAIL_ID: "/report-detail/:id",
   ARTICLE_DETAIL_ID: "/article-detail/:id",
   WEBINAR_DETAIL_ID: "/webinar-detail/:id",
-  CREATE_REPORT: "/create-report"
+  CREATE_REPORT: "/create-report",
+  ACADEMY: "/academy"
 };
 
 export const PathGenerators = {

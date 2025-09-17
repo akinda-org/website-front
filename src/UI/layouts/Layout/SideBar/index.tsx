@@ -71,7 +71,8 @@ export const Sidebar = () => {
                     <Link to={Paths.HOME}>
                         <img src="/Logo.svg" alt="logo" />
                     </Link>
-                </div>                {menuItems.map((item) => (
+                </div>
+                {menuItems.map((item) => (
                     <Menu items={item} />
                 ))}
             </div>
