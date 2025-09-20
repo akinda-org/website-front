@@ -1,0 +1,88 @@
+name: Build and Deploy Frontend
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint code
+        run: npm run lint
+
+      - name: Build application
+        run: npm run build
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker build --no-cache -t ghcr.io/akinda-org/web_front:latest .
+          docker tag ghcr.io/akinda-org/web_front:latest ghcr.io/akinda-org/web_front:${{ github.sha }}
+
+      - name: Push Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker push ghcr.io/akinda-org/web_front:latest
+          docker push ghcr.io/akinda-org/web_front:${{ github.sha }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script_stop: true
+          script: |
+            echo "🔐 Authenticating with GHCR..."
+            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+            
+            echo "🛑 Stopping old container (if exists)..."
+            docker stop web_front || true
+            docker rm web_front || true
+      
+            echo "🗑️ Removing old Docker image..."
+            docker rmi ghcr.io/akinda-org/web_front:latest || true
+      
+            echo "📥 Pulling latest Docker image..."
+            docker pull ghcr.io/akinda-org/web_front:latest
+      
+            echo "🔍 Checking for processes on port 5050..."
+            sudo fuser -k 5050/tcp || true
+      
+            echo "🚀 Running new container..."
+            docker run -d --restart always --name web_front -p 5050:5050 --network akinda ghcr.io/akinda-org/web_front:latest
+      
+            echo "✅ Frontend Deployment Successful!"
+            echo "🌐 Frontend is now available at: http://your-server:5050"
