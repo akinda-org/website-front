@@ -34,7 +34,7 @@ export default function ChartsBlock() {
                             outerRadius={90}
                             dataKey="value"
                         >
-                            {sectorData.map((entry, index) => (
+                            {sectorData.map((_, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
@@ -58,7 +58,7 @@ export default function ChartsBlock() {
                             outerRadius={90}
                             dataKey="value"
                         >
-                            {industryData.map((entry, index) => (
+                            {industryData.map((_, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
