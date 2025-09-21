@@ -192,6 +192,15 @@ export const MessageCheckSquare = () => (
     </svg>
 
 )
+export const TrendUp = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M14.6654 4.66664L9.41961 9.9124C9.1556 10.1764 9.0236 10.3084 8.87138 10.3579C8.73748 10.4014 8.59325 10.4014 8.45935 10.3579C8.30713 10.3084 8.17513 10.1764 7.91112 9.91239L6.08628 8.08755C5.82227 7.82354 5.69026 7.69154 5.53804 7.64208C5.40415 7.59857 5.25992 7.59857 5.12602 7.64208C4.9738 7.69154 4.8418 7.82354 4.57778 8.08756L1.33203 11.3333M14.6654 4.66664H9.9987M14.6654 4.66664V9.33331" stroke="#17B26A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+)
+
+export const TrendUpIcon = (props: Partial<CustomIconComponentProps>) => (
+    <Icon component={TrendUp} {...props} />
+)
 
 export const MessageCheckSquareIcon = (props: Partial<CustomIconComponentProps>) => (
     <Icon component={MessageCheckSquare} {...props} />

@@ -63,12 +63,12 @@ const links = [
     {
         icon: <BookOpenIcon />,
         label: "My Courses",
-        path: ""
+        path: Paths.ACADEMY,
     },
     {
         icon: <BriefCaseIcon />,
         label: "My Portfolio",
-        path: ""
+        path: Paths.PORTFOLIOS
     },
 ]
 
