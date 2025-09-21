@@ -46,6 +46,7 @@ const NotificationSettings = lazy(() => import("../UI/pages/NotificationSettings
 const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
 const Academy = lazy(() => import("../UI/pages/Academy"));
 const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
+const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
 
 
 
@@ -368,6 +369,14 @@ export const router = createBrowserRouter([
                         element: (
                             <Suspense fallback={<LoadingSpinner />}>
                                 <Academy />
+                            </Suspense>
+                        ),
+                    },
+                    {
+                        path: Paths.COURSE_INFO_ID,
+                        element: (
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <CourseInfo />
                             </Suspense>
                         ),
                     },

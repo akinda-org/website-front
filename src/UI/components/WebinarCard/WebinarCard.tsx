@@ -25,12 +25,12 @@ export const WebinarCard: React.FC<props> = ({ webinar }) => {
                 </div>
                 <div className={styles.cardBody}>
                     <div className={styles.cardTitle}>{webinar.title}</div>
-                    <div className={styles.authorInfo}>
+                    {webinar?.authorImage && webinar?.author && <div className={styles.authorInfo}>
                         <Avatar src={webinar.authorImage} icon={<UserIcon />} />
                         <div className={styles.cardAuthor}>
                             {webinar.author}
                         </div>
-                    </div>
+                    </div>}
                 </div>
             </div>
         </Link>
