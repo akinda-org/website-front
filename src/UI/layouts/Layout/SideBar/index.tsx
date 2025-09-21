@@ -64,7 +64,7 @@ export const Sidebar = () => {
         <Sider
             width={300}
             theme="light"
-            style={{ position: "relative", top: "4px", left: "4px", zIndex: 2 }}
+            style={{ position: "relative", top: "4px", left: "4px", zIndex: 4 }}
         >
             <div className={classes.contentBlock}>
                 <div className={classes.logo}>

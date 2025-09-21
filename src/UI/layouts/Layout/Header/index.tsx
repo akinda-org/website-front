@@ -18,7 +18,7 @@ const useStyles = createUseStyles({
     header: {
         position: "sticky",
         top: "0",
-        zIndex: 1,
+        zIndex: 3,
         background: "#fff",
         borderBottom: (props: StyleProps) => `1px solid ${props.borderColor}`,
         height: "72px",
