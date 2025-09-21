@@ -1,12 +1,9 @@
-import { PlusOutlined, ShareAltOutlined } from '@ant-design/icons'
 import { Divider, Flex } from 'antd'
 import type { ColumnType } from 'antd/es/table'
-import { TrashtIcon, TrendUpIcon } from '../../../assets/icons'
-import { Button } from '../../components/CustomAntdComponents/Button'
-import Select from '../../components/CustomAntdComponents/Select'
+import { TrashtIcon } from '../../../assets/icons'
 import Table from '../../components/CustomAntdComponents/Table'
-import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { TableActionButton } from '../../components/TableValues/TableActionButton/TableActionButton'
+import ChartsBlock from './ChartsBlock'
 import { TopBlockPortfolios } from './TopBlockPortfolios'
 
 export default function Portfolios() {
@@ -157,6 +154,7 @@ export default function Portfolios() {
                 columns={columns as ColumnType<typeof mockData[0]>[]}
                 dataSource={mockData}
             />
+            <ChartsBlock />
         </>
     )
 }
