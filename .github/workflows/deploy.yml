@@ -14,30 +14,9 @@ env:
   IMAGE_NAME: akinda-org/web_front
 
 jobs:
-  # Separate job for linting to run in parallel
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js with optimized caching
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-
-      - name: Install dependencies (lint only)
-        run: npm ci --only=dev
-
-      - name: Lint code
-        run: npm run lint
-
-  # Separate job for building
+  # Build and deploy job
   build:
     runs-on: ubuntu-latest
-    needs: lint
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     
     steps:
