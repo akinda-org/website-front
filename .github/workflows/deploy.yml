@@ -8,44 +8,72 @@ on:
     branches:
       - main
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+env:
+  NODE_VERSION: '18'
+  REGISTRY: ghcr.io
+  IMAGE_NAME: akinda-org/web_front
 
+jobs:
+  # Separate job for linting to run in parallel
+  lint:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js with optimized caching
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
+          cache-dependency-path: package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install dependencies (lint only)
+        run: npm ci --only=dev
 
       - name: Lint code
         run: npm run lint
+
+  # Separate job for building
+  build:
+    runs-on: ubuntu-latest
+    needs: lint
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js with optimized caching
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build application
         run: npm run build
 
       - name: Log in to GitHub Container Registry
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+        run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ${{ env.REGISTRY }} -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
 
-      - name: Build Docker image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          docker build --no-cache -t ghcr.io/akinda-org/web_front:latest .
-          docker tag ghcr.io/akinda-org/web_front:latest ghcr.io/akinda-org/web_front:${{ github.sha }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Push Docker image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          docker push ghcr.io/akinda-org/web_front:latest
-          docker push ghcr.io/akinda-org/web_front:${{ github.sha }}
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   deploy:
     needs: build
@@ -53,9 +81,6 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Deploy to Server
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -66,23 +91,23 @@ jobs:
           script_stop: true
           script: |
             echo "🔐 Authenticating with GHCR..."
-            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+            echo "${{ secrets.GHCR_TOKEN }}" | docker login ${{ env.REGISTRY }} -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
             
             echo "🛑 Stopping old container (if exists)..."
             docker stop web_front || true
             docker rm web_front || true
       
             echo "🗑️ Removing old Docker image..."
-            docker rmi ghcr.io/akinda-org/web_front:latest || true
+            docker rmi ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest || true
       
             echo "📥 Pulling latest Docker image..."
-            docker pull ghcr.io/akinda-org/web_front:latest
+            docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
       
             echo "🔍 Checking for processes on port 5050..."
             sudo fuser -k 5050/tcp || true
       
             echo "🚀 Running new container..."
-            docker run -d --restart always --name web_front -p 5050:5050 --network akinda ghcr.io/akinda-org/web_front:latest
+            docker run -d --restart always --name web_front -p 5050:5050 --network akinda ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
       
             echo "✅ Frontend Deployment Successful!"
             echo "🌐 Frontend is now available at: http://your-server:5050"
