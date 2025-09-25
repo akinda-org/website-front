@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Development service
+  web-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run dev -- --host 0.0.0.0
+
+  # Production service
+  web-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5050:5050"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  # Preview service (for testing production build locally)
+  web-preview:
+    build:
+      context: .
+      dockerfile: Dockerfile.preview
+    ports:
+      - "4173:4173"
+    environment:
+      - NODE_ENV=production
+
