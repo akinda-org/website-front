@@ -34,8 +34,6 @@ export const Sidebar = () => {
   const classes = useStyle();
   const isMobile = useIsMobile();
 
-  console.log(user);
-
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { Sider } = AntLayout;
@@ -64,7 +62,9 @@ export const Sidebar = () => {
         open={drawerOpen}
         width={300}
       >
-        {menuItems.map((item) => (
+        {menuItems[
+          (user?.role?.name as keyof typeof menuItems) || "unauthorized"
+        ]?.map((item) => (
           <Menu items={item} />
         ))}
       </Drawer>
@@ -81,7 +81,9 @@ export const Sidebar = () => {
             <img src="/Logo.svg" alt="logo" />
           </Link>
         </div>
-        {menuItems.map((item) => (
+        {menuItems[
+          (user?.role?.name as keyof typeof menuItems) || "unauthorized"
+        ]?.map((item) => (
           <Menu items={item} />
         ))}
       </div>

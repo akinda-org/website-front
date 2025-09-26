@@ -38,15 +38,24 @@ export const Paths = {
   CREATE_REPORT: "/create-report",
   ACADEMY: "/academy",
   COURSE_INFO_ID: "/course-info/:id",
-
+  MARKET_NEWS: "/market-news",
+  SCREENING: "/screening",
+  INSIDER_BY_SECTOR: "/insider-by-sector",
+  DIVIDEND: "/dividend",
+  INVESTING_CALCULATOR: "/investing-calculator",
+  MY_PORTFOLIO: "/my-portfolio",
+  PORTFOLIO_TRACKING: "/portfolio-tracking",
+  PORTFOLIO_BACKTESTING: "/portfolio-backtesting",
 };
 
 export const PathGenerators = {
-  USERS_DETAILS_ID: (id: string) => Paths.USERS_DETAILS_ID.replace(':id', id),
-  ADMIN_ROLES_DETAILS_ID: (id: string) => Paths.ADMIN_ROLES_DETAILS_ID.replace(':id', id),
-  REPORT_DETAIL_ID: (id: string) => Paths.REPORT_DETAIL_ID.replace(':id', id),
-  ARTICLE_DETAIL_ID: (id: string) => Paths.ARTICLE_DETAIL_ID.replace(':id', id),
-  WEBINAR_DETAIL_ID: (id: string) => Paths.WEBINAR_DETAIL_ID.replace(':id', id),
-  NOTIFICATIONS_DETAIL_ID: (id: string) => Paths.NOTIFICATIONS_DETAILS_ID.replace(':id', id),
-  COURSE_INFO_ID: (id: string) => Paths.COURSE_INFO_ID.replace(':id', id),
-}
+  USERS_DETAILS_ID: (id: string) => Paths.USERS_DETAILS_ID.replace(":id", id),
+  ADMIN_ROLES_DETAILS_ID: (id: string) =>
+    Paths.ADMIN_ROLES_DETAILS_ID.replace(":id", id),
+  REPORT_DETAIL_ID: (id: string) => Paths.REPORT_DETAIL_ID.replace(":id", id),
+  ARTICLE_DETAIL_ID: (id: string) => Paths.ARTICLE_DETAIL_ID.replace(":id", id),
+  WEBINAR_DETAIL_ID: (id: string) => Paths.WEBINAR_DETAIL_ID.replace(":id", id),
+  NOTIFICATIONS_DETAIL_ID: (id: string) =>
+    Paths.NOTIFICATIONS_DETAILS_ID.replace(":id", id),
+  COURSE_INFO_ID: (id: string) => Paths.COURSE_INFO_ID.replace(":id", id),
+};

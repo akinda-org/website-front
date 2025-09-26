@@ -7,6 +7,7 @@ import { Layout } from "../UI/layouts/Layout";
 import { Paths } from "./paths";
 import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { RoleRoute } from "./RoleRoute";
 
 // Create a reusable loading component
 const LoadingSpinner = () => (
@@ -68,6 +69,19 @@ const SupportTickets = () => <>it is empty</>;
 const NotFound = () => <>it is empty</>;
 
 export const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      {
+        path: Paths.HOME,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Dashboard />
+          </Suspense>
+        ),
+      },
+    ],
+  },
   {
     element: <PublicRoute />,
     children: [
@@ -146,223 +160,273 @@ export const router = createBrowserRouter([
         element: <Layout />,
         children: [
           {
-            path: Paths.HOME,
-            element: <Dashboard />,
-          },
-          {
             path: Paths.USERS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Users />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Users />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.USERS_CREATE,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <UsersCreate />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <UsersCreate />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.USERS_DETAILS_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <UsersCreate />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <UsersCreate />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.PROFILE,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Profile />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Profile />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.ADMIN_ROLES,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <AdminRoles />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <AdminRoles />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.ADMIN_ROLES_CREATE,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <AdminRolesCreate />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <AdminRolesCreate />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.ADMIN_ROLES_DETAILS_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <AdminRolesCreate />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <AdminRolesCreate />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.SUBSCRIPTIONS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Subscriptions />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Subscriptions />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.WEBSITE_ANALYTICS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <WebsiteAnalytics />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <WebsiteAnalytics />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.STOCK_ANALYSES,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <StockAnalyses />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <StockAnalyses />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.STOCK_REPORT,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <StockReport />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <StockReport />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.PORTFOLIOS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Portfolios />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Portfolios />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.FINANCE,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Finance />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Finance />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.ARTICLES,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Articles />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Articles />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.ARTICLES_CREATE,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <CreateArticle />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateArticle />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.WEBINAR_DETAIL_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <WebinarDetail />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <WebinarDetail />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.WEBINARS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Webinars />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Webinars />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.WEBINARS_CREATE,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <CreateWebinar />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateWebinar />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.SUPPORT_TICKETS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <SupportTickets />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <SupportTickets />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.NOTIFICATIONS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Notifications />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Notifications />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.NOTIFICATIONS_CREATE,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <CreateNotifications />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateNotifications />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.NOTIFICATIONS_DETAILS_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <CreateNotifications />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateNotifications />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.NOTIFICATIONS_SETTINGS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <NotificationSettings />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <NotificationSettings />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.PERSONAL_INFO,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <PersonalInfo />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <PersonalInfo />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.TOP_HALAL_STOCKS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <TopHalalStock />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <TopHalalStock />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.REPORT_DETAIL_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <ReportDetail />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <ReportDetail />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.ARTICLE_DETAIL_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <ArticleDetail />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <ArticleDetail />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
@@ -376,17 +440,21 @@ export const router = createBrowserRouter([
           {
             path: Paths.ACADEMY,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Academy />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Academy />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {
             path: Paths.COURSE_INFO_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <CourseInfo />
-              </Suspense>
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CourseInfo />
+                </Suspense>
+              </RoleRoute>
             ),
           },
         ],

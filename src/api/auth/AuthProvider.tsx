@@ -41,6 +41,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           .get(`/users/${userId}/details`)
           .then((res) => {
             setUser(res.data.data);
+            localStorage.setItem("user", JSON.stringify(res.data.data));
           })
           .catch(() => {
             logout();
