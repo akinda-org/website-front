@@ -6,6 +6,7 @@ import { CenteredLayout } from "../UI/layouts/CenteredLayout";
 import { Layout } from "../UI/layouts/Layout";
 import { Paths } from "./paths";
 import { PublicRoute } from "./PublicRoute";
+import { ProtectedRoute } from "./ProtectedRoute";
 
 // Create a reusable loading component
 const LoadingSpinner = () => (
@@ -139,7 +140,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <PublicRoute />,
+    element: <ProtectedRoute />,
     children: [
       {
         element: <Layout />,

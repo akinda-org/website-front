@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "./api";
 import { getAccessToken, setAccessToken, logout } from "./authService";
-import type { User } from "../../type";
+import type { User, UserDetails } from "../../type";
 
 type AuthContextType = {
-  user: User | null;
+  user: (User & UserDetails) | null;
   token: string | null;
   login: (login: string, password: string) => Promise<void>;
   logout: () => void;
@@ -15,20 +15,39 @@ export const AuthContext = createContext<AuthContextType | undefined>(
 );
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  // Инициализация user из localStorage, если есть
+  const [user, setUser] = useState<(User & UserDetails) | null>(() => {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
   const [token, setTokenState] = useState<string | null>(getAccessToken());
+
+  // Синхронизация user с localStorage при изменении user
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem("user", JSON.stringify(user));
+    } else {
+      localStorage.removeItem("user");
+    }
+  }, [user]);
 
   // при монтировании попробуем подтянуть пользователя
   useEffect(() => {
     if (token) {
-      api
-        .get(`/users/${user?.id}/details`)
-        .then((res) => setUser(res.data))
-        .catch(() => {
-          logout();
-          setUser(null);
-          setTokenState(null);
-        });
+      // user?.id предпочтительнее, если нет - пробуем user?.user?.id
+      const userId = user?.id || user?.user?.id;
+      if (userId) {
+        api
+          .get(`/users/${userId}/details`)
+          .then((res) => {
+            setUser(res.data.data);
+          })
+          .catch(() => {
+            logout();
+            setUser(null);
+            setTokenState(null);
+          });
+      }
     }
   }, [token]);
 
@@ -42,9 +61,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setAccessToken(token);
       setTokenState(token);
       setUser(user);
-
-      // если хочешь сохранять пользователя в localStorage:
-      localStorage.setItem("user", JSON.stringify(user));
+      // user будет синхронизирован с localStorage через useEffect
     }
   };
 
@@ -52,6 +69,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     logout();
     setUser(null);
     setTokenState(null);
+    // user будет удалён из localStorage через useEffect
   };
 
   return (

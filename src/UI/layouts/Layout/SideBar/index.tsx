@@ -8,74 +8,83 @@ import { useIsMobile } from "../../../../hooks/useIsMobile";
 import { Paths } from "../../../../router/paths";
 import { Menu } from "./Menu";
 import { menuItems } from "./menuItems";
+import { useAuth } from "../../../../api/auth/AuthProvider";
 
 const useStyle = createUseStyles(() => ({
-    header: {
-        padding: "16px",
-        borderBottom: `1px solid ${Color.border.secondary}`,
-    },
-    contentBlock: {
-        border: "1px solid #e8e8e8",
-        borderRadius: "20px",
-        height: "calc(100% - 8px)",
-        width: "100%",
-        maxHeight: "932px",
-        padding: "20px",
-        overflow: "auto"
-    },
-    logo: {
-        marginBottom: "20px",
-    }
+  header: {
+    padding: "16px",
+    borderBottom: `1px solid ${Color.border.secondary}`,
+  },
+  contentBlock: {
+    border: "1px solid #e8e8e8",
+    borderRadius: "20px",
+    height: "calc(100% - 8px)",
+    width: "100%",
+    maxHeight: "932px",
+    padding: "20px",
+    overflow: "auto",
+  },
+  logo: {
+    marginBottom: "20px",
+  },
 }));
 
 export const Sidebar = () => {
-    const classes = useStyle();
-    const isMobile = useIsMobile();
+  const { user } = useAuth();
+  const classes = useStyle();
+  const isMobile = useIsMobile();
 
-    const [drawerOpen, setDrawerOpen] = useState(false);
+  console.log(user);
 
-    const { Sider } = AntLayout;
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const { Sider } = AntLayout;
 
-    return isMobile ? (
-        <>
-            <Flex justify="space-between" align="center" className={classes.header}>
-                <Image preview={false} src="/Logo.svg" alt="logo" width={160} height={32} />
-                <Link to={Paths.HOME}>
-                    <Button
-                        type="text"
-                        icon={<MenuIcon />}
-                        onClick={() => setDrawerOpen(true)}
-                    />
-                </Link>
-            </Flex>
-            <Drawer
-                placement="right"
-                onClose={() => setDrawerOpen(false)}
-                open={drawerOpen}
-                width={300}
-            >
-                {menuItems.map((item) => (
-                    <Menu items={item} />
-                ))}
-            </Drawer>
-        </>
-    ) : (
-        <Sider
-            width={300}
-            theme="light"
-            style={{ position: "relative", top: "4px", left: "4px", zIndex: 4 }}
-        >
-            <div className={classes.contentBlock}>
-                <div className={classes.logo}>
-                    <Link to={Paths.HOME}>
-                        <img src="/Logo.svg" alt="logo" />
-                    </Link>
-                </div>
-                {menuItems.map((item) => (
-                    <Menu items={item} />
-                ))}
-            </div>
-        </Sider>
-    )
-}
+  return isMobile ? (
+    <>
+      <Flex justify="space-between" align="center" className={classes.header}>
+        <Image
+          preview={false}
+          src="/Logo.svg"
+          alt="logo"
+          width={160}
+          height={32}
+        />
+        <Link to={Paths.HOME}>
+          <Button
+            type="text"
+            icon={<MenuIcon />}
+            onClick={() => setDrawerOpen(true)}
+          />
+        </Link>
+      </Flex>
+      <Drawer
+        placement="right"
+        onClose={() => setDrawerOpen(false)}
+        open={drawerOpen}
+        width={300}
+      >
+        {menuItems.map((item) => (
+          <Menu items={item} />
+        ))}
+      </Drawer>
+    </>
+  ) : (
+    <Sider
+      width={300}
+      theme="light"
+      style={{ position: "relative", top: "4px", left: "4px", zIndex: 4 }}
+    >
+      <div className={classes.contentBlock}>
+        <div className={classes.logo}>
+          <Link to={Paths.HOME}>
+            <img src="/Logo.svg" alt="logo" />
+          </Link>
+        </div>
+        {menuItems.map((item) => (
+          <Menu items={item} />
+        ))}
+      </div>
+    </Sider>
+  );
+};
