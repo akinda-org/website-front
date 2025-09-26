@@ -1,111 +1,162 @@
-import {   Dropdown, Flex, InputNumber } from "antd"
-import classNames from "classnames"
-import React, { useState } from "react"
-import styles from "./NumberValue.module.css"
-import { Button } from "../../../components/CustomAntdComponents/Button"
+import { Dropdown, Flex, InputNumber } from "antd";
+import classNames from "classnames";
+import React, { useCallback, useState } from "react";
+import styles from "./NumberValue.module.css";
+import { Button } from "../../../components/CustomAntdComponents/Button";
 
-const UnlimitedValue = () => {
-    return (
-        <div className={styles.unlimitedValue}>
-            <span>Unlimited</span>
-        </div>
-    )
+// Constants
+const INITIAL_VALUE = 0;
+
+// Types
+interface NumberValueProps {
+  value: number | null;
+  isEditable: boolean;
 }
 
-const Option = ({ checked, icon, label }: { checked: boolean, icon?: React.ReactNode, label?: string }) => {
-    return (
-        <div className={classNames(styles.option, { [styles.checked]: checked })}>
-            {icon}
-            <div>{label}</div>
-        </div>
-    )
+interface OptionProps {
+  checked: boolean;
+  icon?: React.ReactNode;
+  label?: string;
 }
 
-export const NumberValue = ({ value, isEditable }: { value: number | null; isEditable: boolean }) => {
-    const [isUnlimited, setIsUnlimited] = useState<boolean>(value === null)
-    const [numberValue, setNumberValue] = useState<number>(value || 0)
-    const [inputValue, setInputValue] = useState<number>(value || 0)
+// Components
+const UnlimitedValue = () => (
+  <div className={styles.unlimitedValue}>
+    <span>Unlimited</span>
+  </div>
+);
 
-    const handleNumberChange = (val: number | null) => {
-        setInputValue(val || 0)
-        setIsUnlimited(false)
-    }
+const Option = ({ checked, icon, label }: OptionProps) => (
+  <div className={classNames(styles.option, { [styles.checked]: checked })}>
+    {icon}
+    <div>{label}</div>
+  </div>
+);
 
-    const handleUnlimitedClick = () => {
-        setIsUnlimited(true)
-    }
+const NumberInput = ({
+  value,
+  onChange,
+  onEnter,
+}: {
+  value: number;
+  onChange: (val: number | null) => void;
+  onEnter: () => void;
+}) => (
+  <InputNumber
+    style={{ width: "100%" }}
+    size="middle"
+    value={value}
+    onChange={onChange}
+    onClick={(e) => e.stopPropagation()}
+    onFocus={(e) => e.stopPropagation()}
+    onKeyDown={(e) => {
+      if (e.key === "Enter") {
+        e.stopPropagation();
+        onEnter();
+      }
+    }}
+  />
+);
 
-    const items = [
-        {
-            key: 'number',
-            label: (
-                <div onClick={(e) => e.stopPropagation()}>
-                    <Option 
-                        checked={!isUnlimited} 
-                        icon={
-                            <Flex align="center" gap="8px">
-                                <InputNumber 
-                                    style={{width: '100%'}}
-                                    size="middle" 
-                                    value={inputValue} 
-                                    onChange={handleNumberChange}
-                                    onClick={(e) => e.stopPropagation()}
-                                    onFocus={(e) => e.stopPropagation()}
-                                />
-                                <Button
-                                    type="primary" 
-                                    size="small" 
-                                    onClick={(e) => {
-                                        e.stopPropagation()
-                                        setNumberValue(inputValue)
-                                        setIsUnlimited(false)
-                                    
-                                    }}
-                                    >
-                                    Set number
-                                </Button>
-                            </Flex>
-                        } 
-                    />
-                </div>
-            ),
-            onClick: () => setIsUnlimited(false)
-        },
-        {
-            key: 'unlimited',
-            label: <Option
-                label="Unlimited"
-                checked={isUnlimited}
-            />,
-            onClick: handleUnlimitedClick
-        }
-    ]
+const SetButton = ({ onClick }: { onClick: () => void }) => (
+  <Button
+    type="primary"
+    size="small"
+    onClick={(e) => {
+      e.stopPropagation();
+      onClick();
+    }}
+  >
+    Set number
+  </Button>
+);
 
-    const displayValue = () => {
-        if (isUnlimited) {
-            return <UnlimitedValue />
-        }
-        if (numberValue === 0) {
-            return <span className={styles.dashDisplay}>-</span>
-        }
-        return <span className={styles.numberDisplay}>{numberValue}</span>
-    }
+export const NumberValue = ({ value, isEditable }: NumberValueProps) => {
+  // State
+  const [isUnlimited, setIsUnlimited] = useState<boolean>(value === null);
+  const [numberValue, setNumberValue] = useState<number>(
+    value || INITIAL_VALUE
+  );
+  const [inputValue, setInputValue] = useState<number>(value || INITIAL_VALUE);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
 
-    if (isEditable) {
-        return (
-            <Dropdown menu={{ items }} placement="bottom" trigger={['click']}>
-                <div className={classNames(styles.wrapper, { [styles.editable]: isEditable })}>
-                    {displayValue()}
-                </div>
-            </Dropdown>
-        )
-    }
+  // Handlers
+  const handleNumberChange = useCallback((val: number | null) => {
+    setInputValue(val || INITIAL_VALUE);
+    setIsUnlimited(false);
+  }, []);
 
-    return (
-        <div className={styles.wrapper}>
-            {displayValue()}
+  const handleUnlimitedClick = useCallback(() => {
+    setIsUnlimited(true);
+    setIsOpen(false);
+  }, []);
+
+  const setNumberAndClose = useCallback(() => {
+    setNumberValue(inputValue);
+    setIsUnlimited(false);
+    setIsOpen(false);
+  }, [inputValue]);
+
+  const handleDropdownToggle = useCallback((open: boolean) => {
+    setIsOpen(open);
+  }, []);
+
+  // Computed values
+  const displayValue = useCallback(() => {
+    if (isUnlimited) return <UnlimitedValue />;
+    if (numberValue === 0) return <span className={styles.dashDisplay}>-</span>;
+    return <span className={styles.numberDisplay}>{numberValue}</span>;
+  }, [isUnlimited, numberValue]);
+
+  const wrapperClassName = classNames(styles.wrapper, {
+    [styles.editable]: isEditable,
+  });
+
+  // Menu items
+  const menuItems = [
+    {
+      key: "number",
+      label: (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Option
+            checked={!isUnlimited}
+            icon={
+              <Flex align="center" gap="8px">
+                <NumberInput
+                  value={inputValue}
+                  onChange={handleNumberChange}
+                  onEnter={setNumberAndClose}
+                />
+                <SetButton onClick={setNumberAndClose} />
+              </Flex>
+            }
+          />
         </div>
-    )
-}
+      ),
+    },
+    {
+      key: "unlimited",
+      label: <Option label="Unlimited" checked={isUnlimited} />,
+      onClick: handleUnlimitedClick,
+    },
+  ];
 
-export default NumberValue
+  // Render
+  if (!isEditable) {
+    return <div className={styles.wrapper}>{displayValue()}</div>;
+  }
+
+  return (
+    <Dropdown
+      menu={{ items: menuItems }}
+      placement="bottom"
+      trigger={["click"]}
+      onOpenChange={handleDropdownToggle}
+      open={isOpen}
+    >
+      <div className={wrapperClassName}>{displayValue()}</div>
+    </Dropdown>
+  );
+};
+
+export default NumberValue;
