@@ -46,7 +46,7 @@ export const BooleanValue = ({ value, isEditable }: { value: boolean; isEditable
 
     if (isEditable) {
         return (
-            <Dropdown menu={{ items }} placement="bottom">
+            <Dropdown menu={{ items }} placement="bottom" trigger={['click']}>
                 <div className={classNames(styles.wrapper, { [styles.editable]: isEditable })}>
                     {checked ? <CheckCircleOutlined className={styles.checkCircle} /> : <NoValue />}
                 </div>

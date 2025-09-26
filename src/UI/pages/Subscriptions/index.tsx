@@ -7,6 +7,7 @@ import { useState } from "react"
 import { Button } from "../../components/CustomAntdComponents/Button"
 import { CheckOutlined } from "@ant-design/icons"
 import BooleanValue from "./components/BooleanValue"
+import NumberValue from "./components/NumberValue"
 
 interface Plan {
     id: number,
@@ -107,16 +108,17 @@ function Subscriptions() {
                             Stock Detailed Compilance Report <HelpCircleIcon />
                         </div>
                         <div className={styles.value}>
-                            -
+                           <NumberValue isEditable={pageMode === "edit"} value={0} />
+                            
                         </div>
                         <div className={styles.value}>
-                            50
+                           <NumberValue isEditable={pageMode === "edit"} value={50} />
                         </div>
                         <div className={styles.value}>
-                            150
+                            <NumberValue isEditable={pageMode === "edit"} value={150} />
                         </div>
                         <div className={styles.value}>
-                            unlimited
+                            <NumberValue isEditable={pageMode === "edit"} value={null} />
                         </div>
                     </div>
                     <div className={styles.sectionRow}>
@@ -124,16 +126,16 @@ function Subscriptions() {
                             Stock Detailed Compilance Report <HelpCircleIcon />
                         </div>
                         <div className={styles.value}>
-                            -
+                            <NumberValue isEditable={pageMode === "edit"} value={0} />
                         </div>
                         <div className={styles.value}>
-                            50
+                            <NumberValue isEditable={pageMode === "edit"} value={50} />
                         </div>
                         <div className={styles.value}>
-                            150
+                            <NumberValue isEditable={pageMode === "edit"} value={150} />
                         </div>
                         <div className={styles.value}>
-                            unlimited
+                            <NumberValue isEditable={pageMode === "edit"} value={null} />
                         </div>
                     </div>
                 </div>
