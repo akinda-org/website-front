@@ -447,6 +447,16 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: Paths.ARTICLES_CREATE_ID,
+            element: (
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateArticle />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
             path: Paths.WEBINAR_DETAIL_ID,
             element: (
               <RoleRoute roles={["super-admin"]}>
