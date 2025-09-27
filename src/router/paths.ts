@@ -47,6 +47,7 @@ export const Paths = {
   MY_PORTFOLIO: "/my-portfolio",
   PORTFOLIO_TRACKING: "/portfolio-tracking",
   PORTFOLIO_BACKTESTING: "/portfolio-backtesting",
+  WEBINARS_CREATE_ID: "/webinars-create/:id",
 };
 
 export const PathGenerators = {
@@ -61,4 +62,6 @@ export const PathGenerators = {
   COURSE_INFO_ID: (id: string) => Paths.COURSE_INFO_ID.replace(":id", id),
   ARTICLES_CREATE_ID: (id: string) =>
     Paths.ARTICLES_CREATE_ID.replace(":id", id),
+  WEBINARS_CREATE_ID: (id: string) =>
+    Paths.WEBINARS_CREATE_ID.replace(":id", id),
 };
