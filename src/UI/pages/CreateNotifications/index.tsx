@@ -1,5 +1,5 @@
 import { CKEditor } from "@ckeditor/ckeditor5-react";
-import { Divider, Flex, Form } from "antd";
+import { DatePicker, Divider, Flex, Form, TimePicker } from "antd";
 import { useParams } from "react-router-dom";
 import { FormType } from "../../../type";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -7,6 +7,7 @@ import { Input } from "../../components/CustomAntdComponents/Input";
 import Select from "../../components/CustomAntdComponents/Select";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import dayjs from "dayjs";
 
 function Notifications() {
   const { id } = useParams();
@@ -22,6 +23,8 @@ function Notifications() {
     author: string;
     stock: string;
     content: string;
+    SendDate: dayjs.Dayjs;
+    SendTime: dayjs.Dayjs;
   }) => {
     if (id) {
       // update
@@ -53,7 +56,33 @@ function Notifications() {
             <Select.Option value="salom">salom</Select.Option>
           </Select>
         </Form.Item>
+        <Flex justify="space-between" align="center" gap={24}>
+          <Form.Item
+            style={{ width: "100%", flexGrow: "1" }}
+            name="SendDate"
+            label="Send Date"
+            rules={[{ required: true, message: "Please select Send date!" }]}
+          >
+            <DatePicker
+              placeholder="DD/MM/YYYY"
+              style={{ width: "100%", height: "44px" }}
+              format="DD/MM/YYYY"
+            />
+          </Form.Item>
 
+          <Form.Item
+            style={{ width: "100%", flexGrow: "1" }}
+            name="SendTime"
+            label="Send Time"
+            rules={[{ required: true, message: "Please select Send time!" }]}
+          >
+            <TimePicker
+              placeholder="HH:MM"
+              style={{ width: "100%", height: "44px" }}
+              format="HH:mm"
+            />
+          </Form.Item>
+        </Flex>
         <Form.Item
           name="stock"
           label="Related Stock"
