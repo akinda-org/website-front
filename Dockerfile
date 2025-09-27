@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Use npm ci for faster, reliable, reproducible builds
-RUN npm ci --only=production --silent && npm cache clean --force
+RUN npm ci --silent && npm cache clean --force
 
 # Copy source code
 COPY . .
