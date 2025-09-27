@@ -40,7 +40,14 @@ function AdminRolesCreate() {
         form={
           <PersonalInfoForm
             type={formType}
-            onSubmit={(data) => onSubmit(data)}
+            onSubmit={(data) =>
+              onSubmit({
+                name: data.fullName,
+                email: data.email,
+                password: data.password,
+                role: data.role,
+              })
+            }
           />
         }
       />

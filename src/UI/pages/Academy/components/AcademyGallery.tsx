@@ -1,7 +1,6 @@
-import { CategoriesList } from "../../../components/CategoriesList/CategoriesList";
 import { WebinarCard } from "../../../components/WebinarCard/WebinarCard";
-import type { Course, Category } from "../types";
 import styles from "../index.module.css";
+import type { Category, Course } from "../types";
 
 interface AcademyGalleryProps {
   courses: Course[];
@@ -10,12 +9,7 @@ interface AcademyGalleryProps {
   onCategoryChange: (category: string) => void;
 }
 
-export function AcademyGallery({
-  courses,
-  categories,
-  activeCategory,
-  onCategoryChange,
-}: AcademyGalleryProps) {
+export function AcademyGallery({ courses }: AcademyGalleryProps) {
   return (
     <div className={styles.courses}>
       {courses.map((course) => (

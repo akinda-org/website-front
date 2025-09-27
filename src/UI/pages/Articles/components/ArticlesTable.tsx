@@ -15,12 +15,7 @@ interface ArticlesTableProps {
   onView: (record: Article) => void;
 }
 
-export function ArticlesTable({
-  articles,
-  onEdit,
-  onDelete,
-  onView,
-}: ArticlesTableProps) {
+export function ArticlesTable({ articles }: ArticlesTableProps) {
   const columns: ColumnsType<Article> = [
     {
       title: "Title",

@@ -15,12 +15,7 @@ interface WebinarsTableProps {
   onView: (record: Webinar) => void;
 }
 
-export function WebinarsTable({
-  webinars,
-  onEdit,
-  onDelete,
-  onView,
-}: WebinarsTableProps) {
+export function WebinarsTable({ webinars }: WebinarsTableProps) {
   const columns: ColumnsType<Webinar> = [
     {
       title: "Title",

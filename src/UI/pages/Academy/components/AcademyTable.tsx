@@ -1,5 +1,5 @@
 import { EyeOutlined } from "@ant-design/icons";
-import { Space, Tag, Progress } from "antd";
+import { Progress, Space, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 import { EditIcon, TrashtIcon } from "../../../../assets/icons";
@@ -15,12 +15,7 @@ interface AcademyTableProps {
   onView: (record: Course) => void;
 }
 
-export function AcademyTable({
-  courses,
-  onEdit,
-  onDelete,
-  onView,
-}: AcademyTableProps) {
+export function AcademyTable({ courses }: AcademyTableProps) {
   const columns: ColumnsType<Course> = [
     {
       title: "Title",

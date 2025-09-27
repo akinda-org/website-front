@@ -1,14 +1,10 @@
 import { Divider, Flex } from "antd";
+import { useState } from "react";
+import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
+import { CategoriesList } from "../../components/CategoriesList/CategoriesList";
+import Select from "../../components/CustomAntdComponents/Select";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import styles from "./index.module.css";
-import { useState } from "react";
-import { CategoriesList } from "../../components/CategoriesList/CategoriesList";
-import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import { PlusOutlined } from "@ant-design/icons";
-import Select from "../../components/CustomAntdComponents/Select";
-import { Link } from "react-router-dom";
-import { Paths } from "../../../router/paths";
 
 const categories = [
   {
