@@ -59,6 +59,7 @@ const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
 const Academy = lazy(() => import("../UI/pages/Academy"));
 const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
 const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
+const MarketNews = lazy(() => import("../UI/pages/MarketNews"));
 
 // Dashboard and other components
 const Dashboard = () => <> it is empty</>;
@@ -77,6 +78,142 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <Dashboard />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.MARKET_NEWS,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <MarketNews />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.TOP_HALAL_STOCKS,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <TopHalalStock />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.STOCK_ANALYSES,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.SCREENING,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.INSIDER_BY_SECTOR,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.DIVIDEND,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.INVESTING_CALCULATOR,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.MY_PORTFOLIO,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Portfolios />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.PORTFOLIO_BACKTESTING,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.PORTFOLIO_TRACKING,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.INVESTING_CALCULATOR,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockAnalyses />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.ARTICLES,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Articles />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.ARTICLE_DETAIL_ID,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <ArticleDetail />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.ACADEMY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Academy />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.COURSE_INFO_ID,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <CourseInfo />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.WEBINARS,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Webinars />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.WEBINAR_DETAIL_ID,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <WebinarDetail />
           </Suspense>
         ),
       },

@@ -77,6 +77,7 @@ export const Header = () => {
           <div className={classes.headerRight}>
             {user ? (
               <>
+                <NotificationsMenu />
                 <ProfileMenu />
               </>
             ) : (

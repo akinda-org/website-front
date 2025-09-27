@@ -1,6 +1,9 @@
-import { Modal } from "antd";
+import { Flex, Modal } from "antd";
 import { useState } from "react";
-import { SearchIcon, TrashtIcon } from "../../../assets/icons";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../../api/auth/AuthProvider";
+import { EditIcon, SearchIcon, TrashtIcon } from "../../../assets/icons";
+import { PathGenerators } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import Table from "../../components/CustomAntdComponents/Table";
@@ -8,6 +11,10 @@ import { TableActionButton } from "../../components/TableValues/TableActionButto
 import { TopHalalStockTableTitle } from "./TopHalalStockTableTitle";
 
 export default function TopHalalStock() {
+  const { user } = useAuth();
+  const userRole = user?.role?.name;
+  const showDataMonipulationButtons = userRole === "super-admin";
+
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const showModal = () => {
@@ -23,7 +30,7 @@ export default function TopHalalStock() {
     setIsModalOpen(false);
   };
 
-  const columns = [
+  const baseColumns = [
     {
       title: "Ticker",
       render: () => "-",
@@ -68,12 +75,24 @@ export default function TopHalalStock() {
       title: "Ranking",
       render: () => "-",
     },
-    {
-      key: "actions",
-      fixed: "right",
-      render: () => <TableActionButton icon={<TrashtIcon />} title="Delete" />,
-    },
   ];
+
+  const actionColumn = {
+    key: "actions",
+    fixed: "right" as const,
+    render: (record: any) => (
+      <Flex gap={2} align="center">
+        <TableActionButton icon={<TrashtIcon />} title="Delete" />
+        <Link to={PathGenerators.USERS_DETAILS_ID(record.key)}>
+          <TableActionButton icon={<EditIcon />} title="Edit" />
+        </Link>
+      </Flex>
+    ),
+  };
+
+  const columns = showDataMonipulationButtons
+    ? [...baseColumns, actionColumn]
+    : baseColumns;
 
   const mockData = [
     {
@@ -105,7 +124,7 @@ export default function TopHalalStock() {
       <Table
         bordered
         scroll={{ x: 1600 }}
-        columns={columns as any}
+        columns={columns}
         dataSource={mockData}
         title={() => <TopHalalStockTableTitle onAddClick={showModal} />}
       />
