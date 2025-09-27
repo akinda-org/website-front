@@ -15,29 +15,32 @@ const useStyles = createUseStyles({
   customTab: {
     "& .ant-tabs-nav-wrap": {},
     "& .ant-tabs-nav": {
-      margin: "0",
+      overflow: "hidden",
+      borderRadius: "var(--radius-md, 8px)",
+      border: "1px solid var(--Colors-Border-border-primary, #D5D7DA)",
     },
     "& .ant-tabs-nav:before": {
       display: "none",
     },
     "& .ant-tabs-tab": {
-      padding: "8px 14px",
-      borderRadius: 6,
+      padding: "10px 16px",
       transition: "0.5s",
       "&:hover": {
-        background: Color.brand.solid,
+        background: Color.border.secondary,
       },
+    },
+    "& .ant-tabs-tab:not(:last-child)": {
+      borderRight: "1px solid var(--Colors-Border-border-primary, #D5D7DA)",
     },
     "& .ant-tabs-tab-btn": {
       color: Color.text.quaternary[500],
-      fontSize: 16,
-      fontWeight: 600,
+      fontSize: 14,
     },
     "& .ant-tabs-tab-active": {
-      background: Color.brand.solid,
+      background: Color.border.primary,
     },
     "& .ant-tabs-tab-active .ant-tabs-tab-btn": {
-      color: `${Color.brand.solid} !important`,
+      color: `${Color.text.secaondaryHover} !important`,
     },
   },
 });
@@ -73,6 +76,7 @@ const Tabs: React.FC<CustomTabProps> = ({
       {...props}
       indicator={{ size: 0 }}
       className={`${classes.customTab} ${className || ""}`}
+      tabBarGutter={0}
     />
   );
 };

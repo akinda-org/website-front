@@ -45,7 +45,7 @@ export default function Articles() {
         <PageTitle withoutMb>Articles</PageTitle>
         {isSuperAdmin && (
           <Link to={Paths.ARTICLES_CREATE}>
-            <Button type="primary" icon={<PlusOutlined />}>
+            <Button size="large" type="primary" icon={<PlusOutlined />}>
               Add Article
             </Button>
           </Link>

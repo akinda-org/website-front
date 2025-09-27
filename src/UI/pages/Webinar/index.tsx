@@ -45,7 +45,7 @@ export default function Webinars() {
         <PageTitle withoutMb>Akinda Webinars</PageTitle>
         {isSuperAdmin && (
           <Link to={Paths.WEBINARS_CREATE}>
-            <Button type="primary" icon={<PlusOutlined />}>
+            <Button size="large" type="primary" icon={<PlusOutlined />}>
               Add Webinar
             </Button>
           </Link>
