@@ -1,4 +1,4 @@
-# 1. Build Stage
+# Build Stage - Only build the application
 FROM node:18-alpine AS builder
 
 # Install dependencies first for better layer caching
@@ -14,43 +14,31 @@ COPY . .
 # Build the application
 RUN npm run build
 
-# 2. Production Stage
-FROM nginx:alpine AS runner
+# Final stage - Just copy built files
+FROM alpine:latest
 
 # Install dumb-init for proper signal handling
 RUN apk add --no-cache dumb-init
 
-# Copy built assets from builder
-COPY --from=builder /app/dist /usr/share/nginx/html
+# Create app directory
+WORKDIR /app
 
-# Create nginx configuration for React Router
-RUN echo 'server { \
-    listen 5050; \
-    server_name localhost; \
-    root /usr/share/nginx/html; \
-    index index.html; \
-    location / { \
-        try_files $uri $uri/ /index.html; \
-    } \
-    # Enable gzip compression \
-    gzip on; \
-    gzip_vary on; \
-    gzip_min_length 1024; \
-    gzip_types text/plain text/css text/xml text/javascript application/javascript application/xml+rss application/json; \
-}' > /etc/nginx/conf.d/default.conf
+# Copy built assets from builder
+COPY --from=builder /app/dist ./dist
 
 # Create non-root user for security
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nextjs -u 1001
+RUN addgroup -g 1001 -S appuser && \
+    adduser -S appuser -u 1001
 
-# Change ownership of nginx directories
-RUN chown -R nextjs:nodejs /var/cache/nginx /var/run /var/log/nginx /usr/share/nginx/html
+# Change ownership of app directory
+RUN chown -R appuser:appuser /app
 
 # Switch to non-root user
-USER nextjs
+USER appuser
 
-EXPOSE 5050
+# Expose port (nginx on server will handle this)
+EXPOSE 3000
 
-# Use dumb-init to handle signals properly
-ENTRYPOINT ["dumb-init", "--"]
-CMD ["nginx", "-g", "daemon off;"]
+# Simple command to keep container running
+# The actual serving will be handled by nginx on the server
+CMD ["dumb-init", "--", "sh", "-c", "echo 'Frontend build ready for nginx serving' && sleep infinity"]
