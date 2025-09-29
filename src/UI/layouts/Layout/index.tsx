@@ -52,15 +52,7 @@ const LayoutContent = () => {
   return (
     <AntLayout className={classes.layout}>
       <Sidebar />
-      <Content
-        className={classes.content}
-        style={
-          {
-            // marginLeft: isCollapsed ? "88px" : "308px",
-            // transition: "margin-left 0.3s ease",
-          }
-        }
-      >
+      <Content className={classes.content}>
         <Header />
         <div className={classes.contentWrapper} key={location.pathname}>
           <Outlet />

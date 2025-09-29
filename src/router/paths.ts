@@ -51,6 +51,7 @@ export const Paths = {
   COURSES_CREATE_ID: "/courses-create/:id",
   COURSES_DETAIL_ID: "/courses-detail/:id",
   COURSES_CREATE: "/courses-create",
+  SUMMARY: "/summary",
 };
 
 export const PathGenerators = {

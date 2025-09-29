@@ -9,7 +9,6 @@ import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
 
-// Create a reusable loading component
 const LoadingSpinner = () => (
   <div
     style={{
@@ -60,6 +59,7 @@ const Academy = lazy(() => import("../UI/pages/Academy"));
 const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
 const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
 const MarketNews = lazy(() => import("../UI/pages/MarketNews"));
+const Summary = lazy(() => import("../UI/pages/Summary"));
 
 // Dashboard and other components
 const Dashboard = () => <> it is empty</>;
@@ -78,6 +78,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <Dashboard />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.SUMMARY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Summary />
           </Suspense>
         ),
       },
