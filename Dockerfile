@@ -1,21 +1,21 @@
 # Build Stage - Only build the application
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 # Install dependencies first for better layer caching
 WORKDIR /app
-COPY package*.json ./
+COPY package.json yarn.lock ./
 
-# Use npm ci for faster, reliable, reproducible builds
-RUN npm ci --silent && npm cache clean --force
+# Use yarn for faster, reliable, reproducible builds
+RUN yarn install --frozen-lockfile --silent && yarn cache clean
 
 # Copy source code
 COPY . .
 
 # Build the application
-RUN npm run build
+RUN yarn build
 
 # Final stage - Serve files with serve (Node.js static server)
-FROM node:18-alpine
+FROM node:20-alpine
 
 # Install serve globally for serving static files
 RUN npm install -g serve
