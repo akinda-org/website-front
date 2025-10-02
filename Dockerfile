@@ -14,11 +14,11 @@ COPY . .
 # Build the application
 RUN npm run build
 
-# Final stage - Just copy built files
-FROM alpine:latest
+# Final stage - Serve files with serve (Node.js static server)
+FROM node:18-alpine
 
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+# Install serve globally for serving static files
+RUN npm install -g serve
 
 # Create app directory
 WORKDIR /app
@@ -36,9 +36,8 @@ RUN chown -R appuser:appuser /app
 # Switch to non-root user
 USER appuser
 
-# Expose port (nginx on server will handle this)
-EXPOSE 3000
+# Expose port 5050
+EXPOSE 5050
 
-# Simple command to keep container running
-# The actual serving will be handled by nginx on the server
-CMD ["dumb-init", "--", "sh", "-c", "echo 'Frontend build ready for nginx serving' && sleep infinity"]
+# Serve files using serve (proper static file server for SPAs)
+CMD ["serve", "-s", "dist", "-l", "5050"]
