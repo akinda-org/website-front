@@ -1,8 +1,8 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Flex } from "antd";
-import { useAuth } from "../../../api/auth/AuthProvider";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import Select from "../../components/CustomAntdComponents/Select";
+import { useAuth } from "../../../../../api/auth/AuthProvider";
+import { Button } from "../../../../components/CustomAntdComponents/Button";
+import Select from "../../../../components/CustomAntdComponents/Select";
 
 export const TopHalalStockTableTitle = ({
   onAddClick,

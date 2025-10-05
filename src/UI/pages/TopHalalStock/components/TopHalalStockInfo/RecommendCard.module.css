@@ -1,0 +1,77 @@
+.card {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  gap: 24px;
+  border: 1px solid var(--Colors-Border-border-secondary, #e9eaeb);
+  .logo {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+  }
+  .info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    .overtitle {
+      color: #888;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: var(--Line-height-text-sm, 20px);
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: var(--Line-height-text-xl, 30px);
+      .ant-tag {
+        font-size: 12px;
+        padding: 0 8px;
+        border-radius: 8px;
+      }
+    }
+    .subtitle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      .price {
+        font-size: 18px;
+        font-weight: 600;
+        color: #222;
+      }
+      .stats {
+        color: var(--colors-text-text-success-primary-600, #079455);
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        svg {
+          font-size: 16px;
+        }
+      }
+      .time {
+        color: #aaa;
+        font-size: 13px;
+      }
+    }
+  }
+  .btn {
+    margin-left: 24px;
+    font-weight: 500;
+    border-radius: 8px;
+    align-self: start;
+    gap: 6px;
+  }
+}

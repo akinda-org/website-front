@@ -1,3 +1,4 @@
+import ModalDemo from "../../components/CustomAntdComponents/ModalDemo";
 import { AmazonChart } from "./AmazonChart";
 import { AmazonForecastChart } from "./AmazonForecastChart";
 import GaugeChart from "./GaugeChart";
