@@ -1,9 +1,126 @@
-import { RecommendCard } from "./RecommendCard";
+import { type TabsProps } from "antd";
+import { lazy, Suspense } from "react";
+import { RecommendCard } from "./components/RecommendCard";
+import { LoadingSpinner } from "../../../../../router/router";
+
+const Tabs = lazy(() => import("./components/Tabs"));
+const Summary = lazy(() => import("./components/Summary"));
+const Ratings = lazy(() => import("./components/Ratings"));
+const Financials = lazy(() => import("./components/Financials"));
+const Valuation = lazy(() => import("./components/Valuation"));
+const Ranking = lazy(() => import("./components/Ranking"));
+const Swot = lazy(() => import("./components/Swot"));
+const Ownership = lazy(() => import("./components/Ownership"));
+const Earnings = lazy(() => import("./components/Earnings"));
+const Dividends = lazy(() => import("./components/Dividends"));
+const Peers = lazy(() => import("./components/Peers"));
+
+const items: TabsProps["items"] = [
+  {
+    key: "1",
+    label: "Summary",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Summary />
+      </Suspense>
+    ),
+  },
+  {
+    key: "2",
+    label: "Ratings",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Ratings />
+      </Suspense>
+    ),
+  },
+  {
+    key: "3",
+    label: "Financials",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Financials />
+      </Suspense>
+    ),
+  },
+  {
+    key: "4",
+    label: "Valuation",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Valuation />
+      </Suspense>
+    ),
+  },
+  {
+    key: "5",
+    label: "Ranking",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Ranking />
+      </Suspense>
+    ),
+  },
+  {
+    key: "6",
+    label: "SWOT",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Swot />
+      </Suspense>
+    ),
+  },
+  {
+    key: "7",
+    label: "Ownership",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Ownership />
+      </Suspense>
+    ),
+  },
+  {
+    key: "8",
+    label: "Earnings",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Earnings />
+      </Suspense>
+    ),
+  },
+  {
+    key: "9",
+    label: "Dividends",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Dividends />
+      </Suspense>
+    ),
+  },
+  {
+    key: "10",
+    label: "Peers",
+    children: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Peers />
+      </Suspense>
+    ),
+  },
+];
 
 export const TopHalalStockInfo = () => {
+  const onChange = (key: string) => {
+    console.log(key);
+  };
+
   return (
-    <>
-      <RecommendCard />
-    </>
+    <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+      <Suspense fallback={<LoadingSpinner />}>
+        <RecommendCard />
+      </Suspense>
+      <Suspense fallback={<LoadingSpinner />}>
+        <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
+      </Suspense>
+    </div>
   );
 };

@@ -9,7 +9,7 @@ import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
 
-const LoadingSpinner = () => (
+export const LoadingSpinner = () => (
   <div
     style={{
       display: "flex",

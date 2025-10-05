@@ -1,7 +1,7 @@
 import { Tag } from "antd";
 import styles from "./RecommendCard.module.css";
 import { ArrowUpOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button } from "../../../../components/CustomAntdComponents/Button";
+import { Button } from "../../../../../components/CustomAntdComponents/Button";
 
 export const RecommendCard = () => {
   return (
