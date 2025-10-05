@@ -1,0 +1,128 @@
+.forecastTable {
+  width: 100%;
+}
+
+.forecastTable .ant-table-tbody > tr > td {
+  border: none !important;
+  padding: 0 !important;
+}
+
+.forecastTable .ant-table-tbody > tr:hover > td {
+  background: transparent !important;
+}
+
+.forecastTable .ant-table {
+  border-radius: 0 !important;
+}
+
+.forecastTable .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.chartLine {
+  stroke-width: 2;
+}
+
+.chartLineHigh {
+  stroke: #079455;
+}
+
+.chartLineAverage {
+  stroke: #000000;
+}
+
+.chartLineLow {
+  stroke: #f04438;
+}
+
+.chartDot {
+  r: 4;
+  stroke-width: 2;
+}
+
+.progressRing {
+  fill: none;
+  stroke-width: 8;
+}
+
+.progressRingBackground {
+  stroke: #e9eaeb;
+}
+
+.progressRingForeground {
+  stroke: #4ca30d;
+}
+
+.tabButton:hover:not(.active) {
+  background-color: rgba(113, 118, 128, 0.1);
+}
+
+.tableCellValue {
+  transition: color 0.2s ease;
+}
+
+.positiveValue {
+  color: #079455 !important;
+}
+
+.negativeValue {
+  color: #d92d20 !important;
+}
+
+.yAxisLabel {
+  user-select: none;
+}
+
+.xAxisLabel {
+  user-select: none;
+}
+
+.chartContainer {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 245, 245, 0.3) 0%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 1200px) {
+  .container {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .leftPanel {
+    min-width: unset;
+  }
+
+  .rightPanel {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .divider {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .titleRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .tabsContainer {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .chartContainer {
+    height: 250px;
+  }
+
+  .progressCircle {
+    width: 150px;
+    height: 80px;
+  }
+}

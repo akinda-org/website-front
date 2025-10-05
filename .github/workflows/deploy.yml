@@ -86,7 +86,7 @@ jobs:
             sudo fuser -k 5050/tcp || true
       
             echo "🚀 Running new container..."
-            docker run -d --restart always --name web_front -p 5050:5050 --network akinda ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            docker run -d --restart always --name web_front -p 5050:5050 --network akinda -v /var/www/html:/app/dist:ro ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
       
             echo "✅ Frontend Deployment Successful!"
             echo "🌐 Frontend is now available at: http://your-server:5050"

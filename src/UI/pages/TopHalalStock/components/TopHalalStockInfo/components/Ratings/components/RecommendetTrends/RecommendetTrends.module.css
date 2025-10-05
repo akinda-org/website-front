@@ -1,0 +1,151 @@
+.recommendetTable {
+  width: 100%;
+}
+
+.recommendetTable .ant-table-tbody > tr > td {
+  border: none !important;
+  padding: 0 !important;
+}
+
+.recommendetTable .ant-table-tbody > tr:hover > td {
+  background: transparent !important;
+}
+
+.recommendetTable .ant-table {
+  border-radius: 0 !important;
+}
+
+.recommendetTable .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.chartBar {
+  transition: all 0.2s ease;
+}
+
+.chartBar:hover {
+  opacity: 0.8;
+}
+
+.dropdownButton:hover {
+  background-color: rgba(127, 86, 217, 0.1);
+  border-color: #7f56d9 !important;
+  color: #7f56d9 !important;
+}
+
+.dropdownButton:hover .dropdownIcon {
+  color: #7f56d9 !important;
+}
+
+.chartContainer {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 245, 245, 0.1) 0%,
+    transparent 100%
+  );
+}
+
+.yAxisLabel {
+  user-select: none;
+}
+
+.xAxisLabel {
+  user-select: none;
+}
+
+.tableCellValue {
+  transition: color 0.2s ease;
+}
+
+.tableCellTotal {
+  font-weight: 500 !important;
+  color: #181d27 !important;
+}
+
+/* Chart color scheme for different rating types */
+.strongBuy {
+  fill: #4ca30d;
+}
+
+.buy {
+  fill: #079455;
+}
+
+.hold {
+  fill: #f79009;
+}
+
+.sell {
+  fill: #f04438;
+}
+
+.strongSell {
+  fill: #d92d20;
+}
+
+@media (max-width: 1200px) {
+  .metricGroup {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .leftPanel {
+    min-width: unset;
+  }
+
+  .rightPanel {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .divider {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .titleRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dropdownContainer {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .chartContainer {
+    height: 250px;
+  }
+
+  .tableContainer {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .dropdownButton {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .title {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .aboutTitle {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .aboutDescription {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}

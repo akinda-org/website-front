@@ -1,56 +1,43 @@
-# 1. Build Stage
-FROM node:18-alpine AS builder
+# Build Stage - Only build the application
+FROM node:20-alpine AS builder
 
 # Install dependencies first for better layer caching
 WORKDIR /app
-COPY package*.json ./
+COPY package.json yarn.lock ./
 
-# Use npm ci for faster, reliable, reproducible builds
-RUN npm ci --only=production --silent && npm cache clean --force
+# Use yarn for faster, reliable, reproducible builds
+RUN yarn install --frozen-lockfile --silent && yarn cache clean
 
 # Copy source code
 COPY . .
 
 # Build the application
-RUN npm run build
+RUN yarn build
 
-# 2. Production Stage
-FROM nginx:alpine AS runner
+# Final stage - Serve files with serve (Node.js static server)
+FROM node:20-alpine
 
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+# Install serve globally for serving static files
+RUN npm install -g serve
+
+# Create app directory
+WORKDIR /app
 
 # Copy built assets from builder
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Create nginx configuration for React Router
-RUN echo 'server { \
-    listen 5050; \
-    server_name localhost; \
-    root /usr/share/nginx/html; \
-    index index.html; \
-    location / { \
-        try_files $uri $uri/ /index.html; \
-    } \
-    # Enable gzip compression \
-    gzip on; \
-    gzip_vary on; \
-    gzip_min_length 1024; \
-    gzip_types text/plain text/css text/xml text/javascript application/javascript application/xml+rss application/json; \
-}' > /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist ./dist
 
 # Create non-root user for security
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nextjs -u 1001
+RUN addgroup -g 1001 -S appuser && \
+    adduser -S appuser -u 1001
 
-# Change ownership of nginx directories
-RUN chown -R nextjs:nodejs /var/cache/nginx /var/run /var/log/nginx /usr/share/nginx/html
+# Change ownership of app directory
+RUN chown -R appuser:appuser /app
 
 # Switch to non-root user
-USER nextjs
+USER appuser
 
+# Expose port 5050
 EXPOSE 5050
 
-# Use dumb-init to handle signals properly
-ENTRYPOINT ["dumb-init", "--"]
-CMD ["nginx", "-g", "daemon off;"]
+# Serve files using serve (proper static file server for SPAs)
+CMD ["serve", "-s", "dist", "-l", "5050"]
