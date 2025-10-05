@@ -1,16 +1,15 @@
-import React from "react";
+import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
 import { Card, Typography } from "antd";
-import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons";
+import React from "react";
+import { createUseStyles } from "react-jss";
 import {
-  LineChart,
-  Line,
   Area,
+  LineChart,
   ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
 } from "recharts";
-import { createUseStyles } from "react-jss";
 
 const { Title, Text } = Typography;
 
@@ -117,9 +116,6 @@ export const StockCard: React.FC<StockCardProps> = ({
     ? classes.positivePercentage
     : classes.negativePercentage;
   const strokeColor = isPositive ? "#52c41a" : "#ff4d4f";
-  const fillColor = isPositive
-    ? "rgba(82, 196, 26, 0.1)"
-    : "rgba(255, 77, 79, 0.1)";
 
   return (
     <Card className={classes.stockCard} bodyStyle={{ padding: "20px" }}>

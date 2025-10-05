@@ -1,6 +1,5 @@
 // Экспорт всех компонентов
 export { AmazonCharts } from "./AmazonCharts";
-export { AkindaRankingScore } from "./AkindarankingScore";
 export { ProgressBar } from "./ProgressBar";
 export { RankingTable } from "./RankingTable";
 export { AmznAnalisys } from "./AmznAnalisys";

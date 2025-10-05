@@ -1,0 +1,132 @@
+/* Стили для кастомной таблицы */
+.customTable {
+  background: #ffffff;
+  border-radius: 0 0 12px 12px;
+}
+
+.customTable :global(.ant-table) {
+  background: transparent;
+  border: none;
+}
+
+.customTable :global(.ant-table-thead > tr > th) {
+  background: #ffffff;
+  border-bottom: 1px solid #e9eaeb;
+  border-right: none;
+  padding: 12px 24px;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #717680;
+  text-align: left;
+}
+
+.customTable :global(.ant-table-thead > tr > th:first-child) {
+  padding-left: 24px;
+}
+
+.customTable :global(.ant-table-tbody > tr > td) {
+  border-bottom: 1px solid #e9eaeb;
+  border-right: none;
+  padding: 16px 24px;
+  vertical-align: middle;
+}
+
+.customTable :global(.ant-table-tbody > tr > td:first-child) {
+  padding-left: 24px;
+}
+
+.customTable :global(.ant-table-tbody > tr:last-child > td) {
+  border-bottom: none;
+}
+
+/* Стили для строки с данными */
+.dataRow {
+  background: #ffffff;
+}
+
+.dataRow:hover {
+  background: #f8f9fa;
+}
+
+/* Стили для итоговой строки */
+.totalRow {
+  background: #ffffff;
+  font-weight: 500;
+}
+
+.totalRow:hover {
+  background: #f8f9fa;
+}
+
+/* Стили для ячейки с круговой диаграммой */
+.customTable :global(.ant-table-tbody > tr > td:last-child) {
+  padding: 8px 24px;
+  text-align: center;
+}
+
+/* Убираем стандартные стили Antd для таблицы */
+.customTable :global(.ant-table-container) {
+  border: none;
+}
+
+.customTable :global(.ant-table-content) {
+  overflow: visible;
+}
+
+.customTable :global(.ant-table-tbody > tr) {
+  border: none;
+}
+
+.customTable :global(.ant-table-tbody > tr > td) {
+  border-top: none;
+}
+
+/* Стили для заголовков колонок с иконками сортировки */
+.customTable :global(.ant-table-column-sorters) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.customTable :global(.ant-table-column-sorters .ant-table-column-sorter) {
+  margin-left: 4px;
+}
+
+/* Стили для чекбокса в заголовке */
+.customTable :global(.ant-table-selection-column) {
+  width: 20px;
+  padding: 12px 24px;
+}
+
+.customTable :global(.ant-checkbox-wrapper) {
+  margin: 0;
+}
+
+.customTable :global(.ant-checkbox) {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #d5d7da;
+  border-radius: 6px;
+}
+
+.customTable :global(.ant-checkbox-inner) {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #d5d7da;
+  border-radius: 6px;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+  .customTable :global(.ant-table-thead > tr > th),
+  .customTable :global(.ant-table-tbody > tr > td) {
+    padding: 12px 16px;
+  }
+
+  .customTable :global(.ant-table-thead > tr > th:first-child),
+  .customTable :global(.ant-table-tbody > tr > td:first-child) {
+    padding-left: 16px;
+  }
+}

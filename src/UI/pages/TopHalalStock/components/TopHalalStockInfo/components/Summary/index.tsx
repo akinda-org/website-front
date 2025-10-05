@@ -1,12 +1,10 @@
-import {
-  AmazonCharts,
-  AkindaRankingScore,
-  AmznAnalisys,
-  AmznNews,
-} from "./component";
+import { AmazonCharts, AmznAnalisys, AmznNews } from "./component";
 import { KeyStatsTable } from "./component/KeyStatsTable";
 import { SwotAnalyzTable } from "./component/SwotAnalyzTable";
+import { CompanyProfile } from "./component/CompanyProfile";
+import { Fillings } from "./component/Fillings";
 import styles from "./index.module.css";
+import { AkindaRankingScore } from "./component/AkindaRankingScore";
 
 export default function Summary() {
   return (
@@ -22,6 +20,10 @@ export default function Summary() {
       <div className={styles.separateTwoContainer}>
         <AmznAnalisys />
         <AmznNews />
+      </div>
+      <div className={styles.separateTwoContainer}>
+        <CompanyProfile />
+        <Fillings />
       </div>
     </div>
   );

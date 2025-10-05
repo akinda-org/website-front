@@ -1,5 +1,5 @@
 import styles from "./index.module.css";
 
 export default function Earnings() {
-  return <>Earnings</>;
+  return <div className={styles.wrapper}>Earnings</div>;
 }
