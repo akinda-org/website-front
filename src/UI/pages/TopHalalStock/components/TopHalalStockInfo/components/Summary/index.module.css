@@ -1,6 +1,17 @@
-.container {
+.contentWrapper {
+  display: grid;
+  gap: 32px;
+}
+.rankingContainer {
   display: grid;
   gap: 24px;
   grid-template-columns: 2fr 1fr;
+  width: 100%;
+}
+
+.separateTwoContainer {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr 1fr;
   width: 100%;
 }
