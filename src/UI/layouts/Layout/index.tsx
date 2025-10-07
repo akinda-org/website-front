@@ -1,6 +1,6 @@
 import { Layout as AntLayout } from "antd";
 import { createUseStyles } from "react-jss";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { Header } from "./Header";
 import { Sidebar } from "./SideBar";
 import { SidebarProvider } from "./SideBar/SidebarContext";
@@ -46,14 +46,13 @@ const useStyles = createUseStyles({
 
 const LayoutContent = () => {
   const classes = useStyles();
-  const location = useLocation();
 
   return (
     <AntLayout className={classes.layout}>
       <Sidebar />
       <Content className={classes.content}>
         <Header />
-        <div className={classes.contentWrapper} key={location.pathname}>
+        <div className={classes.contentWrapper}>
           <Outlet />
         </div>
       </Content>

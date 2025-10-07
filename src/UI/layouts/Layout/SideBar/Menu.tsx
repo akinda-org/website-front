@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { createUseStyles } from "react-jss";
 import { NavLink } from "react-router-dom";
 import { Tooltip } from "antd";
+import { memo } from "react";
 import { Color } from "../../../../assets/colors";
 
 export interface MenuItem {
@@ -60,61 +61,63 @@ const useStyle = createUseStyles(() => ({
   },
 }));
 
-export const Menu = ({
-  items,
-  isCollapsed = false,
-}: {
-  items: MenuItem[];
-  isCollapsed?: boolean;
-}) => {
-  const classes = useStyle();
+export const Menu = memo(
+  ({
+    items,
+    isCollapsed = false,
+  }: {
+    items: MenuItem[];
+    isCollapsed?: boolean;
+  }) => {
+    const classes = useStyle();
 
-  return (
-    <ul className={classes.menu}>
-      {items.map((item) => {
-        const menuContent = (
-          <li
-            key={item.key}
-            className={classNames(classes.menuItem, {
-              [classes.menuItemCollapsed]: isCollapsed,
-            })}
-          >
-            <div
-              className={classNames(classes.menuItemIcon, {
-                [classes.menuItemIconCollapsed]: isCollapsed,
+    return (
+      <ul className={classes.menu}>
+        {items.map((item) => {
+          const menuContent = (
+            <li
+              key={item.key}
+              className={classNames(classes.menuItem, {
+                [classes.menuItemCollapsed]: isCollapsed,
               })}
             >
-              {item.icon}
-            </div>
-            {!isCollapsed && (
-              <div className={classes.menuItemLabel}>{item.label}</div>
-            )}
-          </li>
-        );
+              <div
+                className={classNames(classes.menuItemIcon, {
+                  [classes.menuItemIconCollapsed]: isCollapsed,
+                })}
+              >
+                {item.icon}
+              </div>
+              {!isCollapsed && (
+                <div className={classes.menuItemLabel}>{item.label}</div>
+              )}
+            </li>
+          );
 
-        return (
-          <NavLink
-            to={item.key}
-            key={item.key}
-            className={({ isActive }) =>
-              classNames(
-                isCollapsed ? classes.menuLinkCollapsed : classes.menuLink,
-                {
-                  [classes.menuLinkActive]: isActive,
-                }
-              )
-            }
-          >
-            {isCollapsed ? (
-              <Tooltip title={item.label} placement="right">
-                {menuContent}
-              </Tooltip>
-            ) : (
-              menuContent
-            )}
-          </NavLink>
-        );
-      })}
-    </ul>
-  );
-};
+          return (
+            <NavLink
+              to={item.key}
+              key={item.key}
+              className={({ isActive }) =>
+                classNames(
+                  isCollapsed ? classes.menuLinkCollapsed : classes.menuLink,
+                  {
+                    [classes.menuLinkActive]: isActive,
+                  }
+                )
+              }
+            >
+              {isCollapsed ? (
+                <Tooltip title={item.label} placement="right">
+                  {menuContent}
+                </Tooltip>
+              ) : (
+                menuContent
+              )}
+            </NavLink>
+          );
+        })}
+      </ul>
+    );
+  }
+);

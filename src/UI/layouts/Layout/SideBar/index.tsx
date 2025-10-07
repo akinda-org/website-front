@@ -9,7 +9,8 @@ import {
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import classNames from "classnames";
+import { motion } from "framer-motion";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Color } from "../../../../assets/colors";
 import { MenuIcon } from "../../../../assets/icons";
@@ -125,86 +126,66 @@ export const Sidebar = () => {
       </Drawer>
     </>
   ) : (
-    <motion.div
-      className={classes.sidebar}
-      animate={{
-        width: isCollapsed ? 80 : 300,
-      }}
-      transition={{
-        duration: 0.3,
-        ease: "linear",
+    <Sider
+      width={isCollapsed ? 80 : 300}
+      theme="light"
+      className={classNames(classes.sidebar, {
+        [classes.collapsedSidebar]: isCollapsed,
+      })}
+      style={{
+        position: "relative",
+        top: "4px",
+        left: "4px",
+        zIndex: 4,
+        transition: "width 0.3s ease",
       }}
     >
-      <Sider
-        width={isCollapsed ? 80 : 300}
-        theme="light"
-        className={isCollapsed ? classes.collapsedSidebar : ""}
-        style={{ position: "relative", top: "4px", left: "4px", zIndex: 4 }}
-      >
-        <div className={classes.contentBlock}>
-          <div className={isCollapsed ? classes.logoCollapsed : classes.logo}>
-            <Link to={Paths.HOME}>
-              <motion.img
-                src="/Logo.svg"
-                alt="logo"
-                className={`${classes.logoImage} ${
-                  isCollapsed ? classes.logoImageCollapsed : ""
-                }`}
-                animate={{
-                  width: isCollapsed ? 32 : "auto",
-                  height: isCollapsed ? 32 : "auto",
-                }}
-                transition={{
-                  duration: 0.3,
-                  ease: "easeInOut",
-                }}
-              />
-            </Link>
-          </div>
-          <AnimatePresence mode="wait">
-            {!isCollapsed && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                {menuItems[
-                  (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-                ]?.map((item) => (
-                  <Menu items={item} isCollapsed={false} />
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-          {isCollapsed && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
-            >
-              {menuItems[
-                (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-              ]?.map((item) => (
-                <Menu items={item} isCollapsed={true} />
-              ))}
-            </motion.div>
-          )}
+      <div className={classes.contentBlock}>
+        <div className={isCollapsed ? classes.logoCollapsed : classes.logo}>
+          <Link to={Paths.HOME}>
+            <motion.img
+              src="/Logo.svg"
+              alt="logo"
+              className={`${classes.logoImage} ${
+                isCollapsed ? classes.logoImageCollapsed : ""
+              }`}
+              animate={{
+                width: isCollapsed ? 32 : "auto",
+                height: isCollapsed ? 32 : "auto",
+              }}
+              transition={{
+                duration: 0.3,
+                ease: "easeInOut",
+              }}
+            />
+          </Link>
         </div>
-        <Tooltip
-          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          placement="right"
+        <motion.div
+          animate={{
+            opacity: 1,
+          }}
+          transition={{ duration: 0.2 }}
         >
-          <motion.div
-            className={classes.toggleButton}
-            onClick={toggleSidebar}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          </motion.div>
-        </Tooltip>
-      </Sider>
-    </motion.div>
+          {menuItems[
+            (user?.role?.name as keyof typeof menuItems) || "unauthorized"
+          ]?.map((item) => (
+            <Menu items={item} isCollapsed={isCollapsed} />
+          ))}
+        </motion.div>
+      </div>
+      <Tooltip
+        title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        placement="right"
+      >
+        <motion.div
+          className={classes.toggleButton}
+          onClick={toggleSidebar}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          {isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+        </motion.div>
+      </Tooltip>
+    </Sider>
   );
 };
