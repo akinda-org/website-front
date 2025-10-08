@@ -12,9 +12,9 @@ export default function Dividends() {
       <DividendSummary />
       <ConsensusDividendEstimates />
       <DividendChart />
-      <DividendPayoutHistory />
       <DividendHistory />
       <PriceDividendHistory />
+      <DividendPayoutHistory />
     </div>
   );
 }

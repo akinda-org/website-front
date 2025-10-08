@@ -56,11 +56,6 @@ export function Table<T extends object = {}>(props: CustomTableProps<T>) {
     <AntTable
       {...restProps}
       className={classNames(classes.customTable, className)}
-      pagination={{
-        showSizeChanger: true,
-        showQuickJumper: true,
-        ...props.pagination,
-      }}
     />
   );
 }
