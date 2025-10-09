@@ -1,12 +1,8 @@
 import { useState } from "react";
 import { ChartBlock } from "../../../../../../../components/Charts";
-import {
-  LineChart,
-  type LineChartData,
-  type LineChartSeries,
-} from "../../../../../../../components/Charts/LineChart";
+import { DividendLineChart } from "./LineChart";
 
-const priceDividendData: LineChartData[] = [
+const priceDividendData = [
   { month: "Jan", price: 125.5, dividend: 0.45 },
   { month: "Feb", price: 118.75, dividend: 0.78 },
   { month: "Mar", price: 122.3, dividend: 0.32 },
@@ -23,7 +19,7 @@ const priceDividendData: LineChartData[] = [
 
 const timeRanges = ["12 months", "30 days", "7 days", "24 hours"];
 
-const series: LineChartSeries[] = [
+const series = [
   {
     dataKey: "price",
     name: "Price",
@@ -45,6 +41,23 @@ export const PriceDividendHistory = () => {
     return `$${value.toFixed(0)}`;
   };
 
+  const dividendData = [
+    { month: "Jan", value: 123 },
+    { month: "Feb", value: 535 },
+    { month: "Mar", value: 534 },
+    { month: "Apr", value: 567 },
+    { month: "May", value: 765 },
+    { month: "Jnu", value: 234 },
+    { month: "July", value: 98 },
+    { month: "Aug", value: 765 },
+    { month: "Sep", value: 534 },
+    { month: "Oct", value: 875 },
+    { month: "Nov", value: 534 },
+    { month: "DEc", value: 768 },
+
+    // ... more data points matching the volatility pattern
+  ];
+
   return (
     <ChartBlock
       title="Price & Dividend History"
@@ -52,24 +65,7 @@ export const PriceDividendHistory = () => {
       selectedTimeRange={selectedTimeRange}
       onTimeRangeChange={setSelectedTimeRange}
     >
-      <LineChart
-        data={priceDividendData}
-        series={series}
-        xAxisKey="month"
-        height={280}
-        showGrid={true}
-        showLegend={false}
-        showTooltip={true}
-        showYAxis={false}
-        formatTooltipValue={formatTooltipValue}
-        formatYAxisTick={formatYAxisTick}
-        margin={{
-          top: 20,
-          right: 30,
-          left: 20,
-          bottom: 5,
-        }}
-      />
+      <DividendLineChart data={dividendData} height={300} />
     </ChartBlock>
   );
 };
