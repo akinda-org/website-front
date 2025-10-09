@@ -1,4 +1,3 @@
-import React from "react";
 import type { ColumnType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";

@@ -1,5 +1,5 @@
+import type { ColumnsType } from "antd/es/table";
 import { Table } from "../../../../../../../components/CustomAntdComponents/Table";
-import type { ColumnsType } from "antd";
 
 interface EarningsData {
   key: string;
