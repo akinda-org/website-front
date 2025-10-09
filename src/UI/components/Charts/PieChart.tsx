@@ -3,8 +3,8 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from "recharts";
 
 const useStyles = createUseStyles({
   chartContainer: {
-    width: 280,
-    height: 280,
+    width: 300,
+    height: 300,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",

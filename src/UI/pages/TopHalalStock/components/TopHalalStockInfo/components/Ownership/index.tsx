@@ -7,6 +7,7 @@ import { Proxy } from "./components/Proxy";
 import { Ownership as OwnershipTable } from "./components/Ownership";
 import { TopFundHolders } from "./components/TopFundHolders";
 import { MSFTStockInstitutionalOwnershipInsiderOwnership } from "./components/MSFTStockInstitutionalOwnershipInsiderOwnership";
+import { TopDirectHolders } from "./components/TopDirectHolders";
 
 export default function Ownership() {
   return (
@@ -24,6 +25,7 @@ export default function Ownership() {
         <Others />
       </div>
       <MSFTStockInstitutionalOwnershipInsiderOwnership />
+      <TopDirectHolders />
       <TopFundHolders />
     </div>
   );
