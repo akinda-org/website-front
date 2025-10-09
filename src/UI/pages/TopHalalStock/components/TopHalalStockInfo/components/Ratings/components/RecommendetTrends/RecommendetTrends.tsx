@@ -1,229 +1,98 @@
-import { useState } from "react";
-import { Table, Dropdown } from "antd";
-import { DownOutlined } from "@ant-design/icons";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  ResponsiveContainer,
-} from "recharts";
+import React from "react";
+import type { ColumnsType } from "antd/es/table";
+import { Select } from "antd";
 import { createUseStyles } from "react-jss";
-import classNames from "classnames";
+import { DownOutlined } from "@ant-design/icons";
 import { Color } from "../../../../../../../../../assets/colors";
-import styles from "./RecommendetTrends.module.css";
+import Table from "../../../../../../../../components/CustomAntdComponents/Table";
+import { StackedBarChart } from "../../../../../../../../components/Charts";
 
 const useStyles = createUseStyles({
   container: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "24px",
-    alignItems: "flex-start",
-    padding: "0 32px",
-    width: "100%",
-    height: "100%",
-  },
-  metricGroup: {
-    display: "flex",
-    gap: "24px",
-    alignItems: "flex-start",
-    width: "100%",
-    height: "100%",
-  },
-  leftPanel: {
-    flex: 1,
     backgroundColor: "white",
-    border: `1px solid ${Color.border.secondary}`,
     borderRadius: "12px",
-    padding: "20px",
-    minWidth: "320px",
+    border: `1px solid ${Color.border.secondary}`,
+    overflow: "hidden",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: "32px",
+    alignItems: "flex-start",
   },
-  header: {
+  leftSection: {
+    padding: "24px",
+  },
+  rightSection: {
+    padding: "24px",
     display: "flex",
     flexDirection: "column",
     gap: "16px",
-    marginBottom: "24px",
-  },
-  titleRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    width: "100%",
   },
   title: {
-    flex: 1,
-    fontSize: "24px",
-    fontWeight: 600,
-    lineHeight: "32px",
-    color: "#181d27",
-    margin: 0,
-  },
-  dropdownContainer: {
-    display: "flex",
-    gap: "8px",
-    alignItems: "center",
-  },
-  dropdownButton: {
-    backgroundColor: "white",
-    border: `1px solid ${Color.border.primary}`,
-    borderRadius: "8px",
-    padding: "10px 14px",
-    display: "flex",
-    alignItems: "center",
-    gap: "4px",
-    cursor: "pointer",
-    fontSize: "14px",
-    fontWeight: 600,
-    lineHeight: "20px",
-    color: Color.text.secondary["700"],
-    boxShadow:
-      "0px 0px 0px 1px inset rgba(10,13,18,0.18), 0px -2px 0px 0px inset rgba(10,13,18,0.05)",
-    "&:hover": {
-      borderColor: Color.brand.solid,
-      color: Color.brand.solid,
-    },
-  },
-  dropdownIcon: {
-    fontSize: "12px",
-    color: Color.text.quaternary["500"],
-  },
-  chartContainer: {
-    height: "300px",
-    marginBottom: "24px",
-    position: "relative",
-  },
-  yAxis: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    bottom: "27px",
-    width: "40px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-    paddingTop: "6px",
-    paddingBottom: "6px",
-  },
-  yAxisLine: {
-    height: "1px",
-    backgroundColor: "#F5F5F5",
-    width: "100%",
-    margin: "8px 0",
-  },
-  xAxis: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingLeft: "24px",
-    paddingRight: 0,
-    marginTop: "auto",
-    fontSize: "12px",
-    lineHeight: "18px",
-    color: Color.text.tertiary["600"],
-    fontWeight: 400,
-    textAlign: "center",
-  },
-  chartArea: {
-    marginLeft: "24px",
-    height: "calc(100% - 27px)",
-    position: "relative",
-  },
-  tableContainer: {
-    backgroundColor: "white",
-    border: `1px solid ${Color.border.secondary}`,
-    borderRadius: "12px",
-    overflow: "hidden",
-  },
-  tableHeader: {
-    backgroundColor: "white",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    padding: "10px 16px",
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-  },
-  tableHeaderText: {
-    fontSize: "12px",
-    fontWeight: 600,
-    lineHeight: "18px",
-    color: Color.text.quaternary["500"],
-  },
-  tableCell: {
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    padding: "10px 16px",
-    display: "flex",
-    alignItems: "center",
-    fontSize: "14px",
-    lineHeight: "20px",
-  },
-  tableCellLabel: {
-    fontWeight: 500,
-    color: "#181d27",
-  },
-  tableCellValue: {
-    fontWeight: 400,
-    color: Color.text.tertiary["600"],
-  },
-  tableCellTotal: {
-    fontWeight: 500,
-    color: "#181d27",
-  },
-  divider: {
-    width: "1px",
-    height: "570px",
-    backgroundColor: Color.border.secondary,
-    flexShrink: 0,
-  },
-  rightPanel: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "24px",
-    alignItems: "center",
-    flexShrink: 0,
-    width: "300px",
-  },
-  aboutSection: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",
-    alignItems: "flex-start",
-    width: "100%",
-  },
-  aboutTitle: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
     color: "#181d27",
-    margin: 0,
+    margin: "0 0 16px 0",
   },
-  aboutDescription: {
+  controlsContainer: {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: "12px",
+    marginBottom: "16px",
+  },
+  select: {
+    minWidth: "120px",
+    "& .ant-select-selector": {
+      borderRadius: "8px",
+      border: `1px solid ${Color.border.secondary}`,
+    },
+  },
+  chartContainer: {
+    marginBottom: "24px",
+  },
+  tableContainer: {
+    "& .ant-table": {
+      border: `1px solid ${Color.border.secondary}`,
+      borderRadius: "8px",
+    },
+  },
+  ratingValue: {
+    color: "#6B7280",
+    fontWeight: "500",
+    textAlign: "center",
+  },
+  analystRatingsTitle: {
     fontSize: "16px",
-    fontWeight: 400,
-    lineHeight: "24px",
-    color: Color.text.tertiary["600"],
-    margin: 0,
+    fontWeight: 600,
+    color: "#181d27",
+    margin: "0 0 16px 0",
+  },
+  analystRatingsText: {
+    fontSize: "14px",
+    color: "#6B7280",
+    lineHeight: "20px",
+    margin: "0",
   },
 });
 
-// Sample data for the chart
-const chartData = [
-  { month: "Jan", strongBuy: 24, buy: 19, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Feb", strongBuy: 24, buy: 19, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Mar", strongBuy: 24, buy: 19, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Apr", strongBuy: 24, buy: 20, hold: 1, sell: 0, strongSell: 0 },
-  { month: "May", strongBuy: 23, buy: 20, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Jun", strongBuy: 23, buy: 20, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Jul", strongBuy: 24, buy: 19, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Aug", strongBuy: 24, buy: 20, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Sep", strongBuy: 24, buy: 20, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Oct", strongBuy: 24, buy: 19, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Nov", strongBuy: 23, buy: 20, hold: 1, sell: 0, strongSell: 0 },
-  { month: "Dec", strongBuy: 24, buy: 20, hold: 1, sell: 0, strongSell: 0 },
+// Mock data for recommendation trends
+const recommendationData = [
+  { month: "Jan", strongBuy: 24, buy: 19 },
+  { month: "Feb", strongBuy: 24, buy: 19 },
+  { month: "Mar", strongBuy: 24, buy: 19 },
+  { month: "Apr", strongBuy: 24, buy: 20 },
+  { month: "May", strongBuy: 23, buy: 20 },
+  { month: "Jun", strongBuy: 23, buy: 20 },
+  { month: "Jul", strongBuy: 24, buy: 19 },
+  { month: "Aug", strongBuy: 24, buy: 19 },
+  { month: "Sep", strongBuy: 24, buy: 20 },
+  { month: "Oct", strongBuy: 23, buy: 20 },
+  { month: "Nov", strongBuy: 23, buy: 20 },
+  { month: "Dec", strongBuy: 24, buy: 19 },
 ];
 
-// Table data
-const tableData = [
+// Mock data for recommendation trends table
+const recommendationTableData = [
   {
     key: "1",
     rating: "Strong Buy",
@@ -276,7 +145,7 @@ const tableData = [
   },
   {
     key: "6",
-    rating: "Total:",
+    rating: "Total",
     jan25: 44,
     feb25: 44,
     mar25: 44,
@@ -286,273 +155,161 @@ const tableData = [
   },
 ];
 
+const stackedBarSeries = [
+  {
+    dataKey: "strongBuy",
+    name: "Strong Buy",
+    fill: "#8B5CF6",
+    radius: [0, 0, 0, 0] as [number, number, number, number],
+  },
+  {
+    dataKey: "buy",
+    name: "Buy",
+    fill: "#D1D5DB",
+    radius: [0, 0, 0, 0] as [number, number, number, number],
+  },
+];
+
 export const RecommendetTrends = () => {
   const classes = useStyles();
-  const [chartType, setChartType] = useState("Bar Chart");
-  const [timePeriod, setTimePeriod] = useState("1 year");
+  const [chartType, setChartType] = React.useState("Bar Chart");
+  const [timeRange, setTimeRange] = React.useState("1 year");
 
-  const columns = [
+  const columns: ColumnsType<(typeof recommendationTableData)[0]> = [
     {
-      title: (
-        <div className={classes.tableHeader}>
-          <span className={classes.tableHeaderText}>Rating</span>
-        </div>
-      ),
+      title: "Rating",
       dataIndex: "rating",
       key: "rating",
+      width: 120,
+      sorter: (a, b) => a.rating.localeCompare(b.rating),
       render: (text: string) => (
-        <div className={classNames(classes.tableCell, classes.tableCellLabel)}>
-          {text}
-        </div>
+        <span className={classes.ratingValue}>{text}</span>
       ),
     },
     {
-      title: (
-        <div className={classes.tableHeader}>
-          <span className={classes.tableHeaderText}>Jan 25</span>
-        </div>
-      ),
+      title: "Jan 25",
       dataIndex: "jan25",
       key: "jan25",
-      render: (value: number, record: any) => (
-        <div
-          className={classNames(classes.tableCell, {
-            [classes.tableCellValue]: record.key !== "6",
-            [classes.tableCellTotal]: record.key === "6",
-          })}
-        >
-          {value}
-        </div>
+      width: 80,
+      sorter: (a, b) => a.jan25 - b.jan25,
+      render: (value: number) => (
+        <span className={classes.ratingValue}>{value}</span>
       ),
     },
     {
-      title: (
-        <div className={classes.tableHeader}>
-          <span className={classes.tableHeaderText}>Feb 25</span>
-        </div>
-      ),
+      title: "Feb 25",
       dataIndex: "feb25",
       key: "feb25",
-      render: (value: number, record: any) => (
-        <div
-          className={classNames(classes.tableCell, {
-            [classes.tableCellValue]: record.key !== "6",
-            [classes.tableCellTotal]: record.key === "6",
-          })}
-        >
-          {value}
-        </div>
+      width: 80,
+      sorter: (a, b) => a.feb25 - b.feb25,
+      render: (value: number) => (
+        <span className={classes.ratingValue}>{value}</span>
       ),
     },
     {
-      title: (
-        <div className={classes.tableHeader}>
-          <span className={classes.tableHeaderText}>Mar 25</span>
-        </div>
-      ),
+      title: "Mar 25",
       dataIndex: "mar25",
       key: "mar25",
-      render: (value: number, record: any) => (
-        <div
-          className={classNames(classes.tableCell, {
-            [classes.tableCellValue]: record.key !== "6",
-            [classes.tableCellTotal]: record.key === "6",
-          })}
-        >
-          {value}
-        </div>
+      width: 80,
+      sorter: (a, b) => a.mar25 - b.mar25,
+      render: (value: number) => (
+        <span className={classes.ratingValue}>{value}</span>
       ),
     },
     {
-      title: (
-        <div className={classes.tableHeader}>
-          <span className={classes.tableHeaderText}>Apr 25</span>
-        </div>
-      ),
+      title: "Apr 25",
       dataIndex: "apr25",
       key: "apr25",
-      render: (value: number, record: any) => (
-        <div
-          className={classNames(classes.tableCell, {
-            [classes.tableCellValue]: record.key !== "6",
-            [classes.tableCellTotal]: record.key === "6",
-          })}
-        >
-          {value}
-        </div>
+      width: 80,
+      sorter: (
+        a: (typeof recommendationTableData)[0],
+        b: (typeof recommendationTableData)[0]
+      ) => a.apr25 - b.apr25,
+      render: (value: number) => (
+        <span className={classes.ratingValue}>{value}</span>
       ),
     },
     {
-      title: (
-        <div className={classes.tableHeader}>
-          <span className={classes.tableHeaderText}>May 25</span>
-        </div>
-      ),
+      title: "May 25",
       dataIndex: "may25",
       key: "may25",
-      render: (value: number, record: any) => (
-        <div
-          className={classNames(classes.tableCell, {
-            [classes.tableCellValue]: record.key !== "6",
-            [classes.tableCellTotal]: record.key === "6",
-          })}
-        >
-          {value}
-        </div>
+      width: 80,
+      sorter: (a, b) => a.may25 - b.may25,
+      render: (value: number) => (
+        <span className={classes.ratingValue}>{value}</span>
       ),
     },
     {
-      title: (
-        <div className={classes.tableHeader}>
-          <span className={classes.tableHeaderText}>Jun 25</span>
-        </div>
-      ),
+      title: "Jun 25",
       dataIndex: "jun25",
       key: "jun25",
-      render: (value: number, record: any) => (
-        <div
-          className={classNames(classes.tableCell, {
-            [classes.tableCellValue]: record.key !== "6",
-            [classes.tableCellTotal]: record.key === "6",
-          })}
-        >
-          {value}
-        </div>
+      width: 80,
+      sorter: (a, b) => a.jun25 - b.jun25,
+      render: (value: number) => (
+        <span className={classes.ratingValue}>{value}</span>
       ),
     },
   ];
 
-  const chartTypeMenu = {
-    items: [
-      { key: "bar", label: "Bar Chart" },
-      { key: "line", label: "Line Chart" },
-      { key: "area", label: "Area Chart" },
-    ],
-    onClick: ({ key }: { key: string }) => {
-      const item = chartTypeMenu.items.find((item) => item.key === key);
-      if (item) setChartType(item.label);
-    },
-  };
-
-  const timePeriodMenu = {
-    items: [
-      { key: "1y", label: "1 year" },
-      { key: "6m", label: "6 months" },
-      { key: "3m", label: "3 months" },
-      { key: "1m", label: "1 month" },
-    ],
-    onClick: ({ key }: { key: string }) => {
-      const item = timePeriodMenu.items.find((item) => item.key === key);
-      if (item) setTimePeriod(item.label);
-    },
-  };
-
   return (
     <div className={classes.container}>
-      <div className={classes.metricGroup}>
-        <div className={classes.leftPanel}>
-          <div className={classes.header}>
-            <div className={classes.titleRow}>
-              <h2 className={classes.title}>Recommendation Trends</h2>
-              <div className={classes.dropdownContainer}>
-                <Dropdown menu={chartTypeMenu} trigger={["click"]}>
-                  <button className={classes.dropdownButton}>
-                    <span>{chartType}</span>
-                    <DownOutlined className={classes.dropdownIcon} />
-                  </button>
-                </Dropdown>
-                <Dropdown menu={timePeriodMenu} trigger={["click"]}>
-                  <button className={classes.dropdownButton}>
-                    <span>{timePeriod}</span>
-                    <DownOutlined className={classes.dropdownIcon} />
-                  </button>
-                </Dropdown>
-              </div>
-            </div>
-          </div>
+      <div className={classes.leftSection}>
+        <h3 className={classes.title}>Recommendation Trends</h3>
 
-          <div className={classes.chartContainer}>
-            <div className={classes.yAxis}>
-              <div className={classes.yAxisLine} />
-              <div className={classes.yAxisLine} />
-              <div className={classes.yAxisLine} />
-              <div className={classes.yAxisLine} />
-              <div className={classes.yAxisLine} />
-              <div className={classes.yAxisLine} />
-            </div>
-
-            <div className={classes.chartArea}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={chartData}
-                  margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f5f5f5" />
-                  <XAxis
-                    dataKey="month"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 12, fill: Color.text.tertiary["600"] }}
-                  />
-                  <YAxis hide />
-                  <Bar
-                    dataKey="strongBuy"
-                    stackId="a"
-                    fill="#4ca30d"
-                    radius={[0, 0, 4, 4]}
-                  />
-                  <Bar dataKey="buy" stackId="a" fill="#079455" />
-                  <Bar dataKey="hold" stackId="a" fill="#f79009" />
-                  <Bar dataKey="sell" stackId="a" fill="#f04438" />
-                  <Bar
-                    dataKey="strongSell"
-                    stackId="a"
-                    fill="#d92d20"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className={classes.xAxis}>
-              <span>Jan</span>
-              <span>Feb</span>
-              <span>Mar</span>
-              <span>Apr</span>
-              <span>May</span>
-              <span>Jun</span>
-              <span>Jul</span>
-              <span>Aug</span>
-              <span>Sep</span>
-              <span>Oct</span>
-              <span>Nov</span>
-              <span>Dec</span>
-            </div>
-          </div>
-
-          <div className={classes.tableContainer}>
-            <Table
-              columns={columns}
-              dataSource={tableData}
-              pagination={false}
-              showHeader={false}
-              className={styles.recommendetTable}
-            />
-          </div>
+        <div className={classes.controlsContainer}>
+          <Select
+            className={classes.select}
+            value={chartType}
+            onChange={setChartType}
+            suffixIcon={<DownOutlined />}
+            options={[
+              { label: "Bar Chart", value: "Bar Chart" },
+              { label: "Line Chart", value: "Line Chart" },
+            ]}
+          />
+          <Select
+            className={classes.select}
+            value={timeRange}
+            onChange={setTimeRange}
+            suffixIcon={<DownOutlined />}
+            options={[
+              { label: "1 year", value: "1 year" },
+              { label: "2 years", value: "2 years" },
+              { label: "5 years", value: "5 years" },
+            ]}
+          />
         </div>
 
-        <div className={classes.divider} />
-
-        <div className={classes.rightPanel}>
-          <div className={classes.aboutSection}>
-            <h3 className={classes.aboutTitle}>Analyst Ratings</h3>
-            <p className={classes.aboutDescription}>
-              The average analyst rating for Amazon stock is "Strong Buy". This
-              means that analysts believe this stock is likely to perform very
-              well in the near future and significantly outperform the market.
-            </p>
-          </div>
+        <div className={classes.chartContainer}>
+          <StackedBarChart
+            data={recommendationData}
+            series={stackedBarSeries}
+            xAxisKey="month"
+            height={250}
+            showLegend={false}
+          />
         </div>
+
+        <div className={classes.tableContainer}>
+          <Table
+            columns={columns}
+            dataSource={recommendationTableData}
+            pagination={false}
+            bordered
+            scroll={{ x: 600 }}
+            size="middle"
+          />
+        </div>
+      </div>
+
+      <div className={classes.rightSection}>
+        <h3 className={classes.analystRatingsTitle}>Analyst Ratings</h3>
+
+        <p className={classes.analystRatingsText}>
+          The average analyst rating for Amazon stock is "Strong Buy". This
+          means that analysts believe this stock is likely to perform very well
+          in the near future and significantly outperform the market.
+        </p>
       </div>
     </div>
   );
