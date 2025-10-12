@@ -2,11 +2,13 @@ import { createContext, useContext, useEffect, useState } from "react";
 import api from "./api";
 import { getAccessToken, setAccessToken, logout } from "./authService";
 import type { User, UserDetails } from "../../type";
+import type { RegisterRequest, AuthResponse } from "../services/auth.type";
 
 type AuthContextType = {
   user: (User & UserDetails) | null;
   token: string | null;
   login: (login: string, password: string) => Promise<void>;
+  register: (data: RegisterRequest) => Promise<void>;
   logout: () => void;
 };
 
@@ -66,6 +68,44 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const register = async (data: RegisterRequest) => {
+    const res = await api.post<AuthResponse>("/auth/register", data);
+
+    console.log({ res });
+
+    const { user: apiUser, session } = res.data.data;
+    const { token } = session;
+
+    debugger;
+
+    if (token && apiUser) {
+      setAccessToken(token);
+      setTokenState(token);
+
+      // Convert API user to our expected User type
+      const convertedUser: User = {
+        ...apiUser,
+        role: {
+          id: apiUser.role_id || "",
+          name: "",
+          client_type_id: apiUser.client_type_id || "",
+          created_at: "",
+          updated_at: "",
+        },
+      };
+
+      // Create User & UserDetails structure
+      const userWithDetails: User & UserDetails = {
+        ...convertedUser,
+        user: convertedUser,
+        role: convertedUser.role,
+      };
+
+      setUser(userWithDetails);
+      // user будет синхронизирован с localStorage через useEffect
+    }
+  };
+
   const handleLogout = () => {
     logout();
     setUser(null);
@@ -74,7 +114,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout: handleLogout }}>
+    <AuthContext.Provider
+      value={{ user, token, login, register, logout: handleLogout }}
+    >
       {children}
     </AuthContext.Provider>
   );

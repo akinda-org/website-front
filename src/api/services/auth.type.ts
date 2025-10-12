@@ -1,0 +1,79 @@
+// Types for authentication API
+
+export interface Session {
+  created_at: string;
+  expires_at: string;
+  id: string;
+  ip_address: string;
+  is_active: boolean;
+  refresh_expires_at: string;
+  refresh_token: string;
+  token: string;
+  user_agent: string;
+  user_id: string;
+}
+
+export interface User {
+  bio: string;
+  birth_date: string;
+  client_type_id: string;
+  company: string;
+  created_at: string;
+  email: string;
+  email_verified: boolean;
+  failed_login_attempts: number;
+  first_name: string;
+  gender: string;
+  id: string;
+  image: string;
+  is_active: boolean;
+  last_login: string;
+  last_name: string;
+  linkedin: string;
+  locked_until: string;
+  login: string;
+  note: string;
+  password_changed_at: string;
+  phone: string;
+  phone_verified: boolean;
+  pinfl: string;
+  role_id: string;
+  surname: string;
+  tags: string[];
+  twitter: string;
+  two_factor_enabled: boolean;
+  updated_at: string;
+  website: string;
+}
+
+// Request types
+export interface RegisterRequest {
+  email: string;
+  first_name: string;
+  password: string;
+}
+
+export interface LoginRequest {
+  login: string;
+  password: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+// Response types
+export interface AuthResponse {
+  data: {
+    message: string;
+    session: Session;
+    user: User;
+  };
+}
+
+export interface ForgotPasswordResponse {
+  data: string;
+  error: string;
+  message: string;
+  success: boolean;
+}
