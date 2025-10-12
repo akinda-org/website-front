@@ -1,6 +1,7 @@
 import { DownOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Form, Typography } from "antd";
 import type { FC } from "react";
+import React from "react";
 import { createUseStyles } from "react-jss";
 import { UploadCloudIcon } from "../../../assets/icons";
 import { FormIds, type FormTypeType } from "../../../type";
@@ -21,7 +22,21 @@ interface PersonalInfoFormProps {
     note: string;
     password: string;
     repeatPassword: string;
+    phone: string;
+    company: string;
+    bio: string;
   }) => void;
+  initialValues?: {
+    fullName: string;
+    email: string;
+    avatar: string;
+    tags: string[];
+    role: string;
+    note: string;
+    phone: string;
+    company: string;
+    bio: string;
+  };
 }
 
 const useStyles = createUseStyles({
@@ -49,9 +64,20 @@ const useStyles = createUseStyles({
   },
 });
 
-const PersonalInfoForm: FC<PersonalInfoFormProps> = ({ type, onSubmit }) => {
+const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
+  type,
+  onSubmit,
+  initialValues,
+}) => {
   const classes = useStyles();
   const [form] = Form.useForm();
+
+  // Set initial values when component mounts or initialValues change
+  React.useEffect(() => {
+    if (initialValues) {
+      form.setFieldsValue(initialValues);
+    }
+  }, [initialValues, form]);
 
   const handleSubmit = (values: {
     fullName: string;
@@ -62,6 +88,9 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({ type, onSubmit }) => {
     note: string;
     password: string;
     repeatPassword: string;
+    phone: string;
+    company: string;
+    bio: string;
   }) => {
     onSubmit(values);
   };
@@ -135,10 +164,29 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({ type, onSubmit }) => {
         rules={[{ required: true, message: "Please select a role!" }]}
       >
         <Select>
-          <Select.Option value="admin">Admin</Select.Option>
-          <Select.Option value="user">User</Select.Option>
-          <Select.Option value="manager">Manager</Select.Option>
+          <Select.Option value="1">Admin</Select.Option>
+          <Select.Option value="2">User</Select.Option>
+          <Select.Option value="3">Manager</Select.Option>
         </Select>
+      </Form.Item>
+
+      <Form.Item name="phone" label="Phone">
+        <Input placeholder="Enter phone number" />
+      </Form.Item>
+
+      <Form.Item name="company" label="Company">
+        <Input placeholder="Enter company name" />
+      </Form.Item>
+
+      <Form.Item name="bio" label="Bio">
+        <TextArea
+          placeholder="Enter bio"
+          maxLength={275}
+          showCount={{
+            formatter: ({ count, maxLength }) =>
+              `${maxLength! - count} characters left`,
+          }}
+        />
       </Form.Item>
 
       <Form.Item name="note" label="Note">
