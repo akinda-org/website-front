@@ -7,6 +7,8 @@ import type {
   UpdateUserRequest,
   UpdateUserResponse,
   GetUserDetailsResponse,
+  ChangePasswordRequest,
+  ChangePasswordResponse,
 } from "./user.type";
 
 // Get users list with pagination and filters
@@ -51,4 +53,15 @@ export const updateUser = async (
 // Delete user by ID
 export const deleteUser = async (id: string): Promise<void> => {
   await api.delete(`/users/${id}`);
+};
+
+// Change password
+export const changePassword = async (
+  data: ChangePasswordRequest
+): Promise<ChangePasswordResponse> => {
+  const response = await api.post<ChangePasswordResponse>(
+    "/auth/reset-password",
+    data
+  );
+  return response.data;
 };

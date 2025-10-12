@@ -138,3 +138,14 @@ export interface GetUserDetailsResponse {
 export interface CreateUserResponse extends User {}
 
 export interface UpdateUserResponse extends User {}
+
+// Password change types
+export interface ChangePasswordRequest {
+  new_password: string;
+  token: string;
+}
+
+export interface ChangePasswordResponse {
+  message: string;
+  success: boolean;
+}

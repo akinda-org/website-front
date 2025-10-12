@@ -6,11 +6,13 @@ import {
   createUser,
   updateUser,
   deleteUser,
+  changePassword,
 } from "./user.api";
 import type {
   GetUsersQuery,
   CreateUserRequest,
   UpdateUserRequest,
+  ChangePasswordRequest,
 } from "./user.type";
 
 // Query keys
@@ -138,6 +140,16 @@ export const useDeleteUser = () => {
     },
     onError: (error) => {
       console.error("Delete user failed:", error);
+    },
+  });
+};
+
+// Change password mutation
+export const useChangePassword = () => {
+  return useMutation({
+    mutationFn: (data: ChangePasswordRequest) => changePassword(data),
+    onError: (error) => {
+      console.error("Change password failed:", error);
     },
   });
 };

@@ -71,11 +71,14 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
 }) => {
   const classes = useStyles();
   const [form] = Form.useForm();
+  console.log(initialValues);
 
   // Set initial values when component mounts or initialValues change
   React.useEffect(() => {
+    console.log("PersonalInfoForm - initialValues changed:", initialValues);
     if (initialValues) {
       form.setFieldsValue(initialValues);
+      console.log("Form fields set with:", initialValues);
     }
   }, [initialValues, form]);
 

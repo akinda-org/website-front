@@ -1,4 +1,5 @@
 import { Divider, message } from "antd";
+import React from "react";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { UserFormBlockTemplate } from "../../components/UserFormBlockTemplate/UserFormBlockTemplate";
 import PersonalInfoForm from "../../components/Forms/PersonalInfoForm";
@@ -9,6 +10,7 @@ import {
   useCreateUser,
   useUpdateUser,
   useUser,
+  useChangePassword,
 } from "../../../api/services/user.hooks";
 import type {
   CreateUserRequest,
@@ -24,11 +26,14 @@ function UsersCreate() {
     formType === FormType.edit ? "User Details" : "Create New User";
 
   // Fetch user data for editing
-  const { data: userResponse, isLoading: isLoadingUser } = useUser(id || "");
+  const { data: userResponse, isLoading: isLoadingUser } = useUser(
+    id || "dummy"
+  );
 
   // Mutations
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
+  const changePasswordMutation = useChangePassword();
 
   const onSubmit = async (values: {
     fullName: string;
@@ -100,16 +105,39 @@ function UsersCreate() {
     newPassword: string;
     confirmPassword: string;
   }) => {
-    try {
-      // Here you would implement password change logic
-      // For now, just show a success message
-      message.success("Password changed successfully");
-      console.log("Password change:", values);
-    } catch (error) {
-      message.error("Failed to change password");
-      console.error("Password change error:", error);
-    }
+    // This function is now handled by ChangePasswordForm itself
+    // We keep it for backward compatibility but it's no longer needed
+    console.log("Password change callback:", values);
   };
+
+  // Prepare initial values
+  const initialValues = React.useMemo(() => {
+    console.log(
+      "Computing initialValues - isEdit:",
+      isEdit,
+      "userResponse:",
+      userResponse
+    );
+    if (isEdit && userResponse?.data?.user) {
+      const user = userResponse.data.user;
+      console.log("User data for editing:", user);
+      const values = {
+        fullName: `${user.first_name} ${user.last_name || ""}`.trim(),
+        email: user.email,
+        avatar: user.image || "",
+        tags: user.tags || [],
+        role: user.role_id,
+        note: user.note || "",
+        phone: user.phone || "",
+        company: user.company || "",
+        bio: user.bio || "",
+      };
+      console.log("Computed initialValues:", values);
+      return values;
+    }
+    console.log("No initial values - returning undefined");
+    return undefined;
+  }, [isEdit, userResponse]);
 
   // Loading state
   if (isEdit && isLoadingUser) {
@@ -128,23 +156,7 @@ function UsersCreate() {
           <PersonalInfoForm
             type={formType}
             onSubmit={onSubmit}
-            initialValues={
-              isEdit && userResponse?.data?.user
-                ? {
-                    fullName: `${userResponse.data.user.first_name} ${
-                      userResponse.data.user.last_name || ""
-                    }`.trim(),
-                    email: userResponse.data.user.email,
-                    avatar: userResponse.data.user.image || "",
-                    tags: userResponse.data.user.tags || [],
-                    role: userResponse.data.user.role_id,
-                    note: userResponse.data.user.note || "",
-                    phone: userResponse.data.user.phone || "",
-                    company: userResponse.data.user.company || "",
-                    bio: userResponse.data.user.bio || "",
-                  }
-                : undefined
-            }
+            initialValues={initialValues}
           />
         }
         loading={createUserMutation.isPending || updateUserMutation.isPending}
@@ -157,6 +169,7 @@ function UsersCreate() {
           subtitle="Update your protection."
           submitButtonText="Change Password"
           form={<ChangePasswordForm onSubmit={onSubmitChangePassword} />}
+          loading={changePasswordMutation.isPending}
         />
       )}
     </div>
