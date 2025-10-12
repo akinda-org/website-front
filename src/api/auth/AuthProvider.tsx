@@ -2,7 +2,10 @@ import { createContext, useContext, useEffect, useState } from "react";
 import api from "./api";
 import { getAccessToken, setAccessToken, logout } from "./authService";
 import type { User, UserDetails } from "../../type";
-import type { RegisterRequest, AuthResponse } from "../services/auth.type";
+import type {
+  RegisterRequest,
+  AuthResponseRegister,
+} from "../services/auth.type";
 
 type AuthContextType = {
   user: (User & UserDetails) | null;
@@ -69,7 +72,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const register = async (data: RegisterRequest) => {
-    const res = await api.post<AuthResponse>("/auth/register", data);
+    const res = await api.post<AuthResponseRegister>("/auth/register", data);
 
     const { user: apiUser, session } = res.data.data;
     const accessToken = session.token;

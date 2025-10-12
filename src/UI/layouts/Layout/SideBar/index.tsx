@@ -1,11 +1,4 @@
-import {
-  Layout as AntLayout,
-  Button,
-  Drawer,
-  Flex,
-  Image,
-  Tooltip,
-} from "antd";
+import { Layout as AntLayout, Button, Drawer, Flex, Image } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link } from "react-router-dom";

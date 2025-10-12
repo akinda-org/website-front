@@ -48,11 +48,7 @@ export interface Role {
   updated_at: string;
 }
 
-export interface UserDetails {
-  client_type: ClientType;
-  role: Role;
-  user: User;
-}
+export type UserDetails = User;
 
 export interface Pagination {
   limit: number;

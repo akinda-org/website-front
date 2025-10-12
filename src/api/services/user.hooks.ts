@@ -30,7 +30,6 @@ export const useUsers = (query: GetUsersQuery = {}) => {
   return useQuery({
     queryKey: userKeys.list(query),
     queryFn: () => getUsers(query),
-    keepPreviousData: true,
   });
 };
 

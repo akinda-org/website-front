@@ -64,6 +64,12 @@ export interface ForgotPasswordRequest {
 
 // Response types
 export interface AuthResponse {
+  message: string;
+  session: Session;
+  user: User;
+}
+
+export interface AuthResponseRegister {
   data: {
     message: string;
     session: Session;

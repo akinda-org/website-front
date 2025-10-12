@@ -4,9 +4,12 @@ import { FormIds } from "../../../type";
 import PersonalInfoForm from "../../components/Forms/PersonalInfoForm";
 import { ChangePasswordForm } from "../../components/Forms/ChangePasswordForm";
 import { useChangePassword } from "../../../api/services/user.hooks";
+import { useAuth } from "../../../api/auth/hooks";
 
 function PersonalInfo() {
   const changePasswordMutation = useChangePassword();
+  const { user } = useAuth();
+  console.log("user", user);
 
   return (
     <div>
@@ -19,6 +22,17 @@ function PersonalInfo() {
           <PersonalInfoForm
             type="edit"
             onSubmit={(data) => console.log(data)}
+            initialValues={{
+              fullName: user?.user?.first_name + " " + user?.user?.last_name,
+              email: user?.user?.email || "",
+              avatar: "",
+              tags: user?.user?.tags || [],
+              role: user?.user?.role_id || "",
+              note: user?.user?.note || "",
+              phone: user?.user?.phone || "",
+              company: user?.user?.company || "",
+              bio: user?.user?.bio || "",
+            }}
           />
         }
       />

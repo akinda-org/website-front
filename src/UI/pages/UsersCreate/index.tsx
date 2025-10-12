@@ -30,6 +30,8 @@ function UsersCreate() {
     id || "dummy"
   );
 
+  console.log(userResponse);
+
   // Mutations
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
@@ -55,7 +57,7 @@ function UsersCreate() {
           first_name: values.fullName.split(" ")[0] || "",
           last_name: values.fullName.split(" ").slice(1).join(" ") || "",
           email: values.email,
-          image: values.avatar,
+          image: values.avatar || "",
           tags: values.tags || [],
           role_id: values.role,
           note: values.note || "",
@@ -112,30 +114,24 @@ function UsersCreate() {
 
   // Prepare initial values
   const initialValues = React.useMemo(() => {
-    console.log(
-      "Computing initialValues - isEdit:",
-      isEdit,
-      "userResponse:",
-      userResponse
-    );
-    if (isEdit && userResponse?.data?.user) {
-      const user = userResponse.data.user;
+    if (isEdit && userResponse?.data) {
+      const user = userResponse.data;
       console.log("User data for editing:", user);
       const values = {
-        fullName: `${user.first_name} ${user.last_name || ""}`.trim(),
-        email: user.email,
-        avatar: user.image || "",
-        tags: user.tags || [],
-        role: user.role_id,
-        note: user.note || "",
-        phone: user.phone || "",
-        company: user.company || "",
-        bio: user.bio || "",
+        fullName: `${user?.first_name} ${user?.last_name || ""}`.trim(),
+        email: user?.email,
+        avatar: user?.image || "",
+        tags: user?.tags || [],
+        role: user?.role_id,
+        note: user?.note || "",
+        phone: user?.phone || "",
+        company: user?.company || "",
+        bio: user?.bio || "",
       };
       console.log("Computed initialValues:", values);
       return values;
     }
-    console.log("No initial values - returning undefined");
+
     return undefined;
   }, [isEdit, userResponse]);
 
