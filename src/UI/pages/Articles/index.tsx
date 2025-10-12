@@ -1,5 +1,5 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Divider, Flex } from "antd";
+import { Divider, Flex, message } from "antd";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
@@ -9,35 +9,71 @@ import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { ArticlesGallery } from "./components/ArticlesGallery";
 import { ArticlesTable } from "./components/ArticlesTable";
 import { CategoryFilter } from "./components/CategoryFilter";
-import { articles, categories } from "./constants";
+import { categories } from "./constants";
 import styles from "./index.module.css";
 import type { Article } from "./types";
+import {
+  useArticles,
+  useDeleteArticle,
+} from "../../../api/services/article.hooks";
+import type { GetArticlesResponse } from "../../../api/services/article.type";
 
 export default function Articles() {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const isSuperAdmin = userRole === "super-admin";
   const [activeCategory, setActiveCategory] = useState(categories[0].name);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Fetch articles with API
+  const {
+    data: articlesResponse,
+    isLoading,
+    error,
+  } = useArticles({
+    page: currentPage,
+    limit: pageSize,
+    category_id: activeCategory === "View all" ? undefined : activeCategory,
+  });
+
+  const deleteArticleMutation = useDeleteArticle();
 
   const handleEdit = (record: Article) => {
     console.log("Edit article:", record);
-    // TODO: Implement edit functionality
+    // Navigation handled by ArticlesTable component
   };
 
-  const handleDelete = (record: Article) => {
-    console.log("Delete article:", record);
-    // TODO: Implement delete functionality
+  const handleDelete = async (record: Article) => {
+    try {
+      await deleteArticleMutation.mutateAsync(record.id);
+      message.success("Article deleted successfully");
+    } catch (error) {
+      message.error("Failed to delete article");
+      console.error("Delete article error:", error);
+    }
   };
 
   const handleView = (record: Article) => {
     console.log("View article:", record);
-    // TODO: Implement view functionality
+    // Navigation handled by ArticlesTable component
   };
 
-  const filteredArticles = articles.filter(
-    (article) =>
-      activeCategory === "View all" || article.category === activeCategory
-  );
+  if (error) {
+    return <div>Error loading articles: {error.message}</div>;
+  }
+
+  const articlesData = (articlesResponse as GetArticlesResponse)?.data || [];
+
+  const filteredArticles = articlesData.map((article) => ({
+    id: article.id,
+    title: article.title,
+    category: article.category_id,
+    image: article.images[0] || "/Image.png",
+    readTime: `${article.read_time} min read`,
+    author: article.author,
+    body: article.body,
+  }));
 
   return (
     <div>
@@ -53,7 +89,9 @@ export default function Articles() {
       </Flex>
       <Divider className={styles.divider} />
 
-      {isSuperAdmin ? (
+      {isLoading ? (
+        <div>Loading articles...</div>
+      ) : isSuperAdmin ? (
         <div>
           <CategoryFilter
             categories={categories}
