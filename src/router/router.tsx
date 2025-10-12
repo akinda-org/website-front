@@ -42,6 +42,7 @@ const ReportDetail = lazy(() => import("../UI/pages/ReportDetail"));
 const WebinarDetail = lazy(() => import("../UI/pages/WebinarDetails"));
 const ArticleDetail = lazy(() => import("../UI/pages/ArticleDetails"));
 const CreateReport = lazy(() => import("../UI/pages/CreateReport"));
+const Reports = lazy(() => import("../UI/pages/Reports"));
 const Finance = lazy(() => import("../UI/pages/Finance"));
 const Articles = lazy(() => import("../UI/pages/Articles"));
 const Webinars = lazy(() => import("../UI/pages/Webinar"));
@@ -592,6 +593,30 @@ export const router = createBrowserRouter([
                   <ArticleDetail />
                 </Suspense>
               </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.REPORTS,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <Reports />
+              </Suspense>
+            ),
+          },
+          {
+            path: Paths.REPORTS_CREATE,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <CreateReport />
+              </Suspense>
+            ),
+          },
+          {
+            path: Paths.REPORTS_DETAILS_ID,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <ReportDetail />
+              </Suspense>
             ),
           },
           {
