@@ -1,5 +1,5 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Divider, Flex } from "antd";
+import { Divider, Flex, message } from "antd";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
@@ -9,35 +9,74 @@ import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { WebinarsGallery } from "./components/WebinarsGallery";
 import { WebinarsTable } from "./components/WebinarsTable";
 import { CategoryFilter } from "./components/CategoryFilter";
-import { webinars, categories } from "./constants";
+import { categories } from "./constants";
 import styles from "./index.module.css";
 import type { Webinar } from "./types";
+import {
+  useWebinars,
+  useDeleteWebinar,
+} from "../../../api/services/webinar.hooks";
+import type { GetWebinarsResponse } from "../../../api/services/webinar.type";
 
 export default function Webinars() {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const isSuperAdmin = userRole === "super-admin";
   const [activeCategory, setActiveCategory] = useState(categories[0].name);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Fetch webinars with API
+  const {
+    data: webinarsResponse,
+    isLoading,
+    error,
+  } = useWebinars({
+    page: currentPage,
+    limit: pageSize,
+    category: activeCategory === "View all" ? undefined : activeCategory,
+  });
+
+  const deleteWebinarMutation = useDeleteWebinar();
 
   const handleEdit = (record: Webinar) => {
     console.log("Edit webinar:", record);
-    // TODO: Implement edit functionality
+    // Navigation handled by WebinarsTable component
   };
 
-  const handleDelete = (record: Webinar) => {
-    console.log("Delete webinar:", record);
-    // TODO: Implement delete functionality
+  const handleDelete = async (record: Webinar) => {
+    try {
+      await deleteWebinarMutation.mutateAsync(record.id);
+      message.success("Webinar deleted successfully");
+    } catch (error) {
+      message.error("Failed to delete webinar");
+      console.error("Delete webinar error:", error);
+    }
   };
 
   const handleView = (record: Webinar) => {
     console.log("View webinar:", record);
-    // TODO: Implement view functionality
+    // Navigation handled by WebinarsTable component
   };
 
-  const filteredWebinars = webinars.filter(
-    (webinar) =>
-      activeCategory === "View all" || webinar.category === activeCategory
-  );
+  if (error) {
+    return <div>Error loading webinars: {error.message}</div>;
+  }
+
+  const webinarsData = (webinarsResponse as GetWebinarsResponse)?.data || [];
+
+  const filteredWebinars = webinarsData.map((webinar) => ({
+    id: webinar.id,
+    title: webinar.title,
+    category: webinar.categories,
+    image: webinar.img_url || "/Image.png",
+    duration: "60 min", // Default value, можно добавить в API
+    attendees: 0, // Default value, можно добавить в API
+    status: "Completed", // Default value, можно добавить в API
+    createdAt: new Date(webinar.created_at).toLocaleDateString(),
+    body: webinar.body,
+    url: webinar.url,
+  }));
 
   return (
     <div>
@@ -53,7 +92,9 @@ export default function Webinars() {
       </Flex>
       <Divider className={styles.divider} />
 
-      {isSuperAdmin ? (
+      {isLoading ? (
+        <div>Loading webinars...</div>
+      ) : isSuperAdmin ? (
         <div>
           <CategoryFilter
             categories={categories}
@@ -66,6 +107,18 @@ export default function Webinars() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onView={handleView}
+            isDeleting={deleteWebinarMutation.isPending}
+            pagination={{
+              current: currentPage,
+              pageSize: pageSize,
+              total:
+                (webinarsResponse as GetWebinarsResponse)?.pagination?.total ||
+                0,
+              onChange: (page, size) => {
+                setCurrentPage(page);
+                setPageSize(size || 10);
+              },
+            }}
           />
         </div>
       ) : (
