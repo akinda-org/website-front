@@ -1,0 +1,98 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  getStockAnalyses,
+  getStockAnalysisById,
+  createStockAnalysis,
+  updateStockAnalysis,
+  deleteStockAnalysis,
+} from "./stock-analysis.api";
+import type {
+  GetStockAnalysesQuery,
+  CreateStockAnalysisRequest,
+  UpdateStockAnalysisRequest,
+} from "./stock-analysis.type";
+
+// Query keys
+export const stockAnalysisKeys = {
+  all: ["stock-analyses"] as const,
+  lists: () => [...stockAnalysisKeys.all, "list"] as const,
+  list: (query: GetStockAnalysesQuery) =>
+    [...stockAnalysisKeys.lists(), query] as const,
+  details: () => [...stockAnalysisKeys.all, "detail"] as const,
+  detail: (id: string) => [...stockAnalysisKeys.details(), id] as const,
+};
+
+// Get stock analyses list query
+export const useStockAnalyses = (query: GetStockAnalysesQuery = {}) => {
+  return useQuery({
+    queryKey: stockAnalysisKeys.list(query),
+    queryFn: () => getStockAnalyses(query),
+  });
+};
+
+// Get stock analysis by ID query
+export const useStockAnalysis = (id: string) => {
+  return useQuery({
+    queryKey: stockAnalysisKeys.detail(id),
+    queryFn: () => getStockAnalysisById(id),
+    enabled: !!id, // Only run if id is truthy
+  });
+};
+
+// Create stock analysis mutation
+export const useCreateStockAnalysis = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateStockAnalysisRequest) => createStockAnalysis(data),
+    onSuccess: () => {
+      // Invalidate stock analyses list queries
+      queryClient.invalidateQueries({ queryKey: stockAnalysisKeys.lists() });
+    },
+    onError: (error) => {
+      console.error("Create stock analysis failed:", error);
+    },
+  });
+};
+
+// Update stock analysis mutation
+export const useUpdateStockAnalysis = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Omit<UpdateStockAnalysisRequest, "id">;
+    }) => updateStockAnalysis({ id, data }),
+    onSuccess: (_, variables) => {
+      // Invalidate specific stock analysis detail
+      queryClient.invalidateQueries({
+        queryKey: stockAnalysisKeys.detail(variables.id),
+      });
+      // Invalidate stock analyses list queries
+      queryClient.invalidateQueries({ queryKey: stockAnalysisKeys.lists() });
+    },
+    onError: (error) => {
+      console.error("Update stock analysis failed:", error);
+    },
+  });
+};
+
+// Delete stock analysis mutation
+export const useDeleteStockAnalysis = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteStockAnalysis(id),
+    onSuccess: () => {
+      // Invalidate stock analyses list queries
+      queryClient.invalidateQueries({ queryKey: stockAnalysisKeys.lists() });
+    },
+    onError: (error) => {
+      console.error("Delete stock analysis failed:", error);
+    },
+  });
+};

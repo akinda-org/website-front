@@ -1,0 +1,74 @@
+// Stock Analysis types
+export interface StockAnalysis {
+  id: string;
+  ticket: string;
+  company: string;
+  sector: string;
+  market_cap: string;
+  signal: string;
+  result: string;
+  given_by: string;
+  user_id: string;
+  data_analytic_created: string;
+  data_analytic_updated: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Pagination {
+  limit: number;
+  page: number;
+  total: number;
+  total_pages: number;
+}
+
+export interface GetStockAnalysesQuery {
+  page?: number;
+  limit?: number;
+  filter?: string;
+  field?: string;
+  user_id?: string;
+}
+
+export interface CreateStockAnalysisRequest {
+  ticket: string;
+  signal: string;
+  result: string;
+}
+
+export interface UpdateStockAnalysisRequest {
+  id: string;
+  ticket: string;
+  signal: string;
+  result: string;
+}
+
+// API Response types
+export interface GetStockAnalysesResponse {
+  data: StockAnalysis[];
+  error: string;
+  message: string;
+  pagination: Pagination;
+  success: boolean;
+}
+
+export interface GetStockAnalysisResponse {
+  data: StockAnalysis;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface CreateStockAnalysisResponse {
+  data: StockAnalysis;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface UpdateStockAnalysisResponse {
+  data: StockAnalysis;
+  error: string;
+  message: string;
+  success: boolean;
+}

@@ -1,0 +1,61 @@
+import api from "../auth/api";
+import type {
+  GetStockAnalysesQuery,
+  GetStockAnalysesResponse,
+  CreateStockAnalysisRequest,
+  CreateStockAnalysisResponse,
+  UpdateStockAnalysisRequest,
+  UpdateStockAnalysisResponse,
+  GetStockAnalysisResponse,
+} from "./stock-analysis.type";
+
+// Get stock analyses list with pagination and filters
+export const getStockAnalyses = async (
+  query: GetStockAnalysesQuery = {}
+): Promise<GetStockAnalysesResponse> => {
+  const response = await api.get<GetStockAnalysesResponse>("/stock-analyses", {
+    params: query,
+  });
+  return response.data;
+};
+
+// Get stock analysis by ID
+export const getStockAnalysisById = async (
+  id: string
+): Promise<GetStockAnalysisResponse> => {
+  const response = await api.get<GetStockAnalysisResponse>(
+    `/stock-analyses/${id}`
+  );
+  return response.data;
+};
+
+// Create new stock analysis
+export const createStockAnalysis = async (
+  data: CreateStockAnalysisRequest
+): Promise<CreateStockAnalysisResponse> => {
+  const response = await api.post<CreateStockAnalysisResponse>(
+    "/stock-analyses",
+    data
+  );
+  return response.data;
+};
+
+// Update stock analysis by ID
+export const updateStockAnalysis = async ({
+  id,
+  data,
+}: {
+  id: string;
+  data: Omit<UpdateStockAnalysisRequest, "id">;
+}): Promise<UpdateStockAnalysisResponse> => {
+  const response = await api.put<UpdateStockAnalysisResponse>(
+    `/stock-analyses/${id}`,
+    data
+  );
+  return response.data;
+};
+
+// Delete stock analysis by ID
+export const deleteStockAnalysis = async (id: string): Promise<void> => {
+  await api.delete(`/stock-analyses/${id}`);
+};
