@@ -173,19 +173,15 @@ export const Sidebar = () => {
           ))}
         </motion.div>
       </div>
-      <Tooltip
-        title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        placement="right"
+
+      <motion.div
+        className={classes.toggleButton}
+        onClick={toggleSidebar}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.95 }}
       >
-        <motion.div
-          className={classes.toggleButton}
-          onClick={toggleSidebar}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          {isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-        </motion.div>
-      </Tooltip>
+        {isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+      </motion.div>
     </Sider>
   );
 };

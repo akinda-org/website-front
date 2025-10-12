@@ -71,16 +71,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const register = async (data: RegisterRequest) => {
     const res = await api.post<AuthResponse>("/auth/register", data);
 
-    console.log({ res });
-
     const { user: apiUser, session } = res.data.data;
-    const { token } = session;
+    const accessToken = session.token;
 
-    debugger;
-
-    if (token && apiUser) {
-      setAccessToken(token);
-      setTokenState(token);
+    if (accessToken && apiUser) {
+      setAccessToken(accessToken);
+      setTokenState(accessToken);
 
       // Convert API user to our expected User type
       const convertedUser: User = {
