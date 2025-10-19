@@ -1,8 +1,10 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Flex } from "antd";
+import { useState } from "react";
 import { useAuth } from "../../../../../api/auth/AuthProvider";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import Select from "../../../../components/CustomAntdComponents/Select";
+import { AddHalalStockModal } from "../AddHalalStockModal/AddHalalStockModal";
 
 export const TopHalalStockTableTitle = ({
   onAddClick,
@@ -12,6 +14,23 @@ export const TopHalalStockTableTitle = ({
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataMonipulationButtons = userRole === "super-admin";
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleAddClick = () => {
+    setIsModalOpen(true);
+    onAddClick?.();
+  };
+
+  const handleModalCancel = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleModalDone = () => {
+    // TODO: Implement add stock logic here
+    console.log("Add stock functionality to be implemented");
+    setIsModalOpen(false);
+  };
+
   return (
     <div>
       <Flex
@@ -25,7 +44,7 @@ export const TopHalalStockTableTitle = ({
             size="large"
             icon={<PlusOutlined />}
             type="primary"
-            onClick={onAddClick}
+            onClick={handleAddClick}
           >
             Add stock
           </Button>
@@ -38,6 +57,12 @@ export const TopHalalStockTableTitle = ({
       >
         <Select placeholder="Sector" style={{ flex: "0 0 150px" }} />
       </Flex>
+
+      <AddHalalStockModal
+        open={isModalOpen}
+        onCancel={handleModalCancel}
+        onDone={handleModalDone}
+      />
     </div>
   );
 };
