@@ -1,0 +1,331 @@
+# Akinda Admin - Cursor AI Rules
+
+## 🎯 Project Overview
+
+This is a React + TypeScript admin panel for Akinda financial platform specializing in Halal investments, stock analysis, and portfolio management.
+
+## 🏗️ Architecture & Tech Stack
+
+- **Frontend**: React 19.1.0 + TypeScript + Vite
+- **UI Library**: Ant Design 5.26.7 with custom components
+- **State Management**: TanStack Query for server state
+- **Routing**: React Router DOM 7.7.1
+- **Styling**: React JSS + CSS Modules
+- **HTTP Client**: Axios with interceptors
+- **Animations**: Framer Motion
+- **Charts**: Recharts
+- **Authentication**: JWT with auto-refresh
+
+## 📁 Project Structure
+
+```
+src/
+├── api/                    # API layer
+│   ├── auth/              # Authentication
+│   └── services/          # API services (user, role, stock-analysis, etc.)
+├── UI/                    # UI components
+│   ├── components/        # Reusable components
+│   ├── layouts/          # Layout components
+│   └── pages/            # Page components
+├── router/               # Routing configuration
+├── assets/               # Static assets
+└── hooks/                # Custom hooks
+```
+
+## 🎨 Design System
+
+- **Primary Colors**: #7F56D9 (solid), #6941C6 (secondary)
+- **Borders**: #E9EAEB (secondary), #D5D7DA (primary)
+- **Text**: #414651 (secondary), #535862 (tertiary), #717680 (quaternary)
+- **Components**: Custom Ant Design wrappers with consistent styling
+
+## 📋 Coding Standards
+
+### TypeScript Rules
+
+- Always use strict TypeScript with proper typing
+- Define interfaces for all API responses and props
+- Use type guards for runtime type checking
+- Prefer `interface` over `type` for object shapes
+- Use generic types for reusable components
+- Export types from dedicated `.type.ts` files
+
+### React Component Rules
+
+- Use functional components with hooks
+- Implement proper prop interfaces with JSDoc comments
+- Use React.FC type for functional components
+- Implement proper error boundaries
+- Use React.memo for performance optimization when needed
+- Follow single responsibility principle
+
+### API Service Rules
+
+- Create separate files for types, API calls, and hooks
+- Use TanStack Query for all server state management
+- Implement proper error handling and loading states
+- Use consistent naming: `getUsers`, `createUser`, `updateUser`, `deleteUser`
+- Include proper TypeScript interfaces for all API responses
+- Use query keys factory pattern for cache management
+
+### Styling Rules
+
+- Use React JSS for component-specific styles
+- Use CSS Modules for complex styling
+- Follow BEM methodology for CSS class naming
+- Use design system colors from `assets/colors.ts`
+- Implement responsive design with mobile-first approach
+- Use consistent spacing and typography
+
+### File Naming Conventions
+
+- Components: PascalCase (`UserTable.tsx`)
+- Hooks: camelCase with `use` prefix (`useUsers.ts`)
+- Types: camelCase with `.type.ts` suffix (`user.type.ts`)
+- API: camelCase with `.api.ts` suffix (`user.api.ts`)
+- Styles: camelCase with `.module.css` suffix (`UserTable.module.css`)
+- Constants: UPPER_SNAKE_CASE (`API_ENDPOINTS`)
+
+### Import Organization
+
+```typescript
+// 1. React and external libraries
+import React, { useState, useEffect } from "react";
+import { Button, Form, message } from "antd";
+
+// 2. Internal components
+import { Input } from "../../components/CustomAntdComponents/Input";
+import { useUsers } from "../../../api/services/user.hooks";
+
+// 3. Types
+import type { User, CreateUserRequest } from "../../../api/services/user.type";
+
+// 4. Assets and constants
+import { Color } from "../../../assets/colors";
+import { Paths } from "../../../router/paths";
+```
+
+## 🔧 Component Development Rules
+
+### Custom Ant Design Components
+
+- Always wrap Ant Design components with custom styling
+- Maintain consistent props interface
+- Use React JSS for styling
+- Export from `CustomAntdComponents` folder
+- Include proper TypeScript interfaces
+
+### Table Components
+
+- Use custom `Table` component from `CustomAntdComponents`
+- Implement proper pagination and sorting
+- Use `TableActionButton` for action buttons
+- Use `TextTableValue`, `NameTableValue`, `StatusTagTableValue` for consistent display
+- Include loading states and error handling
+
+### Form Components
+
+- Use Ant Design Form with custom validation
+- Implement proper form submission handling
+- Use custom `Input`, `Select`, `Button` components
+- Include proper error messages and loading states
+- Use `FormIds` constants for form identification
+
+### Modal Components
+
+- Create separate component files for modals
+- Use Ant Design Modal with custom styling
+- Implement proper open/close state management
+- Include proper form handling within modals
+- Use consistent modal sizing and positioning
+
+## 🚀 Performance Rules
+
+- Use lazy loading for all page components
+- Implement proper code splitting
+- Use React.memo for expensive components
+- Optimize bundle size with tree shaking
+- Use proper dependency arrays in useEffect
+- Implement proper cleanup in useEffect
+
+## 🔐 Security Rules
+
+- Always validate user input
+- Use proper authentication checks
+- Implement role-based access control
+- Sanitize data before API calls
+- Use proper error handling without exposing sensitive data
+
+## 📱 Responsive Design Rules
+
+- Use `useIsMobile` hook for mobile detection
+- Implement mobile-first CSS approach
+- Use Ant Design responsive utilities
+- Test on multiple screen sizes
+- Use proper touch targets for mobile
+
+## 🧪 Testing Considerations
+
+- Write testable components with clear interfaces
+- Use proper mocking for API calls
+- Implement proper error scenarios
+- Test loading and error states
+- Use consistent test data
+
+## 📝 Documentation Rules
+
+- Add JSDoc comments for complex functions
+- Document component props with TypeScript interfaces
+- Include usage examples in component files
+- Document API endpoints and their purposes
+- Keep README files updated
+
+## 🐛 Error Handling Rules
+
+- Use proper try-catch blocks for async operations
+- Implement user-friendly error messages
+- Use Ant Design message component for notifications
+- Log errors to console for debugging
+- Implement proper fallback UI for errors
+
+## 🔄 State Management Rules
+
+- Use TanStack Query for server state
+- Use React useState for local component state
+- Use React Context for global app state
+- Implement proper cache invalidation
+- Use optimistic updates where appropriate
+
+## 📦 Import/Export Rules
+
+- Use named exports for components
+- Use default exports for page components
+- Export types separately from implementations
+- Use barrel exports (index.ts) for clean imports
+- Avoid circular dependencies
+
+## 🎯 Business Logic Rules
+
+- Keep business logic in custom hooks
+- Separate API logic from UI logic
+- Use proper data transformation
+- Implement proper validation
+- Handle edge cases properly
+
+## 🚨 Common Pitfalls to Avoid
+
+- Don't use `any` type in TypeScript
+- Don't forget to handle loading and error states
+- Don't hardcode API endpoints
+- Don't forget to clean up subscriptions
+- Don't use inline styles for complex styling
+- Don't forget to implement proper accessibility
+
+## 🔧 Development Workflow
+
+- Use proper Git commit messages
+- Follow conventional commits format
+- Use proper branch naming
+- Implement proper code reviews
+- Use ESLint and Prettier for code formatting
+- Test components before committing
+
+## 📊 Data Flow Rules
+
+- Use proper data flow from parent to child
+- Implement proper event handling
+- Use proper state lifting
+- Avoid prop drilling
+- Use proper context for global state
+
+## 🎨 UI/UX Rules
+
+- Follow Ant Design design principles
+- Use consistent spacing and typography
+- Implement proper loading states
+- Use proper color contrast
+- Implement proper accessibility features
+- Use consistent iconography
+
+## 🔍 Code Quality Rules
+
+- Write self-documenting code
+- Use meaningful variable and function names
+- Keep functions small and focused
+- Avoid deep nesting
+- Use proper error handling
+- Write clean, readable code
+
+## 📋 Checklist for New Features
+
+- [ ] Create proper TypeScript interfaces
+- [ ] Implement proper error handling
+- [ ] Add loading states
+- [ ] Test on mobile devices
+- [ ] Add proper accessibility
+- [ ] Update documentation
+- [ ] Add proper validation
+- [ ] Implement proper caching
+- [ ] Test edge cases
+- [ ] Review code quality
+
+## 🎯 Specific Project Patterns
+
+### API Service Pattern
+
+```typescript
+// types
+export interface Entity {
+  id: string;
+  // ... other fields
+}
+
+// api
+export const getEntities = async (): Promise<Entity[]> => {
+  const response = await api.get<Entity[]>("/entities");
+  return response.data;
+};
+
+// hooks
+export const useEntities = () => {
+  return useQuery({
+    queryKey: ["entities"],
+    queryFn: getEntities,
+  });
+};
+```
+
+### Component Pattern
+
+```typescript
+interface ComponentProps {
+  // props with proper typing
+}
+
+export const Component: React.FC<ComponentProps> = ({ ...props }) => {
+  // component logic
+  return (
+    // JSX with proper structure
+  );
+};
+```
+
+### Modal Pattern
+
+```typescript
+interface ModalProps {
+  open: boolean;
+  onCancel: () => void;
+  onSave: () => void;
+}
+
+export const Modal: React.FC<ModalProps> = ({ open, onCancel, onSave }) => {
+  return (
+    <Modal open={open} onCancel={onCancel} footer={null} width={600} centered>
+      {/* modal content */}
+    </Modal>
+  );
+};
+```
+
+Remember: Always prioritize code readability, maintainability, and user experience. Follow the established patterns in the codebase and maintain consistency across all components.
