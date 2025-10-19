@@ -13,5 +13,6 @@ export const setAccessToken = (token: string | null) => {
 export const logout = () => {
   localStorage.removeItem("accessToken");
   localStorage.removeItem("user");
+  localStorage.clear();
   window.location.href = "/";
 };
