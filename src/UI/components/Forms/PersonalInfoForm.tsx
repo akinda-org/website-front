@@ -8,6 +8,7 @@ import { FormIds, type FormTypeType } from "../../../type";
 import { Input } from "../CustomAntdComponents/Input";
 import Select from "../CustomAntdComponents/Select";
 import Upload from "../CustomAntdComponents/Upload";
+import { useRoles } from "../../../api/services/role.hooks";
 
 const { TextArea } = Input;
 
@@ -71,6 +72,13 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
 }) => {
   const classes = useStyles();
   const [form] = Form.useForm();
+
+  // Fetch roles from API
+  const {
+    data: rolesResponse,
+    isLoading: rolesLoading,
+    error: rolesError,
+  } = useRoles();
 
   // Set initial values when component mounts or initialValues change
   React.useEffect(() => {
@@ -163,10 +171,16 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         label="Role"
         rules={[{ required: true, message: "Please select a role!" }]}
       >
-        <Select>
-          <Select.Option value="1">Admin</Select.Option>
-          <Select.Option value="2">User</Select.Option>
-          <Select.Option value="3">Manager</Select.Option>
+        <Select
+          loading={rolesLoading}
+          placeholder={rolesError ? "Error loading roles" : "Select a role"}
+          disabled={!!rolesError}
+        >
+          {rolesResponse?.data?.map((role) => (
+            <Select.Option key={role.id} value={role.id}>
+              {role.name}
+            </Select.Option>
+          ))}
         </Select>
       </Form.Item>
 

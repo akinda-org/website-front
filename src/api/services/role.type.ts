@@ -37,7 +37,7 @@ export interface UpdateRoleRequest {
 
 // Response types
 export interface GetRolesResponse {
-  data: string;
+  data: Role[];
   error: string;
   message: string;
   pagination: Pagination;
