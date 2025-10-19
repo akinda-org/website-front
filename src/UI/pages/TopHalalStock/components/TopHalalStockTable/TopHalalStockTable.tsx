@@ -111,15 +111,6 @@ export default function TopHalalStockTable() {
       key: "result",
       render: (result: string) => <TextTableValue text={result || "-"} />,
     },
-    {
-      key: "actions",
-      fixed: "right" as const,
-      render: (record: StockAnalysis) => (
-        <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
-          <TextTableValue color={Color.brand.secondary} text={"Report"} />
-        </Link>
-      ),
-    },
   ];
 
   const editActionColumn = {
@@ -147,9 +138,7 @@ export default function TopHalalStockTable() {
     ),
   };
 
-  const columns = showDataMonipulationButtons
-    ? [...baseColumns, editActionColumn]
-    : baseColumns;
+  const columns = showDataMonipulationButtons ? [...baseColumns] : baseColumns;
 
   if (error) {
     return <div>Error loading stock analyses: {error.message}</div>;
