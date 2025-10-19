@@ -7,7 +7,7 @@ import Select from "../../../../components/CustomAntdComponents/Select";
 export const TopHalalStockTableTitle = ({
   onAddClick,
 }: {
-  onAddClick: () => void;
+  onAddClick?: () => void;
 }) => {
   const { user } = useAuth();
   const userRole = user?.role?.name;

@@ -1,89 +1,146 @@
-import { Flex, Modal } from "antd";
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../../../../../api/auth/AuthProvider";
-import { TableActionButton } from "../../../../components/TableValues/TableActionButton/TableActionButton";
-import { EditIcon, SearchIcon, TrashtIcon } from "../../../../../assets/icons";
+import { EditIcon, TrashtIcon } from "../../../../../assets/icons";
 import { PathGenerators } from "../../../../../router/paths";
-import { TopHalalStockTableTitle } from "./TopHalalStockTableTitle";
 import Table from "../../../../components/CustomAntdComponents/Table";
-import { Button } from "../../../../components/CustomAntdComponents/Button";
-import { Input } from "../../../../components/CustomAntdComponents/Input";
+import { TableActionButton } from "../../../../components/TableValues/TableActionButton/TableActionButton";
+import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
+import { TopHalalStockTableTitle } from "./TopHalalStockTableTitle";
+import { useAuth } from "../../../../../api/auth/hooks";
+import {
+  useStockAnalyses,
+  useDeleteStockAnalysis,
+} from "../../../../../api/services/stock-analysis.hooks";
+import type {
+  StockAnalysis,
+  GetStockAnalysesResponse,
+} from "../../../../../api/services/stock-analysis.type";
+import { useState } from "react";
+import { Flex, message, Popconfirm } from "antd";
+import dayjs from "dayjs";
+import { Color } from "../../../../../assets/colors";
 
 export default function TopHalalStockTable() {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataMonipulationButtons = userRole === "super-admin";
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
-  const showModal = () => {
-    setIsModalOpen(true);
-  };
+  const {
+    data: stockAnalysesResponse,
+    isLoading,
+    error,
+  } = useStockAnalyses({
+    page: currentPage,
+    limit: pageSize,
+  });
 
-  const handleCancel = () => {
-    setIsModalOpen(false);
-  };
+  const deleteStockAnalysisMutation = useDeleteStockAnalysis();
 
-  const handleDone = () => {
-    // Handle adding stock logic here
-    setIsModalOpen(false);
+  const handleDeleteStockAnalysis = async (analysisId: string) => {
+    try {
+      await deleteStockAnalysisMutation.mutateAsync(analysisId);
+      message.success("Stock analysis deleted successfully");
+    } catch (error) {
+      message.error("Failed to delete stock analysis");
+      console.error("Delete stock analysis error:", error);
+    }
   };
 
   const baseColumns = [
     {
-      title: "Ticker",
-      render: () => "-",
-    },
-    {
-      title: "Company Name",
-      render: () => "-",
+      title: "Company",
+      dataIndex: "company",
+      key: "company",
+      render: (company: string) => <TextTableValue text={company || "-"} />,
     },
     {
       title: "Sector",
-      render: () => "-",
-    },
-    {
-      title: "Country",
-      render: () => "-",
+      dataIndex: "sector",
+      key: "sector",
+      render: (sector: string) => <TextTableValue text={sector || "-"} />,
     },
     {
       title: "Market Cap",
-      render: () => "-",
+      dataIndex: "market_cap",
+      key: "market_cap",
+      render: (marketCap: string) => <TextTableValue text={marketCap || "-"} />,
     },
     {
-      title: "P/E",
-      render: () => "-",
+      title: "Ticker",
+      dataIndex: "ticket",
+      key: "ticket",
+      render: (ticket: string) => <TextTableValue text={ticket || "-"} />,
     },
     {
-      title: "Price",
-      render: () => "-",
+      title: "Given By",
+      dataIndex: "given_by",
+      key: "given_by",
+      render: (givenBy: string) => <TextTableValue text={givenBy || "-"} />,
     },
     {
-      title: "Change",
-      render: () => "-",
+      title: "Signal",
+      dataIndex: "signal",
+      key: "signal",
+      render: (signal: string) => <TextTableValue text={signal || "-"} />,
     },
     {
-      title: "Target Price",
-      render: () => "-",
+      title: "Date",
+      dataIndex: "data_analytic_created",
+      key: "data_analytic_created",
+      render: (date: string) => (
+        <TextTableValue
+          text={date ? dayjs(date).format("MMM DD, YYYY") : "-"}
+        />
+      ),
     },
     {
-      title: "Analyst Rating",
-      render: () => "-",
+      title: "Update",
+      dataIndex: "data_analytic_updated",
+      key: "data_analytic_updated",
+      render: (date: string) => (
+        <TextTableValue
+          text={date ? dayjs(date).format("MMM DD, YYYY") : "-"}
+        />
+      ),
     },
     {
-      title: "Ranking",
-      render: () => "-",
+      title: "Result",
+      dataIndex: "result",
+      key: "result",
+      render: (result: string) => <TextTableValue text={result || "-"} />,
+    },
+    {
+      key: "actions",
+      fixed: "right" as const,
+      render: (record: StockAnalysis) => (
+        <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
+          <TextTableValue color={Color.brand.secondary} text={"Report"} />
+        </Link>
+      ),
     },
   ];
 
-  const actionColumn = {
-    key: "actions",
+  const editActionColumn = {
+    key: "actions-edit",
     fixed: "right" as const,
-    render: (record: any) => (
+    render: (record: StockAnalysis) => (
       <Flex gap={2} align="center">
-        <TableActionButton icon={<TrashtIcon />} title="Delete" />
-        <Link to={PathGenerators.USERS_DETAILS_ID(record.key)}>
+        <Popconfirm
+          title="Delete Stock Analysis"
+          description="Are you sure you want to delete this stock analysis?"
+          onConfirm={() => handleDeleteStockAnalysis(record.id)}
+          okText="Yes"
+          cancelText="No"
+        >
+          <TableActionButton
+            icon={<TrashtIcon />}
+            title="Delete"
+            disabled={deleteStockAnalysisMutation.isPending}
+          />
+        </Popconfirm>
+        <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
           <TableActionButton icon={<EditIcon />} title="Edit" />
         </Link>
       </Flex>
@@ -91,63 +148,48 @@ export default function TopHalalStockTable() {
   };
 
   const columns = showDataMonipulationButtons
-    ? [...baseColumns, actionColumn]
+    ? [...baseColumns, editActionColumn]
     : baseColumns;
 
-  const mockData = [
-    {
-      key: "1",
-      name: "John Doe",
-      avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-      email: "john@example.com",
-      optOut: false,
-      purchases: 100.14,
-      status: "no",
-      lastLogin: "2025-01-16",
-      joined: "2025-01-16",
-    },
-    {
-      key: "1",
-      name: "John Doe",
-      avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-      email: "john@example.com",
-      optOut: true,
-      purchases: 100.14,
-      status: "paid",
-      lastLogin: "2025-01-16",
-      joined: "2025-01-16",
-    },
-  ];
+  if (error) {
+    return <div>Error loading stock analyses: {error.message}</div>;
+  }
+
+  const tableData =
+    (stockAnalysesResponse as GetStockAnalysesResponse)?.data?.map(
+      (analysis: StockAnalysis) => ({
+        ...analysis,
+        key: analysis.id,
+      })
+    ) || [];
 
   return (
-    <>
-      <Table
-        bordered
-        scroll={{ x: 1600 }}
-        columns={columns}
-        dataSource={mockData}
-        title={() => <TopHalalStockTableTitle onAddClick={showModal} />}
-      />
-
-      <Modal
-        title="Add Halal Stock"
-        open={isModalOpen}
-        onCancel={handleCancel}
-        footer={[
-          <Button key="cancel" onClick={handleCancel}>
-            Cancel
-          </Button>,
-          <Button key="done" type="primary" onClick={handleDone}>
-            Done
-          </Button>,
-        ]}
-      >
-        <Input
-          prefix={<SearchIcon />}
-          placeholder="Search for stock"
-          style={{ marginTop: 16 }}
-        />
-      </Modal>
-    </>
+    <Table
+      bordered
+      scroll={{ x: 1600 }}
+      columns={columns}
+      dataSource={tableData}
+      title={() => <TopHalalStockTableTitle />}
+      loading={isLoading}
+      pagination={{
+        current: currentPage,
+        pageSize: pageSize,
+        total:
+          (stockAnalysesResponse as GetStockAnalysesResponse)?.pagination
+            ?.total || 0,
+        showSizeChanger: true,
+        showQuickJumper: true,
+        showTotal: (total, range) =>
+          `${range[0]}-${range[1]} of ${total} stock analyses`,
+        onChange: (page, size) => {
+          setCurrentPage(page);
+          setPageSize(size || 10);
+        },
+        onShowSizeChange: (_, size) => {
+          setPageSize(size);
+          setCurrentPage(1);
+        },
+      }}
+    />
   );
 }
