@@ -30,4 +30,38 @@ export default defineConfig({
     host: true,
     port: 4173,
   },
+  build: {
+    // Optimize build performance
+    target: 'esnext',
+    minify: 'esbuild',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunks for better caching
+          vendor: ['react', 'react-dom'],
+          antd: ['antd', '@ant-design/icons'],
+          charts: ['recharts', '@ant-design/plots'],
+          editor: ['@ckeditor/ckeditor5-build-classic', '@ckeditor/ckeditor5-react'],
+          utils: ['axios', 'classnames', 'framer-motion'],
+        },
+      },
+    },
+    // Increase chunk size warning limit
+    chunkSizeWarningLimit: 1000,
+  },
+  // Optimize dependencies
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'antd',
+      '@ant-design/icons',
+      'recharts',
+      '@ant-design/plots',
+      'axios',
+      'classnames',
+      'framer-motion',
+    ],
+  },
 });
