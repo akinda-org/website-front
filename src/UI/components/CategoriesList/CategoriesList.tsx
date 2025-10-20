@@ -3,7 +3,7 @@ import styles from "./CategoriesList.module.css";
 import type React from "react";
 
 interface props {
-  categories: { name: string; id: number }[];
+  categories: { name: string; id: string }[];
   activeCategory: string;
   setActiveCategory: (category: string) => void;
   title?: string;

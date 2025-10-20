@@ -1,0 +1,1 @@
+import{r as e,aX as a,Y as n}from"./index-BNNJd0u7.js";import{C as o}from"./CheckOutlined-DDIQGtSX.js";var c=function(r,t){return e.createElement(a,n({},r,{ref:t,icon:o}))},d=e.forwardRef(c);export{d as R};

@@ -1,0 +1,1 @@
+import{c as o,a as r,j as a}from"./index-BNNJd0u7.js";const l=o({text:({textColor:t})=>({color:t})}),x=({text:t,color:e=r.text.tertiary[600]})=>{const s=l({textColor:e});return a.jsx("div",{className:s.text,children:t})};export{x as T};

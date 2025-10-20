@@ -1,0 +1,1 @@
+import{j as t,ay as c}from"./index-BNNJd0u7.js";const n="_statusTag_12h6q_1",o="_text_12h6q_14",a={statusTag:n,text:o},g=({isActive:s,activeText:e,inactiveText:r})=>t.jsxs("div",{className:a.statusTag,children:[t.jsx(c,{color:s?"green":"gray"}),t.jsx("div",{className:a.text,children:s?e||"Active":r||"Inactive"})]});export{g as S};

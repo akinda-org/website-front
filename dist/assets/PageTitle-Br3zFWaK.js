@@ -1,0 +1,1 @@
+import{j as s}from"./index-BNNJd0u7.js";const a="_pageTitle_8j6vd_1",o={pageTitle:a},l=({children:t,withoutMb:e})=>s.jsx("h1",{className:o.pageTitle,style:{marginBottom:e?0:"32px"},children:t});export{l as P};

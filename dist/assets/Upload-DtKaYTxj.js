@@ -1,0 +1,1 @@
+import{c as t,j as a}from"./index-BNNJd0u7.js";import{U as p}from"./index-B8tiV-Iz.js";const d=t({customUpload:{display:"block !important",width:"100%",borderRadius:"12px",border:"1px solid #E9EAEB",padding:"16px 24px","& .ant-upload":{width:"100%"}}}),l=s=>{const o=d();return a.jsx(p,{...s,className:o.customUpload})};export{l as U};
