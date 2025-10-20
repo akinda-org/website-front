@@ -1,5 +1,5 @@
 export type Webinar = {
-  id: number;
+  id: string;
   title: string;
   category: string;
   image: string;
@@ -7,9 +7,11 @@ export type Webinar = {
   createdAt: string;
   duration?: string;
   attendees?: number;
+  body?: string;
+  url?: string;
 };
 
 export type Category = {
-  id: number;
+  id: string;
   name: string;
 };

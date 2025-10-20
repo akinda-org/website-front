@@ -4,7 +4,6 @@ import { useState } from "react";
 import Table from "../../components/CustomAntdComponents/Table";
 import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
 import { ReportTableTitle } from "./ReportTableTitle";
-import { StatusTagTableValue } from "../../components/TableValues/StatusTagTableValue/StatusTagTableValue";
 import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { Link } from "react-router-dom";

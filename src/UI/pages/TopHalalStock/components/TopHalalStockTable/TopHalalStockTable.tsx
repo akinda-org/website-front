@@ -17,7 +17,6 @@ import type {
 import { useState } from "react";
 import { Flex, message, Popconfirm } from "antd";
 import dayjs from "dayjs";
-import { Color } from "../../../../../assets/colors";
 
 export default function TopHalalStockTable() {
   const { user } = useAuth();
@@ -138,7 +137,7 @@ export default function TopHalalStockTable() {
     ),
   };
 
-  const columns = showDataMonipulationButtons ? [...baseColumns] : baseColumns;
+  const columns = showDataMonipulationButtons ? [...baseColumns, editActionColumn] : baseColumns;
 
   if (error) {
     return <div>Error loading stock analyses: {error.message}</div>;

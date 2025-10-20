@@ -23,8 +23,8 @@ export default function Articles() {
   const userRole = user?.role?.name;
   const isSuperAdmin = userRole === "super-admin";
   const [activeCategory, setActiveCategory] = useState(categories[0].name);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [currentPage] = useState(1);
+  const [pageSize] = useState(10);
 
   // Fetch articles with API
   const {
@@ -73,6 +73,8 @@ export default function Articles() {
     readTime: `${article.read_time} min read`,
     author: article.author,
     body: article.body,
+    status: "published",
+    createdAt: article.created_at,
   }));
 
   return (

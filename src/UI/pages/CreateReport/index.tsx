@@ -26,10 +26,7 @@ function CreateReport() {
 
   // Fetch report data for editing
   const { data: reportResponse, isLoading: isLoadingReport } = useReport(
-    id || "dummy",
-    {
-      enabled: isEdit && !!id,
-    }
+    id || "dummy"
   );
 
   // Mutations

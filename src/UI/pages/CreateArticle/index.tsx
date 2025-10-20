@@ -7,7 +7,6 @@ import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { UploadCloudIcon } from "../../../assets/icons";
 import Upload from "../../components/CustomAntdComponents/Upload";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import Select from "../../components/CustomAntdComponents/Select";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import {
   useCreateArticle,

@@ -1,5 +1,4 @@
 import { createUseStyles } from "react-jss";
-import { ArticleContent } from "../../components/ArticleContent/ArticleContent";
 import Table from "../../components/CustomAntdComponents/Table";
 import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
 import { useParams } from "react-router-dom";
