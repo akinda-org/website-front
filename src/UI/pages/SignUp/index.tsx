@@ -1,4 +1,4 @@
-import { Form, Typography, message } from "antd";
+import { App, Form, Typography } from "antd";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Paths } from "../../../router/paths";
@@ -10,6 +10,7 @@ import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 
 export const SignUp = () => {
+  const { message } = App.useApp();
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const { register } = useAuth();
@@ -18,11 +19,25 @@ export const SignUp = () => {
   const handleSubmit = async (values: RegisterRequest) => {
     try {
       setIsLoading(true);
-      await register(values);
-      message.success("Registration successful! Welcome to Akinda!");
-      navigate(Paths.HOME); // Redirect to home page after successful registration and auto-login
-    } catch (error) {
-      message.error("Registration failed. Please try again.");
+      const response = await register(values);
+
+      // Check if registration was successful
+      if (response.success) {
+        // Redirect to verify email page with email in state
+        navigate(Paths.VERIFY_EMAIL, {
+          state: { email: values.email },
+        });
+        message.success("Registration successful! Please verify your email.");
+      } else {
+        message.error(
+          response.error || "Registration failed. Please try again."
+        );
+      }
+    } catch (error: any) {
+      message.error(
+        error?.response?.data?.message ||
+          "Registration failed. Please try again."
+      );
       console.error("Registration error:", error);
     } finally {
       setIsLoading(false);

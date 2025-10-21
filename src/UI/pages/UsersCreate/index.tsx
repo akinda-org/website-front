@@ -78,17 +78,11 @@ function UsersCreate() {
           image: values.avatar,
           tags: values.tags || [],
           role_id: values.role,
-          note: values.note || "",
           client_type_id: "1", // Use a valid client_type_id
           bio: values.bio || "",
-          company: values.company || "",
           gender: "male",
           phone: values.phone || "",
-          pinfl: "",
           surname: "",
-          linkedin: "",
-          twitter: "",
-          website: "",
         };
 
         console.log("Creating user with data:", createData);

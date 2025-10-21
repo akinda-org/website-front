@@ -31,6 +31,7 @@ const UsersCreate = lazy(() => import("../UI/pages/UsersCreate"));
 const AdminRolesCreate = lazy(() => import("../UI/pages/AdminRolesCreate"));
 const AdminRoles = lazy(() => import("../UI/pages/AdminRoles"));
 const SignUp = lazy(() => import("../UI/pages/SignUp"));
+const VerifyEmail = lazy(() => import("../UI/pages/VerifyEmail"));
 const ForgotPassword = lazy(() => import("../UI/pages/ForgotPassword"));
 const CheckYourEmail = lazy(() => import("../UI/pages/CheckYourEmail"));
 const SetNewPassword = lazy(() => import("../UI/pages/SetNewPassword"));
@@ -251,6 +252,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<LoadingSpinner />}>
                 <SignUp />
+              </Suspense>
+            ),
+          },
+          {
+            path: Paths.VERIFY_EMAIL,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <VerifyEmail />
               </Suspense>
             ),
           },

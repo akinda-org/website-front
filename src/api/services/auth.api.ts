@@ -3,8 +3,10 @@ import type {
   RegisterRequest,
   LoginRequest,
   ForgotPasswordRequest,
+  VerifyEmailRequest,
   AuthResponse,
   ForgotPasswordResponse,
+  VerifyEmailResponse,
 } from "./auth.type";
 
 // Register user
@@ -27,6 +29,17 @@ export const forgotPassword = async (
 ): Promise<ForgotPasswordResponse> => {
   const response = await api.post<ForgotPasswordResponse>(
     "/auth/forgot-password",
+    data
+  );
+  return response.data;
+};
+
+// Verify email
+export const verifyEmail = async (
+  data: VerifyEmailRequest
+): Promise<VerifyEmailResponse> => {
+  const response = await api.post<VerifyEmailResponse>(
+    "/auth/verify-email",
     data
   );
   return response.data;

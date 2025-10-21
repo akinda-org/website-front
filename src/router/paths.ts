@@ -28,6 +28,7 @@ export const Paths = {
   NOT_FOUND: "*",
   LOGIN: "/login",
   SIGN_UP: "/sign-up",
+  VERIFY_EMAIL: "/verify-email",
   FORGOT_PASSWORD: "/forgot-password",
   CHECK_YOUREMAIL: "/check-your-email",
   SET_NEW_PASSWORD: "/set-new-password",

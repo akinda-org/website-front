@@ -1,0 +1,48 @@
+.authFormContainer {
+  max-width: 400px;
+  width: 100%;
+}
+
+.authForm {
+  margin-bottom: 2rem;
+}
+
+.authFooter {
+  text-align: center;
+}
+
+.otpContainer {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.resendContainer {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.resendText {
+  color: #717680;
+  font-size: 14px;
+}
+
+.resendButton {
+  color: #7f56d9;
+  font-weight: 500;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.resendButton:hover {
+  color: #6941c6;
+}
+
+.resendButton:disabled {
+  color: #d5d7da;
+  cursor: not-allowed;
+  text-decoration: none;
+}

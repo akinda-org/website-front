@@ -5,13 +5,15 @@ import type { User, UserDetails } from "../../type";
 import type {
   RegisterRequest,
   AuthResponseRegister,
+  VerifyEmailRequest,
 } from "../services/auth.type";
 
 type AuthContextType = {
   user: (User & UserDetails) | null;
   token: string | null;
   login: (login: string, password: string) => Promise<void>;
-  register: (data: RegisterRequest) => Promise<void>;
+  register: (data: RegisterRequest) => Promise<AuthResponseRegister>;
+  verifyEmail: (data: VerifyEmailRequest) => Promise<void>;
   logout: () => void;
 };
 
@@ -72,18 +74,55 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const register = async (data: RegisterRequest) => {
+    // Регистрация только отправляет данные и возвращает success
+    // Токен и user данные будут получены после верификации email
     const res = await api.post<AuthResponseRegister>("/auth/register", data);
+    return res.data;
+  };
 
-    const { user: apiUser, session } = res.data.data;
-    const accessToken = session.token;
+  const verifyEmail = async (data: VerifyEmailRequest) => {
+    try {
+      const res = await api.post("/auth/verify-email", data);
 
-    if (accessToken && apiUser) {
+      // API может вернуть { user, session } или { data: { user, session } }
+      const responseData = res.data.user ? res.data : res.data.data;
+      const { user: apiUser, session } = responseData;
+      const accessToken = session?.token;
+
+      if (!accessToken) {
+        console.error("No access token in response");
+        throw new Error("Invalid response: missing access token");
+      }
+
+      if (!apiUser) {
+        console.error("No user data in response");
+        throw new Error("Invalid response: missing user data");
+      }
+
+      console.log("Verify email successful, setting auth data:", {
+        token: accessToken.substring(0, 20) + "...",
+        userId: apiUser.id,
+        email: apiUser.email,
+      });
+
       setAccessToken(accessToken);
       setTokenState(accessToken);
 
       // Convert API user to our expected User type
       const convertedUser: User = {
         ...apiUser,
+        birth_date: apiUser.birth_date || "",
+        company: apiUser.company || "",
+        email_verified: apiUser.email_verified || false,
+        failed_login_attempts: apiUser.failed_login_attempts || 0,
+        linkedin: apiUser.linkedin || "",
+        locked_until: apiUser.locked_until || "",
+        note: apiUser.note || "",
+        password_changed_at: apiUser.password_changed_at || "",
+        pinfl: apiUser.pinfl || "",
+        twitter: apiUser.twitter || "",
+        two_factor_enabled: apiUser.two_factor_enabled || false,
+        website: apiUser.website || "",
         role: {
           id: apiUser.role_id || "",
           name: "",
@@ -101,7 +140,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       };
 
       setUser(userWithDetails);
+      console.log("User data set successfully in AuthProvider");
       // user будет синхронизирован с localStorage через useEffect
+    } catch (error) {
+      console.error("Verify email error in AuthProvider:", error);
+      throw error; // Пробрасываем ошибку дальше
     }
   };
 
@@ -114,7 +157,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, login, register, logout: handleLogout }}
+      value={{
+        user,
+        token,
+        login,
+        register,
+        verifyEmail,
+        logout: handleLogout,
+      }}
     >
       {children}
     </AuthContext.Provider>

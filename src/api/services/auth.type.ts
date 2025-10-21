@@ -62,6 +62,11 @@ export interface ForgotPasswordRequest {
   email: string;
 }
 
+export interface VerifyEmailRequest {
+  email: string;
+  otp: string;
+}
+
 // Response types
 export interface AuthResponse {
   message: string;
@@ -72,9 +77,9 @@ export interface AuthResponse {
 export interface AuthResponseRegister {
   data: {
     message: string;
-    session: Session;
-    user: User;
   };
+  error: string;
+  success: boolean;
 }
 
 export interface ForgotPasswordResponse {
@@ -82,4 +87,41 @@ export interface ForgotPasswordResponse {
   error: string;
   message: string;
   success: boolean;
+}
+
+export interface VerifyEmailResponse {
+  message: string;
+  session: {
+    created_at: string;
+    expires_at: string;
+    id: string;
+    ip_address: string;
+    is_active: boolean;
+    refresh_expires_at: string;
+    refresh_token: string;
+    token: string;
+    user_agent: string;
+    user_id: string;
+  };
+  user: {
+    bio: string;
+    client_type_id: string;
+    created_at: string;
+    email: string;
+    first_name: string;
+    gender: string;
+    id: string;
+    image: string;
+    is_active: boolean;
+    last_login: string;
+    last_name: string;
+    login: string;
+    password_changed_at: string;
+    phone: string;
+    phone_verified: boolean;
+    role_id: string;
+    surname: string;
+    tags: string[];
+    updated_at: string;
+  };
 }

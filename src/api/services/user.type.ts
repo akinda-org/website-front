@@ -67,26 +67,22 @@ export interface GetUsersQuery {
   role_id?: string;
 }
 
+/**
+ * Request body for creating a new user.
+ */
 export interface CreateUserRequest {
-  bio?: string;
-  birth_date?: string;
+  bio: string;
   client_type_id: string;
-  company?: string;
   email: string;
   first_name: string;
-  gender?: "male" | "female";
-  image?: string;
-  last_name?: string;
-  linkedin?: string;
-  note?: string;
+  gender: "male" | "female";
+  image: string;
+  last_name: string;
   password: string;
-  phone?: string;
-  pinfl?: string;
+  phone: string;
   role_id: string;
-  surname?: string;
-  tags?: string[];
-  twitter?: string;
-  website?: string;
+  surname: string;
+  tags: string[];
 }
 
 export interface UpdateUserRequest {
