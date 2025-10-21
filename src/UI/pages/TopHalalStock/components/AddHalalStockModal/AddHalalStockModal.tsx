@@ -1,5 +1,5 @@
-import { Modal, Input, Button } from "antd";
-import { SearchOutlined, CloseOutlined, TagOutlined } from "@ant-design/icons";
+import { SearchOutlined, TagOutlined } from "@ant-design/icons";
+import { Button, Input, Modal } from "antd";
 import styles from "./AddHalalStockModal.module.css";
 
 interface AddHalalStockModalProps {

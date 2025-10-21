@@ -1,23 +1,22 @@
 import { Flex, message, Popconfirm } from "antd";
+import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { useState } from "react";
-import Table from "../../components/CustomAntdComponents/Table";
-import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
-import { ReportTableTitle } from "./ReportTableTitle";
-import { StatusTagTableValue } from "../../components/TableValues/StatusTagTableValue/StatusTagTableValue";
-import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
-import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { Link } from "react-router-dom";
-import { PathGenerators } from "../../../router/paths";
 import {
-  useReports,
   useDeleteReport,
+  useReports,
 } from "../../../api/services/report.hooks";
 import type {
-  Report,
   GetReportsResponse,
+  Report,
 } from "../../../api/services/report.type";
-import type { ColumnsType } from "antd/es/table";
+import { EditIcon, TrashtIcon } from "../../../assets/icons";
+import { PathGenerators } from "../../../router/paths";
+import Table from "../../components/CustomAntdComponents/Table";
+import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
+import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
+import { ReportTableTitle } from "./ReportTableTitle";
 
 export default function Reports() {
   const [currentPage, setCurrentPage] = useState(1);

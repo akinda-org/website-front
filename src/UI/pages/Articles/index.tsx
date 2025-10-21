@@ -23,8 +23,8 @@ export default function Articles() {
   const userRole = user?.role?.name;
   const isSuperAdmin = userRole === "super-admin";
   const [activeCategory, setActiveCategory] = useState(categories[0].name);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [currentPage] = useState(1);
+  const [pageSize] = useState(10);
 
   // Fetch articles with API
   const {
@@ -46,7 +46,7 @@ export default function Articles() {
 
   const handleDelete = async (record: Article) => {
     try {
-      await deleteArticleMutation.mutateAsync(record.id);
+      await deleteArticleMutation.mutateAsync(String(record.id));
       message.success("Article deleted successfully");
     } catch (error) {
       message.error("Failed to delete article");
@@ -65,7 +65,7 @@ export default function Articles() {
 
   const articlesData = (articlesResponse as GetArticlesResponse)?.data || [];
 
-  const filteredArticles = articlesData.map((article) => ({
+  const filteredArticles: Article[] = articlesData.map((article) => ({
     id: article.id,
     title: article.title,
     category: article.category_id,
@@ -73,6 +73,8 @@ export default function Articles() {
     readTime: `${article.read_time} min read`,
     author: article.author,
     body: article.body,
+    status: "Published",
+    createdAt: article.created_at,
   }));
 
   return (

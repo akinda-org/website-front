@@ -46,7 +46,7 @@ export default function Webinars() {
 
   const handleDelete = async (record: Webinar) => {
     try {
-      await deleteWebinarMutation.mutateAsync(record.id);
+      await deleteWebinarMutation.mutateAsync(String(record.id));
       message.success("Webinar deleted successfully");
     } catch (error) {
       message.error("Failed to delete webinar");
@@ -66,7 +66,7 @@ export default function Webinars() {
   const webinarsData = (webinarsResponse as GetWebinarsResponse)?.data || [];
 
   const filteredWebinars = webinarsData.map((webinar) => ({
-    id: webinar.id,
+    id: Number(webinar.id),
     title: webinar.title,
     category: webinar.categories,
     image: webinar.img_url || "/Image.png",

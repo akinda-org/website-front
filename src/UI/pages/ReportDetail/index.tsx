@@ -1,9 +1,8 @@
 import { createUseStyles } from "react-jss";
-import { ArticleContent } from "../../components/ArticleContent/ArticleContent";
-import Table from "../../components/CustomAntdComponents/Table";
-import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
 import { useParams } from "react-router-dom";
 import { useReport } from "../../../api/services/report.hooks";
+import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
+import Table from "../../components/CustomAntdComponents/Table";
 
 const articles = [
   {

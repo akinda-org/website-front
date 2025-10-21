@@ -1,14 +1,8 @@
-import { useParams, useNavigate } from "react-router-dom";
-import { PageTitle } from "../../components/PageTitle/PageTitle";
-import { FormType } from "../../../type";
-import { Divider, Flex, Form, Typography, message } from "antd";
-import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import { UploadCloudIcon } from "../../../assets/icons";
-import Upload from "../../components/CustomAntdComponents/Upload";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import Select from "../../components/CustomAntdComponents/Select";
-import { Input } from "../../components/CustomAntdComponents/Input";
+import { CKEditor } from "@ckeditor/ckeditor5-react";
+import { Divider, Flex, Form, Typography, message } from "antd";
+import React from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   useCreateWebinar,
   useUpdateWebinar,
@@ -18,8 +12,13 @@ import type {
   CreateWebinarRequest,
   UpdateWebinarRequest,
 } from "../../../api/services/webinar.type";
-import React from "react";
+import { UploadCloudIcon } from "../../../assets/icons";
 import { Paths } from "../../../router/paths";
+import { FormType } from "../../../type";
+import { Button } from "../../components/CustomAntdComponents/Button";
+import { Input } from "../../components/CustomAntdComponents/Input";
+import Upload from "../../components/CustomAntdComponents/Upload";
+import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 function CreateWebinar() {
   const { id } = useParams();

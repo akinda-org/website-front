@@ -51,11 +51,11 @@ export default function ArticleDetails() {
   return (
     <div className={styles.container}>
       <ArticleContent
-        title={article.title}
-        author={article.author}
-        body={article.body}
-        readTime={`${article.read_time} min read`}
-        image={article.images[0] || "/Image.png"}
+      // title={article.title}
+      // author={article.author}
+      // body={article.body}
+      // readTime={`${article.read_time} min read`}
+      // image={article.images[0] || "/Image.png"}
       />
       <div className={styles.recommendedSection}>
         <h2 className={styles.recommendedTitle}>Recommended for you</h2>

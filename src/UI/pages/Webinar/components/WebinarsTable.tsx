@@ -84,10 +84,10 @@ export function WebinarsTable({
       fixed: "right" as const,
       render: (record: Webinar) => (
         <Space size="small">
-          <Link to={PathGenerators.WEBINAR_DETAIL_ID(record.id)}>
+          <Link to={PathGenerators.WEBINAR_DETAIL_ID(String(record.id))}>
             <TableActionButton icon={<EyeOutlined />} title="View" />
           </Link>
-          <Link to={PathGenerators.WEBINARS_CREATE_ID(record.id)}>
+          <Link to={PathGenerators.WEBINARS_CREATE_ID(String(record.id))}>
             <TableActionButton icon={<EditIcon />} title="Edit" />
           </Link>
           <Popconfirm

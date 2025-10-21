@@ -1,23 +1,14 @@
-import { Link } from "react-router-dom";
-import { EditIcon, TrashtIcon } from "../../../../../assets/icons";
-import { PathGenerators } from "../../../../../router/paths";
+import dayjs from "dayjs";
+import { useState } from "react";
+import { useAuth } from "../../../../../api/auth/hooks";
+import { useStockAnalyses } from "../../../../../api/services/stock-analysis.hooks";
+import type {
+  GetStockAnalysesResponse,
+  StockAnalysis,
+} from "../../../../../api/services/stock-analysis.type";
 import Table from "../../../../components/CustomAntdComponents/Table";
-import { TableActionButton } from "../../../../components/TableValues/TableActionButton/TableActionButton";
 import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
 import { TopHalalStockTableTitle } from "./TopHalalStockTableTitle";
-import { useAuth } from "../../../../../api/auth/hooks";
-import {
-  useStockAnalyses,
-  useDeleteStockAnalysis,
-} from "../../../../../api/services/stock-analysis.hooks";
-import type {
-  StockAnalysis,
-  GetStockAnalysesResponse,
-} from "../../../../../api/services/stock-analysis.type";
-import { useState } from "react";
-import { Flex, message, Popconfirm } from "antd";
-import dayjs from "dayjs";
-import { Color } from "../../../../../assets/colors";
 
 export default function TopHalalStockTable() {
   const { user } = useAuth();
@@ -36,17 +27,17 @@ export default function TopHalalStockTable() {
     limit: pageSize,
   });
 
-  const deleteStockAnalysisMutation = useDeleteStockAnalysis();
+  // const deleteStockAnalysisMutation = useDeleteStockAnalysis();
 
-  const handleDeleteStockAnalysis = async (analysisId: string) => {
-    try {
-      await deleteStockAnalysisMutation.mutateAsync(analysisId);
-      message.success("Stock analysis deleted successfully");
-    } catch (error) {
-      message.error("Failed to delete stock analysis");
-      console.error("Delete stock analysis error:", error);
-    }
-  };
+  // const handleDeleteStockAnalysis = async (analysisId: string) => {
+  //   try {
+  //     await deleteStockAnalysisMutation.mutateAsync(analysisId);
+  //     message.success("Stock analysis deleted successfully");
+  //   } catch (error) {
+  //     message.error("Failed to delete stock analysis");
+  //     console.error("Delete stock analysis error:", error);
+  //   }
+  // };
 
   const baseColumns = [
     {
@@ -113,30 +104,30 @@ export default function TopHalalStockTable() {
     },
   ];
 
-  const editActionColumn = {
-    key: "actions-edit",
-    fixed: "right" as const,
-    render: (record: StockAnalysis) => (
-      <Flex gap={2} align="center">
-        <Popconfirm
-          title="Delete Stock Analysis"
-          description="Are you sure you want to delete this stock analysis?"
-          onConfirm={() => handleDeleteStockAnalysis(record.id)}
-          okText="Yes"
-          cancelText="No"
-        >
-          <TableActionButton
-            icon={<TrashtIcon />}
-            title="Delete"
-            disabled={deleteStockAnalysisMutation.isPending}
-          />
-        </Popconfirm>
-        <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
-          <TableActionButton icon={<EditIcon />} title="Edit" />
-        </Link>
-      </Flex>
-    ),
-  };
+  // const editActionColumn = {
+  //   key: "actions-edit",
+  //   fixed: "right" as const,
+  //   render: (record: StockAnalysis) => (
+  //     <Flex gap={2} align="center">
+  //       <Popconfirm
+  //         title="Delete Stock Analysis"
+  //         description="Are you sure you want to delete this stock analysis?"
+  //         onConfirm={() => handleDeleteStockAnalysis(record.id)}
+  //         okText="Yes"
+  //         cancelText="No"
+  //       >
+  //         <TableActionButton
+  //           icon={<TrashtIcon />}
+  //           title="Delete"
+  //           disabled={deleteStockAnalysisMutation.isPending}
+  //         />
+  //       </Popconfirm>
+  //       <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
+  //         <TableActionButton icon={<EditIcon />} title="Edit" />
+  //       </Link>
+  //     </Flex>
+  //   ),
+  // };
 
   const columns = showDataMonipulationButtons ? [...baseColumns] : baseColumns;
 
