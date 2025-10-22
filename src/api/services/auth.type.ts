@@ -67,6 +67,17 @@ export interface VerifyEmailRequest {
   otp: string;
 }
 
+export interface CheckOtpForgotPasswordRequest {
+  email: string;
+  otp: string;
+}
+
+export interface ResetPasswordOtpRequest {
+  email: string;
+  new_password: string;
+  otp: string;
+}
+
 // Response types
 export interface AuthResponse {
   message: string;
@@ -124,4 +135,18 @@ export interface VerifyEmailResponse {
     tags: string[];
     updated_at: string;
   };
+}
+
+export interface CheckOtpForgotPasswordResponse {
+  data: string;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface ResetPasswordOtpResponse {
+  data: string;
+  error: string;
+  message: string;
+  success: boolean;
 }

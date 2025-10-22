@@ -6,6 +6,7 @@ import { Button } from "../../components/CustomAntdComponents/Button";
 import styles from "./index.module.css";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import { useAuth } from "../../../api/auth/AuthProvider";
+import { useCheckOtpForgotPassword } from "../../../api/services/auth.hooks";
 
 const { OTP } = AntdInput;
 
@@ -15,14 +16,16 @@ export const VerifyEmail = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { verifyEmail } = useAuth();
+  const checkOtpForgotPasswordMutation = useCheckOtpForgotPassword();
 
   const [isLoading, setIsLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const [otpValue, setOtpValue] = useState("");
 
-  // Get email from navigation state
+  // Get email and flow type from navigation state
   const email = location.state?.email || "";
+  const isForgotPassword = location.state?.isForgotPassword || false;
 
   // Timer for resend button
   useEffect(() => {
@@ -38,9 +41,9 @@ export const VerifyEmail = () => {
   useEffect(() => {
     if (!email) {
       message.error("No email provided. Please sign up first.");
-      navigate(Paths.SIGN_UP);
+      navigate(isForgotPassword ? Paths.FORGOT_PASSWORD : Paths.SIGN_UP);
     }
-  }, [email, navigate]);
+  }, [email, navigate, isForgotPassword]);
 
   const handleVerify = async () => {
     if (!otpValue || otpValue.length !== 6) {
@@ -50,16 +53,40 @@ export const VerifyEmail = () => {
 
     try {
       setIsLoading(true);
-      console.log("Verifying email:", email, "with OTP:", otpValue);
-
-      await verifyEmail({
+      console.log(
+        "Verifying email:",
         email,
-        otp: otpValue,
-      });
+        "with OTP:",
+        otpValue,
+        "isForgotPassword:",
+        isForgotPassword
+      );
 
-      console.log("Verification successful, navigating to home...");
-      message.success("Email verified successfully! Welcome to Akinda!");
-      navigate(Paths.HOME);
+      if (isForgotPassword) {
+        // For forgot password flow, check OTP and navigate to set new password
+        await checkOtpForgotPasswordMutation.mutateAsync({
+          email,
+          otp: otpValue,
+        });
+
+        console.log(
+          "OTP verification successful, navigating to set new password..."
+        );
+        message.success("Code verified successfully!");
+        navigate(Paths.SET_NEW_PASSWORD, {
+          state: { email, otp: otpValue },
+        });
+      } else {
+        // For registration flow, verify email and login
+        await verifyEmail({
+          email,
+          otp: otpValue,
+        });
+
+        console.log("Verification successful, navigating to home...");
+        message.success("Email verified successfully! Welcome to Akinda!");
+        navigate(Paths.HOME);
+      }
     } catch (error: any) {
       console.error("Verification error details:", {
         error,
@@ -103,8 +130,12 @@ export const VerifyEmail = () => {
     <div>
       <div className={styles.authFormContainer}>
         <AuthHeader
-          title="Verify your email"
-          subtitle="We sent a verification code to"
+          title={isForgotPassword ? "Verify your code" : "Verify your email"}
+          subtitle={
+            isForgotPassword
+              ? "We sent a verification code to"
+              : "We sent a verification code to"
+          }
           email={email}
           logo="/Logomark.png"
         />
@@ -137,7 +168,11 @@ export const VerifyEmail = () => {
               disabled={isLoading || otpValue.length !== 6}
               onClick={handleVerify}
             >
-              {isLoading ? "Verifying..." : "Verify email"}
+              {isLoading
+                ? "Verifying..."
+                : isForgotPassword
+                ? "Verify code"
+                : "Verify email"}
             </Button>
           </Form.Item>
 

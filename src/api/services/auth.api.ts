@@ -7,6 +7,10 @@ import type {
   AuthResponse,
   ForgotPasswordResponse,
   VerifyEmailResponse,
+  CheckOtpForgotPasswordRequest,
+  CheckOtpForgotPasswordResponse,
+  ResetPasswordOtpRequest,
+  ResetPasswordOtpResponse,
 } from "./auth.type";
 
 // Register user
@@ -40,6 +44,28 @@ export const verifyEmail = async (
 ): Promise<VerifyEmailResponse> => {
   const response = await api.post<VerifyEmailResponse>(
     "/auth/verify-email",
+    data
+  );
+  return response.data;
+};
+
+// Check OTP for forgot password
+export const checkOtpForgotPassword = async (
+  data: CheckOtpForgotPasswordRequest
+): Promise<CheckOtpForgotPasswordResponse> => {
+  const response = await api.post<CheckOtpForgotPasswordResponse>(
+    "/auth/check-otp-forgot-password",
+    data
+  );
+  return response.data;
+};
+
+// Reset password with OTP
+export const resetPasswordOtp = async (
+  data: ResetPasswordOtpRequest
+): Promise<ResetPasswordOtpResponse> => {
+  const response = await api.post<ResetPasswordOtpResponse>(
+    "/auth/reset-password-otp",
     data
   );
   return response.data;
