@@ -7,12 +7,14 @@ import {
   updateUser,
   deleteUser,
   changePassword,
+  getStaff,
 } from "./user.api";
 import type {
   GetUsersQuery,
   CreateUserRequest,
   UpdateUserRequest,
   ChangePasswordRequest,
+  GetStaffQuery,
 } from "./user.type";
 
 // Query keys
@@ -23,6 +25,8 @@ export const userKeys = {
   details: () => [...userKeys.all, "detail"] as const,
   detail: (id: string) => [...userKeys.details(), id] as const,
   currentUser: () => [...userKeys.all, "current"] as const,
+  staff: () => [...userKeys.all, "staff"] as const,
+  staffList: (query: GetStaffQuery) => [...userKeys.staff(), query] as const,
 };
 
 // Get users list query
@@ -30,6 +34,14 @@ export const useUsers = (query: GetUsersQuery = {}) => {
   return useQuery({
     queryKey: userKeys.list(query),
     queryFn: () => getUsers(query),
+  });
+};
+
+// Get staff list query
+export const useStaff = (query: GetStaffQuery = {}) => {
+  return useQuery({
+    queryKey: userKeys.staffList(query),
+    queryFn: () => getStaff(query),
   });
 };
 

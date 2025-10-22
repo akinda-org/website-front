@@ -1,4 +1,4 @@
-import { Flex, Tag } from "antd";
+import { Flex, Tag, App } from "antd";
 import Table from "../../components/CustomAntdComponents/Table";
 import { NameTableValue } from "../../components/TableValues/NameTableValue/NameTableValue";
 import { AdminRolesTableTitle } from "./AdminRolesTableTitle";
@@ -7,27 +7,43 @@ import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
 import { PathGenerators } from "../../../router/paths";
 import { Link } from "react-router-dom";
+import { useStaff } from "../../../api/services/user.hooks";
+import type { Staff } from "../../../api/services/user.type";
 
 function AdminRoles() {
+  const { message } = App.useApp();
+  const {
+    data: staffData,
+    isLoading,
+    error,
+  } = useStaff({
+    page: 1,
+    limit: 10,
+  });
+
   const columns = [
     {
       title: "Name",
       key: "name",
       innerWidth: "744px",
-      render: (record: { avatar: string; name: string; email: string }) => (
+      render: (record: Staff) => (
         <NameTableValue
-          avatarSrc={record.avatar}
-          name={record.name}
+          avatarSrc={
+            record.image || "https://xsgames.co/randomusers/avatar.php?g=pixel"
+          }
+          name={
+            `${record.first_name} ${record.last_name}`.trim() || record.email
+          }
           email={record.email}
         />
       ),
     },
     {
       title: "Role",
-      dataIndex: "Role",
-      key: "Role",
+      dataIndex: "role",
+      key: "role",
       innerWidth: "72px",
-      render: () => (
+      render: (record: Staff) => (
         <Tag
           style={{
             padding: "2px 8px",
@@ -36,7 +52,7 @@ function AdminRoles() {
           }}
           color="purple"
         >
-          role
+          {record.role?.name || "Unknown"}
         </Tag>
       ),
     },
@@ -49,10 +65,10 @@ function AdminRoles() {
     },
     {
       key: "actions",
-      render: (record: { key: string }) => (
+      render: (record: Staff) => (
         <Flex gap={2} align="center">
           <TableActionButton icon={<TrashtIcon />} title="Delete" />
-          <Link to={PathGenerators.ADMIN_ROLES_DETAILS_ID(record.key)}>
+          <Link to={PathGenerators.ADMIN_ROLES_DETAILS_ID(record.id)}>
             <TableActionButton icon={<EditIcon />} title="Edit" />
           </Link>
         </Flex>
@@ -60,37 +76,28 @@ function AdminRoles() {
     },
   ];
 
-  const mockData = [
-    {
-      key: "1",
-      name: "John Doe",
-      avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-      email: "john@example.com",
-      optOut: false,
-      purchases: 100.14,
-      status: "no",
-      lastLogin: "2025-01-16",
-      joined: "2025-01-16",
-    },
-    {
-      key: "1",
-      name: "John Doe",
-      avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-      email: "john@example.com",
-      optOut: true,
-      purchases: 100.14,
-      status: "paid",
-      lastLogin: "2025-01-16",
-      joined: "2025-01-16",
-    },
-  ];
+  if (error) {
+    message.error("Failed to load staff data");
+    console.error("Staff API error:", error);
+  }
+
   return (
     <Table
       bordered
       scroll={{ x: 1600 }}
       columns={columns}
-      dataSource={mockData}
+      dataSource={staffData?.data || []}
+      loading={isLoading}
       title={() => <AdminRolesTableTitle />}
+      pagination={{
+        current: staffData?.pagination?.page || 1,
+        pageSize: staffData?.pagination?.limit || 10,
+        total: staffData?.pagination?.total || 0,
+        showSizeChanger: true,
+        showQuickJumper: true,
+        showTotal: (total, range) =>
+          `${range[0]}-${range[1]} of ${total} items`,
+      }}
     />
   );
 }

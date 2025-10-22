@@ -9,6 +9,8 @@ import type {
   GetUserDetailsResponse,
   ChangePasswordRequest,
   ChangePasswordResponse,
+  GetStaffQuery,
+  GetStaffResponse,
 } from "./user.type";
 
 // Get users list with pagination and filters
@@ -63,5 +65,15 @@ export const changePassword = async (
     "/auth/reset-password",
     data
   );
+  return response.data;
+};
+
+// Get staff list with pagination and filters
+export const getStaff = async (
+  query: GetStaffQuery = {}
+): Promise<GetStaffResponse> => {
+  const response = await api.get<GetStaffResponse>("/users/staff", {
+    params: query,
+  });
   return response.data;
 };

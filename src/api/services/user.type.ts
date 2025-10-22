@@ -48,6 +48,29 @@ export interface Role {
   updated_at: string;
 }
 
+export interface Staff {
+  id: string;
+  client_type_id: string;
+  role_id: string;
+  role: Role;
+  first_name: string;
+  last_name: string;
+  surname: string;
+  email: string;
+  phone: string;
+  login: string;
+  gender: string;
+  image: string;
+  bio: string;
+  tags: string[] | null;
+  phone_verified: boolean;
+  is_active: boolean;
+  last_login: string;
+  password_changed_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export type UserDetails = User;
 
 export interface Pagination {
@@ -65,6 +88,14 @@ export interface GetUsersQuery {
   field?: string;
   client_type_id?: string;
   role_id?: string;
+}
+
+export interface GetStaffQuery {
+  page?: number;
+  limit?: number;
+  filter?: string;
+  field?: string;
+  client_type_id?: string;
 }
 
 /**
@@ -118,6 +149,12 @@ export interface GetUsersResponse {
   message: string;
   pagination: Pagination;
   success: boolean;
+}
+
+export interface GetStaffResponse {
+  success: boolean;
+  data: Staff[];
+  pagination: Pagination;
 }
 
 export interface GetUserDetailsResponse {
