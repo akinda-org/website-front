@@ -1,5 +1,5 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Divider, Flex, message } from "antd";
+import { Divider, Flex, App } from "antd";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
@@ -19,6 +19,7 @@ import {
 import type { GetArticlesResponse } from "../../../api/services/article.type";
 
 export default function Articles() {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const isSuperAdmin = userRole === "super-admin";

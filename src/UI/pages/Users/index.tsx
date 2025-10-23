@@ -1,4 +1,4 @@
-import { Flex, message, Popconfirm } from "antd";
+import { Flex, App, Popconfirm } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 import Table from "../../components/CustomAntdComponents/Table";
@@ -15,6 +15,7 @@ import type { User, GetUsersResponse } from "../../../api/services/user.type";
 import type { ColumnsType } from "antd/es/table";
 
 export default function Users() {
+  const { message } = App.useApp();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 

@@ -1,4 +1,4 @@
-import { Form, message } from "antd";
+import { Form, App } from "antd";
 import { FormIds } from "../../../type";
 import { Input } from "../CustomAntdComponents/Input";
 import { useChangePassword } from "../../../api/services/user.hooks";
@@ -20,6 +20,7 @@ export const ChangePasswordForm = ({
   onSubmit,
   onSuccess,
 }: ChangePasswordFormProps) => {
+  const { message } = App.useApp();
   const [form] = Form.useForm<ChangePasswordFormValues>();
   const changePasswordMutation = useChangePassword();
   const { token } = useAuth();

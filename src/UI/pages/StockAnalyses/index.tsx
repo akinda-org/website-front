@@ -16,10 +16,11 @@ import type {
   GetStockAnalysesResponse,
 } from "../../../api/services/stock-analysis.type";
 import { useState } from "react";
-import { Flex, message, Popconfirm } from "antd";
+import { Flex, App, Popconfirm } from "antd";
 import dayjs from "dayjs";
 
 export default function StockAnalyses() {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataMonipulationButtons = userRole === "super-admin";

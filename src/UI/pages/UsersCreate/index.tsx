@@ -1,4 +1,4 @@
-import { Divider, message } from "antd";
+import { Divider, App } from "antd";
 import React from "react";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { UserFormBlockTemplate } from "../../components/UserFormBlockTemplate/UserFormBlockTemplate";
@@ -16,10 +16,12 @@ import type {
   CreateUserRequest,
   UpdateUserRequest,
 } from "../../../api/services/user.type";
+import { Paths } from "../../../router/paths";
 
 function UsersCreate() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { message } = App.useApp();
   const isEdit = id != undefined;
   const formType = isEdit ? FormType.edit : FormType.create;
   const PageTitleText =
@@ -68,6 +70,7 @@ function UsersCreate() {
 
         await updateUserMutation.mutateAsync({ id, data: updateData });
         message.success("User updated successfully");
+        navigate(Paths.USERS);
       } else {
         // Create new user
         const createData: CreateUserRequest = {
@@ -88,7 +91,7 @@ function UsersCreate() {
         console.log("Creating user with data:", createData);
         await createUserMutation.mutateAsync(createData);
         message.success("User created successfully");
-        navigate("/users");
+        navigate(Paths.USERS);
       }
     } catch (error) {
       message.error(isEdit ? "Failed to update user" : "Failed to create user");

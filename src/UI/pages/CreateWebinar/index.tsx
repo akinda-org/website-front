@@ -1,6 +1,6 @@
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
-import { Divider, Flex, Form, Typography, message } from "antd";
+import { Divider, Flex, Form, Typography, App } from "antd";
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -21,6 +21,7 @@ import Upload from "../../components/CustomAntdComponents/Upload";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 function CreateWebinar() {
+  const { message } = App.useApp();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = id != undefined;

@@ -1,4 +1,4 @@
-import { Flex, message, Popconfirm } from "antd";
+import { Flex, App, Popconfirm } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -19,6 +19,7 @@ import { TextTableValue } from "../../components/TableValues/TextTableValue/Text
 import { ReportTableTitle } from "./ReportTableTitle";
 
 export default function Reports() {
+  const { message } = App.useApp();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 

@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { FormType } from "../../../type";
-import { Form, message } from "antd";
+import { Form, App } from "antd";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import {
@@ -16,6 +16,7 @@ import type {
 import React from "react";
 
 function CreateReport() {
+  const { message } = App.useApp();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = id != undefined;
