@@ -7,8 +7,6 @@ yarn-error.log*
 # Build outputs
 dist
 build
-.next
-out
 
 # Environment files
 .env
@@ -17,35 +15,31 @@ out
 .env.test.local
 .env.production.local
 
-# IDE and editor files
+# IDE files
 .vscode
 .idea
 *.swp
 *.swo
-*~
 
-# OS generated files
+# OS files
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
 
 # Git
 .git
 .gitignore
-README.md
 
 # CI/CD
 .github
 .gitlab-ci.yml
 
-# Docker
-Dockerfile*
-docker-compose*.yml
-.dockerignore
+# Documentation
+README.md
+*.md
+
+# Testing
+coverage
+.nyc_output
 
 # Logs
 logs
@@ -56,16 +50,6 @@ pids
 *.pid
 *.seed
 *.pid.lock
-
-# Coverage directory used by tools like istanbul
-coverage
-*.lcov
-
-# nyc test coverage
-.nyc_output
-
-# Dependency directories
-jspm_packages/
 
 # Optional npm cache directory
 .npm
@@ -92,16 +76,23 @@ jspm_packages/
 .cache
 .parcel-cache
 
-# Next.js build output
+# next.js build output
 .next
 
-# Nuxt.js build / generate output
+# nuxt.js build output
 .nuxt
 
-# Storybook build outputs
-.out
-.storybook-out
+# vuepress build output
+.vuepress/dist
 
-# Temporary folders
-tmp/
-temp/
+# Serverless directories
+.serverless
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port

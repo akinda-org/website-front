@@ -1,43 +1,53 @@
-# Build Stage - Only build the application
-FROM node:20-alpine AS builder
+# Multi-stage build for optimized production image
+FROM node:20-alpine AS base
 
-# Install dependencies first for better layer caching
 WORKDIR /app
-COPY package.json yarn.lock ./
 
-# Use yarn for faster, reliable, reproducible builds
-RUN yarn install --frozen-lockfile --silent && yarn cache clean
+# Install dependencies only when needed
+FROM base AS deps
+COPY package.json package-lock.json ./
+RUN npm ci --only=production --silent && \
+    npm cache clean --force
+
+# Build stage
+FROM base AS builder
+COPY package.json package-lock.json ./
+
+# Install all dependencies for building
+RUN npm ci --silent --no-audit --no-fund && \
+    npm cache clean --force
 
 # Copy source code
 COPY . .
 
 # Build the application
-RUN yarn build
+RUN npm run build:ci
 
-# Final stage - Serve files with serve (Node.js static server)
-FROM node:20-alpine
+# Production stage - serve static files with Node.js
+FROM node:20-alpine AS production
 
-# Install serve globally for serving static files
-RUN npm install -g serve
-
-# Create app directory
 WORKDIR /app
 
-# Copy built assets from builder
+# Install serve package for serving static files
+RUN npm install -g serve
+
+# Copy built application from builder stage
 COPY --from=builder /app/dist ./dist
 
-# Create non-root user for security
+# Create non-root user
 RUN addgroup -g 1001 -S appuser && \
-    adduser -S appuser -u 1001
-
-# Change ownership of app directory
-RUN chown -R appuser:appuser /app
+    adduser -S appuser -u 1001 && \
+    chown -R appuser:appuser /app
 
 # Switch to non-root user
 USER appuser
 
-# Expose port 5050
+# Expose port 3000
 EXPOSE 5050
 
-# Serve files using serve (proper static file server for SPAs)
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
+
+# Start serving the built application
 CMD ["serve", "-s", "dist", "-l", "5050"]
