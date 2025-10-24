@@ -54,7 +54,7 @@ jobs:
         context: .
         file: ./Dockerfile
         push: false
-        tags: ${{ steps.meta.outputs.tags }}
+        tags: web-admin:latest
         labels: ${{ steps.meta.outputs.labels }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
