@@ -1,188 +1,60 @@
-name: Build and Deploy Vite React.js App
+name: Build and Deploy Frontend (npm)
 
 on:
   push:
-    branches: [ main, develop ]
-  pull_request:
-    branches: [ main ]
+    branches:
+      - master  # asosiy branch nomi
 
 jobs:
-  # Build job - runs on every push and PR
   build:
     runs-on: ubuntu-latest
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20'
-        cache: 'npm'
-        
-    - name: Install dependencies
-      run: npm ci
-      
-    - name: Run type checking
-      run: npm run type-check
-      
-    - name: Build application
-      run: npm run build:ci
-      
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-      
-    - name: Build Docker image
-      uses: docker/build-push-action@v5
-      with:
-        context: .
-        push: false
-        tags: web-admin:latest
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
-        
-    - name: Save Docker image
-      run: |
-        docker save web-admin:latest > web-admin.tar
-        ls -la web-admin.tar
-        echo "Docker image saved as web-admin.tar"
-        
-    - name: Upload Docker image artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: docker-image
-        path: web-admin.tar
-        retention-days: 1
 
-  # Deploy job - only runs on main branch after successful build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build --no-cache -t ghcr.io/akinda-org/web_front:latest .
+
+      - name: Push Docker image
+        run: |
+          docker push ghcr.io/akinda-org/web_front:latest
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
+
     steps:
-    - name: Check if deployment secrets are configured
-      run: |
-        if [ -z "${{ secrets.SSH_HOST }}" ] || [ -z "${{ secrets.SSH_USER }}" ] || [ -z "${{ secrets.SSH_PRIVATE_KEY }}" ]; then
-          echo "⚠️  Deployment secrets not configured. Skipping deployment."
-          echo "To enable deployment, configure the following GitHub Secrets:"
-          echo "- SSH_HOST: Your server IP/hostname"
-          echo "- SSH_USER: SSH username"
-          echo "- SSH_PRIVATE_KEY: Private SSH key"
-          echo "- SSH_PORT: SSH port (optional, defaults to 22)"
-          exit 0
-        else
-          echo "✅ Deployment secrets configured. Proceeding with deployment."
-        fi
-        
-    - name: Download Docker image artifact
-      uses: actions/download-artifact@v4
-      with:
-        name: docker-image
-        path: ./
-        
-    - name: Load Docker image
-      run: |
-        docker load < web-admin.tar
-        echo "Docker image loaded successfully"
-        
-    - name: Transfer Docker image to server
-      uses: appleboy/scp-action@v0.1.7
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USER }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        port: ${{ secrets.SSH_PORT || '22' }}
-        source: "web-admin.tar"
-        target: "/tmp/"
-        
-    - name: Deploy to server
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USER }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        port: ${{ secrets.SSH_PORT || '22' }}
-        script: |
-          # Check if Docker image file exists
-          if [ ! -f /tmp/web-admin.tar ]; then
-            echo "❌ Docker image file not found at /tmp/web-admin.tar"
-            exit 1
-          fi
-          
-          # Navigate to project directory
-          cd /path/to/your/project
-          
-          # Kill any processes running on port 5050
-          echo "🔫 Killing processes on port 5050..."
-          sudo lsof -ti:5050 | xargs -r sudo kill -9 || true
-          
-          # Stop and remove existing containers
-          echo "🧹 Stopping existing containers..."
-          docker stop web-admin-container || true
-          docker rm web-admin-container || true
-          
-          # Load the new Docker image
-          echo "📦 Loading new Docker image..."
-          docker load < /tmp/web-admin.tar
-          
-          # Remove old images to free up space
-          echo "🗑️ Cleaning up old Docker images..."
-          docker image prune -f
-          
-          # Run new container
-          echo "🏃 Starting new container..."
-          docker run -d \
-            --name web-admin-container \
-            --restart unless-stopped \
-            -p 5050:5050 \
-            web-admin
-          
-          # Wait for container to be ready
-          echo "⏳ Waiting for container to be ready..."
-          sleep 15
-          
-          # Health check
-          echo "🏥 Performing health check..."
-          for i in {1..5}; do
-            if curl -f http://localhost:5050/health 2>/dev/null || curl -f http://localhost:5050/ 2>/dev/null; then
-              echo "✅ Health check passed! Application is accessible on port 5050"
-              break
-            else
-              echo "⏳ Health check attempt $i/5 failed, retrying in 5 seconds..."
-              sleep 5
-            fi
-          done
-          
-          # Final health check
-          if curl -f http://localhost:5050/health 2>/dev/null || curl -f http://localhost:5050/ 2>/dev/null; then
-            echo "✅ Deployment successful! Container is running on port 5050"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies and build app (npm)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
             
-            # Create backup of current working image
-            echo "💾 Creating backup of working image..."
-            docker tag web-admin web-admin-backup
-            
-            echo "🎉 Deployment completed successfully!"
-          else
-            echo "❌ Health check failed! Rolling back..."
-            
-            # Rollback: stop new container and restart old one if it exists
-            docker stop web-admin-container || true
-            docker rm web-admin-container || true
-            
-            # Try to restart previous version if backup exists
-            if docker images | grep -q "web-admin-backup"; then
-              echo "🔄 Rolling back to previous version..."
-              docker run -d \
-                --name web-admin-container \
-                --restart unless-stopped \
-                -p 5050:5050 \
-                web-admin-backup
-              echo "✅ Rollback completed"
-            else
-              echo "❌ No backup found for rollback"
-            fi
-            
-            exit 1
-          fi
+            # Stop and remove the old container
+            docker stop web_front || true
+            docker rm web_front || true
+
+            # Remove old image
+            docker rmi ghcr.io/akinda-org/web_front:latest || true
+
+            # Pull latest Docker image
+            docker pull ghcr.io/akinda-org/web_front:latest
+
+            # Run new container
+            docker run -d --restart always --name web_front -p 5050:5050 ghcr.io/akinda-org/web_front:latest
