@@ -10,9 +10,6 @@ jobs:
   # Build job - runs on every push and PR
   build:
     runs-on: ubuntu-latest
-    outputs:
-      image-tag: ${{ steps.meta.outputs.tags }}
-      image-digest: ${{ steps.build.outputs.digest }}
     
     steps:
     - name: Checkout code
@@ -33,15 +30,17 @@ jobs:
     - name: Build application
       run: npm run build:ci
       
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+      
     - name: Build Docker image
-      run: |
-        docker build -t web-admin:latest .
-        echo "Docker image built successfully"
-        
-    - name: Verify Docker image exists
-      run: |
-        docker images | grep web-admin
-        echo "Docker image verification completed"
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        push: false
+        tags: web-admin:latest
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
         
     - name: Save Docker image
       run: |
@@ -90,6 +89,17 @@ jobs:
         docker load < web-admin.tar
         echo "Docker image loaded successfully"
         
+    - name: Transfer Docker image to server
+      if: secrets.SSH_HOST != ''
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ secrets.SSH_PORT || '22' }}
+        source: "web-admin.tar"
+        target: "/tmp/"
+        
     - name: Deploy to server
       if: secrets.SSH_HOST != ''
       uses: appleboy/ssh-action@v1.0.3
@@ -111,17 +121,13 @@ jobs:
           docker stop web-admin-container || true
           docker rm web-admin-container || true
           
+          # Load the new Docker image
+          echo "📦 Loading new Docker image..."
+          docker load < /tmp/web-admin.tar
+          
           # Remove old images to free up space
           echo "🗑️ Cleaning up old Docker images..."
           docker image prune -f
-          
-          # Pull latest changes
-          echo "📥 Pulling latest changes..."
-          git pull origin main
-          
-          # Build new Docker image
-          echo "🔨 Building new Docker image..."
-          docker build -t web-admin .
           
           # Run new container
           echo "🏃 Starting new container..."
