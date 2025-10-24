@@ -63,24 +63,41 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     
     steps:
+    - name: Check if deployment secrets are configured
+      run: |
+        if [ -z "${{ secrets.SSH_HOST }}" ] || [ -z "${{ secrets.SSH_USER }}" ] || [ -z "${{ secrets.SSH_PRIVATE_KEY }}" ]; then
+          echo "⚠️  Deployment secrets not configured. Skipping deployment."
+          echo "To enable deployment, configure the following GitHub Secrets:"
+          echo "- SSH_HOST: Your server IP/hostname"
+          echo "- SSH_USER: SSH username"
+          echo "- SSH_PRIVATE_KEY: Private SSH key"
+          echo "- SSH_PORT: SSH port (optional, defaults to 22)"
+          exit 0
+        else
+          echo "✅ Deployment secrets configured. Proceeding with deployment."
+        fi
+        
     - name: Download Docker image artifact
+      if: secrets.SSH_HOST != ''
       uses: actions/download-artifact@v4
       with:
         name: docker-image
         path: ./
         
     - name: Load Docker image
+      if: secrets.SSH_HOST != ''
       run: |
         docker load < web-admin.tar
         echo "Docker image loaded successfully"
         
     - name: Deploy to server
+      if: secrets.SSH_HOST != ''
       uses: appleboy/ssh-action@v1.0.3
       with:
-        host: ${{ secrets.HOST }}
-        username: ${{ secrets.USERNAME }}
-        key: ${{ secrets.SSH_KEY }}
-        port: ${{ secrets.PORT }}
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ secrets.SSH_PORT || '22' }}
         script: |
           # Navigate to project directory
           cd /path/to/your/project
