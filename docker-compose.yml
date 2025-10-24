@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # Development service
+  # Development service for Vite React.js
   web-dev:
     build:
       context: .
@@ -13,9 +13,13 @@ services:
       - /app/node_modules
     environment:
       - NODE_ENV=development
-    command: npm run dev -- --host 0.0.0.0
+      - VITE_HOST=0.0.0.0
+      - VITE_PORT=5173
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+    stdin_open: true
+    tty: true
 
-  # Production service (optimized)
+  # Production service (Node.js serve)
   web-prod:
     build:
       context: .
@@ -33,7 +37,7 @@ services:
       retries: 3
       start_period: 40s
 
-  # Preview service (for testing production build locally)
+  # Preview service (for testing Vite production build locally)
   web-preview:
     build:
       context: .
@@ -42,4 +46,7 @@ services:
       - "4173:4173"
     environment:
       - NODE_ENV=production
+      - VITE_HOST=0.0.0.0
+      - VITE_PORT=4173
+    command: npm run preview -- --host 0.0.0.0 --port 4173
 
