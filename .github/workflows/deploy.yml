@@ -33,35 +33,20 @@ jobs:
     - name: Build application
       run: npm run build:ci
       
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-      
-    - name: Extract metadata
-      id: meta
-      uses: docker/metadata-action@v5
-      with:
-        images: web-admin
-        tags: |
-          type=ref,event=branch
-          type=ref,event=pr
-          type=sha,prefix={{branch}}-
-          type=raw,value=latest,enable={{is_default_branch}}
-    
     - name: Build Docker image
-      id: build
-      uses: docker/build-push-action@v5
-      with:
-        context: .
-        file: ./Dockerfile
-        push: false
-        tags: web-admin:latest
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+      run: |
+        docker build -t web-admin:latest .
+        echo "Docker image built successfully"
+        
+    - name: Verify Docker image exists
+      run: |
+        docker images | grep web-admin
+        echo "Docker image verification completed"
         
     - name: Save Docker image
       run: |
         docker save web-admin:latest > web-admin.tar
+        ls -la web-admin.tar
         echo "Docker image saved as web-admin.tar"
         
     - name: Upload Docker image artifact
