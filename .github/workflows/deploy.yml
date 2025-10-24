@@ -77,20 +77,17 @@ jobs:
         fi
         
     - name: Download Docker image artifact
-      if: secrets.SSH_HOST != ''
       uses: actions/download-artifact@v4
       with:
         name: docker-image
         path: ./
         
     - name: Load Docker image
-      if: secrets.SSH_HOST != ''
       run: |
         docker load < web-admin.tar
         echo "Docker image loaded successfully"
         
     - name: Transfer Docker image to server
-      if: secrets.SSH_HOST != ''
       uses: appleboy/scp-action@v0.1.7
       with:
         host: ${{ secrets.SSH_HOST }}
@@ -101,7 +98,6 @@ jobs:
         target: "/tmp/"
         
     - name: Deploy to server
-      if: secrets.SSH_HOST != ''
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.SSH_HOST }}
@@ -109,6 +105,12 @@ jobs:
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT || '22' }}
         script: |
+          # Check if Docker image file exists
+          if [ ! -f /tmp/web-admin.tar ]; then
+            echo "❌ Docker image file not found at /tmp/web-admin.tar"
+            exit 1
+          fi
+          
           # Navigate to project directory
           cd /path/to/your/project
           
