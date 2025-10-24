@@ -3,7 +3,7 @@ name: Build and Deploy Frontend (npm)
 on:
   push:
     branches:
-      - master  # asosiy branch nomi
+      - main  # asosiy branch nomi
 
 jobs:
   build:
