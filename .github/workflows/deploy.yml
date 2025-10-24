@@ -1,92 +1,107 @@
-name: Build and Deploy Frontend
+name: Deploy Vite React.js App
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main, develop ]
   pull_request:
-    branches:
-      - main
-
-env:
-  NODE_VERSION: '18'
-  REGISTRY: ghcr.io
-  IMAGE_NAME: akinda-org/web_front
+    branches: [ main ]
 
 jobs:
-  # Build and deploy job
-  build:
+  deploy:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js with optimized caching
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build application
-        run: npm run build
-
-      - name: Log in to GitHub Container Registry
-        run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ${{ env.REGISTRY }} -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          platforms: linux/amd64
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Deploy to Server
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          script_stop: true
-          script: |
-            echo "🔐 Authenticating with GHCR..."
-            echo "${{ secrets.GHCR_TOKEN }}" | docker login ${{ env.REGISTRY }} -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Run linting
+      run: npm run lint:ci
+      
+    - name: Run type checking
+      run: npm run type-check
+      
+    - name: Build application
+      run: npm run build:ci
+      
+    - name: Deploy to server
+      if: github.ref == 'refs/heads/main'
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        port: ${{ secrets.PORT }}
+        script: |
+          # Navigate to project directory
+          cd /path/to/your/project
+          
+          # Kill any processes running on port 5050
+          echo "Killing processes on port 5050..."
+          sudo lsof -ti:5050 | xargs -r sudo kill -9
+          
+          # Stop and remove existing containers
+          echo "Stopping existing containers..."
+          docker-compose down --remove-orphans || true
+          
+          # Remove old images to free up space
+          echo "Cleaning up old Docker images..."
+          docker image prune -f
+          
+          # Pull latest changes
+          echo "Pulling latest changes..."
+          git pull origin main
+          
+          # Build new Docker image
+          echo "Building new Docker image..."
+          docker build -t web-admin .
+          
+          # Run new container
+          echo "Starting new container..."
+          docker run -d \
+            --name web-admin-container \
+            --restart unless-stopped \
+            -p 5050:5050 \
+            web-admin
+          
+          # Wait for container to be ready
+          echo "Waiting for container to be ready..."
+          sleep 10
+          
+          # Health check
+          echo "Performing health check..."
+          if curl -f http://localhost:5050/health || curl -f http://localhost:5050/; then
+            echo "✅ Deployment successful! Container is running on port 5050"
+          else
+            echo "❌ Health check failed! Rolling back..."
             
-            echo "🛑 Stopping old container (if exists)..."
-            docker stop web_front || true
-            docker rm web_front || true
-      
-            echo "🗑️ Removing old Docker image..."
-            docker rmi ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest || true
-      
-            echo "📥 Pulling latest Docker image..."
-            docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-      
-            echo "🔍 Checking for processes on port 5050..."
-            sudo fuser -k 5050/tcp || true
-      
-            echo "🚀 Running new container..."
-            docker run -d --restart always --name web_front -p 5050:5050 --network akinda -v /var/www/html:/app/dist:ro ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-      
-            echo "✅ Frontend Deployment Successful!"
-            echo "🌐 Frontend is now available at: http://your-server:5050"
+            # Rollback: stop new container and restart old one if it exists
+            docker stop web-admin-container || true
+            docker rm web-admin-container || true
+            
+            # Try to restart previous version if backup exists
+            if docker images | grep -q "web-admin-backup"; then
+              echo "Rolling back to previous version..."
+              docker run -d \
+                --name web-admin-container \
+                --restart unless-stopped \
+                -p 5050:5050 \
+                web-admin-backup
+            fi
+            
+            exit 1
+          fi
+          
+          # Create backup of current working image
+          echo "Creating backup of working image..."
+          docker tag web-admin web-admin-backup
+          
+          echo "🎉 Deployment completed successfully!"
