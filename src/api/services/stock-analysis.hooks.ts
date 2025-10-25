@@ -5,6 +5,7 @@ import {
   createStockAnalysis,
   updateStockAnalysis,
   deleteStockAnalysis,
+  searchStocks,
 } from "./stock-analysis.api";
 import type {
   GetStockAnalysesQuery,
@@ -65,7 +66,7 @@ export const useUpdateStockAnalysis = () => {
       data,
     }: {
       id: string;
-      data: Omit<UpdateStockAnalysisRequest, "id">;
+      data: UpdateStockAnalysisRequest;
     }) => updateStockAnalysis({ id, data }),
     onSuccess: (_, variables) => {
       // Invalidate specific stock analysis detail
@@ -94,5 +95,15 @@ export const useDeleteStockAnalysis = () => {
     onError: (error) => {
       console.error("Delete stock analysis failed:", error);
     },
+  });
+};
+
+// Search stocks query
+export const useSearchStocks = (query: string) => {
+  return useQuery({
+    queryKey: ["stocks", "search", query],
+    queryFn: () => searchStocks(query),
+    enabled: query.length > 0, // Only run if query has content
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 };

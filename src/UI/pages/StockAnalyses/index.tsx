@@ -18,7 +18,7 @@ import type {
 import { useState } from "react";
 import { Flex, App, Popconfirm } from "antd";
 import dayjs from "dayjs";
-import { ellipse } from "framer-motion/client";
+import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
 
 export default function StockAnalyses() {
   const { message } = App.useApp();
@@ -28,6 +28,9 @@ export default function StockAnalyses() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedAnalysis, setSelectedAnalysis] =
+    useState<StockAnalysis | null>(null);
 
   const {
     data: stockAnalysesResponse,
@@ -48,6 +51,23 @@ export default function StockAnalyses() {
       message.error("Failed to delete stock analysis");
       console.error("Delete stock analysis error:", error);
     }
+  };
+
+  const handleEditClick = (record: StockAnalysis) => {
+    setSelectedAnalysis(record);
+    setIsModalOpen(true);
+  };
+
+  const handleModalCancel = () => {
+    setIsModalOpen(false);
+    setSelectedAnalysis(null);
+  };
+
+  const handleModalSave = () => {
+    // Modal will handle the save logic and show success message
+    // This callback is just to refresh data and close modal
+    setIsModalOpen(false);
+    setSelectedAnalysis(null);
   };
 
   const baseColumns = [
@@ -117,6 +137,7 @@ export default function StockAnalyses() {
     {
       key: "actions",
       fixed: "right" as const,
+      width: "90",
       render: (record: StockAnalysis) => (
         <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
           <TextTableValue color={Color.brand.secondary} text={"Report"} />
@@ -128,6 +149,7 @@ export default function StockAnalyses() {
   const editActionColumn = {
     key: "actions-edit",
     fixed: "right" as const,
+    width: "90",
     render: (record: StockAnalysis) => (
       <Flex gap={2} align="center">
         <Popconfirm
@@ -143,9 +165,11 @@ export default function StockAnalyses() {
             disabled={deleteStockAnalysisMutation.isPending}
           />
         </Popconfirm>
-        <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
-          <TableActionButton icon={<EditIcon />} title="Edit" />
-        </Link>
+        <TableActionButton
+          icon={<EditIcon />}
+          title="Edit"
+          onClick={() => handleEditClick(record)}
+        />
       </Flex>
     ),
   };
@@ -167,32 +191,41 @@ export default function StockAnalyses() {
     ) || [];
 
   return (
-    <Table
-      bordered
-      scroll={{ x: 1600 }}
-      columns={columns}
-      dataSource={tableData}
-      title={() => <StockAnalysesTableTitle />}
-      loading={isLoading}
-      pagination={{
-        current: currentPage,
-        pageSize: pageSize,
-        total:
-          (stockAnalysesResponse as GetStockAnalysesResponse)?.pagination
-            ?.total || 0,
-        showSizeChanger: true,
-        showQuickJumper: true,
-        showTotal: (total, range) =>
-          `${range[0]}-${range[1]} of ${total} stock analyses`,
-        onChange: (page, size) => {
-          setCurrentPage(page);
-          setPageSize(size || 10);
-        },
-        onShowSizeChange: (_, size) => {
-          setPageSize(size);
-          setCurrentPage(1);
-        },
-      }}
-    />
+    <>
+      <Table
+        bordered
+        scroll={{ x: 1600 }}
+        columns={columns}
+        dataSource={tableData}
+        title={() => <StockAnalysesTableTitle />}
+        loading={isLoading}
+        pagination={{
+          current: currentPage,
+          pageSize: pageSize,
+          total:
+            (stockAnalysesResponse as GetStockAnalysesResponse)?.pagination
+              ?.total || 0,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          showTotal: (total, range) =>
+            `${range[0]}-${range[1]} of ${total} stock analyses`,
+          onChange: (page, size) => {
+            setCurrentPage(page);
+            setPageSize(size || 10);
+          },
+          onShowSizeChange: (_, size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+        }}
+      />
+
+      <StockAnalyticsEditModal
+        open={isModalOpen}
+        onCancel={handleModalCancel}
+        onSave={handleModalSave}
+        analysis={selectedAnalysis}
+      />
+    </>
   );
 }

@@ -1,30 +1,20 @@
 import { Flex, Tag } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import Tabs from "../../components/CustomAntdComponents/Tabs";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { useAuth } from "../../../api/auth/AuthProvider";
-import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
+import { PathGenerators } from "../../../router/paths";
 
 export const StockAnalysesTableTitle = () => {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = userRole === "super-admin";
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const navigate = useNavigate();
 
   const handleAddClick = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleModalCancel = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleModalSave = () => {
-    // TODO: Implement save stock analytics logic here
-    console.log("Save stock analytics functionality to be implemented");
-    setIsModalOpen(false);
+    navigate(PathGenerators.REPORT_DETAIL_ID("create"));
   };
 
   return (
@@ -81,12 +71,6 @@ export const StockAnalysesTableTitle = () => {
           )}
         </Flex>
       </Flex>
-
-      <StockAnalyticsEditModal
-        open={isModalOpen}
-        onCancel={handleModalCancel}
-        onSave={handleModalSave}
-      />
     </>
   );
 };

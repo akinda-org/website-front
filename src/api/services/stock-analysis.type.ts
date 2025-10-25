@@ -13,6 +13,7 @@ export interface StockAnalysis {
   data_analytic_updated: string;
   created_at: string;
   updated_at: string;
+  category_id?: string;
 }
 
 export interface Pagination {
@@ -41,6 +42,7 @@ export interface UpdateStockAnalysisRequest {
   ticket: string;
   signal: string;
   result: string;
+  category_id?: string;
 }
 
 // API Response types
@@ -68,6 +70,22 @@ export interface CreateStockAnalysisResponse {
 
 export interface UpdateStockAnalysisResponse {
   data: StockAnalysis;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+// Stock search types
+export interface StockSearchResult {
+  currency: string;
+  exchange: string;
+  exchangeFullName: string;
+  name: string;
+  symbol: string;
+}
+
+export interface SearchStocksResponse {
+  data: StockSearchResult[];
   error: string;
   message: string;
   success: boolean;

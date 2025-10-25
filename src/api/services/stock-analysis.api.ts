@@ -7,6 +7,7 @@ import type {
   UpdateStockAnalysisRequest,
   UpdateStockAnalysisResponse,
   GetStockAnalysisResponse,
+  SearchStocksResponse,
 } from "./stock-analysis.type";
 
 // Get stock analyses list with pagination and filters
@@ -46,7 +47,7 @@ export const updateStockAnalysis = async ({
   data,
 }: {
   id: string;
-  data: Omit<UpdateStockAnalysisRequest, "id">;
+  data: UpdateStockAnalysisRequest;
 }): Promise<UpdateStockAnalysisResponse> => {
   const response = await api.put<UpdateStockAnalysisResponse>(
     `/stock-analyses/${id}`,
@@ -58,4 +59,17 @@ export const updateStockAnalysis = async ({
 // Delete stock analysis by ID
 export const deleteStockAnalysis = async (id: string): Promise<void> => {
   await api.delete(`/stock-analyses/${id}`);
+};
+
+// Search stocks by query
+export const searchStocks = async (
+  query: string
+): Promise<SearchStocksResponse> => {
+  const response = await api.get<SearchStocksResponse>(
+    "/stock-analyses/search",
+    {
+      params: { symbol: query },
+    }
+  );
+  return response.data;
 };
