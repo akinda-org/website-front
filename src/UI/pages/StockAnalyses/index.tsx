@@ -18,6 +18,7 @@ import type {
 import { useState } from "react";
 import { Flex, App, Popconfirm } from "antd";
 import dayjs from "dayjs";
+import { ellipse } from "framer-motion/client";
 
 export default function StockAnalyses() {
   const { message } = App.useApp();
@@ -54,7 +55,8 @@ export default function StockAnalyses() {
       title: "Company",
       dataIndex: "company",
       key: "company",
-      render: (company: string) => <TextTableValue text={company || "-"} />,
+      ellipsis: true,
+      render: (company: string) => <div title={company}>{company}</div>,
     },
     {
       title: "Sector",

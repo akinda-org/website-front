@@ -9,6 +9,7 @@ import { PathGenerators } from "../../../router/paths";
 import { Link } from "react-router-dom";
 import { useStaff } from "../../../api/services/user.hooks";
 import type { Staff } from "../../../api/services/user.type";
+import type { ColumnsType } from "antd/es/table";
 
 function AdminRoles() {
   const { message } = App.useApp();
@@ -21,11 +22,11 @@ function AdminRoles() {
     limit: 10,
   });
 
-  const columns = [
+  const columns: ColumnsType<Staff> = [
     {
       title: "Name",
       key: "name",
-      innerWidth: "744px",
+      width: 360,
       render: (record: Staff) => (
         <NameTableValue
           avatarSrc={
@@ -42,8 +43,7 @@ function AdminRoles() {
       title: "Role",
       dataIndex: "role",
       key: "role",
-      innerWidth: "72px",
-      render: (record: Staff) => (
+      render: (record: Staff["role"]) => (
         <Tag
           style={{
             padding: "2px 8px",
@@ -52,7 +52,7 @@ function AdminRoles() {
           }}
           color="purple"
         >
-          {record.role?.name || "Unknown"}
+          {record?.name || "Unknow"}
         </Tag>
       ),
     },
@@ -60,11 +60,12 @@ function AdminRoles() {
       title: "Revenue Share",
       dataIndex: "Revenue Share",
       key: "Revenue Share",
-      innerWidth: "135px",
       render: () => <TextTableValue text={"-"} />,
     },
     {
+      width: 90,
       key: "actions",
+      fixed: "right",
       render: (record: Staff) => (
         <Flex gap={2} align="center">
           <TableActionButton icon={<TrashtIcon />} title="Delete" />
@@ -84,7 +85,7 @@ function AdminRoles() {
   return (
     <Table
       bordered
-      scroll={{ x: 1600 }}
+      scroll={{ x: 800 }}
       columns={columns}
       dataSource={staffData?.data || []}
       loading={isLoading}

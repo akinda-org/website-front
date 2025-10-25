@@ -1,4 +1,4 @@
-import { Divider, App } from "antd";
+import { Divider, App, Spin, Alert } from "antd";
 import { UserFormBlockTemplate } from "../../components/UserFormBlockTemplate/UserFormBlockTemplate";
 import { FormIds } from "../../../type";
 import PersonalInfoForm from "../../components/Forms/PersonalInfoForm";
@@ -6,6 +6,7 @@ import { ChangePasswordForm } from "../../components/Forms/ChangePasswordForm";
 import {
   useChangePassword,
   useUpdateUser,
+  useUser,
 } from "../../../api/services/user.hooks";
 import { useAuth } from "../../../api/auth/hooks";
 import type { UpdateUserRequest } from "../../../api/services/user.type";
@@ -14,8 +15,17 @@ function PersonalInfo() {
   const { message } = App.useApp();
   const changePasswordMutation = useChangePassword();
   const updateUserMutation = useUpdateUser();
-  const { user } = useAuth();
-  console.log("user", user);
+  const { user: authUser } = useAuth();
+
+  // Get user data from API using user ID
+  const {
+    data: userResponse,
+    isLoading: userLoading,
+    error: userError,
+  } = useUser(authUser?.user?.id || "");
+
+  const user = userResponse?.data;
+  console.log("user from API:", user);
 
   const handleSubmit = async (values: {
     firstName: string;
@@ -31,7 +41,7 @@ function PersonalInfo() {
     bio: string;
   }) => {
     try {
-      if (!user?.id) {
+      if (!authUser?.user?.id) {
         message.error("User ID not found");
         return;
       }
@@ -48,8 +58,9 @@ function PersonalInfo() {
         bio: values.bio || "",
       };
 
+      console.log("Updating user with data:", updateData);
       await updateUserMutation.mutateAsync({
-        id: user.id,
+        id: authUser.user.id,
         data: updateData,
       });
       message.success("Personal information updated successfully");
@@ -58,6 +69,40 @@ function PersonalInfo() {
       console.error("Update personal info error:", error);
     }
   };
+
+  // Show loading state while fetching user data
+  if (userLoading) {
+    return (
+      <div style={{ textAlign: "center", padding: "50px" }}>
+        <Spin size="large" />
+        <div style={{ marginTop: "16px" }}>Loading user data...</div>
+      </div>
+    );
+  }
+
+  // Show error state if user data failed to load
+  if (userError) {
+    return (
+      <Alert
+        message="Error loading user data"
+        description={userError.message}
+        type="error"
+        showIcon
+      />
+    );
+  }
+
+  // Show message if user not found
+  if (!user) {
+    return (
+      <Alert
+        message="User not found"
+        description="The requested user could not be found."
+        type="warning"
+        showIcon
+      />
+    );
+  }
 
   return (
     <div>
@@ -78,9 +123,9 @@ function PersonalInfo() {
               avatar: user?.image || "",
               tags: user?.tags || [],
               role: user?.role_id || "",
-              note: "",
+              note: user?.note || "",
               phone: user?.phone || "",
-              company: "",
+              company: user?.company || "",
               bio: user?.bio || "",
             }}
           />

@@ -45,6 +45,7 @@ export default function Users() {
     {
       title: "Name",
       key: "name",
+      width: 360,
       render: (record: User) => (
         <NameTableValue
           avatarSrc={
@@ -130,7 +131,9 @@ export default function Users() {
           <Link to={PathGenerators.USERS_DETAILS_ID(record.id)}>
             <TableActionButton icon={<EditIcon />} title="Edit" />
           </Link>
-          <TableActionButton icon={<MailIcon />} title="Send Email" />
+          <a href={`mailto:${record.email}`} target="_blank">
+            <TableActionButton icon={<MailIcon />} title="Send Email" />
+          </a>
         </Flex>
       ),
     },
