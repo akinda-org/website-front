@@ -1,55 +1,156 @@
-import { Divider } from "antd";
+import { Divider, App } from "antd";
+import React from "react";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { UserFormBlockTemplate } from "../../components/UserFormBlockTemplate/UserFormBlockTemplate";
 import PersonalInfoForm from "../../components/Forms/PersonalInfoForm";
 import { FormIds, FormType } from "../../../type";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { ChangePasswordForm } from "../../components/Forms/ChangePasswordForm";
+import {
+  useCreateUser,
+  useUpdateUser,
+  useUser,
+  useChangePassword,
+} from "../../../api/services/user.hooks";
+import type {
+  CreateUserRequest,
+  UpdateUserRequest,
+} from "../../../api/services/user.type";
+import { Paths } from "../../../router/paths";
 
 function AdminRolesCreate() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { message } = App.useApp();
   const isEdit = id != undefined;
   const formType = isEdit ? FormType.edit : FormType.create;
-  const title = isEdit ? "Admin Details" : "Create New Admin";
+  const PageTitleText =
+    formType === FormType.edit ? "Admin Details" : "Create New Admin";
 
-  const onSubmit = (data: {
-    name: string;
+  // Fetch user data for editing
+  const { data: userResponse, isLoading: isLoadingUser } = useUser(
+    id || "dummy"
+  );
+
+  // Mutations
+  const createUserMutation = useCreateUser();
+  const updateUserMutation = useUpdateUser();
+  const changePasswordMutation = useChangePassword();
+
+  const onSubmit = async (values: {
+    firstName: string;
+    lastName: string;
     email: string;
-    password: string;
+    avatar: string;
+    tags: string[];
     role: string;
+    client_type_id: string;
+    note: string;
+    password: string;
+    repeatPassword: string;
+    phone: string;
+    company: string;
+    bio: string;
   }) => {
-    if (isEdit) {
-      console.log("edit", data);
-    } else {
-      console.log("create", data);
+    try {
+      if (isEdit && id) {
+        // Update existing user (admin)
+        const updateData: Omit<UpdateUserRequest, "id"> = {
+          first_name: values.firstName,
+          last_name: values.lastName,
+          email: values.email,
+          image: values.avatar || "",
+          tags: values.tags || [],
+          role_id: values.role,
+          client_type_id: values.client_type_id,
+          phone: values.phone,
+          bio: values.bio || "",
+        };
+
+        console.log("Updating admin with data:", updateData);
+        await updateUserMutation.mutateAsync({ id, data: updateData });
+        message.success("Admin updated successfully");
+        navigate(Paths.ADMIN_ROLES);
+      } else {
+        // Create new user (admin)
+        const createData: CreateUserRequest = {
+          first_name: values.firstName,
+          last_name: values.lastName,
+          email: values.email,
+          password: values.password,
+          image: values.avatar,
+          tags: values.tags || [],
+          role_id: values.role,
+          client_type_id: values.client_type_id,
+          bio: values.bio || "",
+          gender: "male",
+          phone: values.phone,
+          surname: "",
+        };
+
+        console.log("Creating admin with data:", createData);
+        await createUserMutation.mutateAsync(createData);
+        message.success("Admin created successfully");
+        navigate(Paths.ADMIN_ROLES);
+      }
+    } catch (error) {
+      message.error(
+        isEdit ? "Failed to update admin" : "Failed to create admin"
+      );
+      console.error("Admin role operation error:", error);
     }
   };
 
   const onSubmitChangePassword = () => {
-    // console.log("change password", data);
+    console.log("Change password functionality");
   };
+
+  // Prepare initial values
+  const initialValues = React.useMemo(() => {
+    if (isEdit && userResponse?.data) {
+      const user = userResponse.data;
+      console.log("User data for editing:", user);
+      const values = {
+        firstName: user?.first_name || "",
+        lastName: user?.last_name || "",
+        email: user?.email,
+        avatar: user?.image || "",
+        tags: user?.tags || [],
+        role: user?.role_id,
+        note: "",
+        phone: user?.phone || "",
+        company: "",
+        bio: user?.bio || "",
+        client_type_id: user?.client_type_id || "",
+      };
+      console.log("Computed initialValues:", values);
+      return values;
+    }
+
+    return undefined;
+  }, [isEdit, userResponse]);
+
+  // Loading state
+  if (isEdit && isLoadingUser) {
+    return <div>Loading admin data...</div>;
+  }
 
   return (
     <div>
-      <PageTitle>{title}</PageTitle>
+      <PageTitle>{PageTitleText}</PageTitle>
       <UserFormBlockTemplate
         SubmitButtonFormId={FormIds.PersonalInfo}
         title="Personal info"
         subtitle="Update photo and personal details."
-        submitButtonText="Save changes"
+        submitButtonText={isEdit ? "Save changes" : "Create Admin"}
         form={
           <PersonalInfoForm
             type={formType}
-            onSubmit={(data) =>
-              onSubmit({
-                name: data?.firstName + data?.lastName,
-                email: data.email,
-                password: data.password,
-                role: data.role,
-              })
-            }
+            onSubmit={onSubmit}
+            initialValues={initialValues}
           />
         }
+        loading={createUserMutation.isPending || updateUserMutation.isPending}
       />
       <Divider />
       {isEdit && (
@@ -59,6 +160,7 @@ function AdminRolesCreate() {
           subtitle="Update your protection."
           submitButtonText="Change Password"
           form={<ChangePasswordForm onSubmit={onSubmitChangePassword} />}
+          loading={changePasswordMutation.isPending}
         />
       )}
     </div>

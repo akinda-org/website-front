@@ -1,4 +1,4 @@
-import { Flex, Tag, App } from "antd";
+import { Flex, Tag, App, Popconfirm } from "antd";
 import Table from "../../components/CustomAntdComponents/Table";
 import { NameTableValue } from "../../components/TableValues/NameTableValue/NameTableValue";
 import { AdminRolesTableTitle } from "./AdminRolesTableTitle";
@@ -7,7 +7,7 @@ import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
 import { PathGenerators } from "../../../router/paths";
 import { Link } from "react-router-dom";
-import { useStaff } from "../../../api/services/user.hooks";
+import { useStaff, useDeleteUser } from "../../../api/services/user.hooks";
 import type { Staff } from "../../../api/services/user.type";
 import type { ColumnsType } from "antd/es/table";
 
@@ -21,6 +21,18 @@ function AdminRoles() {
     page: 1,
     limit: 10,
   });
+
+  const deleteUserMutation = useDeleteUser();
+
+  const handleDeleteUser = async (userId: string) => {
+    try {
+      await deleteUserMutation.mutateAsync(userId);
+      message.success("Admin deleted successfully");
+    } catch (error) {
+      message.error("Failed to delete admin");
+      console.error("Delete admin error:", error);
+    }
+  };
 
   const columns: ColumnsType<Staff> = [
     {
@@ -68,7 +80,19 @@ function AdminRoles() {
       fixed: "right",
       render: (record: Staff) => (
         <Flex gap={2} align="center">
-          <TableActionButton icon={<TrashtIcon />} title="Delete" />
+          <Popconfirm
+            title="Delete Admin"
+            description="Are you sure you want to delete this admin?"
+            onConfirm={() => handleDeleteUser(record.id)}
+            okText="Yes"
+            cancelText="No"
+          >
+            <TableActionButton
+              icon={<TrashtIcon />}
+              title="Delete"
+              disabled={deleteUserMutation.isPending}
+            />
+          </Popconfirm>
           <Link to={PathGenerators.ADMIN_ROLES_DETAILS_ID(record.id)}>
             <TableActionButton icon={<EditIcon />} title="Edit" />
           </Link>
