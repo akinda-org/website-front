@@ -35,8 +35,7 @@ export const SignUp = () => {
       }
     } catch (error: any) {
       message.error(
-        error?.response?.data?.message ||
-          "Registration failed. Please try again."
+        error?.response?.data?.error || "Registration failed. Please try again."
       );
       console.error("Registration error:", error);
     } finally {
