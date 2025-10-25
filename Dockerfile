@@ -1,4 +1,4 @@
-# Multi-stage build for optimized production image
+# Multi-stage build for Vite React.js application
 FROM node:20-alpine AS base
 
 WORKDIR /app
@@ -9,7 +9,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --only=production --silent && \
     npm cache clean --force
 
-# Build stage
+# Build stage for Vite
 FROM base AS builder
 COPY package.json package-lock.json ./
 
@@ -20,7 +20,7 @@ RUN npm ci --silent --no-audit --no-fund && \
 # Copy source code
 COPY . .
 
-# Build the application
+# Build the Vite application
 RUN npm run build:ci
 
 # Production stage - serve static files with Node.js
@@ -31,7 +31,7 @@ WORKDIR /app
 # Install serve package for serving static files
 RUN npm install -g serve
 
-# Copy built application from builder stage
+# Copy built Vite application from builder stage
 COPY --from=builder /app/dist ./dist
 
 # Create non-root user
@@ -42,12 +42,12 @@ RUN addgroup -g 1001 -S appuser && \
 # Switch to non-root user
 USER appuser
 
-# Expose port 3000
+# Expose port 5050
 EXPOSE 5050
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
+    CMD wget --no-verbose --tries=1 --spider http://localhost:5050/ || exit 1
 
 # Start serving the built application
-CMD ["serve", "-s", "dist", "-l", "5050"]
+CMD ["serve", "-s", "dist", "-p", "5050"]
