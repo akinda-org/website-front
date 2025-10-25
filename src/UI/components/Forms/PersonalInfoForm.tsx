@@ -15,26 +15,29 @@ const { TextArea } = Input;
 interface PersonalInfoFormProps {
   type: FormTypeType;
   onSubmit: (values: {
-    fullName: string;
+    firstName: string;
+    lastName: string;
     email: string;
     avatar: string;
     tags: string[];
     role: string;
+    client_type_id: string;
     note: string;
     password: string;
     repeatPassword: string;
-    phone: string;
+    phone: string; // Required field
     company: string;
     bio: string;
   }) => void;
   initialValues?: {
-    fullName: string;
+    firstName: string;
+    lastName: string;
     email: string;
     avatar: string;
     tags: string[];
     role: string;
     note: string;
-    phone: string;
+    phone: string; // Required field
     company: string;
     bio: string;
   };
@@ -72,6 +75,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
 }) => {
   const classes = useStyles();
   const [form] = Form.useForm();
+  const [selectedRoleId, setSelectedRoleId] = React.useState<string>("");
 
   // Fetch roles from API
   const {
@@ -83,12 +87,33 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
   // Set initial values when component mounts or initialValues change
   React.useEffect(() => {
     if (initialValues) {
+      console.log("Setting initial values:", initialValues);
       form.setFieldsValue(initialValues);
+      setSelectedRoleId(initialValues.role || "");
+      console.log("Set selectedRoleId to:", initialValues.role);
     }
   }, [initialValues, form]);
 
+  // Handle role change to get client_type_id
+  const handleRoleChange = (roleId: string) => {
+    console.log("Role changed to:", roleId);
+    setSelectedRoleId(roleId);
+  };
+
+  // Get client_type_id from selected role
+  const getClientTypeId = (): string => {
+    const selectedRole = rolesResponse?.data?.find(
+      (role) => role.id === selectedRoleId
+    );
+    console.log("Selected role ID:", selectedRoleId);
+    console.log("Selected role:", selectedRole);
+    console.log("Client type ID:", selectedRole?.client_type_id);
+    return selectedRole?.client_type_id || "";
+  };
+
   const handleSubmit = (values: {
-    fullName: string;
+    firstName: string;
+    lastName: string;
     email: string;
     avatar: string;
     tags: string[];
@@ -96,11 +121,20 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
     note: string;
     password: string;
     repeatPassword: string;
-    phone: string;
+    phone: string; // Required field
     company: string;
     bio: string;
   }) => {
-    onSubmit(values);
+    // Add client_type_id from selected role
+    const clientTypeId = getClientTypeId();
+    const submitValues = {
+      ...values,
+      client_type_id: clientTypeId,
+    };
+    console.log("Form values:", values);
+    console.log("Client type ID from role:", clientTypeId);
+    console.log("Submit values:", submitValues);
+    onSubmit(submitValues);
   };
 
   return (
@@ -111,11 +145,19 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
       onFinish={handleSubmit}
     >
       <Form.Item
-        name="fullName"
-        label="Full Name"
-        rules={[{ required: true, message: "Please input your full name!" }]}
+        name="firstName"
+        label="First Name"
+        rules={[{ required: true, message: "Please input your first name!" }]}
       >
-        <Input />
+        <Input placeholder="Enter first name" />
+      </Form.Item>
+
+      <Form.Item
+        name="lastName"
+        label="Last Name"
+        rules={[{ required: true, message: "Please input your last name!" }]}
+      >
+        <Input placeholder="Enter last name" />
       </Form.Item>
 
       <Form.Item
@@ -175,6 +217,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
           loading={rolesLoading}
           placeholder={rolesError ? "Error loading roles" : "Select a role"}
           disabled={!!rolesError}
+          onChange={handleRoleChange}
         >
           {rolesResponse?.data?.map((role) => (
             <Select.Option key={role.id} value={role.id}>
@@ -184,7 +227,17 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         </Select>
       </Form.Item>
 
-      <Form.Item name="phone" label="Phone">
+      <Form.Item
+        name="phone"
+        label="Phone"
+        rules={[
+          { required: true, message: "Please input your phone number!" },
+          {
+            pattern: /^[+]?[0-9\s\-\(\)]+$/,
+            message: "Please enter a valid phone number!",
+          },
+        ]}
+      >
         <Input placeholder="Enter phone number" />
       </Form.Item>
 

@@ -40,15 +40,17 @@ function UsersCreate() {
   const changePasswordMutation = useChangePassword();
 
   const onSubmit = async (values: {
-    fullName: string;
+    firstName: string;
+    lastName: string;
     email: string;
     avatar: string;
     tags: string[];
     role: string;
+    client_type_id: string;
     note: string;
     password: string;
     repeatPassword: string;
-    phone: string;
+    phone: string; // Required field
     company: string;
     bio: string;
   }) => {
@@ -56,39 +58,41 @@ function UsersCreate() {
       if (isEdit && id) {
         // Update existing user
         const updateData: Omit<UpdateUserRequest, "id"> = {
-          first_name: values.fullName.split(" ")[0] || "",
-          last_name: values.fullName.split(" ").slice(1).join(" ") || "",
+          first_name: values.firstName,
+          last_name: values.lastName,
           email: values.email,
           image: values.avatar || "",
           tags: values.tags || [],
           role_id: values.role,
-          note: values.note || "",
-          phone: values.phone || "",
-          company: values.company || "",
+          client_type_id: values.client_type_id,
+          phone: values.phone,
           bio: values.bio || "",
         };
 
+        console.log("Updating user with data:", updateData);
+        console.log("Client type ID from form (edit):", values.client_type_id);
         await updateUserMutation.mutateAsync({ id, data: updateData });
         message.success("User updated successfully");
         navigate(Paths.USERS);
       } else {
         // Create new user
         const createData: CreateUserRequest = {
-          first_name: values.fullName.split(" ")[0] || "",
-          last_name: values.fullName.split(" ").slice(1).join(" ") || "",
+          first_name: values.firstName,
+          last_name: values.lastName,
           email: values.email,
           password: values.password,
           image: values.avatar,
           tags: values.tags || [],
           role_id: values.role,
-          client_type_id: "1", // Use a valid client_type_id
+          client_type_id: values.client_type_id,
           bio: values.bio || "",
           gender: "male",
-          phone: values.phone || "",
+          phone: values.phone,
           surname: "",
         };
 
         console.log("Creating user with data:", createData);
+        console.log("Client type ID from form:", values.client_type_id);
         await createUserMutation.mutateAsync(createData);
         message.success("User created successfully");
         navigate(Paths.USERS);
@@ -115,14 +119,15 @@ function UsersCreate() {
       const user = userResponse.data;
       console.log("User data for editing:", user);
       const values = {
-        fullName: `${user?.first_name} ${user?.last_name || ""}`.trim(),
+        firstName: user?.first_name || "",
+        lastName: user?.last_name || "",
         email: user?.email,
         avatar: user?.image || "",
         tags: user?.tags || [],
         role: user?.role_id,
-        note: user?.note || "",
+        note: "",
         phone: user?.phone || "",
-        company: user?.company || "",
+        company: "",
         bio: user?.bio || "",
       };
       console.log("Computed initialValues:", values);
