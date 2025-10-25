@@ -1,20 +1,19 @@
-import { Modal, Button, DatePicker, Form, App, Tag } from "antd";
-import { EditOutlined, CalendarOutlined } from "@ant-design/icons";
-import Select from "../../../../components/CustomAntdComponents/Select";
-import styles from "./StockAnalyticsEditModal.module.css";
+import { CalendarOutlined, EditOutlined } from "@ant-design/icons";
+import { App, Button, DatePicker, Form, Modal, Tag } from "antd";
 import dayjs from "dayjs";
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   useSearchStocks,
   useUpdateStockAnalysis,
 } from "../../../../../api/services/stock-analysis.hooks";
+import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
+import Select from "../../../../components/CustomAntdComponents/Select";
 import {
-  SIGNAL_OPTIONS,
-  UPDATE_OPTIONS,
   RESULT_OPTIONS,
   SIGNAL_DISPLAY_MAP,
+  UPDATE_OPTIONS,
 } from "../../constants";
-import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
+import styles from "./StockAnalyticsEditModal.module.css";
 
 interface StockAnalyticsEditModalProps {
   open: boolean;

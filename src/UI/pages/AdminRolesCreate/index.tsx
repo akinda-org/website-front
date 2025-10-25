@@ -42,7 +42,7 @@ function AdminRolesCreate() {
             type={formType}
             onSubmit={(data) =>
               onSubmit({
-                name: data.fullName,
+                name: data?.firstName + data?.lastName,
                 email: data.email,
                 password: data.password,
                 role: data.role,
