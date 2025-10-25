@@ -29,6 +29,7 @@ export interface GetStockAnalysesQuery {
   filter?: string;
   field?: string;
   user_id?: string;
+  category_id?: string;
 }
 
 export interface CreateStockAnalysisRequest {

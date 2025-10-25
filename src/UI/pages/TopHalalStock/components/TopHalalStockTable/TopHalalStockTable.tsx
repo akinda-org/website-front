@@ -44,7 +44,9 @@ export default function TopHalalStockTable() {
       title: "Company",
       dataIndex: "company",
       key: "company",
-      render: (company: string) => <TextTableValue text={company || "-"} />,
+      width: "90",
+      ellipsis: true,
+      render: (company: string) => <div title={company}>{company}</div>,
     },
     {
       title: "Sector",

@@ -19,6 +19,7 @@ import { useState } from "react";
 import { Flex, App, Popconfirm } from "antd";
 import dayjs from "dayjs";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
+import { useQueryState } from "nuqs";
 
 export default function StockAnalyses() {
   const { message } = App.useApp();
@@ -32,6 +33,10 @@ export default function StockAnalyses() {
   const [selectedAnalysis, setSelectedAnalysis] =
     useState<StockAnalysis | null>(null);
 
+  const [selectedCategory] = useQueryState("category", {
+    defaultValue: "all",
+  });
+
   const {
     data: stockAnalysesResponse,
     isLoading,
@@ -39,6 +44,7 @@ export default function StockAnalyses() {
   } = useStockAnalyses({
     page: currentPage,
     limit: pageSize,
+    category_id: selectedCategory === "all" ? undefined : selectedCategory,
   });
 
   const deleteStockAnalysisMutation = useDeleteStockAnalysis();

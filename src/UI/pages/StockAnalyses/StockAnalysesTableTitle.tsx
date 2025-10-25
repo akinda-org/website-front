@@ -6,6 +6,8 @@ import Tabs from "../../components/CustomAntdComponents/Tabs";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { PathGenerators } from "../../../router/paths";
+import { useQueryState } from "nuqs";
+import { useStockCategories } from "../../../api/services/stock-category.hooks";
 
 export const StockAnalysesTableTitle = () => {
   const { user } = useAuth();
@@ -13,8 +15,18 @@ export const StockAnalysesTableTitle = () => {
   const showDataManipulationButtons = userRole === "super-admin";
   const navigate = useNavigate();
 
+  const [selectedCategory, setSelectedCategory] = useQueryState("category", {
+    defaultValue: "all",
+  });
+
+  const { data: categoriesResponse } = useStockCategories();
+
   const handleAddClick = () => {
     navigate(PathGenerators.REPORT_DETAIL_ID("create"));
+  };
+
+  const handleCategoryChange = (categoryId: string) => {
+    setSelectedCategory(categoryId === "all" ? "all" : categoryId);
   };
 
   return (
@@ -45,19 +57,13 @@ export const StockAnalysesTableTitle = () => {
                 label: "All",
                 key: "all",
               },
-              {
-                label: "Cheap Stocks",
-                key: "CheapStocks",
-              },
-              {
-                label: "Big Stocks",
-                key: "BigStocks",
-              },
-              {
-                label: "Investors",
-                key: "Investors",
-              },
+              ...(categoriesResponse?.data.map((category) => ({
+                label: category.name,
+                key: category.id,
+              })) || []),
             ]}
+            activeKey={selectedCategory}
+            onChange={handleCategoryChange}
           />
           {!!showDataManipulationButtons && (
             <Button
