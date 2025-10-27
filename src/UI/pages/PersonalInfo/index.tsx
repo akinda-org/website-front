@@ -47,6 +47,43 @@ function PersonalInfo() {
   // Ref to track if we need to update saved values after a successful save
   const pendingValuesRef = useRef<FormValues | null>(null);
 
+  // Prepare initial values - use saved values if available, otherwise use user data
+  const initialFormValues = useMemo(() => {
+    if (savedValues) {
+      return savedValues;
+    }
+    return {
+      firstName: user?.first_name || "",
+      lastName: user?.last_name || "",
+      email: user?.email || "",
+      avatar: user?.image || "",
+      tags: user?.tags || [],
+      role: user?.role_id || "",
+      note: user?.note || "",
+      phone: user?.phone || "",
+      company: user?.company || "",
+      bio: user?.bio || "",
+    };
+  }, [savedValues, user]);
+
+  // Initialize saved values when user data loads
+  useEffect(() => {
+    if (user && !savedValues) {
+      setSavedValues({
+        firstName: user?.first_name || "",
+        lastName: user?.last_name || "",
+        email: user?.email || "",
+        avatar: user?.image || "",
+        tags: user?.tags || [],
+        role: user?.role_id || "",
+        note: user?.note || "",
+        phone: user?.phone || "",
+        company: user?.company || "",
+        bio: user?.bio || "",
+      });
+    }
+  }, [user, savedValues]);
+
   const handleSubmit = async (values: {
     firstName: string;
     lastName: string;
@@ -130,43 +167,6 @@ function PersonalInfo() {
       />
     );
   }
-
-  // Prepare initial values - use saved values if available, otherwise use user data
-  const initialFormValues = useMemo(() => {
-    if (savedValues) {
-      return savedValues;
-    }
-    return {
-      firstName: user?.first_name || "",
-      lastName: user?.last_name || "",
-      email: user?.email || "",
-      avatar: user?.image || "",
-      tags: user?.tags || [],
-      role: user?.role_id || "",
-      note: user?.note || "",
-      phone: user?.phone || "",
-      company: user?.company || "",
-      bio: user?.bio || "",
-    };
-  }, [savedValues, user]);
-
-  // Initialize saved values when user data loads
-  useEffect(() => {
-    if (user && !savedValues) {
-      setSavedValues({
-        firstName: user?.first_name || "",
-        lastName: user?.last_name || "",
-        email: user?.email || "",
-        avatar: user?.image || "",
-        tags: user?.tags || [],
-        role: user?.role_id || "",
-        note: user?.note || "",
-        phone: user?.phone || "",
-        company: user?.company || "",
-        bio: user?.bio || "",
-      });
-    }
-  }, [user, savedValues]);
 
   return (
     <div>
