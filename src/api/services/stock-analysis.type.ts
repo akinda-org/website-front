@@ -1,19 +1,28 @@
 // Stock Analysis types
 export interface StockAnalysis {
-  id: string;
   ticket: string;
+  given_by: string;
+  id: string;
+  title: string;
+  body: string;
   company: string;
   sector: string;
   market_cap: string;
   signal: string;
   result: string;
-  given_by: string;
+  url: string;
   user_id: string;
+  category_id?: string;
+  category?: {
+    id: string;
+    name: string;
+    created_at: string;
+    updated_at: string;
+  };
   data_analytic_created: string;
   data_analytic_updated: string;
   created_at: string;
   updated_at: string;
-  category_id?: string;
 }
 
 export interface Pagination {
