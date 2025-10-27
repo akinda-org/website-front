@@ -7,7 +7,23 @@ import { Color } from "../../../../assets/colors";
 
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { LogoutIcon } from "../../../../assets/icons";
+import type {
+  PersonalInfoMenuItem,
+  MySubscriptionMenuItem,
+  NotificationSettingsMenuItem,
+  MyTicketsMenuItem,
+  MyCoursesMenuItem,
+  MyPortfolioMenuItem,
+} from "./links";
 import { MenuItems } from "./links";
+
+type MenuItem =
+  | typeof PersonalInfoMenuItem
+  | typeof MySubscriptionMenuItem
+  | typeof NotificationSettingsMenuItem
+  | typeof MyTicketsMenuItem
+  | typeof MyCoursesMenuItem
+  | typeof MyPortfolioMenuItem;
 
 const useStyles = createUseStyles({
   myPopover: {},
@@ -43,7 +59,8 @@ const ProgileMenuContent = () => {
   const classes = useStyles();
 
   const roleKey = (user?.role?.name as keyof typeof MenuItems) || "user";
-  const links = Object.values(MenuItems[roleKey] || MenuItems.user);
+  const menuGroup = MenuItems[roleKey] || MenuItems.user;
+  const links = Object.values(menuGroup) as MenuItem[];
 
   return (
     <div>
