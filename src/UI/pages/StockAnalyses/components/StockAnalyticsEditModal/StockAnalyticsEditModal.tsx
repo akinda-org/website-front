@@ -1,11 +1,8 @@
 import { CalendarOutlined, EditOutlined } from "@ant-design/icons";
-import { App, Button, DatePicker, Form, Modal, Tag } from "antd";
+import { App, Button, DatePicker, Form, Input, Modal, Tag } from "antd";
 import dayjs from "dayjs";
-import { useEffect, useMemo, useState } from "react";
-import {
-  useSearchStocks,
-  useUpdateStockAnalysis,
-} from "../../../../../api/services/stock-analysis.hooks";
+import { useEffect, useState } from "react";
+import { useUpdateStockAnalysis } from "../../../../../api/services/stock-analysis.hooks";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 import Select from "../../../../components/CustomAntdComponents/Select";
 import {
@@ -30,14 +27,10 @@ export const StockAnalyticsEditModal = ({
 }: StockAnalyticsEditModalProps) => {
   const { message } = App.useApp();
   const [form] = Form.useForm();
-  const [stockSearchQuery, setStockSearchQuery] = useState("");
   const [selectedStock, setSelectedStock] = useState<{
     ticket: string;
     company: string;
   } | null>(null);
-
-  const { data: searchResults, isLoading: isSearching } =
-    useSearchStocks(stockSearchQuery);
 
   const updateStockAnalysisMutation = useUpdateStockAnalysis();
 
@@ -56,23 +49,6 @@ export const StockAnalyticsEditModal = ({
       });
     }
   }, [analysis, open, form]);
-
-  const handleStockSearch = (value: string) => {
-    setStockSearchQuery(value);
-  };
-
-  const handleStockSelect = (value: string) => {
-    const selected = searchResults?.data.find(
-      (stock) => stock.symbol === value
-    );
-    if (selected) {
-      setSelectedStock({
-        ticket: selected.symbol,
-        company: selected.name,
-      });
-      form.setFieldValue("ticket", selected.symbol);
-    }
-  };
 
   const handleSubmit = async () => {
     try {
@@ -107,19 +83,8 @@ export const StockAnalyticsEditModal = ({
   const handleCancel = () => {
     form.resetFields();
     setSelectedStock(null);
-    setStockSearchQuery("");
     onCancel();
   };
-
-  // Generate select options from search results
-  const stockOptions = useMemo(() => {
-    if (!searchResults?.data) return [];
-
-    return searchResults.data.map((stock) => ({
-      value: stock.symbol,
-      label: `${stock.symbol} - ${stock.name}`,
-    }));
-  }, [searchResults]);
 
   return (
     <Modal
@@ -153,31 +118,17 @@ export const StockAnalyticsEditModal = ({
         {/* Body */}
         <div className={styles["modal-body"]}>
           <Form form={form} layout="vertical" onFinish={handleSubmit}>
-            {/* Stock Input */}
+            {/* Stock Input - Read Only */}
             <div className={styles["form-field"]}>
-              <label className={styles["field-label"]}>
-                Stock <span className={styles["required"]}>*</span>
-              </label>
-              <Form.Item
-                name="ticket"
-                rules={[{ required: true, message: "Please select a stock" }]}
-                style={{ margin: 0 }}
-              >
-                <Select
-                  showSearch
+              <label className={styles["field-label"]}>Stock</label>
+              <Form.Item name="ticket" style={{ margin: 0 }}>
+                <Input
+                  className={styles["form-input"]}
+                  disabled
                   placeholder={
                     selectedStock
                       ? `${selectedStock.ticket} - ${selectedStock.company}`
-                      : "Search and select stock"
-                  }
-                  className={styles["form-input"]}
-                  onSearch={handleStockSearch}
-                  onChange={handleStockSelect}
-                  loading={isSearching}
-                  filterOption={false}
-                  options={stockOptions}
-                  notFoundContent={
-                    isSearching ? "Searching..." : "No stocks found"
+                      : "Stock"
                   }
                 />
               </Form.Item>
@@ -226,17 +177,9 @@ export const StockAnalyticsEditModal = ({
 
             {/* Result Input */}
             <div className={styles["form-field"]}>
-              <label className={styles["field-label"]}>
-                Result <span className={styles["required"]}>*</span>
-              </label>
+              <label className={styles["field-label"]}>Result</label>
               <div className={styles["input-row"]}>
-                <Form.Item
-                  name="result"
-                  rules={[
-                    { required: true, message: "Please select a result" },
-                  ]}
-                  style={{ margin: 0, flex: 1 }}
-                >
+                <Form.Item name="result" style={{ margin: 0, flex: 1 }}>
                   <Select
                     className={styles["form-input"]}
                     options={RESULT_OPTIONS}
