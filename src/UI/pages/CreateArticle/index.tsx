@@ -32,7 +32,7 @@ function CreateArticle() {
 
   // Fetch article data for editing
   const { data: articleResponse, isLoading: isLoadingArticle } = useArticle(
-    id || "dummy"
+    id || ""
   );
 
   // Mutations

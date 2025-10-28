@@ -28,9 +28,7 @@ function AdminRolesCreate() {
     formType === FormType.edit ? "Admin Details" : "Create New Admin";
 
   // Fetch user data for editing
-  const { data: userResponse, isLoading: isLoadingUser } = useUser(
-    id || "dummy"
-  );
+  const { data: userResponse, isLoading: isLoadingUser } = useUser(id || "");
 
   // Mutations
   const createUserMutation = useCreateUser();

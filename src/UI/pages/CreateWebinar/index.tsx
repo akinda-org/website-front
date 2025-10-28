@@ -32,7 +32,7 @@ function CreateWebinar() {
 
   // Fetch webinar data for editing
   const { data: webinarResponse, isLoading: isLoadingWebinar } = useWebinar(
-    id || "dummy"
+    id || ""
   );
 
   // Mutations

@@ -42,17 +42,24 @@ export interface GetStockAnalysesQuery {
 }
 
 export interface CreateStockAnalysisRequest {
-  ticket: string;
+  body: string;
+  category_id: string;
+  given_by: string;
   signal: string;
-  result: string;
+  ticket: string;
+  title: string;
+  url: string;
 }
 
 export interface UpdateStockAnalysisRequest {
   id: string;
-  ticket: string;
+  body: string;
+  category_id: string;
+  given_by: string;
   signal: string;
-  result: string;
-  category_id?: string;
+  ticket: string;
+  title: string;
+  url: string;
 }
 
 // API Response types

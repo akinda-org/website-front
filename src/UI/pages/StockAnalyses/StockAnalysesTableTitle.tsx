@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import Tabs from "../../components/CustomAntdComponents/Tabs";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { useAuth } from "../../../api/auth/AuthProvider";
-import { PathGenerators } from "../../../router/paths";
+import { PathGenerators, Paths } from "../../../router/paths";
 import { useQueryState } from "nuqs";
 import { useStockCategories } from "../../../api/services/stock-category.hooks";
 
@@ -22,7 +22,7 @@ export const StockAnalysesTableTitle = () => {
   const { data: categoriesResponse } = useStockCategories();
 
   const handleAddClick = () => {
-    navigate(PathGenerators.REPORT_DETAIL_ID("create"));
+    navigate(Paths.CREATE_REPORT);
   };
 
   const handleCategoryChange = (categoryId: string) => {

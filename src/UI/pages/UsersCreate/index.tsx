@@ -28,9 +28,7 @@ function UsersCreate() {
     formType === FormType.edit ? "User Details" : "Create New User";
 
   // Fetch user data for editing
-  const { data: userResponse, isLoading: isLoadingUser } = useUser(
-    id || "dummy"
-  );
+  const { data: userResponse, isLoading: isLoadingUser } = useUser(id || "");
 
   console.log(userResponse);
 
