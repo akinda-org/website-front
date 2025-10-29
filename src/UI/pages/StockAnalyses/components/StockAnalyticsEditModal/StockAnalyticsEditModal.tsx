@@ -62,9 +62,9 @@ export const StockAnalyticsEditModal = ({
       await updateStockAnalysisMutation.mutateAsync({
         id: analysis.id,
         data: {
-          id: analysis.id,
+          ...analysis,
           ticket: values.ticket || analysis.ticket,
-          signal: analysis.signal, // Keep existing signal
+          signal: values.signal || analysis.signal, // Keep existing signal
           result: values.result || analysis.result,
           category_id: analysis.category_id || "",
         },

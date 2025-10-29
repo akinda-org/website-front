@@ -60,6 +60,7 @@ export interface UpdateStockAnalysisRequest {
   ticket: string;
   title: string;
   url: string;
+  result?: string;
 }
 
 // API Response types
@@ -103,6 +104,42 @@ export interface StockSearchResult {
 
 export interface SearchStocksResponse {
   data: StockSearchResult[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+// Combined stock analysis types
+export interface CreateCombinedStockAnalysisRequest {
+  author: string;
+  body: string;
+  category_id: string;
+  signal: string;
+  ticket: string;
+  title: string;
+  url: string;
+}
+
+export interface CombinedReport {
+  author: string;
+  bio: string;
+  created_at: string;
+  id: string;
+  stock_category: string;
+  stock_id: string;
+  ticket: string;
+  title: string;
+  updated_at: string;
+  url: string;
+}
+
+export interface CombinedStockAnalysisData {
+  analytics: StockAnalysis;
+  report: CombinedReport;
+}
+
+export interface CreateCombinedStockAnalysisResponse {
+  data: CombinedStockAnalysisData;
   error: string;
   message: string;
   success: boolean;

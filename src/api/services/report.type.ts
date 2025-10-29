@@ -4,7 +4,7 @@ export interface Report {
   title: string;
   author: string;
   bio: string;
-  stock: string;
+  ticket: string;
   stock_category: string;
   url: string;
   created_at: string;
@@ -24,6 +24,7 @@ export interface GetReportsQuery {
   filter?: string;
   field?: string;
   stock?: string;
+  stock_id?: string;
   author?: string;
 }
 

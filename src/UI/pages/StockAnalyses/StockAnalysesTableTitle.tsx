@@ -1,13 +1,13 @@
-import { Flex, Tag } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { Flex, Tag } from "antd";
 import dayjs from "dayjs";
-import Tabs from "../../components/CustomAntdComponents/Tabs";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import { useAuth } from "../../../api/auth/AuthProvider";
-import { PathGenerators, Paths } from "../../../router/paths";
 import { useQueryState } from "nuqs";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../api/auth/AuthProvider";
 import { useStockCategories } from "../../../api/services/stock-category.hooks";
+import { Paths } from "../../../router/paths";
+import { Button } from "../../components/CustomAntdComponents/Button";
+import Tabs from "../../components/CustomAntdComponents/Tabs";
 
 export const StockAnalysesTableTitle = () => {
   const { user } = useAuth();

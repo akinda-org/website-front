@@ -317,7 +317,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.USERS,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "support"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Users />
                 </Suspense>
@@ -427,7 +427,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.PORTFOLIOS,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Portfolios />
                 </Suspense>
@@ -437,7 +437,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.FINANCE,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Finance />
                 </Suspense>
@@ -517,7 +517,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.SUPPORT_TICKETS,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <SupportTickets />
                 </Suspense>
@@ -527,7 +527,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.NOTIFICATIONS,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Notifications />
                 </Suspense>
@@ -587,7 +587,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.REPORT_DETAIL_ID,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <ReportDetail />
                 </Suspense>
@@ -639,7 +639,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.ACADEMY,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "support"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Academy />
                 </Suspense>

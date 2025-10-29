@@ -6,13 +6,13 @@ import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import Select from "../../components/CustomAntdComponents/Select";
 import {
-  useCreateStockAnalysis,
+  useCreateCombinedStockAnalysis,
   useUpdateStockAnalysis,
   useStockAnalysis,
 } from "../../../api/services/stock-analysis.hooks";
 import { useStockCategories } from "../../../api/services/stock-category.hooks";
 import type {
-  CreateStockAnalysisRequest,
+  CreateCombinedStockAnalysisRequest,
   UpdateStockAnalysisRequest,
 } from "../../../api/services/stock-analysis.type";
 import { useState, useMemo } from "react";
@@ -21,8 +21,19 @@ import { CKEditor } from "@ckeditor/ckeditor5-react";
 import { UploadCloudIcon } from "../../../assets/icons";
 import { SIGNAL_DISPLAY_MAP } from "../StockAnalyses/constants";
 import api from "../../../api/auth/api";
+import { createUseStyles } from "react-jss";
+
+const useStyles = createUseStyles({
+  upload: {
+    display: "grid",
+    justifyItems: "center",
+    gap: "4px",
+  },
+});
 
 function CreateReport() {
+  const classes = useStyles();
+
   const { message } = App.useApp();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -47,7 +58,7 @@ function CreateReport() {
   const { data: categoriesResponse } = useStockCategories();
 
   // Mutations
-  const createStockAnalysisMutation = useCreateStockAnalysis();
+  const createCombinedStockAnalysisMutation = useCreateCombinedStockAnalysis();
   const updateStockAnalysisMutation = useUpdateStockAnalysis();
 
   // Handle file upload
@@ -127,23 +138,22 @@ function CreateReport() {
           title: data.title,
           url: data.url,
         };
-        debugger;
 
         await updateStockAnalysisMutation.mutateAsync({ id, data: updateData });
         message.success("Stock analysis updated successfully");
       } else {
-        const createData: CreateStockAnalysisRequest = {
+        const createData: CreateCombinedStockAnalysisRequest = {
+          author: data.author,
           body: editorData,
           category_id: data.stockCategory,
-          given_by: data.author,
           signal: data.signal,
           ticket: data.stock,
           title: data.title,
           url: coverImageUrl,
         };
 
-        await createStockAnalysisMutation.mutateAsync(createData);
-        message.success("Stock analysis created successfully");
+        await createCombinedStockAnalysisMutation.mutateAsync(createData);
+        message.success("Stock analysis and report created successfully");
         navigate("/stock-analyses");
       }
     } catch (error) {
@@ -272,29 +282,35 @@ function CreateReport() {
             maxCount={1}
             accept="image/*"
           >
-            {coverImageUrl ? (
-              <img
-                src={coverImageUrl}
-                alt="Cover"
-                style={{ maxWidth: 200, maxHeight: 200 }}
-              />
-            ) : (
-              <div
-                style={{ display: "grid", justifyItems: "center", gap: "4px" }}
-              >
-                <Button
-                  style={{ marginBottom: "8px" }}
-                  icon={<UploadCloudIcon />}
+            <div className={classes.upload}>
+              {coverImageUrl ? (
+                <img
+                  src={coverImageUrl}
+                  alt="Cover"
+                  style={{ maxWidth: 200, maxHeight: 200 }}
                 />
-                <Typography.Text type="secondary">
-                  <span className="linkText">Click to upload</span> or drag and
-                  drop
-                </Typography.Text>
-                <Typography.Text type="secondary">
-                  SVG, PNG, JPG or GIF (max. 800x400px)
-                </Typography.Text>
-              </div>
-            )}
+              ) : (
+                <div
+                  style={{
+                    display: "grid",
+                    justifyItems: "center",
+                    gap: "4px",
+                  }}
+                >
+                  <Button
+                    style={{ marginBottom: "8px" }}
+                    icon={<UploadCloudIcon />}
+                  />
+                  <Typography.Text type="secondary">
+                    <span className="linkText">Click to upload</span> or drag
+                    and drop
+                  </Typography.Text>
+                  <Typography.Text type="secondary">
+                    SVG, PNG, JPG or GIF (max. 800x400px)
+                  </Typography.Text>
+                </div>
+              )}
+            </div>
           </Upload>
         </Form.Item>
 
@@ -335,11 +351,11 @@ function CreateReport() {
             type="primary"
             htmlType="submit"
             loading={
-              createStockAnalysisMutation.isPending ||
+              createCombinedStockAnalysisMutation.isPending ||
               updateStockAnalysisMutation.isPending
             }
             disabled={
-              createStockAnalysisMutation.isPending ||
+              createCombinedStockAnalysisMutation.isPending ||
               updateStockAnalysisMutation.isPending
             }
           >

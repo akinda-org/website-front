@@ -13,7 +13,7 @@ export const RoleRoute = ({ children, roles }: RoleRouteProps) => {
 
   // если у юзера нет подходящей роли → редирект на 403 или главную
   // @ts-ignore
-  console.log(user?.role?.name);
+  console.log("RoleRoute", user?.role?.name);
 
   if (!roles.includes(user?.role?.name)) {
     return <Navigate to="/403" replace />;

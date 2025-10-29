@@ -6,11 +6,13 @@ import {
   updateStockAnalysis,
   deleteStockAnalysis,
   searchStocks,
+  createCombinedStockAnalysis,
 } from "./stock-analysis.api";
 import type {
   GetStockAnalysesQuery,
   CreateStockAnalysisRequest,
   UpdateStockAnalysisRequest,
+  CreateCombinedStockAnalysisRequest,
 } from "./stock-analysis.type";
 
 // Query keys
@@ -105,5 +107,22 @@ export const useSearchStocks = (query: string) => {
     queryFn: () => searchStocks(query),
     enabled: query.length > 0, // Only run if query has content
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+};
+
+// Create combined stock analysis and report mutation
+export const useCreateCombinedStockAnalysis = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateCombinedStockAnalysisRequest) =>
+      createCombinedStockAnalysis(data),
+    onSuccess: () => {
+      // Invalidate stock analyses list queries
+      queryClient.invalidateQueries({ queryKey: stockAnalysisKeys.lists() });
+    },
+    onError: (error) => {
+      console.error("Create combined stock analysis failed:", error);
+    },
   });
 };

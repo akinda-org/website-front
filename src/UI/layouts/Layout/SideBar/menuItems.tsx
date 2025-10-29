@@ -186,6 +186,18 @@ export const menuItems = {
     [academyMenuItem, articlesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
   ],
+  user: [
+    [homeMenuItem, marketNewsMenuItem],
+    [
+      stockAnalysesMenuItem,
+      topHalalStocksMenuItem,
+      portfoliosMenuItem,
+      myPortfolioMenuItem,
+    ],
+    [financeMenuItem],
+    [academyMenuItem, articlesMenuItem],
+    [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
+  ],
   // The unauthorized array is left as is, since the referenced variables are not defined in this file.
   unauthorized: [
     [
