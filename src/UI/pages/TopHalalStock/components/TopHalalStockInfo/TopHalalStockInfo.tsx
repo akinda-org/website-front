@@ -108,7 +108,7 @@ const items: TabsProps["items"] = [
   },
 ];
 
-export const TopHalalStockInfo = () => {
+export default function TopHalalStockInfo() {
   const onChange = (key: string) => {
     console.log(key);
   };
@@ -123,4 +123,4 @@ export const TopHalalStockInfo = () => {
       </Suspense>
     </div>
   );
-};
+}

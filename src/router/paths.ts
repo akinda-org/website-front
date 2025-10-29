@@ -56,6 +56,7 @@ export const Paths = {
   COURSES_DETAIL_ID: "/courses-detail/:id",
   COURSES_CREATE: "/courses-create",
   SUMMARY: "/summary",
+  SYMBOL: "/symbol/:symbol",
 };
 
 export const PathGenerators = {
@@ -76,4 +77,5 @@ export const PathGenerators = {
   COURSES_DETAIL_ID: (id: string) => Paths.COURSES_DETAIL_ID.replace(":id", id),
   REPORTS_DETAILS_ID: (id: string) =>
     Paths.REPORTS_DETAILS_ID.replace(":id", id),
+  SYMBOL: (symbol: string) => Paths.SYMBOL.replace(":symbol", symbol),
 };

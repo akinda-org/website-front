@@ -62,6 +62,12 @@ const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
 const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
 const MarketNews = lazy(() => import("../UI/pages/MarketNews"));
 const Summary = lazy(() => import("../UI/pages/Summary"));
+const TopHalalStockInfo = lazy(
+  () =>
+    import(
+      "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
+    )
+);
 
 // Dashboard and other components
 const Dashboard = () => <> it is empty</>;
@@ -88,6 +94,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <Summary />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.SYMBOL,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <TopHalalStockInfo />
           </Suspense>
         ),
       },
