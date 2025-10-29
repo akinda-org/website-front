@@ -39,6 +39,7 @@ export interface GetStockAnalysesQuery {
   field?: string;
   user_id?: string;
   category_id?: string;
+  sector?: string;
 }
 
 export interface CreateStockAnalysisRequest {
@@ -142,5 +143,18 @@ export interface CreateCombinedStockAnalysisResponse {
   data: CombinedStockAnalysisData;
   error: string;
   message: string;
+  success: boolean;
+}
+
+// Stock sectors types
+export interface StockSector {
+  sector: string;
+}
+
+export interface GetStockSectorsResponse {
+  data: StockSector[];
+  error: string;
+  message: string;
+  pagination: Pagination;
   success: boolean;
 }

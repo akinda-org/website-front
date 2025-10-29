@@ -17,6 +17,9 @@ export default function TopHalalStockTable() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [selectedSector, setSelectedSector] = useState<string | undefined>(
+    undefined
+  );
 
   const {
     data: stockAnalysesResponse,
@@ -25,6 +28,7 @@ export default function TopHalalStockTable() {
   } = useStockAnalyses({
     page: currentPage,
     limit: pageSize,
+    sector: selectedSector,
   });
 
   // const deleteStockAnalysisMutation = useDeleteStockAnalysis();
@@ -151,7 +155,15 @@ export default function TopHalalStockTable() {
       scroll={{ x: 1600 }}
       columns={columns}
       dataSource={tableData}
-      title={() => <TopHalalStockTableTitle />}
+      title={() => (
+        <TopHalalStockTableTitle
+          selectedSector={selectedSector}
+          onSectorChange={(sector) => {
+            setSelectedSector(sector);
+            setCurrentPage(1); // Reset to first page when filter changes
+          }}
+        />
+      )}
       loading={isLoading}
       pagination={{
         current: currentPage,

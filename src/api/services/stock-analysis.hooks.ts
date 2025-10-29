@@ -7,6 +7,7 @@ import {
   deleteStockAnalysis,
   searchStocks,
   createCombinedStockAnalysis,
+  getStockSectors,
 } from "./stock-analysis.api";
 import type {
   GetStockAnalysesQuery,
@@ -124,5 +125,14 @@ export const useCreateCombinedStockAnalysis = () => {
     onError: (error) => {
       console.error("Create combined stock analysis failed:", error);
     },
+  });
+};
+
+// Get stock sectors query
+export const useStockSectors = () => {
+  return useQuery({
+    queryKey: ["stock-analyses", "sectors"],
+    queryFn: () => getStockSectors(),
+    staleTime: 10 * 60 * 1000, // Cache for 10 minutes
   });
 };

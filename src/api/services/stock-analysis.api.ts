@@ -10,6 +10,7 @@ import type {
   SearchStocksResponse,
   CreateCombinedStockAnalysisRequest,
   CreateCombinedStockAnalysisResponse,
+  GetStockSectorsResponse,
 } from "./stock-analysis.type";
 
 // Get stock analyses list with pagination and filters
@@ -83,6 +84,14 @@ export const createCombinedStockAnalysis = async (
   const response = await api.post<CreateCombinedStockAnalysisResponse>(
     "/stock-analyses/combined",
     data
+  );
+  return response.data;
+};
+
+// Get stock sectors
+export const getStockSectors = async (): Promise<GetStockSectorsResponse> => {
+  const response = await api.get<GetStockSectorsResponse>(
+    "/stock-analyses/sectors"
   );
   return response.data;
 };

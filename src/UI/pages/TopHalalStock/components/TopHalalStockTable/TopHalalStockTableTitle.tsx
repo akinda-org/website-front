@@ -1,10 +1,31 @@
 import { Flex } from "antd";
 import Select from "../../../../components/CustomAntdComponents/Select";
+import { useStockSectors } from "../../../../../api/services/stock-analysis.hooks";
 
-export const TopHalalStockTableTitle = ({}: // onAddClick,
-{
+export const TopHalalStockTableTitle = ({
+  selectedSector,
+  onSectorChange,
+}: {
   onAddClick?: () => void;
+  selectedSector?: string;
+  onSectorChange?: (sector: string | undefined) => void;
 }) => {
+  const { data: sectorsResponse, isLoading: sectorsLoading } =
+    useStockSectors();
+
+  // Extract unique sectors from response
+  const sectorOptions =
+    sectorsResponse?.data?.map((item) => ({
+      value: item.sector,
+      label: item.sector,
+    })) || [];
+
+  const handleSectorChange = (value: string | undefined) => {
+    if (onSectorChange) {
+      // If "all" is selected or value is cleared, pass undefined to clear filter
+      onSectorChange(value === "all" || !value ? undefined : value);
+    }
+  };
   // const { user } = useAuth();
   // const userRole = user?.role?.name;
   // const showDataMonipulationButtons = userRole === "super-admin";
@@ -49,7 +70,21 @@ export const TopHalalStockTableTitle = ({}: // onAddClick,
         align="center"
         style={{ padding: "12px 24px", background: "#F5F5F5" }}
       >
-        <Select placeholder="Sector" style={{ flex: "0 0 150px" }} />
+        <Select
+          placeholder="All Sectors"
+          style={{ flex: "0 0 150px" }}
+          loading={sectorsLoading}
+          value={selectedSector || "all"}
+          onChange={handleSectorChange}
+          allowClear
+        >
+          <Select.Option value="all">All Sectors</Select.Option>
+          {sectorOptions.map((option) => (
+            <Select.Option key={option.value} value={option.value}>
+              {option.label}
+            </Select.Option>
+          ))}
+        </Select>
       </Flex>
 
       {/* <AddHalalStockModal
