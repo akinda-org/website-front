@@ -3,37 +3,13 @@ import type { StockAnalysis } from "../../../../../api/services/stock-analysis.t
 import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
 import { Color } from "../../../../../assets/colors";
 import { Tag } from "antd";
-
-// Helper function to parse numeric values for sorting
-const parseNumericValue = (value: string | number | undefined): number => {
-  if (typeof value === "number") return value;
-  if (!value || value === "-") return 0;
-
-  // Remove currency symbols, commas, and common suffixes (T, B, M, K)
-  const cleaned = String(value)
-    .replace(/[$,\s]/g, "")
-    .replace(/[Tt]rillion?/i, "000000000000")
-    .replace(/[Bb]illion?/i, "000000000")
-    .replace(/[Mm]illion?/i, "000000")
-    .replace(/[Kk]?/i, "");
-
-  const num = parseFloat(cleaned);
-  return isNaN(num) ? 0 : num;
-};
-
-type ExtendedStockAnalysis = StockAnalysis & {
-  key: string;
-  symbol?: string;
-  companyName?: string;
-  country?: string;
-  marketCap?: string | number;
-  pe?: string | number;
-  price?: string | number;
-  targetConsensus?: string | number;
-  consensus?: string;
-  grade?: string;
-  ranking?: string | number;
-};
+import {
+  type ExtendedStockAnalysis,
+  sortByMarketCap,
+  sortByPrice,
+  sortByRating,
+  sortByRanking,
+} from "./utils";
 
 export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
   {
@@ -74,15 +50,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Market cap",
     dataIndex: "marketCap",
     key: "marketCap",
-    sorter: (a, b) => {
-      const aValue = parseNumericValue(
-        (a as ExtendedStockAnalysis).marketCap || a.market_cap
-      );
-      const bValue = parseNumericValue(
-        (b as ExtendedStockAnalysis).marketCap || b.market_cap
-      );
-      return aValue - bValue;
-    },
+    sorter: sortByMarketCap,
     render: (marketCap: string, record: StockAnalysis) => (
       <TextTableValue text={marketCap || record.market_cap || "-"} />
     ),
@@ -99,11 +67,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Price",
     dataIndex: "price",
     key: "price",
-    sorter: (a, b) => {
-      const aValue = parseNumericValue((a as ExtendedStockAnalysis).price);
-      const bValue = parseNumericValue((b as ExtendedStockAnalysis).price);
-      return aValue - bValue;
-    },
+    sorter: sortByPrice,
     render: (price: string | number) => (
       <TextTableValue text={price ? String(price) : "-"} />
     ),
@@ -120,19 +84,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Analysis rating",
     dataIndex: "consensus",
     key: "consensus",
-    sorter: (a, b) => {
-      const aRating =
-        (a as ExtendedStockAnalysis).consensus ||
-        (a as ExtendedStockAnalysis).grade ||
-        a.signal ||
-        "";
-      const bRating =
-        (b as ExtendedStockAnalysis).consensus ||
-        (b as ExtendedStockAnalysis).grade ||
-        b.signal ||
-        "";
-      return aRating.localeCompare(bRating);
-    },
+    sorter: sortByRating,
     render: (consensus: string, record: StockAnalysis) => {
       // Try consensus first, then grade, then signal as fallback
       const rating = consensus || (record as any).grade || record.signal || "-";
@@ -143,11 +95,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Ranking",
     dataIndex: "ranking",
     key: "ranking",
-    sorter: (a, b) => {
-      const aValue = parseNumericValue((a as ExtendedStockAnalysis).ranking);
-      const bValue = parseNumericValue((b as ExtendedStockAnalysis).ranking);
-      return aValue - bValue;
-    },
+    sorter: sortByRanking,
     render: (ranking: string | number) => (
       <TextTableValue text={ranking ? String(ranking) : "-"} />
     ),
