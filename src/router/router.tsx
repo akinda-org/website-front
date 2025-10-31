@@ -635,6 +635,14 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: Paths.CREATE_REPORT_ID,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <CreateReport />
+              </Suspense>
+            ),
+          },
+          {
             path: Paths.REPORTS_DETAILS_ID,
             element: (
               <Suspense fallback={<LoadingSpinner />}>

@@ -69,7 +69,7 @@ export const useUpdateStockAnalysis = () => {
       data,
     }: {
       id: string;
-      data: Omit<UpdateStockAnalysisRequest, "id">;
+      data: UpdateStockAnalysisRequest;
     }) => updateStockAnalysis({ id, data }),
     onSuccess: (_, variables) => {
       // Invalidate specific stock analysis detail

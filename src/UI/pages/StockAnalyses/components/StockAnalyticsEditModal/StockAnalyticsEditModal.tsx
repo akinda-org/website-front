@@ -77,7 +77,8 @@ export const StockAnalyticsEditModal = ({
           ? updateToSignalMap[values.update]
           : analysis.signal;
 
-      const updateData: Omit<UpdateStockAnalysisRequest, "id"> = {
+      const updateData: UpdateStockAnalysisRequest = {
+        id: analysis.id,
         body: analysis.body,
         category_id: analysis.category_id || "",
         given_by: analysis.given_by,
@@ -86,6 +87,7 @@ export const StockAnalyticsEditModal = ({
         title: analysis.title,
         url: analysis.url,
         result: values.result || analysis.result,
+        updated_result: values.update,
       };
 
       await updateStockAnalysisMutation.mutateAsync({

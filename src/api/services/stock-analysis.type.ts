@@ -63,6 +63,7 @@ export interface UpdateStockAnalysisRequest {
   title: string;
   url: string;
   result?: string;
+  updated_result: string;
 }
 
 // API Response types

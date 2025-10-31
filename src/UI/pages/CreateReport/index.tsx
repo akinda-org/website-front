@@ -128,7 +128,8 @@ function CreateReport() {
   }) => {
     try {
       if (isEdit && id) {
-        const updateData: Omit<UpdateStockAnalysisRequest, "id"> = {
+        const updateData: UpdateStockAnalysisRequest = {
+          id,
           body: editorData,
           category_id: data.stockCategory,
           given_by: data.author,
@@ -136,6 +137,7 @@ function CreateReport() {
           ticket: data.stock,
           title: data.title,
           url: data.url,
+          updated_result: data.signal,
         };
 
         await updateStockAnalysisMutation.mutateAsync({ id, data: updateData });

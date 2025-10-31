@@ -50,7 +50,7 @@ export const updateStockAnalysis = async ({
   data,
 }: {
   id: string;
-  data: Omit<UpdateStockAnalysisRequest, "id">;
+  data: UpdateStockAnalysisRequest;
 }): Promise<UpdateStockAnalysisResponse> => {
   const response = await api.put<UpdateStockAnalysisResponse>(
     `/stock-analyses/${id}`,

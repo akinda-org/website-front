@@ -13,10 +13,10 @@ export const SIGNAL_DISPLAY_MAP: Record<string, string> = {
 };
 
 export const UPDATE_OPTIONS = [
-  { value: "Hold", label: "Hold" },
-  { value: "Sell", label: "Sell" },
-  { value: "Strong Sell", label: "Strong Sell" },
-  { value: "Buy", label: "Buy" },
+  { value: "hold", label: "Hold" },
+  { value: "sell", label: "Sell" },
+  { value: "strong-sell", label: "Strong Sell" },
+  { value: "buy", label: "Buy" },
 ];
 
 export const RESULT_OPTIONS = [
