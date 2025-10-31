@@ -3,7 +3,10 @@ import { App, Button, DatePicker, Form, Input, Modal, Tag } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { useUpdateStockAnalysis } from "../../../../../api/services/stock-analysis.hooks";
-import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
+import type {
+  StockAnalysis,
+  UpdateStockAnalysisRequest,
+} from "../../../../../api/services/stock-analysis.type";
 import Select from "../../../../components/CustomAntdComponents/Select";
 import {
   RESULT_OPTIONS,
@@ -59,15 +62,35 @@ export const StockAnalyticsEditModal = ({
         return;
       }
 
+      // Map UPDATE_OPTIONS values to signal format
+      // Update field values: "Hold", "Sell", "Strong Sell", "Buy"
+      // Signal format: "strong-buy", "buy", "sell", "strong-sell"
+      const updateToSignalMap: Record<string, string> = {
+        Hold: analysis.signal, // Keep existing signal for Hold
+        Buy: "buy",
+        Sell: "sell",
+        "Strong Sell": "strong-sell",
+      };
+
+      const updatedSignal =
+        values.update && updateToSignalMap[values.update]
+          ? updateToSignalMap[values.update]
+          : analysis.signal;
+
+      const updateData: Omit<UpdateStockAnalysisRequest, "id"> = {
+        body: analysis.body,
+        category_id: analysis.category_id || "",
+        given_by: analysis.given_by,
+        signal: updatedSignal,
+        ticket: analysis.ticket,
+        title: analysis.title,
+        url: analysis.url,
+        result: values.result || analysis.result,
+      };
+
       await updateStockAnalysisMutation.mutateAsync({
         id: analysis.id,
-        data: {
-          ...analysis,
-          ticket: values.ticket || analysis.ticket,
-          signal: values.signal || analysis.signal, // Keep existing signal
-          result: values.result || analysis.result,
-          category_id: analysis.category_id || "",
-        },
+        data: updateData,
       });
 
       message.success("Stock analysis updated successfully");

@@ -128,8 +128,7 @@ function CreateReport() {
   }) => {
     try {
       if (isEdit && id) {
-        const updateData: UpdateStockAnalysisRequest = {
-          id,
+        const updateData: Omit<UpdateStockAnalysisRequest, "id"> = {
           body: editorData,
           category_id: data.stockCategory,
           given_by: data.author,

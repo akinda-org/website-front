@@ -145,7 +145,7 @@ export default function StockAnalyses() {
       fixed: "right" as const,
       width: "90",
       render: (record: StockAnalysis) => (
-        <Link to={PathGenerators.REPORT_DETAIL_ID(record.id)}>
+        <Link to={PathGenerators.REPORT_DETAIL_ID(record.report_id)}>
           <TextTableValue color={Color.brand.secondary} text={"Report"} />
         </Link>
       ),

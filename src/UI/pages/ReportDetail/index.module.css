@@ -68,6 +68,11 @@
   font-size: 18px;
   line-height: 28px;
 }
+.text figure img {
+  object-fit: contain;
+  width: 100%;
+  height: 50%;
+}
 
 .buttons {
   display: flex;

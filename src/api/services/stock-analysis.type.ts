@@ -23,6 +23,7 @@ export interface StockAnalysis {
   data_analytic_updated: string;
   created_at: string;
   updated_at: string;
+  report_id: string;
 }
 
 export interface Pagination {
