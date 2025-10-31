@@ -1,28 +1,20 @@
-import { useMemo } from "react";
-import { useParams } from "react-router-dom";
-import { useReports } from "../../../api/services/report.hooks";
-import styles from "./index.module.css";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import { CopyIcon } from "../../../assets/icons";
 import { App } from "antd";
 import dayjs from "dayjs";
+import { useMemo } from "react";
+import { useParams } from "react-router-dom";
+import { useReport } from "../../../api/services/report.hooks";
+import { CopyIcon } from "../../../assets/icons";
+import { Button } from "../../components/CustomAntdComponents/Button";
+import styles from "./index.module.css";
 
 function ReportDetail() {
   const { message } = App.useApp();
   const { id } = useParams<{ id: string }>();
 
-  const {
-    data: reportsResponse,
-    isLoading,
-    error,
-  } = useReports({
-    stock_id: id || "",
-    limit: 10,
-    page: 1,
-  });
+  const { data: reportsResponse, isLoading, error } = useReport(id);
 
   const report = useMemo(() => {
-    return reportsResponse?.data?.[0];
+    return reportsResponse?.data;
   }, [reportsResponse]);
 
   if (isLoading) {
