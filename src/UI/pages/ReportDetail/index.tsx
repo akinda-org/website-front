@@ -11,7 +11,7 @@ function ReportDetail() {
   const { message } = App.useApp();
   const { id } = useParams<{ id: string }>();
 
-  const { data: reportsResponse, isLoading, error } = useReport(id);
+  const { data: reportsResponse, isLoading, error } = useReport(id || "");
 
   const report = useMemo(() => {
     return reportsResponse?.data;
