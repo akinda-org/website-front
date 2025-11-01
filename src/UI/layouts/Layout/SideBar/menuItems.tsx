@@ -186,6 +186,32 @@ export const menuItems = {
     [academyMenuItem, articlesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
   ],
+  admin: [
+    [
+      dashboardMenuItem,
+      usersMenuItem,
+      subscriptionsMenuItem,
+      websiteAnalyticsMenuItem,
+    ],
+    [
+      stockAnalysesMenuItem,
+      stockReportMenuItem,
+      topHalalStocksMenuItem,
+      portfoliosMenuItem,
+    ],
+    [academyMenuItem, articlesMenuItem],
+    [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
+  ],
+  editor: [
+    [
+      stockAnalysesMenuItem,
+      stockReportMenuItem,
+      topHalalStocksMenuItem,
+      portfoliosMenuItem,
+    ],
+    [articlesMenuItem],
+  ],
+  support: [[academyMenuItem, supportTicketsMenuItem, usersMenuItem]],
   user: [
     [homeMenuItem, marketNewsMenuItem],
     [
