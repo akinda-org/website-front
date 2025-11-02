@@ -18,6 +18,7 @@ const useStyles = createUseStyles({
       overflow: "hidden",
       borderRadius: "var(--radius-md, 8px)",
       border: "1px solid var(--Colors-Border-border-primary, #D5D7DA)",
+      margin: "0",
     },
     "& .ant-tabs-nav:before": {
       display: "none",

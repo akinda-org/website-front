@@ -1,5 +1,9 @@
-import styles from "./index.module.css";
+import { FinancialsTable } from "./components/FinancialsTable";
+
+// TODO: Get symbol from parent component or URL params
+// For now using hardcoded value as placeholder
+const DEFAULT_SYMBOL = "AMZN";
 
 export default function Financials() {
-  return <div className={styles.wrapper}>Financials</div>;
+  return <FinancialsTable symbol={DEFAULT_SYMBOL} />;
 }
