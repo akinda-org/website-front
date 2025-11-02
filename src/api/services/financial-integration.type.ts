@@ -283,3 +283,85 @@ export interface GetRatiosResponse {
   success: boolean;
 }
 
+// Financial Ratios data item (for financial-ratios endpoint)
+export interface FinancialRatiosItem {
+  symbol: string;
+  date: string;
+  fiscalYear: string;
+  period: string;
+  reportedCurrency: string;
+  grossProfitMargin: number;
+  ebitMargin: number;
+  ebitdaMargin: number;
+  operatingProfitMargin: number;
+  pretaxProfitMargin: number;
+  continuousOperationsProfitMargin: number;
+  netProfitMargin: number;
+  bottomLineProfitMargin: number;
+  receivablesTurnover: number;
+  payablesTurnover: number;
+  inventoryTurnover: number;
+  fixedAssetTurnover: number;
+  assetTurnover: number;
+  currentRatio: number;
+  quickRatio: number;
+  solvencyRatio: number;
+  cashRatio: number;
+  priceToEarningsRatio: number;
+  priceToEarningsGrowthRatio: number;
+  forwardPriceToEarningsGrowthRatio: number;
+  priceToBookRatio: number;
+  priceToSalesRatio: number;
+  priceToFreeCashFlowRatio: number;
+  priceToOperatingCashFlowRatio: number;
+  debtToAssetsRatio: number;
+  debtToEquityRatio: number;
+  debtToCapitalRatio: number;
+  longTermDebtToCapitalRatio: number;
+  financialLeverageRatio: number;
+  workingCapitalTurnoverRatio: number;
+  operatingCashFlowRatio: number;
+  operatingCashFlowSalesRatio: number;
+  freeCashFlowOperatingCashFlowRatio: number;
+  debtServiceCoverageRatio: number;
+  interestCoverageRatio: number;
+  shortTermOperatingCashFlowCoverageRatio: number;
+  operatingCashFlowCoverageRatio: number;
+  capitalExpenditureCoverageRatio: number;
+  dividendPaidAndCapexCoverageRatio: number;
+  dividendPayoutRatio: number;
+  dividendYield: number;
+  dividendYieldPercentage: number;
+  revenuePerShare: number;
+  netIncomePerShare: number;
+  interestDebtPerShare: number;
+  cashPerShare: number;
+  bookValuePerShare: number;
+  tangibleBookValuePerShare: number;
+  shareholdersEquityPerShare: number;
+  operatingCashFlowPerShare: number;
+  capexPerShare: number;
+  freeCashFlowPerShare: number;
+  netIncomePerEBT: number;
+  ebtPerEbit: number;
+  priceToFairValue: number;
+  debtToMarketCap: number;
+  effectiveTaxRate: number;
+  enterpriseValueMultiple: number;
+  dividendPerShare: number;
+}
+
+// Financial Ratios query parameters
+export interface GetFinancialRatiosQuery {
+  symbol: string;
+  period: string;
+}
+
+// Financial Ratios response
+export interface GetFinancialRatiosResponse {
+  data: FinancialRatiosItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+

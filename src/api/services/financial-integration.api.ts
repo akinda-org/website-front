@@ -8,6 +8,8 @@ import type {
   GetCashFlowStatementResponse,
   GetRatiosQuery,
   GetRatiosResponse,
+  GetFinancialRatiosQuery,
+  GetFinancialRatiosResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -55,6 +57,19 @@ export const getRatios = async (
 ): Promise<GetRatiosResponse> => {
   const response = await api.get<GetRatiosResponse>(
     "/financial-integration/ratios",
+    {
+      params: query,
+    }
+  );
+  return response.data;
+};
+
+// Get financial ratios
+export const getFinancialRatios = async (
+  query: GetFinancialRatiosQuery
+): Promise<GetFinancialRatiosResponse> => {
+  const response = await api.get<GetFinancialRatiosResponse>(
+    "/financial-integration/financial-ratios",
     {
       params: query,
     }

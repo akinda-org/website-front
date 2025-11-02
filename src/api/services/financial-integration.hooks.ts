@@ -4,6 +4,7 @@ import {
   getBalanceSheet,
   getCashFlowStatement,
   getRatios,
+  getFinancialRatios,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -14,6 +15,8 @@ import type {
   GetCashFlowStatementResponse,
   GetRatiosQuery,
   GetRatiosResponse,
+  GetFinancialRatiosQuery,
+  GetFinancialRatiosResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -27,6 +30,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "cash-flow-statement", query] as const,
   ratios: (query: GetRatiosQuery) =>
     [...financialIntegrationKeys.all, "ratios", query] as const,
+  financialRatios: (query: GetFinancialRatiosQuery) =>
+    [...financialIntegrationKeys.all, "financial-ratios", query] as const,
 };
 
 // Get income statement query
@@ -85,6 +90,22 @@ export const useRatios = (
   return useQuery({
     queryKey: financialIntegrationKeys.ratios(query),
     queryFn: () => getRatios(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    ...options,
+  });
+};
+
+// Get financial ratios query
+export const useFinancialRatios = (
+  query: GetFinancialRatiosQuery,
+  options?: Omit<
+    UseQueryOptions<GetFinancialRatiosResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.financialRatios(query),
+    queryFn: () => getFinancialRatios(query),
     enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
     ...options,
   });
