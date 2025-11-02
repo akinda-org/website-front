@@ -22,7 +22,6 @@ type ReportType = "Income" | "Balance Sheet" | "Cash Flow" | "Ratios";
 
 const useStyles = createUseStyles({
   metricCell: {
-    backgroundColor: "#FAFAFA",
     fontWeight: "500",
     color: Color.text.secondary[700],
   },
