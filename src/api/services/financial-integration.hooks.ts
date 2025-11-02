@@ -1,20 +1,92 @@
-import { useQuery } from "@tanstack/react-query";
-import { getIncomeStatement } from "./financial-integration.api";
-import type { GetIncomeStatementQuery } from "./financial-integration.type";
+import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
+import {
+  getIncomeStatement,
+  getBalanceSheet,
+  getCashFlowStatement,
+  getRatios,
+} from "./financial-integration.api";
+import type {
+  GetIncomeStatementQuery,
+  GetIncomeStatementResponse,
+  GetBalanceSheetQuery,
+  GetBalanceSheetResponse,
+  GetCashFlowStatementQuery,
+  GetCashFlowStatementResponse,
+  GetRatiosQuery,
+  GetRatiosResponse,
+} from "./financial-integration.type";
 
 // Query keys
 export const financialIntegrationKeys = {
   all: ["financial-integration"] as const,
   incomeStatement: (query: GetIncomeStatementQuery) =>
     [...financialIntegrationKeys.all, "income-statement", query] as const,
+  balanceSheet: (query: GetBalanceSheetQuery) =>
+    [...financialIntegrationKeys.all, "balance-sheet", query] as const,
+  cashFlowStatement: (query: GetCashFlowStatementQuery) =>
+    [...financialIntegrationKeys.all, "cash-flow-statement", query] as const,
+  ratios: (query: GetRatiosQuery) =>
+    [...financialIntegrationKeys.all, "ratios", query] as const,
 };
 
 // Get income statement query
-export const useIncomeStatement = (query: GetIncomeStatementQuery) => {
+export const useIncomeStatement = (
+  query: GetIncomeStatementQuery,
+  options?: Omit<
+    UseQueryOptions<GetIncomeStatementResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
   return useQuery({
     queryKey: financialIntegrationKeys.incomeStatement(query),
     queryFn: () => getIncomeStatement(query),
-    enabled: !!query.symbol && !!query.period, // Only run if both symbol and period are provided
+    enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    ...options,
+  });
+};
+
+// Get balance sheet query
+export const useBalanceSheet = (
+  query: GetBalanceSheetQuery,
+  options?: Omit<
+    UseQueryOptions<GetBalanceSheetResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.balanceSheet(query),
+    queryFn: () => getBalanceSheet(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    ...options,
+  });
+};
+
+// Get cash flow statement query
+export const useCashFlowStatement = (
+  query: GetCashFlowStatementQuery,
+  options?: Omit<
+    UseQueryOptions<GetCashFlowStatementResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.cashFlowStatement(query),
+    queryFn: () => getCashFlowStatement(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    ...options,
+  });
+};
+
+// Get ratios query
+export const useRatios = (
+  query: GetRatiosQuery,
+  options?: Omit<UseQueryOptions<GetRatiosResponse, Error>, "queryKey" | "queryFn">
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.ratios(query),
+    queryFn: () => getRatios(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    ...options,
   });
 };
 

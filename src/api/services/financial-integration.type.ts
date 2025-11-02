@@ -57,3 +57,229 @@ export interface GetIncomeStatementResponse {
   success: boolean;
 }
 
+// Balance Sheet data item
+export interface BalanceSheetItem {
+  date: string;
+  symbol: string;
+  reportedCurrency: string;
+  cik: string;
+  filingDate: string;
+  acceptedDate: string;
+  fiscalYear: string;
+  period: string;
+  cashAndCashEquivalents: number;
+  shortTermInvestments: number;
+  cashAndShortTermInvestments: number;
+  netReceivables: number;
+  accountsReceivables: number;
+  otherReceivables: number;
+  inventory: number;
+  prepaids: number;
+  otherCurrentAssets: number;
+  totalCurrentAssets: number;
+  propertyPlantEquipmentNet: number;
+  goodwill: number;
+  intangibleAssets: number;
+  goodwillAndIntangibleAssets: number;
+  longTermInvestments: number;
+  taxAssets: number;
+  otherNonCurrentAssets: number;
+  totalNonCurrentAssets: number;
+  otherAssets: number;
+  totalAssets: number;
+  totalPayables: number;
+  accountPayables: number;
+  otherPayables: number;
+  accruedExpenses: number;
+  shortTermDebt: number;
+  capitalLeaseObligationsCurrent: number;
+  taxPayables: number;
+  deferredRevenue: number;
+  otherCurrentLiabilities: number;
+  totalCurrentLiabilities: number;
+  longTermDebt: number;
+  capitalLeaseObligationsNonCurrent: number;
+  deferredRevenueNonCurrent: number;
+  deferredTaxLiabilitiesNonCurrent: number;
+  otherNonCurrentLiabilities: number;
+  totalNonCurrentLiabilities: number;
+  otherLiabilities: number;
+  capitalLeaseObligations: number;
+  totalLiabilities: number;
+  treasuryStock: number;
+  preferredStock: number;
+  commonStock: number;
+  retainedEarnings: number;
+  additionalPaidInCapital: number;
+  accumulatedOtherComprehensiveIncomeLoss: number;
+  otherTotalStockholdersEquity: number;
+  totalStockholdersEquity: number;
+  totalEquity: number;
+  minorityInterest: number;
+  totalLiabilitiesAndTotalEquity: number;
+  totalInvestments: number;
+  totalDebt: number;
+  netDebt: number;
+}
+
+// Balance Sheet query parameters
+export interface GetBalanceSheetQuery {
+  symbol: string;
+  period: string;
+}
+
+// Balance Sheet response
+export interface GetBalanceSheetResponse {
+  data: BalanceSheetItem;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+// Cash Flow Statement data item
+export interface CashFlowStatementItem {
+  date: string;
+  symbol: string;
+  reportedCurrency: string;
+  cik: string;
+  filingDate: string;
+  acceptedDate: string;
+  fiscalYear: string;
+  period: string;
+  netIncome: number;
+  depreciationAndAmortization: number;
+  deferredIncomeTax: number;
+  stockBasedCompensation: number;
+  changeInWorkingCapital: number;
+  accountsReceivables: number;
+  inventory: number;
+  accountsPayables: number;
+  otherWorkingCapital: number;
+  otherNonCashItems: number;
+  netCashProvidedByOperatingActivities: number;
+  investmentsInPropertyPlantAndEquipment: number;
+  acquisitionsNet: number;
+  purchasesOfInvestments: number;
+  salesMaturitiesOfInvestments: number;
+  otherInvestingActivities: number;
+  netCashProvidedByInvestingActivities: number;
+  netDebtIssuance: number;
+  longTermNetDebtIssuance: number;
+  shortTermNetDebtIssuance: number;
+  netStockIssuance: number;
+  netCommonStockIssuance: number;
+  commonStockIssuance: number;
+  commonStockRepurchased: number;
+  netPreferredStockIssuance: number;
+  netDividendsPaid: number;
+  commonDividendsPaid: number;
+  preferredDividendsPaid: number;
+  otherFinancingActivities: number;
+  netCashProvidedByFinancingActivities: number;
+  effectOfForexChangesOnCash: number;
+  netChangeInCash: number;
+  cashAtEndOfPeriod: number;
+  cashAtBeginningOfPeriod: number;
+  operatingCashFlow: number;
+  capitalExpenditure: number;
+  freeCashFlow: number;
+  incomeTaxesPaid: number;
+  interestPaid: number;
+}
+
+// Cash Flow Statement query parameters
+export interface GetCashFlowStatementQuery {
+  symbol: string;
+  period: string;
+}
+
+// Cash Flow Statement response
+export interface GetCashFlowStatementResponse {
+  data: CashFlowStatementItem;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+// Ratios data item
+export interface RatiosItem {
+  symbol: string;
+  date: string;
+  fiscalYear: string;
+  period: string;
+  reportedCurrency: string;
+  grossProfitMargin: number;
+  ebitMargin: number;
+  ebitdaMargin: number;
+  operatingProfitMargin: number;
+  pretaxProfitMargin: number;
+  continuousOperationsProfitMargin: number;
+  netProfitMargin: number;
+  bottomLineProfitMargin: number;
+  receivablesTurnover: number;
+  payablesTurnover: number;
+  inventoryTurnover: number;
+  fixedAssetTurnover: number;
+  assetTurnover: number;
+  currentRatio: number;
+  quickRatio: number;
+  solvencyRatio: number;
+  cashRatio: number;
+  priceToEarningsRatio: number;
+  priceToEarningsGrowthRatio: number;
+  forwardPriceToEarningsGrowthRatio: number;
+  priceToBookRatio: number;
+  priceToSalesRatio: number;
+  priceToFreeCashFlowRatio: number;
+  priceToOperatingCashFlowRatio: number;
+  debtToAssetsRatio: number;
+  debtToEquityRatio: number;
+  debtToCapitalRatio: number;
+  longTermDebtToCapitalRatio: number;
+  financialLeverageRatio: number;
+  workingCapitalTurnoverRatio: number;
+  operatingCashFlowRatio: number;
+  operatingCashFlowSalesRatio: number;
+  freeCashFlowOperatingCashFlowRatio: number;
+  debtServiceCoverageRatio: number;
+  interestCoverageRatio: number;
+  shortTermOperatingCashFlowCoverageRatio: number;
+  operatingCashFlowCoverageRatio: number;
+  capitalExpenditureCoverageRatio: number;
+  dividendPaidAndCapexCoverageRatio: number;
+  dividendPayoutRatio: number;
+  dividendYield: number;
+  dividendYieldPercentage: number;
+  revenuePerShare: number;
+  netIncomePerShare: number;
+  interestDebtPerShare: number;
+  cashPerShare: number;
+  bookValuePerShare: number;
+  tangibleBookValuePerShare: number;
+  shareholdersEquityPerShare: number;
+  operatingCashFlowPerShare: number;
+  capexPerShare: number;
+  freeCashFlowPerShare: number;
+  netIncomePerEBT: number;
+  ebtPerEbit: number;
+  priceToFairValue: number;
+  debtToMarketCap: number;
+  effectiveTaxRate: number;
+  enterpriseValueMultiple: number;
+  dividendPerShare: number;
+}
+
+// Ratios query parameters
+export interface GetRatiosQuery {
+  symbol: string;
+  period: string;
+}
+
+// Ratios response
+export interface GetRatiosResponse {
+  data: RatiosItem;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
