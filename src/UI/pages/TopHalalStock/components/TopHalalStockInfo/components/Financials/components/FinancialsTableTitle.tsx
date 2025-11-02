@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
 import { createUseStyles } from "react-jss";
 import { Color } from "../../../../../../../../assets/colors";
+import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
 
 interface FinancialsTableTitleProps {
   companyName?: string;

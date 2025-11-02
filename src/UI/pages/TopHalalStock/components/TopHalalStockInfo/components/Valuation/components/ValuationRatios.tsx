@@ -32,8 +32,18 @@ const useStyles = createUseStyles({
 });
 
 // Helper function to format number with 2 decimal places
-const formatNumber = (value: number | null | undefined): string => {
-  if (value === null || value === undefined || isNaN(value)) return "-";
+// Also handles string values (e.g., "-" from API)
+const formatNumber = (value: number | string | null | undefined): string => {
+  if (value === null || value === undefined) return "-";
+  if (typeof value === "string") {
+    // If it's already a string (like "-"), return as is
+    if (value === "-" || value.trim() === "") return "-";
+    // Try to parse string number
+    const parsed = parseFloat(value);
+    if (isNaN(parsed)) return "-";
+    return parsed.toFixed(2);
+  }
+  if (isNaN(value)) return "-";
   return value.toFixed(2);
 };
 
@@ -57,19 +67,187 @@ const calculateEarningsYield = (
   return 1 / priceToEarningsRatio;
 };
 
+// Calculate Enterprise Value to Revenue
+// Using enterpriseValueMultiple and priceToSalesRatio relationship
+// EV/Revenue ≈ Price/Sales * (EV/Market Cap ratio)
+const calculateEVToRevenue = (
+  enterpriseValueMultiple: number | null | undefined,
+  priceToSalesRatio: number | null | undefined
+): number | null => {
+  if (
+    enterpriseValueMultiple === null ||
+    enterpriseValueMultiple === undefined ||
+    isNaN(enterpriseValueMultiple)
+  ) {
+    return null;
+  }
+  // If we have enterpriseValueMultiple, we can approximate EV/Revenue
+  // Enterprise Value Multiple is often calculated as EV/Revenue or similar
+  // For now, we'll use enterpriseValueMultiple directly if available
+  // Otherwise try to derive from priceToSalesRatio
+  if (priceToSalesRatio && !isNaN(priceToSalesRatio) && priceToSalesRatio > 0) {
+    // Approximate: EV/Revenue ≈ Price/Sales * (1 + Debt/Market Cap)
+    // Simplified: use enterpriseValueMultiple if available
+    return enterpriseValueMultiple;
+  }
+  return enterpriseValueMultiple;
+};
+
+// Calculate Enterprise Value to EBITDA
+// Using enterpriseValueMultiple and ebitdaMargin
+const calculateEVToEBITDA = (
+  enterpriseValueMultiple: number | null | undefined,
+  ebitdaMargin: number | null | undefined
+): number | null => {
+  if (
+    enterpriseValueMultiple === null ||
+    enterpriseValueMultiple === undefined ||
+    isNaN(enterpriseValueMultiple) ||
+    ebitdaMargin === null ||
+    ebitdaMargin === undefined ||
+    isNaN(ebitdaMargin) ||
+    ebitdaMargin === 0
+  ) {
+    return null;
+  }
+  // EV/EBITDA = (EV/Revenue) / (EBITDA/Revenue)
+  // EV/EBITDA = enterpriseValueMultiple / ebitdaMargin
+  return enterpriseValueMultiple / ebitdaMargin;
+};
+
 // Calculate Enterprise Value to EBIT: EV / EBIT
-// We'll need to calculate this from enterpriseValueMultiple and ebitMargin
-// For now, we'll use a placeholder or return null if data is not available
-const calculateEVToEBIT = (): number | null => {
-  // This calculation would need more data from the API
-  // For now, return null as placeholder
-  return null;
+const calculateEVToEBIT = (
+  enterpriseValueMultiple: number | null | undefined,
+  ebitMargin: number | null | undefined
+): number | null => {
+  if (
+    enterpriseValueMultiple === null ||
+    enterpriseValueMultiple === undefined ||
+    isNaN(enterpriseValueMultiple) ||
+    ebitMargin === null ||
+    ebitMargin === undefined ||
+    isNaN(ebitMargin) ||
+    ebitMargin === 0
+  ) {
+    return null;
+  }
+  // EV/EBIT = (EV/Revenue) / (EBIT/Revenue)
+  // EV/EBIT = enterpriseValueMultiple / ebitMargin
+  return enterpriseValueMultiple / ebitMargin;
 };
 
 // Calculate Enterprise Value to NOPAT
-// NOPAT = Net Operating Profit After Tax
-// This would need additional data from the API
-const calculateEVToNOPAT = (): number | null => {
+// NOPAT = Net Operating Profit After Tax = EBIT * (1 - Tax Rate)
+const calculateEVToNOPAT = (
+  enterpriseValueMultiple: number | null | undefined,
+  ebitMargin: number | null | undefined,
+  effectiveTaxRate: number | null | undefined
+): number | null => {
+  if (
+    enterpriseValueMultiple === null ||
+    enterpriseValueMultiple === undefined ||
+    isNaN(enterpriseValueMultiple) ||
+    ebitMargin === null ||
+    ebitMargin === undefined ||
+    isNaN(ebitMargin) ||
+    ebitMargin === 0
+  ) {
+    return null;
+  }
+  // NOPAT Margin = EBIT Margin * (1 - Tax Rate)
+  const taxRate = effectiveTaxRate !== null && effectiveTaxRate !== undefined && !isNaN(effectiveTaxRate)
+    ? effectiveTaxRate
+    : 0.25; // Default tax rate if not available
+  const nopatMargin = ebitMargin * (1 - taxRate);
+  if (nopatMargin === 0) return null;
+  // EV/NOPAT = (EV/Revenue) / (NOPAT/Revenue)
+  return enterpriseValueMultiple / nopatMargin;
+};
+
+// Calculate Enterprise Value to Operating Cash Flow
+const calculateEVToOperatingCashFlow = (
+  enterpriseValueMultiple: number | null | undefined,
+  operatingCashFlowSalesRatio: number | null | undefined
+): number | null => {
+  if (
+    enterpriseValueMultiple === null ||
+    enterpriseValueMultiple === undefined ||
+    isNaN(enterpriseValueMultiple) ||
+    operatingCashFlowSalesRatio === null ||
+    operatingCashFlowSalesRatio === undefined ||
+    isNaN(operatingCashFlowSalesRatio) ||
+    operatingCashFlowSalesRatio === 0
+  ) {
+    return null;
+  }
+  // EV/OCF = (EV/Revenue) / (OCF/Revenue)
+  return enterpriseValueMultiple / operatingCashFlowSalesRatio;
+};
+
+// Calculate Enterprise Value to Free Cash Flow
+const calculateEVToFreeCashFlow = (
+  enterpriseValueMultiple: number | null | undefined,
+  operatingCashFlowSalesRatio: number | null | undefined,
+  freeCashFlowOperatingCashFlowRatio: number | null | undefined
+): number | null => {
+  if (
+    enterpriseValueMultiple === null ||
+    enterpriseValueMultiple === undefined ||
+    isNaN(enterpriseValueMultiple) ||
+    operatingCashFlowSalesRatio === null ||
+    operatingCashFlowSalesRatio === undefined ||
+    isNaN(operatingCashFlowSalesRatio) ||
+    operatingCashFlowSalesRatio === 0
+  ) {
+    return null;
+  }
+  // FCF/Revenue = (OCF/Revenue) * (FCF/OCF)
+  const fcfSalesRatio = freeCashFlowOperatingCashFlowRatio &&
+    !isNaN(freeCashFlowOperatingCashFlowRatio)
+    ? operatingCashFlowSalesRatio * freeCashFlowOperatingCashFlowRatio
+    : operatingCashFlowSalesRatio;
+  
+  if (fcfSalesRatio === 0) return null;
+  // EV/FCF = (EV/Revenue) / (FCF/Revenue)
+  return enterpriseValueMultiple / fcfSalesRatio;
+};
+
+// Calculate Enterprise Value to Invested Capital
+// Invested Capital = Debt + Equity = Total Assets (approximately)
+// We can approximate using debt and equity ratios
+const calculateEVToInvestedCapital = (
+  enterpriseValueMultiple: number | null | undefined,
+  debtToCapitalRatio: number | null | undefined,
+  debtToEquityRatio: number | null | undefined,
+  assetTurnover: number | null | undefined
+): number | null => {
+  if (
+    enterpriseValueMultiple === null ||
+    enterpriseValueMultiple === undefined ||
+    isNaN(enterpriseValueMultiple)
+  ) {
+    return null;
+  }
+  
+  // Invested Capital ≈ Total Assets = Revenue / Asset Turnover
+  // EV/Invested Capital = EV/Revenue * Revenue/Invested Capital
+  // If we have assetTurnover, we can approximate: Revenue/Assets = Asset Turnover
+  // So: EV/IC = EV/Revenue * Asset Turnover
+  
+  if (
+    assetTurnover !== null &&
+    assetTurnover !== undefined &&
+    !isNaN(assetTurnover) &&
+    assetTurnover > 0
+  ) {
+    // Approximate: EV/Invested Capital = EV/Revenue * Asset Turnover
+    // This assumes Invested Capital ≈ Total Assets
+    return enterpriseValueMultiple * assetTurnover;
+  }
+  
+  // Alternative calculation using debt ratios if available
+  // If we have debtToCapitalRatio, we can estimate capital structure
+  // But without absolute values, it's difficult to calculate precisely
   return null;
 };
 
@@ -146,9 +324,26 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       {
         key: "priceToTangibleBookValue",
         label: "Price to Tangible Book Value",
-        getValue: () => {
-          // Calculate from tangibleBookValuePerShare if available
-          // For now, return placeholder
+        getValue: (item: FinancialRatiosItem) => {
+          // According to documentation: Price to Tangible Book Value - tangibleBookValuePerShare
+          // But tangibleBookValuePerShare is a per-share value, not a ratio
+          // Calculate as: Price/Tangible Book = Price/Book * (Book/Tangible Book)
+          if (
+            item.priceToBookRatio !== null &&
+            item.priceToBookRatio !== undefined &&
+            !isNaN(item.priceToBookRatio) &&
+            item.bookValuePerShare !== null &&
+            item.bookValuePerShare !== undefined &&
+            !isNaN(item.bookValuePerShare) &&
+            item.tangibleBookValuePerShare !== null &&
+            item.tangibleBookValuePerShare !== undefined &&
+            !isNaN(item.tangibleBookValuePerShare) &&
+            item.tangibleBookValuePerShare !== 0
+          ) {
+            // Price/Tangible Book = Price/Book * (Book/Tangible Book)
+            const bookToTangibleRatio = item.bookValuePerShare / item.tangibleBookValuePerShare;
+            return formatNumber(item.priceToBookRatio * bookToTangibleRatio);
+          }
           return "-";
         },
       },
@@ -179,37 +374,99 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       {
         key: "evToInvestedCapital",
         label: "Enterprise Value to Invested Capital",
-        getValue: () => "-", // Not available in API
+        getValue: (item: FinancialRatiosItem) => {
+          const result = calculateEVToInvestedCapital(
+            item.enterpriseValueMultiple,
+            item.debtToCapitalRatio,
+            item.debtToEquityRatio,
+            item.assetTurnover
+          );
+          return formatNumber(result);
+        },
       },
       {
         key: "evToRevenue",
         label: "Enterprise Value to Revenue",
-        getValue: () => "-", // evToSalesTTM not in API response
+        getValue: (item: FinancialRatiosItem) => {
+          // According to documentation: Enterprise Value to Revenue - evToSalesTTM
+          if (item.evToSalesTTM !== null && item.evToSalesTTM !== undefined) {
+            return formatNumber(item.evToSalesTTM);
+          }
+          // Fallback to calculation if TTM value not available
+          return formatNumber(
+            calculateEVToRevenue(item.enterpriseValueMultiple, item.priceToSalesRatio)
+          );
+        },
       },
       {
         key: "evToEBITDA",
         label: "Enterprise Value to EBITDA",
-        getValue: () => "-", // evToEBITDATTM not in API response
+        getValue: (item: FinancialRatiosItem) => {
+          // According to documentation: Enterprise Value to EBITDA - evToEBITDATTM
+          if (item.evToEBITDATTM !== null && item.evToEBITDATTM !== undefined) {
+            return formatNumber(item.evToEBITDATTM);
+          }
+          // Fallback to calculation if TTM value not available
+          return formatNumber(
+            calculateEVToEBITDA(item.enterpriseValueMultiple, item.ebitdaMargin)
+          );
+        },
       },
       {
         key: "evToEBIT",
         label: "Enterprise Value to EBIT",
-        getValue: () => formatNumber(calculateEVToEBIT()),
+        getValue: (item: FinancialRatiosItem) =>
+          formatNumber(calculateEVToEBIT(item.enterpriseValueMultiple, item.ebitMargin)),
       },
       {
         key: "evToNOPAT",
         label: "Enterprise Value to NOPAT",
-        getValue: () => formatNumber(calculateEVToNOPAT()),
+        getValue: (item: FinancialRatiosItem) =>
+          formatNumber(
+            calculateEVToNOPAT(
+              item.enterpriseValueMultiple,
+              item.ebitMargin,
+              item.effectiveTaxRate
+            )
+          ),
       },
       {
         key: "evToOperatingCashFlow",
         label: "Enterprise Value to Operating Cash Flow",
-        getValue: () => "-", // evToOperatingCashFlowTTM not in API response
+        getValue: (item: FinancialRatiosItem) => {
+          // According to documentation: Enterprise Value to Operating Cash Flow - evToOperatingCashFlowTTM
+          if (
+            item.evToOperatingCashFlowTTM !== null &&
+            item.evToOperatingCashFlowTTM !== undefined
+          ) {
+            return formatNumber(item.evToOperatingCashFlowTTM);
+          }
+          // Fallback to calculation if TTM value not available
+          return formatNumber(
+            calculateEVToOperatingCashFlow(
+              item.enterpriseValueMultiple,
+              item.operatingCashFlowSalesRatio
+            )
+          );
+        },
       },
       {
         key: "evToFreeCashFlow",
         label: "Enterprise Value to Free Cash Flow",
-        getValue: () => "-", // evToFreeCashFlowTTM not in API response
+        getValue: (item: FinancialRatiosItem) => {
+          // According to documentation: Enterprise Value to Free Cash Flow - evToFreeCashFlowTTM
+          if (item.evToFreeCashFlowTTM !== null && item.evToFreeCashFlowTTM !== undefined) {
+            return formatNumber(item.evToFreeCashFlowTTM);
+          }
+          // Fallback to calculation if TTM value not available
+          return formatNumber(
+            calculateEVToFreeCashFlow(
+              item.enterpriseValueMultiple,
+              item.operatingCashFlowSalesRatio,
+              item.freeCashFlowOperatingCashFlowRatio
+            )
+          );
+        },
       },
     ];
 

@@ -349,6 +349,12 @@ export interface FinancialRatiosItem {
   effectiveTaxRate: number;
   enterpriseValueMultiple: number;
   dividendPerShare: number;
+  // Enterprise Value ratios (TTM - Trailing Twelve Months)
+  // These fields may be numbers or strings (e.g., "-" if not available)
+  evToSalesTTM?: number | string;
+  evToEBITDATTM?: number | string;
+  evToOperatingCashFlowTTM?: number | string;
+  evToFreeCashFlowTTM?: number | string;
 }
 
 // Financial Ratios query parameters
