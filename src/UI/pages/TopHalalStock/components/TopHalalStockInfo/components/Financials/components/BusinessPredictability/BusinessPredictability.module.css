@@ -1,0 +1,266 @@
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 20px;
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.about {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.tableCell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
+.labelContainer {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.label {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #535862;
+  white-space: nowrap;
+}
+
+.starsContainer {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.star {
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.starFilled {
+  fill: #fbbf24;
+}
+
+.starEmpty {
+  fill: #f5f5f5;
+}
+
+.helpIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.table {
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: inherit;
+  width: 100%;
+}
+
+.tableContent {
+  display: flex;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.tableRow {
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e9eaeb;
+  box-sizing: border-box;
+}
+
+.tableRowLabel {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #181d27;
+  white-space: nowrap;
+}
+
+.tableRowValue {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #535862;
+  white-space: nowrap;
+}
+
+.tableRowValueError {
+  color: #d92d20;
+}
+
+.progressBadge {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.priceTargetContainer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.priceTargetLabel {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 30px;
+  color: #181d27;
+  white-space: nowrap;
+}
+
+.priceTargetValue {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 30px;
+  color: #079455;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.progressContainer {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.badge {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.badgeUndervalued {
+  color: #f04438;
+}
+
+.badgeOvervalued {
+  color: #4ca30d;
+}
+
+.progressCircle {
+  width: 200px;
+  height: 110px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.progressCircle svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.progressRing {
+  position: absolute;
+  inset: 0;
+}
+
+.progressNumberContainer {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 23px);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 0;
+}
+
+.progressLabel {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 18px;
+  color: #535862;
+  margin-bottom: 2px;
+}
+
+.progressValue {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 30px;
+  color: #181d27;
+}
+
+.divider {
+  height: 100%;
+  width: 1px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #e9eaeb;
+}
+
+.description {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.descriptionText {
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: #535862;
+}
+
+.descriptionText span.highlight {
+  color: #7f56d9;
+}
+
+.descriptionText span.error {
+  color: #d92d20;
+}

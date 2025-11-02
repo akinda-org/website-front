@@ -34,7 +34,6 @@ const useStyles = createUseStyles({
     margin: 0,
   },
   filtersBar: {
-    borderTop: `1px solid ${Color.border.secondary}`,
     borderBottom: `1px solid ${Color.border.secondary}`,
     padding: "12px 24px",
     display: "flex",

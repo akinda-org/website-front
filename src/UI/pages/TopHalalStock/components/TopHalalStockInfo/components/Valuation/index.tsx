@@ -1,3 +1,4 @@
+import { BusinessPredictability } from "../Financials/components/BusinessPredictability/BusinessPredictability";
 import { ValuationRatios } from "./components/ValuationRatios";
 
 // TODO: Get symbol from parent component or URL params
@@ -5,5 +6,10 @@ import { ValuationRatios } from "./components/ValuationRatios";
 const DEFAULT_SYMBOL = "AMZN";
 
 export default function Valuation() {
-  return <ValuationRatios symbol={DEFAULT_SYMBOL} period="annual" />;
+  return (
+    <>
+      <BusinessPredictability />
+      <ValuationRatios symbol={DEFAULT_SYMBOL} period="annual" />;
+    </>
+  );
 }

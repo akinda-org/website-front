@@ -155,9 +155,12 @@ const calculateEVToNOPAT = (
     return null;
   }
   // NOPAT Margin = EBIT Margin * (1 - Tax Rate)
-  const taxRate = effectiveTaxRate !== null && effectiveTaxRate !== undefined && !isNaN(effectiveTaxRate)
-    ? effectiveTaxRate
-    : 0.25; // Default tax rate if not available
+  const taxRate =
+    effectiveTaxRate !== null &&
+    effectiveTaxRate !== undefined &&
+    !isNaN(effectiveTaxRate)
+      ? effectiveTaxRate
+      : 0.25; // Default tax rate if not available
   const nopatMargin = ebitMargin * (1 - taxRate);
   if (nopatMargin === 0) return null;
   // EV/NOPAT = (EV/Revenue) / (NOPAT/Revenue)
@@ -202,11 +205,12 @@ const calculateEVToFreeCashFlow = (
     return null;
   }
   // FCF/Revenue = (OCF/Revenue) * (FCF/OCF)
-  const fcfSalesRatio = freeCashFlowOperatingCashFlowRatio &&
+  const fcfSalesRatio =
+    freeCashFlowOperatingCashFlowRatio &&
     !isNaN(freeCashFlowOperatingCashFlowRatio)
-    ? operatingCashFlowSalesRatio * freeCashFlowOperatingCashFlowRatio
-    : operatingCashFlowSalesRatio;
-  
+      ? operatingCashFlowSalesRatio * freeCashFlowOperatingCashFlowRatio
+      : operatingCashFlowSalesRatio;
+
   if (fcfSalesRatio === 0) return null;
   // EV/FCF = (EV/Revenue) / (FCF/Revenue)
   return enterpriseValueMultiple / fcfSalesRatio;
@@ -228,12 +232,12 @@ const calculateEVToInvestedCapital = (
   ) {
     return null;
   }
-  
+
   // Invested Capital ≈ Total Assets = Revenue / Asset Turnover
   // EV/Invested Capital = EV/Revenue * Revenue/Invested Capital
   // If we have assetTurnover, we can approximate: Revenue/Assets = Asset Turnover
   // So: EV/IC = EV/Revenue * Asset Turnover
-  
+
   if (
     assetTurnover !== null &&
     assetTurnover !== undefined &&
@@ -244,7 +248,7 @@ const calculateEVToInvestedCapital = (
     // This assumes Invested Capital ≈ Total Assets
     return enterpriseValueMultiple * assetTurnover;
   }
-  
+
   // Alternative calculation using debt ratios if available
   // If we have debtToCapitalRatio, we can estimate capital structure
   // But without absolute values, it's difficult to calculate precisely
@@ -341,7 +345,8 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
             item.tangibleBookValuePerShare !== 0
           ) {
             // Price/Tangible Book = Price/Book * (Book/Tangible Book)
-            const bookToTangibleRatio = item.bookValuePerShare / item.tangibleBookValuePerShare;
+            const bookToTangibleRatio =
+              item.bookValuePerShare / item.tangibleBookValuePerShare;
             return formatNumber(item.priceToBookRatio * bookToTangibleRatio);
           }
           return "-";
@@ -394,7 +399,10 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
           }
           // Fallback to calculation if TTM value not available
           return formatNumber(
-            calculateEVToRevenue(item.enterpriseValueMultiple, item.priceToSalesRatio)
+            calculateEVToRevenue(
+              item.enterpriseValueMultiple,
+              item.priceToSalesRatio
+            )
           );
         },
       },
@@ -416,7 +424,9 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
         key: "evToEBIT",
         label: "Enterprise Value to EBIT",
         getValue: (item: FinancialRatiosItem) =>
-          formatNumber(calculateEVToEBIT(item.enterpriseValueMultiple, item.ebitMargin)),
+          formatNumber(
+            calculateEVToEBIT(item.enterpriseValueMultiple, item.ebitMargin)
+          ),
       },
       {
         key: "evToNOPAT",
@@ -455,7 +465,10 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
         label: "Enterprise Value to Free Cash Flow",
         getValue: (item: FinancialRatiosItem) => {
           // According to documentation: Enterprise Value to Free Cash Flow - evToFreeCashFlowTTM
-          if (item.evToFreeCashFlowTTM !== null && item.evToFreeCashFlowTTM !== undefined) {
+          if (
+            item.evToFreeCashFlowTTM !== null &&
+            item.evToFreeCashFlowTTM !== undefined
+          ) {
             return formatNumber(item.evToFreeCashFlowTTM);
           }
           // Fallback to calculation if TTM value not available
