@@ -7,6 +7,8 @@ interface FinancialsTableTitleProps {
   companyName?: string;
   currency?: string;
   fiscalYearDescription?: string;
+  activeReportType?: string;
+  activePeriod?: string;
   onReportTypeChange?: (type: string) => void;
   onPeriodChange?: (period: string) => void;
 }
@@ -50,12 +52,18 @@ export const FinancialsTableTitle: React.FC<FinancialsTableTitleProps> = ({
   companyName = "Income Statement",
   currency = "USD",
   fiscalYearDescription,
+  activeReportType: controlledReportType,
+  activePeriod: controlledPeriod,
   onReportTypeChange,
   onPeriodChange,
 }) => {
   const classes = useStyles();
-  const [activeReportType, setActiveReportType] = useState("Income");
-  const [activePeriod, setActivePeriod] = useState("Annual");
+  const [localReportType, setLocalReportType] = useState("Income");
+  const [localPeriod, setLocalPeriod] = useState("Annual");
+
+  // Use controlled values if provided, otherwise use local state
+  const activeReportType = controlledReportType || localReportType;
+  const activePeriod = controlledPeriod || localPeriod;
 
   const reportTypeItems = [
     { key: "Income", label: "Income" },
@@ -70,12 +78,16 @@ export const FinancialsTableTitle: React.FC<FinancialsTableTitleProps> = ({
   ];
 
   const handleReportTypeChange = (key: string) => {
-    setActiveReportType(key);
+    if (!controlledReportType) {
+      setLocalReportType(key);
+    }
     onReportTypeChange?.(key);
   };
 
   const handlePeriodChange = (key: string) => {
-    setActivePeriod(key);
+    if (!controlledPeriod) {
+      setLocalPeriod(key);
+    }
     onPeriodChange?.(key);
   };
 

@@ -1,5 +1,6 @@
 import { type TabsProps } from "antd";
 import { lazy, Suspense } from "react";
+import { useQueryState } from "nuqs";
 import { RecommendCard } from "./components/RecommendCard";
 import { LoadingSpinner } from "../../../../../router/router";
 
@@ -109,8 +110,14 @@ const items: TabsProps["items"] = [
 ];
 
 export default function TopHalalStockInfo() {
+  const [activeTab, setActiveTab] = useQueryState("tab", {
+    defaultValue: "1",
+    parse: (value) => value || "1",
+    serialize: (value) => value,
+  });
+
   const onChange = (key: string) => {
-    console.log(key);
+    setActiveTab(key);
   };
 
   return (
@@ -119,7 +126,7 @@ export default function TopHalalStockInfo() {
         <RecommendCard />
       </Suspense>
       <Suspense fallback={<LoadingSpinner />}>
-        <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
+        <Tabs activeKey={activeTab} items={items} onChange={onChange} />
       </Suspense>
     </div>
   );

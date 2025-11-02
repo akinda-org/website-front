@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
+import { useQueryState } from "nuqs";
 import { Table } from "../../../../../../../components/CustomAntdComponents/Table";
 import {
   useIncomeStatement,
@@ -41,18 +42,66 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
   companyName,
 }) => {
   const classes = useStyles();
-  const [selectedPeriod, setSelectedPeriod] = useState("Annual");
-  const [selectedReportType, setSelectedReportType] =
-    useState<ReportType>("Income");
+
+  // Map URL values to ReportType
+  const reportTypeMap: Record<string, ReportType> = {
+    income: "Income",
+    "balance-sheet": "Balance Sheet",
+    "cash-flow": "Cash Flow",
+    ratios: "Ratios",
+  };
+
+  // Map ReportType to URL values
+  const reportTypeToUrlMap: Record<ReportType, string> = {
+    Income: "income",
+    "Balance Sheet": "balance-sheet",
+    "Cash Flow": "cash-flow",
+    Ratios: "ratios",
+  };
+
+  // Map URL values to Period
+  const periodMap: Record<string, string> = {
+    annual: "Annual",
+    quarterly: "Quarterly",
+    ttm: "TTM",
+  };
+
+  // Map Period to URL values
+  const periodToUrlMap: Record<string, string> = {
+    Annual: "annual",
+    Quarterly: "quarterly",
+    TTM: "ttm",
+  };
+
+  const [reportTypeUrl, setReportTypeUrl] = useQueryState("reportType", {
+    defaultValue: "income",
+    parse: (value) => {
+      const validTypes = Object.keys(reportTypeMap);
+      return validTypes.includes(value) ? value : "income";
+    },
+    serialize: (value) => value,
+  });
+
+  const [periodUrl, setPeriodUrl] = useQueryState("period", {
+    defaultValue: "annual",
+    parse: (value) => {
+      const validPeriods = Object.keys(periodMap);
+      return validPeriods.includes(value) ? value : "annual";
+    },
+    serialize: (value) => value,
+  });
+
+  const selectedReportType = reportTypeMap[reportTypeUrl] || "Income";
+  const selectedPeriod = periodMap[periodUrl] || "Annual";
 
   // Map UI period names to API period values
   const getApiPeriod = (uiPeriod: string): string => {
-    const periodMap: Record<string, string> = {
+    const uiToApiPeriodMap: Record<string, string> = {
       Annual: "annual",
       Quarterly: "quarterly",
       TTM: "ttm",
     };
-    return periodMap[uiPeriod] || "annual";
+    return uiToApiPeriodMap[uiPeriod] || "annual";
   };
 
   const apiPeriod = getApiPeriod(selectedPeriod);
@@ -141,11 +190,18 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
   }
 
   const handlePeriodChange = (period: string) => {
-    setSelectedPeriod(period);
+    const urlValue = periodToUrlMap[period];
+    if (urlValue) {
+      setPeriodUrl(urlValue);
+    }
   };
 
   const handleReportTypeChange = (type: string) => {
-    setSelectedReportType(type as ReportType);
+    const reportType = type as ReportType;
+    const urlValue = reportTypeToUrlMap[reportType];
+    if (urlValue) {
+      setReportTypeUrl(urlValue);
+    }
   };
 
   const getReportTitle = () => {
@@ -166,6 +222,8 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
       title={() => (
         <FinancialsTableTitle
           companyName={getReportTitle()}
+          activeReportType={selectedReportType}
+          activePeriod={selectedPeriod}
           onPeriodChange={handlePeriodChange}
           onReportTypeChange={handleReportTypeChange}
         />
