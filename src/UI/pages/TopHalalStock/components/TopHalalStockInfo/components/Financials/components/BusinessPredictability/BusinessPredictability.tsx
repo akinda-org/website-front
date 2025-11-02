@@ -42,7 +42,7 @@ export const BusinessPredictability: React.FC<BusinessPredictabilityProps> = ({
   marginOfSafety = -6.23,
   priceTarget = 247.59,
   priceTargetChange = 19.06,
-  status = "undervalued",
+  // status = "undervalued",
   rating = 4,
   description = `Amazon.com Inc's share price is $205.71. Its GF Value is $171.1. Based on the relationship between the current stock price and the GF Value, GuruFocus believes Amazon.com Inc stock is Modestly Overvalued.
 The GF Value represents the current intrinsic value of a stock derived from our proprietary algorithm. It is based primarily on the historical multiples of where the stocks have been traded and the future growth of the business, adjusted for the past returns and growth. The GF Value has been verified by backtesting and daily updated model portfolios.`,

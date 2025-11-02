@@ -221,8 +221,8 @@ const calculateEVToFreeCashFlow = (
 // We can approximate using debt and equity ratios
 const calculateEVToInvestedCapital = (
   enterpriseValueMultiple: number | null | undefined,
-  debtToCapitalRatio: number | null | undefined,
-  debtToEquityRatio: number | null | undefined,
+  // debtToCapitalRatio: number | null | undefined,
+  // debtToEquityRatio: number | null | undefined,
   assetTurnover: number | null | undefined
 ): number | null => {
   if (
@@ -382,9 +382,9 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
         getValue: (item: FinancialRatiosItem) => {
           const result = calculateEVToInvestedCapital(
             item.enterpriseValueMultiple,
-            item.debtToCapitalRatio,
-            item.debtToEquityRatio,
-            item.assetTurnover
+            item.debtToCapitalRatio
+            // item.debtToEquityRatio,
+            // item.assetTurnover
           );
           return formatNumber(result);
         },
