@@ -181,12 +181,24 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
     });
   }, [data, selectedReportType, classes.metricCell]);
 
+  // Handle error - show empty table for 400 errors (no data), otherwise show error message
   if (error) {
-    return (
-      <div>
-        Error loading {selectedReportType.toLowerCase()}: {error.message}
-      </div>
-    );
+    const is400Error =
+      (error as any)?.response?.status === 400 ||
+      (error as any)?.status === 400 ||
+      error.message?.includes("400") ||
+      error.message?.includes("status code 400");
+
+    // For 400 errors (no data), show empty table instead of error message
+    if (is400Error) {
+      // Continue to render empty table below
+    } else {
+      return (
+        <div>
+          Error loading {selectedReportType.toLowerCase()}: {error.message}
+        </div>
+      );
+    }
   }
 
   const handlePeriodChange = (period: string) => {
