@@ -9,7 +9,7 @@ export default function Valuation() {
   return (
     <>
       <BusinessPredictability />
-      <ValuationRatios symbol={DEFAULT_SYMBOL} period="annual" />;
+      <ValuationRatios symbol={DEFAULT_SYMBOL} period="annual" />
     </>
   );
 }
