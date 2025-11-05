@@ -124,7 +124,7 @@ const formatMetricName = (name: string): string => {
   // Otherwise, capitalize each word and handle abbreviations
   return name
     .split(" ")
-    .map((word, index) => {
+    .map((word) => {
       const lowerWord = word.toLowerCase();
       if (abbreviations[lowerWord]) {
         return abbreviations[lowerWord];
