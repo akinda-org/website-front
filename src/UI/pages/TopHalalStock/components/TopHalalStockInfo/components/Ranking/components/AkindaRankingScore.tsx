@@ -1,8 +1,12 @@
+import React from "react";
+import { useParams } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
 import { ProgressBar } from "../../Summary/component";
+import { useOverallRank } from "../../../../../../../../api/services/overall-rank.hooks";
+import type { OverallRankItem } from "../../../../../../../../api/services/overall-rank.type";
 
 const useStyles = createUseStyles({
   container: {
@@ -18,7 +22,7 @@ const useStyles = createUseStyles({
     fontWeight: 600,
     lineHeight: "28px",
     color: "#181d27",
-    margin: "0 0 24px 0",
+    padding: "20px 24px",
   },
   tableContainer: {
     "& .ant-table": {
@@ -63,65 +67,139 @@ const useStyles = createUseStyles({
     alignItems: "center",
     gap: "12px",
   },
+  loadingContainer: {
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: "40px",
+    color: "#6B7280",
+  },
+  errorContainer: {
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: "40px",
+    color: "#DC2626",
+  },
 });
 
-// Data for Akinda ranking score
-const rankingData = [
-  {
-    key: "1",
-    metric: "Profitability",
-    score: 8,
-    maxScore: 10,
-    color: "#10B981",
-  },
-  {
-    key: "2",
-    metric: "Liquidity ratio",
-    score: 6,
-    maxScore: 10,
-    color: "#F59E0B",
-  },
-  {
-    key: "3",
-    metric: "Financial strength",
-    score: 7,
-    maxScore: 10,
-    color: "#10B981",
-  },
-  {
-    key: "4",
-    metric: "Value",
-    score: 5,
-    maxScore: 10,
-    color: "#F59E0B",
-  },
-  {
-    key: "5",
-    metric: "Growth",
-    score: 8,
-    maxScore: 10,
-    color: "#EF4444",
-  },
-  {
-    key: "6",
-    metric: "Momentum",
-    score: 9,
-    maxScore: 10,
-    color: "#10B981",
-  },
-  {
-    key: "7",
-    metric: "Divident",
-    score: 8,
-    maxScore: 10,
-    color: "#10B981",
-  },
+// Helper function to get progress bar color based on score or rating
+const getScoreColor = (score?: number, rating?: string): string => {
+  if (rating) {
+    switch (rating.toLowerCase()) {
+      case "elite":
+        return "#079455"; // Green
+      case "excellent":
+        return "#079455"; // Green
+      case "good":
+        return "#10B981"; // Light green
+      case "average":
+        return "#f79009"; // Orange
+      case "above average":
+        return "#10B981"; // Light green
+      case "weak":
+        return "#EA580C"; // Orange-red
+      case "poor":
+        return "#f04438"; // Red
+      default:
+        break;
+    }
+  }
+
+  if (score !== undefined) {
+    if (score >= 7) return "#079455"; // Green for good scores
+    if (score >= 5) return "#f79009"; // Orange for moderate scores
+    return "#f04438"; // Red for poor scores
+  }
+
+  return "#6B7280"; // Default gray
+};
+
+// Map API score names to display metric names
+const scoreNameToMetricMap: Record<string, string> = {
+  "profitability score": "Profitability",
+  "liquidity score": "Liquidity ratio",
+  "financial strength score": "Financial strength",
+  "gf score": "Value",
+  "growth score": "Growth",
+  "momentum score": "Momentum",
+  "dividend score": "Divident",
+};
+
+// Metric order for display
+const metricOrder = [
+  "Profitability",
+  "Liquidity ratio",
+  "Financial strength",
+  "Value",
+  "Growth",
+  "Momentum",
+  "Divident",
 ];
+
+interface RankingDataItem {
+  key: string;
+  metric: string;
+  score: number;
+  maxScore: number;
+  color: string;
+}
 
 export const AkindaRankingScore = () => {
   const classes = useStyles();
+  const { symbol } = useParams<{ symbol: string }>();
 
-  const columns: ColumnsType<(typeof rankingData)[0]> = [
+  const {
+    data: overallRankData,
+    isLoading,
+    error,
+  } = useOverallRank(symbol || "");
+
+  // Transform API data to table format
+  const rankingData: RankingDataItem[] = React.useMemo(() => {
+    if (!overallRankData?.data) return [];
+
+    // Create a map of score name to data
+    const scoreMap = new Map<string, OverallRankItem>();
+    overallRankData.data.forEach((item) => {
+      if (item.name !== "average score") {
+        scoreMap.set(item.name.toLowerCase(), item);
+      }
+    });
+
+    // Build ranking data in the correct order
+    return metricOrder
+      .map((metric, index) => {
+        // Find the corresponding API item
+        const apiItem = Array.from(scoreMap.values()).find((item) => {
+          const mappedMetric = scoreNameToMetricMap[item.name.toLowerCase()];
+          return mappedMetric === metric;
+        });
+
+        if (!apiItem || apiItem.total_score === undefined) {
+          return null;
+        }
+
+        const score = apiItem.total_score;
+        const color = getScoreColor(score, apiItem.rating);
+
+        return {
+          key: `${index + 1}`,
+          metric,
+          score,
+          maxScore: 10,
+          color,
+        };
+      })
+      .filter((item): item is RankingDataItem => item !== null);
+  }, [overallRankData]);
+
+  // Get average score for title
+  const averageScore = overallRankData?.data.find(
+    (item) => item.name === "average score"
+  )?.total_score;
+
+  const columns: ColumnsType<RankingDataItem> = [
     {
       dataIndex: "metric",
       key: "metric",
@@ -148,19 +226,37 @@ export const AkindaRankingScore = () => {
     },
   ];
 
-  return (
-    <div className={classes.container}>
-      <h3 className={classes.title}>Akinda ranking score: 8/10</h3>
-
-      <div className={classes.tableContainer}>
-        <Table
-          columns={columns}
-          dataSource={rankingData}
-          pagination={false}
-          showHeader={true}
-          size="middle"
-        />
+  if (isLoading) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.loadingContainer}>Loading...</div>
       </div>
-    </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.errorContainer}>
+          Error loading ranking data: {error.message}
+        </div>
+      </div>
+    );
+  }
+
+  const titleText =
+    averageScore !== undefined
+      ? `Akinda ranking score: ${averageScore.toFixed(2)}/10`
+      : "Akinda ranking score";
+
+  return (
+    <Table
+      title={() => <div className={classes.title}>{titleText}</div>}
+      columns={columns}
+      dataSource={rankingData}
+      pagination={false}
+      showHeader={true}
+      bordered
+    />
   );
 };
