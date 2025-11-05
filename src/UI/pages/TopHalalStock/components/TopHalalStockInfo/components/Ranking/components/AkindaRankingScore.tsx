@@ -11,6 +11,7 @@ const useStyles = createUseStyles({
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
     padding: "24px",
+    marginTop: "24px",
   },
   title: {
     fontSize: "18px",
@@ -142,9 +143,6 @@ export const AkindaRankingScore = () => {
             height={12}
             backgroundColor="#F3F4F6"
           />
-          <span className={classes.scoreLabel}>
-            {record.score}/{record.maxScore}
-          </span>
         </div>
       ),
     },

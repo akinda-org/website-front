@@ -22,7 +22,7 @@ const useStyles = createUseStyles({
     "& .ant-table-thead": {
       "& .ant-table-cell": {
         background: "white !important",
-        padding: "13px 24px",
+        padding: "13px 24px !important",
         color: Color.text.quaternary[500],
         fontWeight: "600",
         fontSize: "12px",
