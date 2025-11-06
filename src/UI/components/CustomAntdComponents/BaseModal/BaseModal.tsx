@@ -17,7 +17,7 @@ export interface BaseModalProps {
 
 /**
  * BaseModal - Reusable modal component with consistent styling
- * 
+ *
  * @example
  * ```tsx
  * <BaseModal
@@ -61,7 +61,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
       className={modalClassName}
       styles={{
         body: { padding: 0 },
-        content: { borderRadius: 12, overflow: "hidden" },
+        content: { borderRadius: 12 },
       }}
       maskClosable={!loading}
       closable={!loading}
@@ -71,14 +71,10 @@ export const BaseModal: React.FC<BaseModalProps> = ({
         {(title || subtitle || icon) && (
           <div className={styles["modal-header"]}>
             <div className={styles["header-left"]}>
-              {icon && (
-                <div className={styles["icon-container"]}>{icon}</div>
-              )}
+              {icon && <div className={styles["icon-container"]}>{icon}</div>}
               {(title || subtitle) && (
                 <div className={styles["title-section"]}>
-                  {title && (
-                    <h3 className={styles["modal-title"]}>{title}</h3>
-                  )}
+                  {title && <h3 className={styles["modal-title"]}>{title}</h3>}
                   {subtitle && (
                     <p className={styles["modal-subtitle"]}>{subtitle}</p>
                   )}
@@ -92,11 +88,8 @@ export const BaseModal: React.FC<BaseModalProps> = ({
         <div className={styles["modal-body"]}>{children}</div>
 
         {/* Footer */}
-        {footer && (
-          <div className={styles["modal-footer"]}>{footer}</div>
-        )}
+        {footer && <div className={styles["modal-footer"]}>{footer}</div>}
       </div>
     </Modal>
   );
 };
-

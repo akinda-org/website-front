@@ -23,7 +23,7 @@
   height: 200px;
   background: url("/modal_bg.svg") center center / cover no-repeat;
   position: absolute;
-  top: -24px;
+  top: -20px;
   left: -24px;
 }
 
@@ -213,4 +213,3 @@
   font-size: 14px !important;
   color: #9ca3af !important;
 }
-
