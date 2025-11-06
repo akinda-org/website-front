@@ -13,13 +13,13 @@ export default function Ranking() {
   return (
     <div className={styles.wrapper}>
       <AkindaRankingScore />
-      <Flex gap={24}>
-        <Flex style={{ flexDirection: "column" }} gap={24}>
+      <Flex justify="stretch" gap={24}>
+        <Flex flex={"1 1 50%"} style={{ flexDirection: "column" }} gap={24}>
           <ProfitabilityTable />
           <GFValueTable />
           <GrowthTable />
         </Flex>
-        <Flex style={{ flexDirection: "column" }} gap={24}>
+        <Flex flex={"1 1 50%"} style={{ flexDirection: "column" }} gap={24}>
           <LiquidityTable />
           <FinancialStrengthTable />
           <MomentumTable />
