@@ -1,5 +1,5 @@
-import React, { ReactNode } from "react";
 import { Modal } from "antd";
+import React from "react";
 import styles from "./BaseModal.module.css";
 
 export interface BaseModalProps {
@@ -9,9 +9,9 @@ export interface BaseModalProps {
   className?: string;
   title?: string;
   subtitle?: string;
-  icon?: ReactNode;
-  children: ReactNode;
-  footer?: ReactNode;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
   loading?: boolean;
 }
 

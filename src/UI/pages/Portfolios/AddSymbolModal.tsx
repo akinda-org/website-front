@@ -1,13 +1,12 @@
-import { SearchOutlined } from "@ant-design/icons";
 import { Space, Tag } from "antd";
 import { useState } from "react";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { useSearchStocks } from "../../../api/services/stock-analysis.hooks";
 import type { StockSearchResult } from "../../../api/services/stock-analysis.type";
 import { BriefCaseIcon, SearchIcon } from "../../../assets/icons";
-import styles from "./AddSymbolModal.module.css";
+import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
+import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
+import styles from "./AddSymbolModal.module.css";
 
 interface AddSymbolModalProps {
   isAddSymbolModalOpen: boolean;

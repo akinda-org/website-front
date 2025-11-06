@@ -39,6 +39,7 @@
 .dropdown {
   position: relative;
   background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 8px;
   max-height: 256px;
   overflow-y: auto;
