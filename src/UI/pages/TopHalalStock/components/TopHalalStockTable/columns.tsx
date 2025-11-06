@@ -16,6 +16,8 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Ticker",
     dataIndex: "symbol",
     key: "symbol",
+    width: "85px",
+    ellipsis: true,
     render: (symbol: string, record: StockAnalysis) => (
       <TextTableValue
         color={Color.brand.solid}
@@ -24,16 +26,11 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     ),
   },
   {
-    title: "Sector",
-    dataIndex: "sector",
-    key: "sector",
-    render: (sector: string) => <TextTableValue text={sector || "-"} />,
-  },
-  {
     title: "Company name",
     dataIndex: "companyName",
     key: "companyName",
     ellipsis: true,
+    width: 100,
     render: (companyName: string, record: StockAnalysis) => (
       <div title={companyName || record.company || "-"}>
         {companyName || record.company || "-"}
@@ -41,9 +38,18 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     ),
   },
   {
+    title: "Sector",
+    dataIndex: "sector",
+    key: "sector",
+    width: 90,
+    render: (sector: string) => <TextTableValue text={sector || "-"} />,
+  },
+
+  {
     title: "Country",
     dataIndex: "country",
     key: "country",
+    width: 80,
     render: (country: string) => <TextTableValue text={country || "-"} />,
   },
   {
@@ -51,6 +57,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     dataIndex: "marketCap",
     key: "marketCap",
     sorter: sortByMarketCap,
+    width: 90,
     render: (marketCap: string, record: StockAnalysis) => (
       <TextTableValue text={marketCap || record.market_cap || "-"} />
     ),
@@ -59,6 +66,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "P/E",
     dataIndex: "pe",
     key: "pe",
+    width: 90,
     render: (pe: string | number) => (
       <TextTableValue text={pe ? String(pe) : "-"} />
     ),
@@ -67,15 +75,26 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Price",
     dataIndex: "price",
     key: "price",
+    width: 90,
     sorter: sortByPrice,
     render: (price: string | number) => (
       <TextTableValue text={price ? String(price) : "-"} />
     ),
   },
   {
+    title: "Change",
+    dataIndex: "change",
+    key: "change",
+    width: 90,
+    render: (change: string | number) => (
+      <TextTableValue text={change ? String(change) : "-"} />
+    ),
+  },
+  {
     title: "Target price",
     dataIndex: "targetConsensus",
     key: "targetConsensus",
+    width: 90,
     render: (targetConsensus: string | number) => (
       <TextTableValue text={targetConsensus ? String(targetConsensus) : "-"} />
     ),
@@ -85,6 +104,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     dataIndex: "consensus",
     key: "consensus",
     sorter: sortByRating,
+    width: 90,
     render: (consensus: string, record: StockAnalysis) => {
       // Try consensus first, then grade, then signal as fallback
       const rating = consensus || (record as any).grade || record.signal || "-";
@@ -96,6 +116,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     dataIndex: "ranking",
     key: "ranking",
     sorter: sortByRanking,
+    width: 90,
     render: (ranking: string | number) => (
       <TextTableValue text={ranking ? String(ranking) : "-"} />
     ),
