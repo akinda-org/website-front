@@ -1,0 +1,216 @@
+.base-modal :global(.ant-modal-content) {
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.base-modal :global(.ant-modal-body) {
+  padding: 0;
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 32px;
+  position: relative;
+}
+
+.modal-content::before {
+  content: "";
+  display: block;
+  width: 200px;
+  height: 200px;
+  background: url("/modal_bg.svg") center center / cover no-repeat;
+  position: absolute;
+  top: -24px;
+  left: -24px;
+}
+
+/* Header Styles */
+.modal-header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.header-left {
+  display: grid;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.icon-container {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg, 10px);
+  border: 1px solid var(--Colors-Border-border-primary, #d5d7da);
+  background: var(--Colors-Background-bg-primary, #fff);
+}
+
+.title-section {
+  flex: 1;
+}
+
+.modal-title {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+
+.modal-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #6c757d;
+  line-height: 1.4;
+}
+
+/* Body Styles */
+.modal-body {
+  flex: 1;
+}
+
+/* Footer Styles */
+.modal-footer {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* Form Field Styles */
+.form-field {
+  margin-bottom: 20px;
+}
+
+.form-field:last-child {
+  margin-bottom: 0;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #24292f;
+  line-height: 1.4;
+}
+
+.required {
+  color: #d73a49;
+  margin-left: 2px;
+}
+
+.form-input {
+  width: 100%;
+  height: 44px;
+}
+
+.input-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.input-row .form-input {
+  flex: 1;
+}
+
+.date-picker {
+  width: 180px;
+  height: 44px;
+}
+
+.date-picker :global(.ant-picker) {
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+  transition: all 0.3s ease;
+}
+
+.date-picker :global(.ant-picker:hover) {
+  border-color: #7f56d9;
+}
+
+.date-picker :global(.ant-picker-focused) {
+  border-color: #7f56d9;
+  box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1);
+}
+
+/* Button Styles */
+.cancel-button {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  background: #ffffff;
+  color: #24292f;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.cancel-button:hover {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #24292f;
+}
+
+.save-button {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: #7f56d9;
+  border: 1px solid #7f56d9;
+  color: #ffffff;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.save-button:hover {
+  background: #6941c6;
+  border-color: #6941c6;
+  color: #ffffff;
+}
+
+.save-button:focus {
+  background: #6941c6;
+  border-color: #6941c6;
+  color: #ffffff;
+}
+
+/* Select Override Styles */
+.base-modal :global(.ant-select-selector) {
+  height: 44px !important;
+  border-radius: 8px !important;
+  border: 1px solid #d9d9d9 !important;
+  transition: all 0.3s ease !important;
+}
+
+.base-modal :global(.ant-select-selector:hover) {
+  border-color: #7f56d9 !important;
+}
+
+.base-modal :global(.ant-select-focused .ant-select-selector) {
+  border-color: #7f56d9 !important;
+  box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1) !important;
+}
+
+.base-modal :global(.ant-select-selection-item) {
+  line-height: 42px !important;
+  font-size: 14px !important;
+}
+
+.base-modal :global(.ant-select-selection-placeholder) {
+  line-height: 42px !important;
+  font-size: 14px !important;
+  color: #9ca3af !important;
+}
+

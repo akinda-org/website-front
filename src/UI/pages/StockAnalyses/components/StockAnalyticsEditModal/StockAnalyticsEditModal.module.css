@@ -1,99 +1,6 @@
-.modal-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
+/* Component-specific styles - common styles moved to BaseModal */
 
-/* Header Styles */
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 24px 24px 0 24px;
-}
-
-.header-left {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.icon-container {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.icon-container::before {
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
-  background: radial-gradient(
-    circle at center,
-    rgba(127, 86, 217, 0.1) 0%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-.edit-icon {
-  font-size: 20px;
-  color: #6c757d;
-  z-index: 1;
-}
-
-.title-section {
-  flex: 1;
-}
-
-.modal-title {
-  margin: 0 0 4px 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #1a1a1a;
-  line-height: 1.2;
-}
-
-.modal-subtitle {
-  margin: 0;
-  font-size: 14px;
-  color: #6c757d;
-  line-height: 1.4;
-}
-
-.close-button {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  color: #6c757d;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-}
-
-.close-button:hover {
-  background: #f8f9fa;
-  color: #495057;
-}
-
-/* Body Styles */
-.modal-body {
-  padding: 24px;
-  flex: 1;
-}
-
+/* Form field styles - using BaseModal styles, keeping only component-specific overrides */
 .form-field {
   margin-bottom: 20px;
 }
@@ -136,7 +43,7 @@
   height: 44px;
 }
 
-.date-picker .ant-picker {
+.date-picker :global(.ant-picker) {
   width: 100%;
   height: 44px;
   border-radius: 8px;
@@ -144,11 +51,11 @@
   transition: all 0.3s ease;
 }
 
-.date-picker .ant-picker:hover {
+.date-picker :global(.ant-picker:hover) {
   border-color: #7f56d9;
 }
 
-.date-picker .ant-picker-focused {
+.date-picker :global(.ant-picker-focused) {
   border-color: #7f56d9;
   box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1);
 }
@@ -165,14 +72,7 @@
   letter-spacing: 0.5px;
 }
 
-/* Footer Styles */
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 0 24px 24px 24px;
-}
-
+/* Button styles - using BaseModal styles */
 .cancel-button {
   height: 40px;
   padding: 0 20px;
@@ -211,43 +111,4 @@
   background: #6941c6;
   border-color: #6941c6;
   color: #ffffff;
-}
-
-/* Modal Override Styles */
-:global(.stock-analytics-edit-modal .ant-modal-content) {
-  border-radius: 12px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 10px 10px -5px rgba(0, 0, 0, 0.04);
-}
-
-:global(.stock-analytics-edit-modal .ant-modal-body) {
-  padding: 0;
-}
-
-/* Select Override Styles */
-:global(.stock-analytics-edit-modal .ant-select-selector) {
-  height: 44px !important;
-  border-radius: 8px !important;
-  border: 1px solid #d9d9d9 !important;
-  transition: all 0.3s ease !important;
-}
-
-:global(.stock-analytics-edit-modal .ant-select-selector:hover) {
-  border-color: #7f56d9 !important;
-}
-
-:global(.stock-analytics-edit-modal .ant-select-focused .ant-select-selector) {
-  border-color: #7f56d9 !important;
-  box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1) !important;
-}
-
-:global(.stock-analytics-edit-modal .ant-select-selection-item) {
-  line-height: 42px !important;
-  font-size: 14px !important;
-}
-
-:global(.stock-analytics-edit-modal .ant-select-selection-placeholder) {
-  line-height: 42px !important;
-  font-size: 14px !important;
-  color: #9ca3af !important;
 }

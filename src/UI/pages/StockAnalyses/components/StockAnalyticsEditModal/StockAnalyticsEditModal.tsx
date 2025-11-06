@@ -1,5 +1,5 @@
-import { CalendarOutlined, EditOutlined } from "@ant-design/icons";
-import { App, Button, DatePicker, Form, Input, Modal, Tag } from "antd";
+import { CalendarOutlined } from "@ant-design/icons";
+import { App, Button, DatePicker, Form, Input, Tag } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { useUpdateStockAnalysis } from "../../../../../api/services/stock-analysis.hooks";
@@ -8,12 +8,14 @@ import type {
   UpdateStockAnalysisRequest,
 } from "../../../../../api/services/stock-analysis.type";
 import Select from "../../../../components/CustomAntdComponents/Select";
+import { BaseModal } from "../../../../components/CustomAntdComponents/BaseModal";
 import {
   RESULT_OPTIONS,
   SIGNAL_DISPLAY_MAP,
   UPDATE_OPTIONS,
 } from "../../constants";
 import styles from "./StockAnalyticsEditModal.module.css";
+import { EditIcon } from "../../../../../assets/icons";
 
 interface StockAnalyticsEditModalProps {
   open: boolean;
@@ -112,119 +114,16 @@ export const StockAnalyticsEditModal = ({
   };
 
   return (
-    <Modal
+    <BaseModal
       open={open}
       onCancel={handleCancel}
-      footer={null}
-      width={600}
-      centered
-      className="stock-analytics-edit-modal"
-      styles={{
-        body: { padding: 0 },
-        content: { borderRadius: 12 },
-      }}
-    >
-      <div className={styles["modal-content"]}>
-        {/* Header */}
-        <div className={styles["modal-header"]}>
-          <div className={styles["header-left"]}>
-            <div className={styles["icon-container"]}>
-              <EditOutlined className={styles["edit-icon"]} />
-            </div>
-            <div className={styles["title-section"]}>
-              <h3 className={styles["modal-title"]}>Stock analytics edit</h3>
-              <p className={styles["modal-subtitle"]}>
-                Edit your stock analytics details.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className={styles["modal-body"]}>
-          <Form form={form} layout="vertical" onFinish={handleSubmit}>
-            {/* Stock Input - Read Only */}
-            <div className={styles["form-field"]}>
-              <label className={styles["field-label"]}>Stock</label>
-              <Form.Item name="ticket" style={{ margin: 0 }}>
-                <Input
-                  className={styles["form-input"]}
-                  disabled
-                  placeholder={
-                    selectedStock
-                      ? `${selectedStock.ticket} - ${selectedStock.company}`
-                      : "Stock"
-                  }
-                />
-              </Form.Item>
-            </div>
-
-            {/* Signal Display */}
-            <div className={styles["form-field"]}>
-              <label className={styles["field-label"]}>Signal:</label>
-              <Form.Item name="signal" style={{ margin: 0 }}>
-                <Tag className={styles["signal-tag"]}>
-                  {analysis?.signal
-                    ? SIGNAL_DISPLAY_MAP[analysis.signal] || analysis.signal
-                    : "Strong Buy"}
-                </Tag>
-              </Form.Item>
-            </div>
-
-            {/* Update Input */}
-            <div className={styles["form-field"]}>
-              <label className={styles["field-label"]}>
-                Update <span className={styles["required"]}>*</span>
-              </label>
-              <div className={styles["input-row"]}>
-                <Form.Item
-                  name="update"
-                  rules={[
-                    { required: true, message: "Please select an update" },
-                  ]}
-                  style={{ margin: 0, flex: 1 }}
-                >
-                  <Select
-                    className={styles["form-input"]}
-                    options={UPDATE_OPTIONS}
-                    placeholder="Select update"
-                  />
-                </Form.Item>
-                <DatePicker
-                  placeholder="Select date"
-                  defaultValue={dayjs()}
-                  suffixIcon={<CalendarOutlined />}
-                  className={styles["date-picker"]}
-                  format="MMM DD, YYYY"
-                />
-              </div>
-            </div>
-
-            {/* Result Input */}
-            <div className={styles["form-field"]}>
-              <label className={styles["field-label"]}>Result</label>
-              <div className={styles["input-row"]}>
-                <Form.Item name="result" style={{ margin: 0, flex: 1 }}>
-                  <Select
-                    className={styles["form-input"]}
-                    options={RESULT_OPTIONS}
-                    placeholder="Select result"
-                  />
-                </Form.Item>
-                <DatePicker
-                  placeholder="Select date"
-                  defaultValue={dayjs()}
-                  suffixIcon={<CalendarOutlined />}
-                  className={styles["date-picker"]}
-                  format="MMM DD, YYYY"
-                />
-              </div>
-            </div>
-          </Form>
-        </div>
-
-        {/* Footer */}
-        <div className={styles["modal-footer"]}>
+      width={640}
+      title="Stock analytics edit"
+      subtitle="Edit your stock analytics details."
+      icon={<EditIcon />}
+      loading={updateStockAnalysisMutation.isPending}
+      footer={
+        <>
           <Button
             onClick={handleCancel}
             className={styles["cancel-button"]}
@@ -240,8 +139,86 @@ export const StockAnalyticsEditModal = ({
           >
             Save changes
           </Button>
+        </>
+      }
+    >
+      <Form form={form} layout="vertical" onFinish={handleSubmit}>
+        {/* Stock Input - Read Only */}
+        <div className={styles["form-field"]}>
+          <label className={styles["field-label"]}>Stock</label>
+          <Form.Item name="ticket" style={{ margin: 0 }}>
+            <Input
+              className={styles["form-input"]}
+              disabled
+              placeholder={
+                selectedStock
+                  ? `${selectedStock.ticket} - ${selectedStock.company}`
+                  : "Stock"
+              }
+            />
+          </Form.Item>
         </div>
-      </div>
-    </Modal>
+
+        {/* Signal Display */}
+        <div className={styles["form-field"]}>
+          <label className={styles["field-label"]}>Signal:</label>
+          <Form.Item name="signal" style={{ margin: 0 }}>
+            <Tag className={styles["signal-tag"]}>
+              {analysis?.signal
+                ? SIGNAL_DISPLAY_MAP[analysis.signal] || analysis.signal
+                : "Strong Buy"}
+            </Tag>
+          </Form.Item>
+        </div>
+
+        {/* Update Input */}
+        <div className={styles["form-field"]}>
+          <label className={styles["field-label"]}>
+            Update <span className={styles["required"]}>*</span>
+          </label>
+          <div className={styles["input-row"]}>
+            <Form.Item
+              name="update"
+              rules={[{ required: true, message: "Please select an update" }]}
+              style={{ margin: 0, flex: 1 }}
+            >
+              <Select
+                className={styles["form-input"]}
+                options={UPDATE_OPTIONS}
+                placeholder="Select update"
+              />
+            </Form.Item>
+            <DatePicker
+              placeholder="Select date"
+              defaultValue={dayjs()}
+              suffixIcon={<CalendarOutlined />}
+              className={styles["date-picker"]}
+              format="MMM DD, YYYY"
+            />
+          </div>
+        </div>
+
+        {/* Result Input */}
+        <div className={styles["form-field"]}>
+          <label className={styles["field-label"]}>Result</label>
+          <div className={styles["input-row"]}>
+            <Form.Item name="result" style={{ margin: 0, flex: 1 }}>
+              <Select
+                className={styles["form-input"]}
+                options={RESULT_OPTIONS}
+                placeholder="Select result"
+              />
+            </Form.Item>
+            <DatePicker
+              placeholder="Select date"
+              defaultValue={dayjs()}
+              suffixIcon={<CalendarOutlined />}
+              className={styles["date-picker"]}
+              format="MMM DD, YYYY"
+            />
+          </div>
+        </div>
+      </Form>
+    </BaseModal>
   );
 };
