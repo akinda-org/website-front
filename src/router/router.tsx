@@ -62,6 +62,7 @@ const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
 const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
 const MarketNews = lazy(() => import("../UI/pages/MarketNews"));
 const Summary = lazy(() => import("../UI/pages/Summary"));
+const NotFound = lazy(() => import("../UI/pages/NotFound"));
 const TopHalalStockInfo = lazy(
   () =>
     import(
@@ -75,7 +76,6 @@ const Profile = () => <>it is empty</>;
 const WebsiteAnalytics = () => <>it is empty</>;
 const StockReport = () => <>it is empty</>;
 const SupportTickets = () => <>it is empty</>;
-const NotFound = () => <>it is empty</>;
 
 export const router = createBrowserRouter([
   {
