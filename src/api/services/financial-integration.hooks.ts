@@ -8,6 +8,7 @@ import {
   getEarnings,
   getEarningsCallTranscripts,
   getAnalystRating,
+  getAnalystRatingHistory,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -26,6 +27,8 @@ import type {
   GetEarningsCallTranscriptResponse,
   GetAnalystRatingQuery,
   GetAnalystRatingResponse,
+  GetAnalystRatingHistoryQuery,
+  GetAnalystRatingHistoryResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -44,9 +47,15 @@ export const financialIntegrationKeys = {
   earnings: (query: GetEarningsQuery) =>
     [...financialIntegrationKeys.all, "earnings", query] as const,
   earningsCallTranscripts: (query: GetEarningsCallTranscriptQuery) =>
-    [...financialIntegrationKeys.all, "earning-call-transcript", query] as const,
+    [
+      ...financialIntegrationKeys.all,
+      "earning-call-transcript",
+      query,
+    ] as const,
   analystRating: (query: GetAnalystRatingQuery) =>
     [...financialIntegrationKeys.all, "analyst-rating", query] as const,
+  analystRatingHistory: (query: GetAnalystRatingHistoryQuery) =>
+    [...financialIntegrationKeys.all, "analyst-rating-history", query] as const,
 };
 
 // Get income statement query
@@ -100,7 +109,10 @@ export const useCashFlowStatement = (
 // Get ratios query
 export const useRatios = (
   query: GetRatiosQuery,
-  options?: Omit<UseQueryOptions<GetRatiosResponse, Error>, "queryKey" | "queryFn">
+  options?: Omit<
+    UseQueryOptions<GetRatiosResponse, Error>,
+    "queryKey" | "queryFn"
+  >
 ) => {
   return useQuery({
     queryKey: financialIntegrationKeys.ratios(query),
@@ -129,7 +141,10 @@ export const useFinancialRatios = (
 // Get earnings query
 export const useEarnings = (
   query: GetEarningsQuery,
-  options?: Omit<UseQueryOptions<GetEarningsResponse, Error>, "queryKey" | "queryFn">
+  options?: Omit<
+    UseQueryOptions<GetEarningsResponse, Error>,
+    "queryKey" | "queryFn"
+  >
 ) => {
   return useQuery({
     queryKey: financialIntegrationKeys.earnings(query),
@@ -158,7 +173,10 @@ export const useEarningsCallTranscripts = (
 // Get analyst rating query
 export const useAnalystRating = (
   query: GetAnalystRatingQuery,
-  options?: Omit<UseQueryOptions<GetAnalystRatingResponse, Error>, "queryKey" | "queryFn">
+  options?: Omit<
+    UseQueryOptions<GetAnalystRatingResponse, Error>,
+    "queryKey" | "queryFn"
+  >
 ) => {
   return useQuery({
     queryKey: financialIntegrationKeys.analystRating(query),
@@ -168,3 +186,24 @@ export const useAnalystRating = (
   });
 };
 
+// Get analyst rating history query
+export const useAnalystRatingHistory = (
+  query: GetAnalystRatingHistoryQuery,
+  options?: Omit<
+    UseQueryOptions<GetAnalystRatingHistoryResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.analystRatingHistory(query),
+    queryFn: () => getAnalystRatingHistory(query),
+    enabled:
+      (options?.enabled ?? true) &&
+      !!query.symbol &&
+      Number.isInteger(query.page) &&
+      query.page >= 0 &&
+      Number.isInteger(query.limit) &&
+      query.limit > 0,
+    ...options,
+  });
+};

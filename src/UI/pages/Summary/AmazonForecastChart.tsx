@@ -45,6 +45,7 @@ export const AmazonForecastChart = () => {
       style={{
         borderRadius: 12,
         boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+        marginBottom: "32px",
       }}
       extra={
         <Segmented

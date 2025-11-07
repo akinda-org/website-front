@@ -444,3 +444,32 @@ export interface GetAnalystRatingResponse {
   success: boolean;
 }
 
+// Analyst rating history item
+export interface AnalystRatingHistoryItem {
+  action: string;
+  gradingCompany: string;
+  newGrade: string;
+  newsBaseURL: string;
+  newsPublisher: string;
+  newsTitle: string;
+  newsURL: string;
+  previousGrade: string;
+  priceWhenPosted: number;
+  publishedDate: string;
+  symbol: string;
+}
+
+// Analyst rating history query parameters
+export interface GetAnalystRatingHistoryQuery {
+  symbol: string;
+  page: number;
+  limit: number;
+}
+
+// Analyst rating history response
+export interface GetAnalystRatingHistoryResponse {
+  data: AnalystRatingHistoryItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}

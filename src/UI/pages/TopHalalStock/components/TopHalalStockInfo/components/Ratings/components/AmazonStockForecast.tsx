@@ -18,6 +18,7 @@ const useStyles = createUseStyles({
     gridTemplateColumns: "1fr 1fr",
     gap: "32px",
     alignItems: "flex-start",
+    marginBottom: "32px",
   },
   leftSection: {
     padding: "24px",
