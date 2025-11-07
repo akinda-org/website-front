@@ -395,3 +395,28 @@ export interface GetEarningsResponse {
   success: boolean;
 }
 
+// Earnings call transcript item
+export interface EarningsCallTranscriptItem {
+  content: string;
+  date: string;
+  period: string;
+  symbol: string;
+  year: number;
+}
+
+// Earnings call transcript query parameters
+export interface GetEarningsCallTranscriptQuery {
+  symbol: string;
+  year?: number;
+  quarter?: number;
+  limit?: number;
+}
+
+// Earnings call transcript response
+export interface GetEarningsCallTranscriptResponse {
+  data: EarningsCallTranscriptItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
