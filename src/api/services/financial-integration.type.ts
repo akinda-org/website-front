@@ -371,3 +371,27 @@ export interface GetFinancialRatiosResponse {
   success: boolean;
 }
 
+// Earnings data item
+export interface EarningsItem {
+  date: string;
+  epsActual: number;
+  epsEstimated: number;
+  lastUpdated: string;
+  revenueActual: number;
+  revenueEstimated: number;
+  symbol: string;
+}
+
+// Earnings query parameters
+export interface GetEarningsQuery {
+  symbol: string;
+}
+
+// Earnings response
+export interface GetEarningsResponse {
+  data: EarningsItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
