@@ -158,7 +158,7 @@ const TABLE_RATINGS = [
 ];
 
 const buildTableData = (
-  data: AnalystRatingItem[],
+  _data: AnalystRatingItem[], // ignore unused warning as requested
   monthLabels: string[],
   monthToItem: Record<string, AnalystRatingItem>
 ): TableRow[] => {
@@ -185,15 +185,14 @@ const buildTableData = (
     const item = monthToItem[labelKey];
     if (!item) {
       totalsRow[labelKey] = "-";
-      return;
+    } else {
+      totalsRow[labelKey] =
+        item.analystRatingsStrongBuy +
+        item.analystRatingsBuy +
+        item.analystRatingsHold +
+        item.analystRatingsSell +
+        item.analystRatingsStrongSell;
     }
-
-    totalsRow[labelKey] =
-      item.analystRatingsStrongBuy +
-      item.analystRatingsBuy +
-      item.analystRatingsHold +
-      item.analystRatingsSell +
-      item.analystRatingsStrongSell;
   });
 
   rows.push(totalsRow);
