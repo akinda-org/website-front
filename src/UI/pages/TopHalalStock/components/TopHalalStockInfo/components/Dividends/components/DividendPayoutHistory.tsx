@@ -1,7 +1,10 @@
-import type { ColumnType } from "antd/es/table";
+import React, { useMemo } from "react";
+import type { ColumnsType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
-import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
+
+import Table from "../../../../../../../components/CustomAntdComponents/Table";
+import { Color } from "../../../../../../../../assets/colors";
+import { useDividendHistory } from "../../../../../../../../api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
@@ -20,269 +23,199 @@ const useStyles = createUseStyles({
     color: "#181d27",
     margin: 0,
   },
-  pagination: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "16px 24px",
-    borderTop: `1px solid ${Color.border.secondary}`,
-  },
-  pageInfo: {
-    fontSize: "14px",
-    color: Color.text.quaternary["500"],
-  },
-  paginationButtons: {
-    display: "flex",
-    gap: "8px",
-  },
-  prevButton: {
-    borderRadius: "8px",
-    border: `1px solid ${Color.border.secondary}`,
-    color: Color.text.quaternary["500"],
-    backgroundColor: "white",
-    "&:hover": {
-      borderColor: Color.border.primary,
-    },
-    "&:disabled": {
-      backgroundColor: "#f5f5f5",
-      borderColor: Color.border.secondary,
-      color: Color.text.quaternary["500"],
-    },
-  },
-  nextButton: {
-    borderRadius: "8px",
-    border: `1px solid ${Color.brand.solid}`,
-    color: Color.brand.solid,
-    backgroundColor: "white",
-    "&:hover": {
-      backgroundColor: Color.brand.solid,
-      color: "white",
-    },
-  },
 });
 
-// Mock data for Dividend Payout History
-const mockDividendHistoryData = [
-  // 2025 entries
-  {
-    key: "2025-1",
-    year: "2025",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 16, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  {
-    key: "2025-2",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 15, 2025",
-    recordDate: "Jan 14, 2025",
-  },
-  {
-    key: "2025-3",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 14, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  // 2024 entries
-  {
-    key: "2024-1",
-    year: "2024",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 14, 2025",
-    recordDate: "Jan 16, 2025",
-  },
-  {
-    key: "2024-2",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 16, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  {
-    key: "2024-3",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 15, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  {
-    key: "2024-4",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 15, 2025",
-    recordDate: "Jan 14, 2025",
-  },
-  // 2023 entries
-  {
-    key: "2023-1",
-    year: "2023",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 14, 2025",
-    recordDate: "Jan 16, 2025",
-  },
-  {
-    key: "2023-2",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 16, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  {
-    key: "2023-3",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 15, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  {
-    key: "2023-4",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 15, 2025",
-    recordDate: "Jan 14, 2025",
-  },
-  // 2022 entries
-  {
-    key: "2022-1",
-    year: "2022",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 14, 2025",
-    recordDate: "Jan 16, 2025",
-  },
-  {
-    key: "2022-2",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 16, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  {
-    key: "2022-3",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 15, 2025",
-    recordDate: "Jan 15, 2025",
-  },
-  {
-    key: "2022-4",
-    year: "",
-    amount: "0.8300",
-    adjAmount: "0.8300",
-    dividendType: "Regular",
-    frequency: "Quarterly",
-    exDivDate: "Jan 15, 2025",
-    recordDate: "Jan 14, 2025",
-  },
-];
+interface DividendPayoutHistoryProps {
+  symbol?: string;
+}
 
-export const DividendPayoutHistory = () => {
+interface DividendPayoutHistoryRow {
+  key: string;
+  year: string;
+  amount: string;
+  adjAmount: string;
+  dividendType: string;
+  frequency: string;
+  exDivDate: string;
+  recordDate: string;
+}
+
+const formatCurrency = (value?: number | null) => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  }).format(value);
+};
+
+const formatDate = (value?: string | null) => {
+  if (!value) {
+    return "—";
+  }
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(parsed);
+};
+
+const getDividendType = (frequency?: string | null) => {
+  if (!frequency) {
+    return "Regular";
+  }
+
+  const normalized = frequency.toLowerCase();
+  if (normalized.includes("special")) {
+    return "Special";
+  }
+
+  return "Regular";
+};
+
+const formatFrequency = (frequency?: string | null) => {
+  if (!frequency) {
+    return "—";
+  }
+
+  return frequency
+    .toLowerCase()
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+};
+
+export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
+  symbol = "AMZN",
+}) => {
   const classes = useStyles();
 
-  const columns: ColumnType<(typeof mockDividendHistoryData)[0]>[] = [
-    {
-      title: "Year",
-      dataIndex: "year",
-      key: "year",
-      width: 387,
-      render: (text: string) => <div>{text}</div>,
-    },
-    {
-      title: "Amount",
-      dataIndex: "amount",
-      key: "amount",
-      width: 120,
-      render: (text: string) => <div>{text}</div>,
-    },
-    {
-      title: "Adj. Amount",
-      dataIndex: "adjAmount",
-      key: "adjAmount",
-      width: 120,
-      render: (text: string) => <div>{text}</div>,
-    },
-    {
-      title: "Dividend Type",
-      dataIndex: "dividendType",
-      key: "dividendType",
-      width: 140,
-    },
-    {
-      title: "Frequency",
-      dataIndex: "frequency",
-      key: "frequency",
-      width: 120,
-    },
-    {
-      title: "Ex-Div Date",
-      dataIndex: "exDivDate",
-      key: "exDivDate",
-      width: 140,
-    },
-    {
-      title: "Record Date",
-      dataIndex: "recordDate",
-      key: "recordDate",
-      width: 140,
-    },
-  ];
+  const { data, isLoading, error } = useDividendHistory(
+    { symbol },
+    { enabled: Boolean(symbol), refetchOnWindowFocus: false }
+  );
+
+  const dividends = data?.data ?? [];
+
+  const tableData = useMemo<DividendPayoutHistoryRow[]>(() => {
+    if (!dividends.length) {
+      return [];
+    }
+
+    const sorted = [...dividends].sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateB - dateA;
+    });
+
+    let lastYear: string | null = null;
+
+    return sorted.map((item, index) => {
+      const parsedDate = new Date(item.date);
+      const year = !Number.isNaN(parsedDate.getTime())
+        ? parsedDate.getFullYear().toString()
+        : "";
+      const yearDisplay = year !== lastYear ? year : "";
+      lastYear = year;
+
+      return {
+        key: `${item.symbol}-${item.date}-${index}`,
+        year: yearDisplay,
+        amount: formatCurrency(item.dividend ?? item.annualPayoutFWD),
+        adjAmount: formatCurrency(item.adjDividend ?? item.dividend),
+        dividendType: getDividendType(item.frequency),
+        frequency: formatFrequency(item.frequency),
+        exDivDate: formatDate(item.date),
+        recordDate: formatDate(item.recordDate),
+      };
+    });
+  }, [dividends]);
+
+  const columns = useMemo<ColumnsType<DividendPayoutHistoryRow>>(
+    () => [
+      {
+        title: "Year",
+        dataIndex: "year",
+        key: "year",
+        width: 200,
+        render: (text: string) => <div>{text}</div>,
+      },
+      {
+        title: "Amount",
+        dataIndex: "amount",
+        key: "amount",
+        width: 160,
+      },
+      {
+        title: "Adj. Amount",
+        dataIndex: "adjAmount",
+        key: "adjAmount",
+        width: 160,
+      },
+      {
+        title: "Dividend Type",
+        dataIndex: "dividendType",
+        key: "dividendType",
+        width: 180,
+      },
+      {
+        title: "Frequency",
+        dataIndex: "frequency",
+        key: "frequency",
+        width: 180,
+      },
+      {
+        title: "Ex-Div Date",
+        dataIndex: "exDivDate",
+        key: "exDivDate",
+        width: 200,
+      },
+      {
+        title: "Record Date",
+        dataIndex: "recordDate",
+        key: "recordDate",
+        width: 200,
+      },
+    ],
+    []
+  );
+
+  const tableLocale = useMemo(
+    () => ({
+      emptyText: error
+        ? `Error loading dividend payout history: ${error.message}`
+        : "No dividend payout history available",
+    }),
+    [error]
+  );
 
   return (
     <div className={classes.container}>
-      <div className={classes.header}>
-        <h3 className={classes.title}>Dividend Payout History</h3>
-      </div>
-
       <Table
+        title={() => (
+          <div className={classes.header}>
+            <h3 className={classes.title}>Dividend Payout History</h3>
+          </div>
+        )}
         columns={columns}
-        dataSource={mockDividendHistoryData}
+        dataSource={tableData}
+        loading={isLoading}
         pagination={false}
         bordered
         scroll={{ x: 900 }}
         size="middle"
+        rowKey="key"
+        locale={tableLocale}
       />
     </div>
   );

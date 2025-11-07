@@ -10,6 +10,7 @@ import {
   getAnalystRating,
   getAnalystRatingHistory,
   getDividendSummary,
+  getDividendHistory,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -32,6 +33,8 @@ import type {
   GetAnalystRatingHistoryResponse,
   GetDividendSummaryQuery,
   GetDividendSummaryResponse,
+  GetDividendHistoryQuery,
+  GetDividendHistoryResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -61,6 +64,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "analyst-rating-history", query] as const,
   dividendSummary: (query: GetDividendSummaryQuery) =>
     [...financialIntegrationKeys.all, "dividents-summary", query] as const,
+  dividendHistory: (query: GetDividendHistoryQuery) =>
+    [...financialIntegrationKeys.all, "dividends", query] as const,
 };
 
 // Get income statement query
@@ -224,6 +229,22 @@ export const useDividendSummary = (
   return useQuery({
     queryKey: financialIntegrationKeys.dividendSummary(query),
     queryFn: () => getDividendSummary(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol,
+    ...options,
+  });
+};
+
+// Get dividend history query
+export const useDividendHistory = (
+  query: GetDividendHistoryQuery,
+  options?: Omit<
+    UseQueryOptions<GetDividendHistoryResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.dividendHistory(query),
+    queryFn: () => getDividendHistory(query),
     enabled: (options?.enabled ?? true) && !!query.symbol,
     ...options,
   });

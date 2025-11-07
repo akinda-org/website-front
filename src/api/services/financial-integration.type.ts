@@ -494,3 +494,30 @@ export interface GetDividendSummaryResponse {
   message: string;
   success: boolean;
 }
+
+// Dividend history item
+export interface DividendHistoryItem {
+  adjDividend: number;
+  annualPayoutFWD: number;
+  date: string;
+  declarationDate: string;
+  dividend: number;
+  frequency: string;
+  paymentDate: string;
+  recordDate: string;
+  symbol: string;
+  yield: number;
+}
+
+// Dividend history query parameters
+export interface GetDividendHistoryQuery {
+  symbol: string;
+}
+
+// Dividend history response
+export interface GetDividendHistoryResponse {
+  data: DividendHistoryItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}

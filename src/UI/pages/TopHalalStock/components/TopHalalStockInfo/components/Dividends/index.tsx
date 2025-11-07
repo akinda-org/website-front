@@ -16,7 +16,7 @@ export default function Dividends() {
       <DividendChart />
       <DividendHistory />
       <PriceDividendHistory />
-      <DividendPayoutHistory />
+      <DividendPayoutHistory symbol={symbol} />
     </div>
   );
 }

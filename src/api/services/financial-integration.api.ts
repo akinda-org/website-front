@@ -20,6 +20,8 @@ import type {
   GetAnalystRatingHistoryResponse,
   GetDividendSummaryQuery,
   GetDividendSummaryResponse,
+  GetDividendHistoryQuery,
+  GetDividendHistoryResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -145,6 +147,19 @@ export const getDividendSummary = async (
 ): Promise<GetDividendSummaryResponse> => {
   const response = await api.get<GetDividendSummaryResponse>(
     "/financial-integration/dividents-summary",
+    {
+      params: query,
+    }
+  );
+  return response.data;
+};
+
+// Get dividend history
+export const getDividendHistory = async (
+  query: GetDividendHistoryQuery
+): Promise<GetDividendHistoryResponse> => {
+  const response = await api.get<GetDividendHistoryResponse>(
+    "/financial-integration/dividends",
     {
       params: query,
     }
