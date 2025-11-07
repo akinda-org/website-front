@@ -420,3 +420,27 @@ export interface GetEarningsCallTranscriptResponse {
   success: boolean;
 }
 
+// Analyst rating item
+export interface AnalystRatingItem {
+  symbol: string;
+  date: string;
+  analystRatingsStrongBuy: number;
+  analystRatingsBuy: number;
+  analystRatingsHold: number;
+  analystRatingsSell: number;
+  analystRatingsStrongSell: number;
+}
+
+// Analyst rating query parameters
+export interface GetAnalystRatingQuery {
+  symbol: string;
+}
+
+// Analyst rating response
+export interface GetAnalystRatingResponse {
+  data: AnalystRatingItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+

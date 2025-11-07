@@ -7,6 +7,7 @@ import {
   getFinancialRatios,
   getEarnings,
   getEarningsCallTranscripts,
+  getAnalystRating,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -23,6 +24,8 @@ import type {
   GetEarningsResponse,
   GetEarningsCallTranscriptQuery,
   GetEarningsCallTranscriptResponse,
+  GetAnalystRatingQuery,
+  GetAnalystRatingResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -42,6 +45,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "earnings", query] as const,
   earningsCallTranscripts: (query: GetEarningsCallTranscriptQuery) =>
     [...financialIntegrationKeys.all, "earning-call-transcript", query] as const,
+  analystRating: (query: GetAnalystRatingQuery) =>
+    [...financialIntegrationKeys.all, "analyst-rating", query] as const,
 };
 
 // Get income statement query
@@ -145,6 +150,19 @@ export const useEarningsCallTranscripts = (
   return useQuery({
     queryKey: financialIntegrationKeys.earningsCallTranscripts(query),
     queryFn: () => getEarningsCallTranscripts(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol,
+    ...options,
+  });
+};
+
+// Get analyst rating query
+export const useAnalystRating = (
+  query: GetAnalystRatingQuery,
+  options?: Omit<UseQueryOptions<GetAnalystRatingResponse, Error>, "queryKey" | "queryFn">
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.analystRating(query),
+    queryFn: () => getAnalystRating(query),
     enabled: (options?.enabled ?? true) && !!query.symbol,
     ...options,
   });

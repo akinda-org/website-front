@@ -14,6 +14,8 @@ import type {
   GetEarningsResponse,
   GetEarningsCallTranscriptQuery,
   GetEarningsCallTranscriptResponse,
+  GetAnalystRatingQuery,
+  GetAnalystRatingResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -100,6 +102,19 @@ export const getEarningsCallTranscripts = async (
 ): Promise<GetEarningsCallTranscriptResponse> => {
   const response = await api.get<GetEarningsCallTranscriptResponse>(
     "/financial-integration/earning-call-transcript",
+    {
+      params: query,
+    }
+  );
+  return response.data;
+};
+
+// Get analyst rating
+export const getAnalystRating = async (
+  query: GetAnalystRatingQuery
+): Promise<GetAnalystRatingResponse> => {
+  const response = await api.get<GetAnalystRatingResponse>(
+    "/financial-integration/analyst-rating",
     {
       params: query,
     }
