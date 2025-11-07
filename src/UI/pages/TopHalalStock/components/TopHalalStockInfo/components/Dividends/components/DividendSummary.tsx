@@ -1,5 +1,8 @@
+import React, { useMemo } from "react";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../../../../../../../src/assets/colors";
+
+import { Color } from "../../../../../../../../assets/colors";
+import { useDividendSummary } from "../../../../../../../../api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
@@ -50,33 +53,89 @@ const useStyles = createUseStyles({
     color: "#181d27",
     textAlign: "center",
   },
+  statusMessageContainer: {
+    padding: "0 24px 24px 24px",
+  },
+  statusMessage: {
+    fontSize: "14px",
+    lineHeight: "20px",
+    color: Color.text.quaternary[500],
+    textAlign: "center",
+  },
+  errorMessage: {
+    color: "#DC2626",
+  },
 });
 
-export const DividendSummary = () => {
+interface DividendSummaryProps {
+  symbol?: string;
+}
+
+const formatPercentage = (value?: number | null) => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+
+  return `${value.toFixed(2)}%`;
+};
+
+const formatCurrency = (value?: number | null) => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(value);
+};
+
+export const DividendSummary: React.FC<DividendSummaryProps> = ({
+  symbol = "AMZN",
+}) => {
   const classes = useStyles();
 
-  const dividendMetrics = [
+  const { data, isLoading, error } = useDividendSummary(
     {
-      label: "Div Yield (FWD)",
-      value: "0.76%",
+      symbol,
     },
     {
-      label: "Annual Payout (FWD)",
-      value: "$3.32%",
-    },
-    {
-      label: "Payout Ratio",
-      value: "25.04%",
-    },
-    {
-      label: "5 Year Growth Rate",
-      value: "10.25%",
-    },
-    {
-      label: "Dividend growth",
-      value: "20 years",
-    },
-  ];
+      enabled: Boolean(symbol),
+      refetchOnWindowFocus: false,
+    }
+  );
+
+  const summary = data?.data;
+
+  const dividendMetrics = useMemo(
+    () => [
+      {
+        label: "Div Yield (FWD)",
+        value: formatPercentage(summary?.divYield),
+      },
+      {
+        label: "Annual Payout (FWD)",
+        value: formatCurrency(summary?.annualPayout),
+      },
+      {
+        label: "Payout Ratio",
+        value: formatPercentage(summary?.payoutRatio),
+      },
+      {
+        label: "5 Year Growth Rate",
+        value: formatPercentage(summary?.fiveYearGrowthRate),
+      },
+    ],
+    [
+      summary?.annualPayout,
+      summary?.divYield,
+      summary?.fiveYearGrowthRate,
+      summary?.payoutRatio,
+    ]
+  );
+
+  const shouldShowEmptyState = !isLoading && !error && !summary;
 
   return (
     <div className={classes.container}>
@@ -86,13 +145,31 @@ export const DividendSummary = () => {
       </div>
 
       <div className={classes.metricsContainer}>
-        {dividendMetrics.map((metric, index) => (
-          <div key={index} className={classes.metricItem}>
+        {dividendMetrics.map((metric) => (
+          <div key={metric.label} className={classes.metricItem}>
             <div className={classes.metricLabel}>{metric.label}</div>
-            <div className={classes.metricValue}>{metric.value}</div>
+            <div className={classes.metricValue}>
+              {isLoading ? "Loading..." : metric.value}
+            </div>
           </div>
         ))}
       </div>
+
+      {error ? (
+        <div className={classes.statusMessageContainer}>
+          <div className={`${classes.statusMessage} ${classes.errorMessage}`}>
+            Error loading dividend summary: {error.message}
+          </div>
+        </div>
+      ) : null}
+
+      {shouldShowEmptyState ? (
+        <div className={classes.statusMessageContainer}>
+          <div className={classes.statusMessage}>
+            No dividend data available
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

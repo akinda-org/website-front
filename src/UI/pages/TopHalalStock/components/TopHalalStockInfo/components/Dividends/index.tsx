@@ -5,11 +5,13 @@ import styles from "./index.module.css";
 import { DividendChart } from "./components/DividendChart";
 import { DividendHistory } from "./components/DividendHistory";
 import { PriceDividendHistory } from "./components/PriceDividendHistory";
+import { useParams } from "react-router-dom";
 
 export default function Dividends() {
+  const { symbol } = useParams();
   return (
     <div className={styles.wrapper}>
-      <DividendSummary />
+      <DividendSummary symbol={symbol} />
       <ConsensusDividendEstimates />
       <DividendChart />
       <DividendHistory />

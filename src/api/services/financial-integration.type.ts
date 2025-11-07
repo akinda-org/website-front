@@ -473,3 +473,24 @@ export interface GetAnalystRatingHistoryResponse {
   message: string;
   success: boolean;
 }
+
+// Dividend summary item
+export interface DividendSummaryItem {
+  annualPayout: number;
+  divYield: number;
+  fiveYearGrowthRate: number;
+  payoutRatio: number;
+}
+
+// Dividend summary query parameters
+export interface GetDividendSummaryQuery {
+  symbol: string;
+}
+
+// Dividend summary response
+export interface GetDividendSummaryResponse {
+  data: DividendSummaryItem;
+  error: string;
+  message: string;
+  success: boolean;
+}
