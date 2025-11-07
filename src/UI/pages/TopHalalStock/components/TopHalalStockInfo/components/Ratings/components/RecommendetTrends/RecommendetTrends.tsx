@@ -1,11 +1,19 @@
 import React from "react";
+import dayjs from "dayjs";
 import type { ColumnsType } from "antd/es/table";
 import { Select } from "antd";
 import { createUseStyles } from "react-jss";
 import { DownOutlined } from "@ant-design/icons";
+import { useParams } from "react-router-dom";
 import { Color } from "../../../../../../../../../assets/colors";
 import Table from "../../../../../../../../components/CustomAntdComponents/Table";
-import { StackedBarChart } from "../../../../../../../../components/Charts";
+import {
+  StackedBarChart,
+  type StackedBarData,
+  type StackedBarSeries,
+} from "../../../../../../../../components/Charts";
+import type { AnalystRatingItem } from "../../../../../../../../../api/services/financial-integration.type";
+import { useAnalystRating } from "../../../../../../../../../api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
@@ -75,181 +83,261 @@ const useStyles = createUseStyles({
   },
 });
 
-// Mock data for recommendation trends
-const recommendationData = [
-  { month: "Jan", strongBuy: 24, buy: 19 },
-  { month: "Feb", strongBuy: 24, buy: 19 },
-  { month: "Mar", strongBuy: 24, buy: 19 },
-  { month: "Apr", strongBuy: 24, buy: 20 },
-  { month: "May", strongBuy: 23, buy: 20 },
-  { month: "Jun", strongBuy: 23, buy: 20 },
-  { month: "Jul", strongBuy: 24, buy: 19 },
-  { month: "Aug", strongBuy: 24, buy: 19 },
-  { month: "Sep", strongBuy: 24, buy: 20 },
-  { month: "Oct", strongBuy: 23, buy: 20 },
-  { month: "Nov", strongBuy: 23, buy: 20 },
-  { month: "Dec", strongBuy: 24, buy: 19 },
-];
+const TIME_RANGE_MONTHS: Record<string, number> = {
+  "1 year": 12,
+  "2 years": 24,
+  "5 years": 60,
+};
 
-// Mock data for recommendation trends table
-const recommendationTableData = [
-  {
-    key: "1",
-    rating: "Strong Buy",
-    jan25: 24,
-    feb25: 24,
-    mar25: 24,
-    apr25: 24,
-    may25: 23,
-    jun25: 23,
-  },
-  {
-    key: "2",
-    rating: "Buy",
-    jan25: 19,
-    feb25: 19,
-    mar25: 19,
-    apr25: 20,
-    may25: 20,
-    jun25: 20,
-  },
-  {
-    key: "3",
-    rating: "Hold",
-    jan25: 1,
-    feb25: 1,
-    mar25: 1,
-    apr25: 1,
-    may25: 1,
-    jun25: 1,
-  },
-  {
-    key: "4",
-    rating: "Sell",
-    jan25: 0,
-    feb25: 0,
-    mar25: 0,
-    apr25: 0,
-    may25: 0,
-    jun25: 0,
-  },
-  {
-    key: "5",
-    rating: "Strong Sell",
-    jan25: 0,
-    feb25: 0,
-    mar25: 0,
-    apr25: 0,
-    may25: 0,
-    jun25: 0,
-  },
-  {
-    key: "6",
-    rating: "Total",
-    jan25: 44,
-    feb25: 44,
-    mar25: 44,
-    apr25: 45,
-    may25: 44,
-    jun25: 44,
-  },
-];
-
-const stackedBarSeries = [
+const STACKED_BAR_SERIES: StackedBarSeries[] = [
   {
     dataKey: "strongBuy",
     name: "Strong Buy",
     fill: "#8B5CF6",
-    radius: [0, 0, 0, 0] as [number, number, number, number],
+    radius: [0, 0, 0, 0],
   },
   {
     dataKey: "buy",
     name: "Buy",
     fill: "#D1D5DB",
-    radius: [0, 0, 0, 0] as [number, number, number, number],
+    radius: [0, 0, 0, 0],
   },
 ];
+
+const formatMonthLabel = (dateString: string): string => {
+  const parsed = dayjs(dateString);
+  if (!parsed.isValid()) {
+    return dateString;
+  }
+  return parsed.format("MMM YY");
+};
+
+const sortByDateAsc = (a: AnalystRatingItem, b: AnalystRatingItem) =>
+  dayjs(a.date).valueOf() - dayjs(b.date).valueOf();
+
+const createChartData = (data: AnalystRatingItem[]): StackedBarData[] => {
+  return data.map((item) => ({
+    month: formatMonthLabel(item.date),
+    strongBuy: item.analystRatingsStrongBuy,
+    buy: item.analystRatingsBuy,
+  }));
+};
+
+interface TableRow {
+  key: string;
+  rating: string;
+  [month: string]: string | number;
+}
+
+const TABLE_RATINGS = [
+  {
+    key: "strongBuy",
+    label: "Strong Buy",
+    accessor: (item: AnalystRatingItem) => item.analystRatingsStrongBuy,
+  },
+  {
+    key: "buy",
+    label: "Buy",
+    accessor: (item: AnalystRatingItem) => item.analystRatingsBuy,
+  },
+  {
+    key: "hold",
+    label: "Hold",
+    accessor: (item: AnalystRatingItem) => item.analystRatingsHold,
+  },
+  {
+    key: "sell",
+    label: "Sell",
+    accessor: (item: AnalystRatingItem) => item.analystRatingsSell,
+  },
+  {
+    key: "strongSell",
+    label: "Strong Sell",
+    accessor: (item: AnalystRatingItem) => item.analystRatingsStrongSell,
+  },
+];
+
+const buildTableData = (
+  data: AnalystRatingItem[],
+  monthLabels: string[],
+  monthToItem: Record<string, AnalystRatingItem>
+): TableRow[] => {
+  const rows: TableRow[] = TABLE_RATINGS.map(({ key, label, accessor }) => {
+    const row: TableRow = {
+      key,
+      rating: label,
+    };
+
+    monthLabels.forEach((labelKey) => {
+      const item = monthToItem[labelKey];
+      row[labelKey] = item ? accessor(item) : "-";
+    });
+
+    return row;
+  });
+
+  const totalsRow: TableRow = {
+    key: "total",
+    rating: "Total",
+  };
+
+  monthLabels.forEach((labelKey) => {
+    const item = monthToItem[labelKey];
+    if (!item) {
+      totalsRow[labelKey] = "-";
+      return;
+    }
+
+    totalsRow[labelKey] =
+      item.analystRatingsStrongBuy +
+      item.analystRatingsBuy +
+      item.analystRatingsHold +
+      item.analystRatingsSell +
+      item.analystRatingsStrongSell;
+  });
+
+  rows.push(totalsRow);
+  return rows;
+};
 
 export const RecommendetTrends = () => {
   const classes = useStyles();
   const [chartType, setChartType] = React.useState("Bar Chart");
   const [timeRange, setTimeRange] = React.useState("1 year");
+  const { symbol } = useParams<{ symbol: string }>();
 
-  const columns: ColumnsType<(typeof recommendationTableData)[0]> = [
-    {
+  const { data, isLoading, error } = useAnalystRating(
+    { symbol: symbol ?? "" },
+    { enabled: Boolean(symbol) }
+  );
+
+  const sortedData = React.useMemo(() => {
+    if (!data?.data) {
+      return [] as AnalystRatingItem[];
+    }
+
+    return [...data.data].sort(sortByDateAsc);
+  }, [data]);
+
+  const monthsLimit =
+    TIME_RANGE_MONTHS[timeRange] ?? TIME_RANGE_MONTHS["1 year"];
+
+  const limitedData = React.useMemo(() => {
+    if (sortedData.length === 0) {
+      return [] as AnalystRatingItem[];
+    }
+
+    const startIndex = Math.max(sortedData.length - monthsLimit, 0);
+    return sortedData.slice(startIndex);
+  }, [monthsLimit, sortedData]);
+
+  const chartData = React.useMemo(
+    () => createChartData(limitedData),
+    [limitedData]
+  );
+
+  const latestSixMonthsData = React.useMemo(() => {
+    if (limitedData.length === 0) {
+      return [] as AnalystRatingItem[];
+    }
+    const startIndex = Math.max(limitedData.length - 6, 0);
+    return limitedData.slice(startIndex);
+  }, [limitedData]);
+
+  const tableMonthLabels = React.useMemo(() => {
+    return latestSixMonthsData.map((item) => formatMonthLabel(item.date));
+  }, [latestSixMonthsData]);
+
+  const monthLabelToData = React.useMemo(() => {
+    const map: Record<string, AnalystRatingItem> = {};
+    latestSixMonthsData.forEach((item) => {
+      map[formatMonthLabel(item.date)] = item;
+    });
+    return map;
+  }, [latestSixMonthsData]);
+
+  const tableData = React.useMemo(
+    () =>
+      buildTableData(latestSixMonthsData, tableMonthLabels, monthLabelToData),
+    [latestSixMonthsData, monthLabelToData, tableMonthLabels]
+  );
+
+  const columns: ColumnsType<TableRow> = React.useMemo(() => {
+    const baseColumn = {
       title: "Rating",
-      dataIndex: "rating",
+      dataIndex: "rating" as const,
       key: "rating",
       width: 120,
-      sorter: (a, b) => a.rating.localeCompare(b.rating),
+      sorter: (a: TableRow, b: TableRow) => a.rating.localeCompare(b.rating),
       render: (text: string) => (
         <span className={classes.ratingValue}>{text}</span>
       ),
-    },
-    {
-      title: "Jan 25",
-      dataIndex: "jan25",
-      key: "jan25",
+    };
+
+    const dynamicColumns = tableMonthLabels.map((labelKey) => ({
+      title: labelKey,
+      dataIndex: labelKey,
+      key: labelKey,
       width: 80,
-      sorter: (a, b) => a.jan25 - b.jan25,
-      render: (value: number) => (
+      sorter: (a: TableRow, b: TableRow) => {
+        const first =
+          typeof a[labelKey] === "number" ? (a[labelKey] as number) : 0;
+        const second =
+          typeof b[labelKey] === "number" ? (b[labelKey] as number) : 0;
+        return first - second;
+      },
+      render: (value: number | string) => (
         <span className={classes.ratingValue}>{value}</span>
       ),
-    },
-    {
-      title: "Feb 25",
-      dataIndex: "feb25",
-      key: "feb25",
-      width: 80,
-      sorter: (a, b) => a.feb25 - b.feb25,
-      render: (value: number) => (
-        <span className={classes.ratingValue}>{value}</span>
-      ),
-    },
-    {
-      title: "Mar 25",
-      dataIndex: "mar25",
-      key: "mar25",
-      width: 80,
-      sorter: (a, b) => a.mar25 - b.mar25,
-      render: (value: number) => (
-        <span className={classes.ratingValue}>{value}</span>
-      ),
-    },
-    {
-      title: "Apr 25",
-      dataIndex: "apr25",
-      key: "apr25",
-      width: 80,
-      sorter: (
-        a: (typeof recommendationTableData)[0],
-        b: (typeof recommendationTableData)[0]
-      ) => a.apr25 - b.apr25,
-      render: (value: number) => (
-        <span className={classes.ratingValue}>{value}</span>
-      ),
-    },
-    {
-      title: "May 25",
-      dataIndex: "may25",
-      key: "may25",
-      width: 80,
-      sorter: (a, b) => a.may25 - b.may25,
-      render: (value: number) => (
-        <span className={classes.ratingValue}>{value}</span>
-      ),
-    },
-    {
-      title: "Jun 25",
-      dataIndex: "jun25",
-      key: "jun25",
-      width: 80,
-      sorter: (a, b) => a.jun25 - b.jun25,
-      render: (value: number) => (
-        <span className={classes.ratingValue}>{value}</span>
-      ),
-    },
-  ];
+    }));
+
+    return [baseColumn, ...dynamicColumns];
+  }, [classes.ratingValue, tableMonthLabels]);
+
+  const renderContent = () => {
+    if (isLoading) {
+      return <div className={classes.ratingValue}>Loading analyst data...</div>;
+    }
+
+    if (error) {
+      return (
+        <div className={classes.ratingValue}>
+          Error loading analyst data: {error.message}
+        </div>
+      );
+    }
+
+    if (chartData.length === 0 || tableMonthLabels.length === 0) {
+      return (
+        <div className={classes.ratingValue}>No analyst data available.</div>
+      );
+    }
+
+    return (
+      <>
+        <div className={classes.chartContainer}>
+          <StackedBarChart
+            data={chartData}
+            series={STACKED_BAR_SERIES}
+            xAxisKey="month"
+            height={250}
+            showLegend={false}
+          />
+        </div>
+
+        <div className={classes.tableContainer}>
+          <Table
+            columns={columns}
+            dataSource={tableData}
+            pagination={false}
+            bordered
+            scroll={{ x: 600 }}
+            size="middle"
+          />
+        </div>
+      </>
+    );
+  };
 
   return (
     <div className={classes.container}>
@@ -280,26 +368,7 @@ export const RecommendetTrends = () => {
           />
         </div>
 
-        <div className={classes.chartContainer}>
-          <StackedBarChart
-            data={recommendationData}
-            series={stackedBarSeries}
-            xAxisKey="month"
-            height={250}
-            showLegend={false}
-          />
-        </div>
-
-        <div className={classes.tableContainer}>
-          <Table
-            columns={columns}
-            dataSource={recommendationTableData}
-            pagination={false}
-            bordered
-            scroll={{ x: 600 }}
-            size="middle"
-          />
-        </div>
+        {renderContent()}
       </div>
 
       <div className={classes.rightSection}>
