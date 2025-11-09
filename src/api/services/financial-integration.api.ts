@@ -22,6 +22,8 @@ import type {
   GetDividendSummaryResponse,
   GetDividendHistoryQuery,
   GetDividendHistoryResponse,
+  GetHistoricalPriceEodQuery,
+  GetHistoricalPriceEodResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -30,6 +32,19 @@ export const getIncomeStatement = async (
 ): Promise<GetIncomeStatementResponse> => {
   const response = await api.get<GetIncomeStatementResponse>(
     "/financial-integration/income-statement",
+    {
+      params: query,
+    }
+  );
+  return response.data;
+};
+
+// Get historical price EOD
+export const getHistoricalPriceEod = async (
+  query: GetHistoricalPriceEodQuery
+): Promise<GetHistoricalPriceEodResponse> => {
+  const response = await api.get<GetHistoricalPriceEodResponse>(
+    "/financial-integration/historical-price-eod",
     {
       params: query,
     }

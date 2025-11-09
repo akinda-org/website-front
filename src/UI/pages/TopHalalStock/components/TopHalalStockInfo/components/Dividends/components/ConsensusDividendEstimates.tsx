@@ -1,7 +1,9 @@
+import React, { useMemo } from "react";
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../../src/assets/colors";
+import { useHistoricalPriceEod } from "../../../../../../../../../src/api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
@@ -51,41 +53,96 @@ const useStyles = createUseStyles({
   },
 });
 
-// Mock data for Consensus Dividend Estimates
-const mockConsensusData = [
-  {
-    key: "1",
-    fiscalPeriodEnding: "Jan 2025",
-    consensusRate: "$3.26",
-    consensusYield: "0.74%",
-    low: "$2.89",
-    high: "$3.49",
-    numberOfAnalysts: "14",
-  },
-  {
-    key: "2",
-    fiscalPeriodEnding: "Jan 2026",
-    consensusRate: "$3.65",
-    consensusYield: "0.74%",
-    low: "$2.89",
-    high: "$3.49",
-    numberOfAnalysts: "14",
-  },
-  {
-    key: "3",
-    fiscalPeriodEnding: "Jan 2027",
-    consensusRate: "$3.47",
-    consensusYield: "0.74%",
-    low: "$2.89",
-    high: "$3.49",
-    numberOfAnalysts: "14",
-  },
-];
+interface ConsensusDividendEstimatesProps {
+  symbol?: string;
+  from?: string;
+  to?: string;
+}
 
-export const ConsensusDividendEstimates = () => {
+interface ConsensusDividendEstimatesRow {
+  key: string;
+  fiscalPeriodEnding: string;
+  consensusRate: string;
+  consensusYield: string;
+  low: string;
+  high: string;
+  numberOfAnalysts: string;
+}
+
+const formatCurrency = (value?: number | null) => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(value);
+};
+
+const formatPercentage = (value?: number | null) => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+
+  return `${value.toFixed(2)}%`;
+};
+
+const formatNumber = (value?: number | null) => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "—";
+  }
+
+  return new Intl.NumberFormat("en-US").format(value);
+};
+
+const formatDate = (value?: string) => {
+  if (!value) {
+    return "—";
+  }
+
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+    }).format(new Date(value));
+  } catch (error) {
+    return value;
+  }
+};
+
+export const ConsensusDividendEstimates: React.FC<
+  ConsensusDividendEstimatesProps
+> = ({ symbol = "AAPL", from = "2025-10-07", to = "2025-11-07" }) => {
   const classes = useStyles();
 
-  const columns: ColumnType<(typeof mockConsensusData)[0]>[] = [
+  const { data, isLoading, error } = useHistoricalPriceEod(
+    { symbol, from, to },
+    {
+      enabled: Boolean(symbol) && Boolean(from) && Boolean(to),
+      refetchOnWindowFocus: false,
+    }
+  );
+
+  const tableDataSource: ConsensusDividendEstimatesRow[] = useMemo(() => {
+    if (!data?.data?.length) {
+      return [];
+    }
+
+    return data.data.map((item, index) => ({
+      key: `${item.symbol}-${item.date}-${index}`,
+      fiscalPeriodEnding: formatDate(item.date),
+      consensusRate: formatCurrency(item.dividend),
+      consensusYield: formatPercentage(item.yield),
+      low: formatCurrency(item.adjLow),
+      high: formatCurrency(item.adjHigh),
+      numberOfAnalysts: formatNumber(item.numberOfAnalysts),
+    }));
+  }, [data?.data]);
+
+  const columns: ColumnType<ConsensusDividendEstimatesRow>[] = [
     {
       title: "Fiscal Period Ending",
       dataIndex: "fiscalPeriodEnding",
@@ -140,18 +197,27 @@ export const ConsensusDividendEstimates = () => {
   ];
 
   return (
-    <Table
-      title={() => (
-        <div className={classes.header}>
-          <h3 className={classes.title}>Consensus Dividend Estimates</h3>
-        </div>
-      )}
-      columns={columns}
-      dataSource={mockConsensusData}
-      pagination={false}
-      bordered
-      scroll={{ x: 800 }}
-      size="middle"
-    />
+    <div className={classes.container}>
+      <Table<ConsensusDividendEstimatesRow>
+        title={() => (
+          <div className={classes.header}>
+            <h3 className={classes.title}>Consensus Dividend Estimates</h3>
+          </div>
+        )}
+        className={classes.consensusTable}
+        columns={columns}
+        dataSource={tableDataSource}
+        pagination={false}
+        bordered
+        scroll={{ x: 800 }}
+        size="middle"
+        loading={isLoading}
+        locale={{
+          emptyText: error
+            ? `Error loading dividend estimates: ${error.message}`
+            : "No dividend estimates available",
+        }}
+      />
+    </div>
   );
 };

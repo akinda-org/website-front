@@ -521,3 +521,32 @@ export interface GetDividendHistoryResponse {
   message: string;
   success: boolean;
 }
+
+// Historical price EOD item
+export interface HistoricalPriceEodItem {
+  symbol: string;
+  date: string;
+  adjOpen: number;
+  adjHigh: number;
+  adjLow: number;
+  adjClose: number;
+  volume: number;
+  dividend?: number | null;
+  yield?: number | null;
+  numberOfAnalysts?: number | null;
+}
+
+// Historical price EOD query parameters
+export interface GetHistoricalPriceEodQuery {
+  symbol: string;
+  from?: string;
+  to?: string;
+}
+
+// Historical price EOD response
+export interface GetHistoricalPriceEodResponse {
+  data: HistoricalPriceEodItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}

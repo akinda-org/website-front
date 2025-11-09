@@ -11,6 +11,7 @@ import {
   getAnalystRatingHistory,
   getDividendSummary,
   getDividendHistory,
+  getHistoricalPriceEod,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -35,6 +36,8 @@ import type {
   GetDividendSummaryResponse,
   GetDividendHistoryQuery,
   GetDividendHistoryResponse,
+  GetHistoricalPriceEodQuery,
+  GetHistoricalPriceEodResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -66,6 +69,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "dividents-summary", query] as const,
   dividendHistory: (query: GetDividendHistoryQuery) =>
     [...financialIntegrationKeys.all, "dividends", query] as const,
+  historicalPriceEod: (query: GetHistoricalPriceEodQuery) =>
+    [...financialIntegrationKeys.all, "historical-price-eod", query] as const,
 };
 
 // Get income statement query
@@ -246,6 +251,26 @@ export const useDividendHistory = (
     queryKey: financialIntegrationKeys.dividendHistory(query),
     queryFn: () => getDividendHistory(query),
     enabled: (options?.enabled ?? true) && !!query.symbol,
+    ...options,
+  });
+};
+
+// Get historical price EOD query
+export const useHistoricalPriceEod = (
+  query: GetHistoricalPriceEodQuery,
+  options?: Omit<
+    UseQueryOptions<GetHistoricalPriceEodResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.historicalPriceEod(query),
+    queryFn: () => getHistoricalPriceEod(query),
+    enabled:
+      (options?.enabled ?? true) &&
+      !!query.symbol &&
+      Boolean(query.from) &&
+      Boolean(query.to),
     ...options,
   });
 };
