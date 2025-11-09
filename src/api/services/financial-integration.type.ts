@@ -522,6 +522,38 @@ export interface GetDividendHistoryResponse {
   success: boolean;
 }
 
+// Beneficial ownership item
+export interface BeneficialOwnershipItem {
+  cik: string;
+  symbol: string;
+  filingDate: string;
+  acceptedDate: string;
+  cusip: string;
+  nameOfReportingPerson: string;
+  citizenshipOrPlaceOfOrganization: string;
+  soleVotingPower: string;
+  sharedVotingPower: string;
+  soleDispositivePower: string;
+  sharedDispositivePower: string;
+  amountBeneficiallyOwned: string;
+  percentOfClass: string;
+  typeOfReportingPerson: string;
+  url: string;
+}
+
+// Beneficial ownership query parameters
+export interface GetBeneficialOwnershipQuery {
+  symbol: string;
+}
+
+// Beneficial ownership response
+export interface GetBeneficialOwnershipResponse {
+  data: BeneficialOwnershipItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
 // Historical price EOD item
 export interface HistoricalPriceEodItem {
   symbol: string;

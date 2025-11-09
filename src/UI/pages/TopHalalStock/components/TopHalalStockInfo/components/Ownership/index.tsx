@@ -1,3 +1,5 @@
+import { useParams } from "react-router-dom";
+
 import { MaterialNewsReleases } from "./components/MaterialNewsReleases";
 import { Others } from "./components/Others";
 import { Financials } from "./components/Financials";
@@ -10,6 +12,8 @@ import { MSFTStockInstitutionalOwnershipInsiderOwnership } from "./components/MS
 import { TopDirectHolders } from "./components/TopDirectHolders";
 
 export default function Ownership() {
+  const { symbol } = useParams();
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.separateTwoContainer}>
@@ -26,7 +30,7 @@ export default function Ownership() {
       </div>
       <MSFTStockInstitutionalOwnershipInsiderOwnership />
       <TopDirectHolders />
-      <TopFundHolders />
+      <TopFundHolders symbol={symbol} />
     </div>
   );
 }

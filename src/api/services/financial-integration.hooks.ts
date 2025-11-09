@@ -11,6 +11,7 @@ import {
   getAnalystRatingHistory,
   getDividendSummary,
   getDividendHistory,
+  getBeneficialOwnership,
   getHistoricalPriceEod,
 } from "./financial-integration.api";
 import type {
@@ -36,6 +37,8 @@ import type {
   GetDividendSummaryResponse,
   GetDividendHistoryQuery,
   GetDividendHistoryResponse,
+  GetBeneficialOwnershipQuery,
+  GetBeneficialOwnershipResponse,
   GetHistoricalPriceEodQuery,
   GetHistoricalPriceEodResponse,
 } from "./financial-integration.type";
@@ -69,6 +72,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "dividents-summary", query] as const,
   dividendHistory: (query: GetDividendHistoryQuery) =>
     [...financialIntegrationKeys.all, "dividends", query] as const,
+  beneficialOwnership: (query: GetBeneficialOwnershipQuery) =>
+    [...financialIntegrationKeys.all, "beneficial-ownership", query] as const,
   historicalPriceEod: (query: GetHistoricalPriceEodQuery) =>
     [...financialIntegrationKeys.all, "historical-price-eod", query] as const,
 };
@@ -250,6 +255,22 @@ export const useDividendHistory = (
   return useQuery({
     queryKey: financialIntegrationKeys.dividendHistory(query),
     queryFn: () => getDividendHistory(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol,
+    ...options,
+  });
+};
+
+// Get beneficial ownership query
+export const useBeneficialOwnership = (
+  query: GetBeneficialOwnershipQuery,
+  options?: Omit<
+    UseQueryOptions<GetBeneficialOwnershipResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.beneficialOwnership(query),
+    queryFn: () => getBeneficialOwnership(query),
     enabled: (options?.enabled ?? true) && !!query.symbol,
     ...options,
   });

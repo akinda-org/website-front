@@ -22,6 +22,8 @@ import type {
   GetDividendSummaryResponse,
   GetDividendHistoryQuery,
   GetDividendHistoryResponse,
+  GetBeneficialOwnershipQuery,
+  GetBeneficialOwnershipResponse,
   GetHistoricalPriceEodQuery,
   GetHistoricalPriceEodResponse,
 } from "./financial-integration.type";
@@ -32,6 +34,19 @@ export const getIncomeStatement = async (
 ): Promise<GetIncomeStatementResponse> => {
   const response = await api.get<GetIncomeStatementResponse>(
     "/financial-integration/income-statement",
+    {
+      params: query,
+    }
+  );
+  return response.data;
+};
+
+// Get beneficial ownership
+export const getBeneficialOwnership = async (
+  query: GetBeneficialOwnershipQuery
+): Promise<GetBeneficialOwnershipResponse> => {
+  const response = await api.get<GetBeneficialOwnershipResponse>(
+    "/financial-integration/beneficial-ownership",
     {
       params: query,
     }
