@@ -641,4 +641,41 @@ export interface BulkProfileResponse {
   success: boolean;
 }
 
+export interface RankingScoreRequest {
+  symbols: string[];
+}
+
+export interface RankingScoreDetail {
+  symbol: string;
+  date: string;
+  total_score: number;
+  rating: string;
+}
+
+export interface RankingScoreOverall {
+  symbol: string;
+  date: string;
+  liquidity_score: RankingScoreDetail;
+  profitability_score: RankingScoreDetail;
+  financial_strength_score: RankingScoreDetail;
+  growth_score: RankingScoreDetail;
+  momentum_score: RankingScoreDetail;
+  dividend_score: RankingScoreDetail;
+  gf_score: RankingScoreDetail;
+  average_score: RankingScoreDetail;
+}
+
+export interface RankingScoreItem {
+  symbol: string;
+  overallRank: RankingScoreOverall;
+  averageRanking: number;
+}
+
+export interface RankingScoreResponse {
+  data: RankingScoreItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
 // Beneficial ownership item

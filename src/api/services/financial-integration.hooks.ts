@@ -15,6 +15,7 @@ import {
   getHistoricalPriceEod,
   getBulkProfile,
   getInsiderTrading,
+  getRankingScore,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -47,6 +48,8 @@ import type {
   BulkProfileResponse,
   GetInsiderTradingQuery,
   GetInsiderTradingResponse,
+  RankingScoreRequest,
+  RankingScoreResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -86,6 +89,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "bulk-profile", payload] as const,
   insiderTrading: (query: GetInsiderTradingQuery) =>
     [...financialIntegrationKeys.all, "insider-trading", query] as const,
+  rankingScore: (payload: RankingScoreRequest) =>
+    [...financialIntegrationKeys.all, "ranking-score", payload] as const,
 };
 
 // Get income statement query
@@ -343,6 +348,24 @@ export const useInsiderTrading = (
     queryKey: financialIntegrationKeys.insiderTrading(query),
     queryFn: () => getInsiderTrading(query),
     enabled: (options?.enabled ?? true) && !!query.symbol && isPaginationValid,
+    ...options,
+  });
+};
+
+export const useRankingScore = (
+  payload: RankingScoreRequest,
+  options?: Omit<
+    UseQueryOptions<RankingScoreResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.rankingScore(payload),
+    queryFn: () => getRankingScore(payload),
+    enabled:
+      (options?.enabled ?? true) &&
+      Array.isArray(payload.symbols) &&
+      payload.symbols.length > 0,
     ...options,
   });
 };

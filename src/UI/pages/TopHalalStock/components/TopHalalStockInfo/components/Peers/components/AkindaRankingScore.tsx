@@ -1,8 +1,17 @@
+import { useMemo } from "react";
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
-import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
-import { ProgressBar } from "../../../../../../../../../src/UI/pages/TopHalalStock/components/TopHalalStockInfo/components/Summary/component/ProgressBar";
+import { Spin } from "antd";
+import { useParams } from "react-router-dom";
+import Table from "../../../../../../../components/CustomAntdComponents/Table";
+import { Color } from "../../../../../../../../assets/colors";
+import { ProgressBar } from "../../Summary/component";
+import { useRankingScore } from "../../../../../../../../api/services/financial-integration.hooks";
+import type {
+  RankingScoreDetail,
+  RankingScoreItem,
+  RankingScoreOverall,
+} from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   container: {
@@ -18,6 +27,7 @@ const useStyles = createUseStyles({
     padding: "20px 24px",
     borderBottom: `1px solid ${Color.border.secondary}`,
     backgroundColor: "white",
+    gap: "16px",
   },
   title: {
     fontSize: "18px",
@@ -26,7 +36,31 @@ const useStyles = createUseStyles({
     color: "#181d27",
     margin: 0,
   },
+  averageList: {
+    display: "flex",
+    gap: "16px",
+    flexWrap: "wrap",
+  },
+  averageItem: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+  },
+  averageLabel: {
+    fontSize: "12px",
+    color: Color.text.quaternary["500"],
+    textTransform: "uppercase",
+    letterSpacing: "0.04em",
+  },
+  averageValue: {
+    fontSize: "16px",
+    fontWeight: 600,
+    color: "#181d27",
+  },
   rankingTable: {
+    "& .ant-table": {
+      borderRadius: 0,
+    },
     "& .ant-table-thead > tr > th": {
       textAlign: "center",
       fontWeight: 600,
@@ -36,206 +70,268 @@ const useStyles = createUseStyles({
     },
     "& .ant-table-tbody > tr > td": {
       borderBottom: `1px solid ${Color.border.secondary}`,
-      padding: "12px 16px",
+      padding: "16px 20px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
       borderBottom: "none",
     },
   },
+  criterionCell: {
+    fontWeight: 600,
+    color: "#181d27",
+    textAlign: "left",
+  },
+  stateMessage: {
+    padding: "32px",
+    textAlign: "center",
+    color: Color.text.quaternary["500"],
+  },
   scoreCell: {
     display: "flex",
+    flexDirection: "column",
     alignItems: "center",
-    justifyContent: "center",
+    gap: "8px",
+  },
+  progressWrapper: {
+    width: "100%",
+  },
+  scoreValue: {
     fontSize: "14px",
-    fontWeight: 500,
+    fontWeight: 600,
     color: "#181d27",
+  },
+  ratingTag: {
+    fontSize: "12px",
+    fontWeight: 500,
+    color: "#6B7280",
+    textTransform: "capitalize",
+  },
+  dateText: {
+    fontSize: "12px",
+    color: Color.text.quaternary["500"],
   },
 });
 
-// Mock data for Akinda Ranking Score
-const mockRankingData = [
-  {
-    key: "1",
-    criterion: "Profitability",
-    score: 8,
-    amzn: 8,
-    msft1: 8,
-    msft2: 8,
-    msft3: 8,
-    msft4: 8,
-  },
-  {
-    key: "2",
-    criterion: "Liquidity ratio",
-    score: 6,
-    amzn: 8,
-    msft1: 8,
-    msft2: 8,
-    msft3: 8,
-    msft4: 8,
-  },
-  {
-    key: "3",
-    criterion: "Financial strength",
-    score: 7,
-    amzn: 8,
-    msft1: 8,
-    msft2: 8,
-    msft3: 8,
-    msft4: 8,
-  },
-  {
-    key: "4",
-    criterion: "Value",
-    score: 5,
-    amzn: 8,
-    msft1: 8,
-    msft2: 8,
-    msft3: 8,
-    msft4: 8,
-  },
-  {
-    key: "5",
-    criterion: "Growth",
-    score: 8,
-    amzn: 8,
-    msft1: 8,
-    msft2: 8,
-    msft3: 8,
-    msft4: 8,
-  },
-  {
-    key: "6",
-    criterion: "Momentum",
-    score: 9,
-    amzn: 8,
-    msft1: 8,
-    msft2: 8,
-    msft3: 8,
-    msft4: 8,
-  },
-  {
-    key: "7",
-    criterion: "Divident",
-    score: 8,
-    amzn: 8,
-    msft1: 8,
-    msft2: 8,
-    msft3: 8,
-    msft4: 8,
-  },
+type RankingScoreMetricKey = Exclude<
+  keyof RankingScoreOverall,
+  "symbol" | "date"
+>;
+
+const METRIC_CONFIG: Array<{ key: RankingScoreMetricKey; label: string }> = [
+  { key: "profitability_score", label: "Profitability" },
+  { key: "liquidity_score", label: "Liquidity ratio" },
+  { key: "financial_strength_score", label: "Financial strength" },
+  { key: "gf_score", label: "Value" },
+  { key: "growth_score", label: "Growth" },
+  { key: "momentum_score", label: "Momentum" },
+  { key: "dividend_score", label: "Divident" },
 ];
 
-// Helper function to get progress bar color based on score
-const getScoreColor = (score: number) => {
-  if (score >= 7) return "#079455"; // Green for good scores
-  if (score >= 5) return "#f79009"; // Orange for moderate scores
-  return "#f04438"; // Red for poor scores
+const getScoreColor = (score?: number, rating?: string) => {
+  if (rating) {
+    switch (rating.toLowerCase()) {
+      case "elite":
+      case "excellent":
+        return "#079455";
+      case "good":
+      case "above average":
+        return "#10B981";
+      case "average":
+        return "#f79009";
+      case "weak":
+      case "poor":
+        return "#f04438";
+      default:
+        break;
+    }
+  }
+
+  if (typeof score === "number") {
+    if (score >= 7) return "#079455";
+    if (score >= 5) return "#f79009";
+    return "#f04438";
+  }
+
+  return "#6B7280";
 };
+
+const formatDate = (value?: string) => {
+  if (!value) return undefined;
+
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+    }).format(new Date(value));
+  } catch (error) {
+    return value;
+  }
+};
+
+type RankingRow = {
+  key: string;
+  criterion: string;
+} & Record<string, RankingScoreDetail | string>;
 
 export const AkindaRankingScore = () => {
   const classes = useStyles();
+  const { symbol = "AAPL" } = useParams();
+  const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
-  const columns: ColumnType<(typeof mockRankingData)[0]>[] = [
-    {
-      title: "",
-      dataIndex: "criterion",
-      key: "criterion",
-      width: 180,
-      render: (text: string) => (
-        <div
-          style={{
-            fontWeight: 600,
-            color: "#181d27",
-            textAlign: "left",
-          }}
-        >
-          {text}
+  const { data, isLoading, isFetching, error } = useRankingScore(
+    { symbols: requestSymbols },
+    { refetchOnWindowFocus: false }
+  );
+
+  const rankingItems = useMemo<RankingScoreItem[]>(() => {
+    const items = data?.data ?? [];
+
+    return Array.from(
+      new Map(items.map((item) => [item.symbol, item])).values()
+    );
+  }, [data?.data]);
+
+  const rankingRows = useMemo<RankingRow[]>(() => {
+    if (!rankingItems.length) {
+      return [];
+    }
+
+    return METRIC_CONFIG.map(({ key, label }) => {
+      const row: RankingRow = { key, criterion: label };
+
+      rankingItems.forEach((item) => {
+        const detail = item.overallRank?.[key];
+        if (detail) {
+          row[item.symbol] = detail;
+        }
+      });
+
+      return row;
+    }).filter((row) => rankingItems.some((item) => row[item.symbol]));
+  }, [rankingItems]);
+
+  const columns: ColumnType<RankingRow>[] = useMemo(() => {
+    const baseColumns: ColumnType<RankingRow>[] = [
+      {
+        title: "",
+        dataIndex: "criterion",
+        key: "criterion",
+        width: 200,
+        render: (text: string) => (
+          <div className={classes.criterionCell}>{text}</div>
+        ),
+      },
+    ];
+
+    const symbolColumns = rankingItems.map((item) => ({
+      title: item.symbol,
+      dataIndex: item.symbol,
+      key: item.symbol,
+      width: 220,
+      align: "center" as const,
+      render: (value: RankingScoreDetail | string | undefined) => {
+        if (!value || typeof value === "string") {
+          return <div className={classes.scoreCell}>—</div>;
+        }
+
+        const score =
+          typeof value.total_score === "number" &&
+          !Number.isNaN(value.total_score)
+            ? value.total_score
+            : undefined;
+
+        if (score === undefined) {
+          return <div className={classes.scoreCell}>—</div>;
+        }
+
+        const color = getScoreColor(score, value.rating);
+        const formattedDate = formatDate(value.date);
+
+        return (
+          <div className={classes.scoreCell}>
+            <div className={classes.progressWrapper}>
+              <ProgressBar
+                value={Number(score.toFixed(2))}
+                max={10}
+                color={color}
+                showLabel={false}
+                height={10}
+              />
+            </div>
+            <span className={classes.scoreValue}>{score.toFixed(2)}/10</span>
+            {value.rating ? (
+              <span className={classes.ratingTag}>{value.rating}</span>
+            ) : null}
+            {formattedDate ? (
+              <span className={classes.dateText}>{formattedDate}</span>
+            ) : null}
+          </div>
+        );
+      },
+    }));
+
+    return [...baseColumns, ...symbolColumns];
+  }, [classes, rankingItems]);
+
+  const renderContent = () => {
+    if (isLoading || isFetching) {
+      return (
+        <div className={classes.stateMessage}>
+          <Spin />
         </div>
-      ),
-    },
-    {
-      title: "8/10",
-      dataIndex: "score",
-      key: "score",
-      width: 200,
-      render: (score: number) => (
-        <ProgressBar
-          value={score}
-          max={10}
-          color={getScoreColor(score)}
-          showLabel={true}
-          height={8}
-        />
-      ),
-    },
-    {
-      title: "AMZN",
-      dataIndex: "amzn",
-      key: "amzn",
-      width: 120,
-      align: "center",
-      render: (score: number) => (
-        <div className={classes.scoreCell}>{score}/10</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft1",
-      key: "msft1",
-      width: 120,
-      align: "center",
-      render: (score: number) => (
-        <div className={classes.scoreCell}>{score}/10</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft2",
-      key: "msft2",
-      width: 120,
-      align: "center",
-      render: (score: number) => (
-        <div className={classes.scoreCell}>{score}/10</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft3",
-      key: "msft3",
-      width: 120,
-      align: "center",
-      render: (score: number) => (
-        <div className={classes.scoreCell}>{score}/10</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft4",
-      key: "msft4",
-      width: 120,
-      align: "center",
-      render: (score: number) => (
-        <div className={classes.scoreCell}>{score}/10</div>
-      ),
-    },
-  ];
+      );
+    }
+
+    if (error) {
+      return (
+        <div className={classes.stateMessage}>
+          {`Failed to load ranking score data: ${error.message}`}
+        </div>
+      );
+    }
+
+    if (!rankingItems.length || !rankingRows.length) {
+      return (
+        <div className={classes.stateMessage}>
+          No ranking score data available.
+        </div>
+      );
+    }
+
+    return (
+      <Table
+        columns={columns}
+        dataSource={rankingRows}
+        pagination={false}
+        bordered
+        scroll={{ x: 220 * rankingItems.length }}
+        size="middle"
+        className={classes.rankingTable}
+      />
+    );
+  };
 
   return (
     <div className={classes.container}>
       <div className={classes.header}>
         <h3 className={classes.title}>Akinda Ranking Score</h3>
+        <div className={classes.averageList}>
+          {rankingItems.map((item) => (
+            <div key={item.symbol} className={classes.averageItem}>
+              <span className={classes.averageLabel}>{item.symbol}</span>
+              <span className={classes.averageValue}>
+                {typeof item.averageRanking === "number" &&
+                !Number.isNaN(item.averageRanking)
+                  ? `${item.averageRanking.toFixed(2)}/10`
+                  : "—"}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <Table
-        columns={columns}
-        dataSource={mockRankingData}
-        pagination={false}
-        bordered
-        scroll={{ x: 900 }}
-        size="middle"
-        className={classes.rankingTable}
-      />
+      {renderContent()}
     </div>
   );
 };
