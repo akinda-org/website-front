@@ -1,8 +1,10 @@
+import { useMemo } from "react";
 import type { ColumnType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
+import { useInsiderTrading } from "../../../../../../../../api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
@@ -66,84 +68,73 @@ const useStyles = createUseStyles({
   },
 });
 
-// Mock data for Top Direct Holders
-const mockDirectHoldersData = [
-  {
-    key: "1",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 16, 2025",
-  },
-  {
-    key: "2",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "N/A",
-  },
-  {
-    key: "3",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 15, 2025",
-  },
-  {
-    key: "4",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 14, 2025",
-  },
-  {
-    key: "5",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 14, 2025",
-  },
-  {
-    key: "6",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 14, 2025",
-  },
-  {
-    key: "7",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 14, 2025",
-  },
-  {
-    key: "8",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 14, 2025",
-  },
-  {
-    key: "9",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 14, 2025",
-  },
-  {
-    key: "10",
-    holder: "Mr. Satya Nadella",
-    position: "CEO",
-    shares: "83875.000",
-    reportDate: "Jan 14, 2025",
-  },
-];
+interface TopDirectHolderRow {
+  key: string;
+  holder: string;
+  position: string;
+  shares: string;
+  sharesValue: number | null;
+  reportDate: string;
+  reportDateRaw: string | null;
+  sourceUrl?: string;
+}
 
-export const TopDirectHolders = () => {
+const formatNumber = (value?: number | null) => {
+  if (value === undefined || value === null) {
+    return "—";
+  }
+
+  if (Number.isNaN(value)) {
+    return "—";
+  }
+
+  return new Intl.NumberFormat("en-US").format(value);
+};
+
+const formatDate = (value?: string | null) => {
+  if (!value) {
+    return "—";
+  }
+
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+    }).format(new Date(value));
+  } catch (error) {
+    return value;
+  }
+};
+
+export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
   const classes = useStyles();
 
-  const columns: ColumnType<(typeof mockDirectHoldersData)[0]>[] = [
+  const { data, isLoading, error } = useInsiderTrading(
+    { symbol, page: 0, limit: 10 },
+    { refetchOnWindowFocus: false }
+  );
+
+  const tableData = useMemo<TopDirectHolderRow[]>(() => {
+    if (!data?.data?.length) {
+      return [];
+    }
+
+    return data.data.map((item, index) => ({
+      key: `${item.reportingCik}-${item.filingDate}-${index}`,
+      holder: item.reportingName || "—",
+      position: item.typeOfOwner || "—",
+      shares: formatNumber(item.securitiesOwned),
+      sharesValue: Number.isFinite(item.securitiesOwned)
+        ? item.securitiesOwned
+        : null,
+      reportDate: formatDate(item.filingDate),
+      reportDateRaw: item.filingDate ?? null,
+      sourceUrl: item.url,
+    }));
+  }, [data?.data]);
+
+  const columns: ColumnType<TopDirectHolderRow>[] = [
     {
       title: "Holder",
       dataIndex: "holder",
@@ -169,7 +160,7 @@ export const TopDirectHolders = () => {
       dataIndex: "shares",
       key: "shares",
       width: 150,
-      sorter: (a, b) => parseFloat(a.shares) - parseFloat(b.shares),
+      sorter: (a, b) => (a.sharesValue ?? 0) - (b.sharesValue ?? 0),
       render: (text: string) => <span className={classes.shares}>{text}</span>,
     },
     {
@@ -178,10 +169,9 @@ export const TopDirectHolders = () => {
       key: "reportDate",
       width: 140,
       sorter: (a, b) => {
-        if (a.reportDate === "N/A" || b.reportDate === "N/A") return 0;
-        return (
-          new Date(a.reportDate).getTime() - new Date(b.reportDate).getTime()
-        );
+        const dateA = a.reportDateRaw ? new Date(a.reportDateRaw).getTime() : 0;
+        const dateB = b.reportDateRaw ? new Date(b.reportDateRaw).getTime() : 0;
+        return dateA - dateB;
       },
       render: (text: string) => (
         <span className={classes.reportDate}>{text}</span>
@@ -189,23 +179,30 @@ export const TopDirectHolders = () => {
     },
   ];
 
-  const ownershipData = [
-    {
-      name: "Mr. Satya Nadella",
-      value: 71.83,
-      color: "#10B981",
-    },
-    {
-      name: "Mr. Satya Nadella",
-      value: 6.02,
-      color: "#2563EB",
-    },
-    {
-      name: "Mr. Satya Nadella",
-      value: 22.15,
-      color: "#8B5CF6",
-    },
-  ];
+  const ownershipData = useMemo(() => {
+    if (!tableData.length) {
+      return [];
+    }
+
+    const totalShares = tableData.reduce(
+      (sum, holder) => sum + (holder.sharesValue ?? 0),
+      0
+    );
+
+    if (!totalShares) {
+      return [];
+    }
+
+    const colors = ["#10B981", "#2563EB", "#8B5CF6", "#F97316", "#EC4899"];
+
+    return tableData.slice(0, colors.length).map((holder, index) => ({
+      name: holder.holder,
+      value: Number(
+        (((holder.sharesValue ?? 0) / totalShares) * 100).toFixed(2)
+      ),
+      color: colors[index % colors.length],
+    }));
+  }, [tableData]);
 
   return (
     <div className={classes.container}>
@@ -213,17 +210,25 @@ export const TopDirectHolders = () => {
         <h3 className={classes.title}>Top Direct Holders</h3>
         <Table
           columns={columns}
-          dataSource={mockDirectHoldersData}
-          pagination={false}
+          dataSource={tableData}
+          pagination={{ pageSize: 10, hideOnSinglePage: true }}
           bordered
           scroll={{ x: 600 }}
           size="middle"
+          loading={isLoading}
+          locale={{
+            emptyText: error
+              ? `Error loading direct holders: ${error.message}`
+              : "No direct holder data available",
+          }}
         />
       </div>
 
-      <div className={classes.chartContainer}>
-        <PieChartComponent data={ownershipData} />
-      </div>
+      {ownershipData.length > 0 ? (
+        <div className={classes.chartContainer}>
+          <PieChartComponent data={ownershipData} />
+        </div>
+      ) : null}
 
       <div className={classes.disclaimer}>
         * Please note that the shares above only reflect shares from the fund

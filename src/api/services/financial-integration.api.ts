@@ -26,6 +26,8 @@ import type {
   GetBeneficialOwnershipResponse,
   GetHistoricalPriceEodQuery,
   GetHistoricalPriceEodResponse,
+  GetInsiderTradingQuery,
+  GetInsiderTradingResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -60,6 +62,19 @@ export const getHistoricalPriceEod = async (
 ): Promise<GetHistoricalPriceEodResponse> => {
   const response = await api.get<GetHistoricalPriceEodResponse>(
     "/financial-integration/historical-price-eod",
+    {
+      params: query,
+    }
+  );
+  return response.data;
+};
+
+// Get insider trading
+export const getInsiderTrading = async (
+  query: GetInsiderTradingQuery
+): Promise<GetInsiderTradingResponse> => {
+  const response = await api.get<GetInsiderTradingResponse>(
+    "/financial-integration/insider-trading",
     {
       params: query,
     }

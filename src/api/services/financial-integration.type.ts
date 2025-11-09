@@ -556,6 +556,41 @@ export interface GetBeneficialOwnershipResponse {
   success: boolean;
 }
 
+// Insider trading item
+export interface InsiderTradingItem {
+  acquisitionOrDisposition: string;
+  companyCik: string;
+  directOrIndirect: string;
+  filingDate: string;
+  formType: string;
+  price: number;
+  reportingCik: string;
+  reportingName: string;
+  securitiesOwned: number;
+  securitiesTransacted: number;
+  securityName: string;
+  symbol: string;
+  transactionDate: string;
+  transactionType: string;
+  typeOfOwner: string;
+  url: string;
+}
+
+// Insider trading query parameters
+export interface GetInsiderTradingQuery {
+  symbol: string;
+  page?: number;
+  limit?: number;
+}
+
+// Insider trading response
+export interface GetInsiderTradingResponse {
+  data: InsiderTradingItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
 // Historical price EOD item
 export interface HistoricalPriceEodItem {
   symbol: string;

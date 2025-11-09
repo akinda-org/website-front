@@ -13,6 +13,7 @@ import {
   getDividendHistory,
   getBeneficialOwnership,
   getHistoricalPriceEod,
+  getInsiderTrading,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -41,6 +42,8 @@ import type {
   GetBeneficialOwnershipResponse,
   GetHistoricalPriceEodQuery,
   GetHistoricalPriceEodResponse,
+  GetInsiderTradingQuery,
+  GetInsiderTradingResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -76,6 +79,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "beneficial-ownership", query] as const,
   historicalPriceEod: (query: GetHistoricalPriceEodQuery) =>
     [...financialIntegrationKeys.all, "historical-price-eod", query] as const,
+  insiderTrading: (query: GetInsiderTradingQuery) =>
+    [...financialIntegrationKeys.all, "insider-trading", query] as const,
 };
 
 // Get income statement query
@@ -292,6 +297,26 @@ export const useHistoricalPriceEod = (
       !!query.symbol &&
       Boolean(query.from) &&
       Boolean(query.to),
+    ...options,
+  });
+};
+
+// Get insider trading query
+export const useInsiderTrading = (
+  query: GetInsiderTradingQuery,
+  options?: Omit<
+    UseQueryOptions<GetInsiderTradingResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.insiderTrading(query),
+    queryFn: () => getInsiderTrading(query),
+    enabled:
+      (options?.enabled ?? true) &&
+      !!query.symbol &&
+      (query.page === undefined || query.page >= 0) &&
+      (query.limit === undefined || query.limit > 0),
     ...options,
   });
 };
