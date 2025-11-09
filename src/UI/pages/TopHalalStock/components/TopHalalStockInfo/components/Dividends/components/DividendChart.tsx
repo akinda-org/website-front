@@ -1,71 +1,14 @@
-import { StackedBarChart } from "../../../../../../../../../src/UI/components/Charts/StackedBarChart";
-import type {
-  StackedBarData,
-  StackedBarSeries,
+import { useMemo } from "react";
+import {
+  StackedBarChart,
+  type StackedBarData,
+  type StackedBarSeries,
 } from "../../../../../../../../../src/UI/components/Charts/StackedBarChart";
+import { useHistoricalPriceEod } from "../../../../../../../../api/services/financial-integration.hooks";
 
-const mockDividendData: StackedBarData[] = [
-  {
-    month: "Jan",
-    actual: 2.1,
-    estimate: 1.4,
-  },
-  {
-    month: "Feb",
-    actual: 2.8,
-    estimate: 1.0,
-  },
-  {
-    month: "Mar",
-    actual: 2.0,
-    estimate: 1.6,
-  },
-  {
-    month: "Apr",
-    actual: 2.3,
-    estimate: 1.2,
-  },
-  {
-    month: "May",
-    actual: 2.0,
-    estimate: 1.6,
-  },
-  {
-    month: "Jun",
-    actual: 2.5,
-    estimate: 1.1,
-  },
-  {
-    month: "Jul",
-    actual: 2.1,
-    estimate: 1.4,
-  },
-  {
-    month: "Aug",
-    actual: 2.3,
-    estimate: 1.2,
-  },
-  {
-    month: "Sep",
-    actual: 2.1,
-    estimate: 1.4,
-  },
-  {
-    month: "Oct",
-    actual: 2.3,
-    estimate: 1.2,
-  },
-  {
-    month: "Nov",
-    actual: 2.5,
-    estimate: 1.1,
-  },
-  {
-    month: "Dec",
-    actual: 2.1,
-    estimate: 1.4,
-  },
-];
+interface DividendChartProps {
+  symbol?: string;
+}
 
 const dividendSeries: StackedBarSeries[] = [
   {
@@ -82,21 +25,137 @@ const dividendSeries: StackedBarSeries[] = [
   },
 ];
 
-export const DividendChart = () => {
-  const formatTooltipValue = (value: number) => {
-    return `$${value.toFixed(2)}`;
-  };
+const formatTooltipValue = (value: number) => `$${value.toFixed(2)}`;
+
+const formatDateParam = (date: Date) => date.toISOString().split("T")[0];
+
+export const DividendChart = ({ symbol = "AAPL" }: DividendChartProps) => {
+  const endDate = new Date();
+  const startDate = new Date();
+  startDate.setFullYear(endDate.getFullYear() - 1);
+
+  const { data, isLoading, error } = useHistoricalPriceEod(
+    {
+      symbol,
+      from: formatDateParam(startDate),
+      to: formatDateParam(endDate),
+    },
+    {
+      refetchOnWindowFocus: false,
+    }
+  );
+
+  const chartData: StackedBarData[] = useMemo(() => {
+    const records = data?.data ?? [];
+
+    if (!records.length) {
+      return [];
+    }
+
+    const monthlyAggregation = new Map<
+      string,
+      {
+        label: string;
+        actualSum: number;
+        estimateSum: number;
+        count: number;
+      }
+    >();
+
+    records.forEach((record) => {
+      if (!record.date) {
+        return;
+      }
+
+      const date = new Date(record.date);
+      if (Number.isNaN(date.getTime())) {
+        return;
+      }
+
+      const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+      const monthLabel = date.toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+      });
+
+      const actualValue =
+        typeof record.adjClose === "number" ? record.adjClose : null;
+      const estimateValue =
+        typeof record.adjOpen === "number"
+          ? record.adjOpen
+          : typeof record.adjClose === "number"
+          ? record.adjClose
+          : null;
+
+      if (actualValue === null && estimateValue === null) {
+        return;
+      }
+
+      if (!monthlyAggregation.has(monthKey)) {
+        monthlyAggregation.set(monthKey, {
+          label: monthLabel,
+          actualSum: 0,
+          estimateSum: 0,
+          count: 0,
+        });
+      }
+
+      const aggregated = monthlyAggregation.get(monthKey);
+      if (!aggregated) {
+        return;
+      }
+
+      aggregated.actualSum += actualValue ?? 0;
+      aggregated.estimateSum += estimateValue ?? 0;
+      aggregated.count += 1;
+    });
+
+    const aggregatedArray = Array.from(monthlyAggregation.entries())
+      .map(([key, entry]) => ({
+        key,
+        month: entry.label,
+        actual: entry.count ? entry.actualSum / entry.count : 0,
+        estimate: entry.count ? entry.estimateSum / entry.count : 0,
+      }))
+      .filter((entry) => entry.actual > 0 || entry.estimate > 0)
+      .sort((a, b) => {
+        const [yearA, monthA] = a.key.split("-").map(Number);
+        const [yearB, monthB] = b.key.split("-").map(Number);
+        if (yearA === yearB) {
+          return monthA - monthB;
+        }
+        return yearA - yearB;
+      });
+
+    return aggregatedArray.slice(-12).map(({ key: _key, ...rest }) => rest);
+  }, [data?.data]);
+
+  if (isLoading) {
+    return <div>Loading dividend data…</div>;
+  }
+
+  if (error) {
+    return (
+      <div>{`Failed to load dividend data: ${
+        error.message ?? "Unknown error"
+      }`}</div>
+    );
+  }
+
+  if (!chartData.length) {
+    return <div>No dividend data available.</div>;
+  }
 
   return (
     <StackedBarChart
       title="Dividend Actual vs Estimate"
-      data={mockDividendData}
+      data={chartData}
       series={dividendSeries}
       xAxisKey="month"
       height={300}
-      showGrid={true}
-      showLegend={true}
-      showTooltip={true}
+      showGrid
+      showLegend
+      showTooltip
       formatTooltipValue={formatTooltipValue}
     />
   );
