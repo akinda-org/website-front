@@ -331,16 +331,18 @@ export const useInsiderTrading = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const isPaginationValid =
+    typeof query.page === "number" &&
+    Number.isInteger(query.page) &&
+    query.page >= 0 &&
+    typeof query.limit === "number" &&
+    Number.isInteger(query.limit) &&
+    query.limit > 0;
+
   return useQuery({
     queryKey: financialIntegrationKeys.insiderTrading(query),
     queryFn: () => getInsiderTrading(query),
-    enabled:
-      (options?.enabled ?? true) &&
-      !!query.symbol &&
-      Number.isInteger(query.page) &&
-      query.page >= 0 &&
-      Number.isInteger(query.limit) &&
-      query.limit > 0,
+    enabled: (options?.enabled ?? true) && !!query.symbol && isPaginationValid,
     ...options,
   });
 };
