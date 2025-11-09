@@ -537,6 +537,8 @@ export interface BeneficialOwnershipItem {
   sharedDispositivePower: string;
   amountBeneficiallyOwned: string;
   percentOfClass: string;
+  currentValue?: string;
+  percentOfTotalAssetsManaged?: string;
   typeOfReportingPerson: string;
   url: string;
 }

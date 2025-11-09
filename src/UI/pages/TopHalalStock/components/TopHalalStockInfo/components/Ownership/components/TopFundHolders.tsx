@@ -93,16 +93,15 @@ interface TopFundHoldersProps {
 
 interface TopFundHoldersRow {
   key: string;
-  reportingPerson: string;
-  beneficialOwnership: string;
-  beneficialOwnershipValue: number | null;
-  percentOfClass: string;
-  percentOfClassValue: number | null;
-  sharedVotingPower: string;
-  sharedVotingPowerValue: number | null;
-  sharedDispositivePower: string;
-  sharedDispositivePowerValue: number | null;
-  typeOfReportingPerson: string;
+  guru: string;
+  currentShares: string;
+  currentSharesValue: number | null;
+  percentOfShareOutstanding: string;
+  percentOfShareOutstandingValue: number | null;
+  currentValue: string;
+  currentValueValue: number | null;
+  percentOfTotalAssetsManaged: string;
+  percentOfTotalAssetsManagedValue: number | null;
   filingDate: string;
   filingDateRaw: string | null;
   sourceUrl?: string;
@@ -134,6 +133,24 @@ const formatPercentage = (value?: string | null) => {
   }
 
   return `${parsedValue.toFixed(2)}%`;
+};
+
+const formatCurrency = (value?: string | null) => {
+  if (!value) {
+    return "—";
+  }
+
+  const parsedValue = Number.parseFloat(value);
+
+  if (Number.isNaN(parsedValue)) {
+    return value;
+  }
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(parsedValue);
 };
 
 const parseNumber = (value?: string | null) => {
@@ -188,16 +205,19 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
 
     return data.data.map((item, index) => ({
       key: `${item.cik}-${item.nameOfReportingPerson}-${item.filingDate}-${index}`,
-      reportingPerson: item.nameOfReportingPerson,
-      beneficialOwnership: formatNumber(item.amountBeneficiallyOwned),
-      beneficialOwnershipValue: parseNumber(item.amountBeneficiallyOwned),
-      percentOfClass: formatPercentage(item.percentOfClass),
-      percentOfClassValue: parseNumber(item.percentOfClass),
-      sharedVotingPower: formatNumber(item.sharedVotingPower),
-      sharedVotingPowerValue: parseNumber(item.sharedVotingPower),
-      sharedDispositivePower: formatNumber(item.sharedDispositivePower),
-      sharedDispositivePowerValue: parseNumber(item.sharedDispositivePower),
-      typeOfReportingPerson: item.typeOfReportingPerson || "—",
+      guru: item.nameOfReportingPerson,
+      currentShares: formatNumber(item.amountBeneficiallyOwned),
+      currentSharesValue: parseNumber(item.amountBeneficiallyOwned),
+      percentOfShareOutstanding: formatPercentage(item.percentOfClass),
+      percentOfShareOutstandingValue: parseNumber(item.percentOfClass),
+      currentValue: formatCurrency(item.currentValue),
+      currentValueValue: parseNumber(item.currentValue),
+      percentOfTotalAssetsManaged: formatPercentage(
+        item.percentOfTotalAssetsManaged
+      ),
+      percentOfTotalAssetsManagedValue: parseNumber(
+        item.percentOfTotalAssetsManaged
+      ),
       filingDate: formatDate(item.filingDate),
       filingDateRaw: item.filingDate ?? null,
       sourceUrl: item.url,
@@ -206,65 +226,56 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
 
   const columns: ColumnType<TopFundHoldersRow>[] = [
     {
-      title: "Reporting Person",
-      dataIndex: "reportingPerson",
-      key: "reportingPerson",
-      width: 200,
-      sorter: (a, b) => a.reportingPerson.localeCompare(b.reportingPerson),
+      title: "Guru",
+      dataIndex: "guru",
+      key: "guru",
+      width: 220,
+      sorter: (a, b) => a.guru.localeCompare(b.guru),
       render: (text: string) => (
         <span className={classes.guruName}>{text}</span>
       ),
     },
     {
-      title: "Amount Beneficially Owned",
-      dataIndex: "beneficialOwnership",
-      key: "beneficialOwnership",
-      width: 200,
+      title: "Current Shares",
+      dataIndex: "currentShares",
+      key: "currentShares",
+      width: 180,
       sorter: (a, b) =>
-        (a.beneficialOwnershipValue ?? 0) - (b.beneficialOwnershipValue ?? 0),
+        (a.currentSharesValue ?? 0) - (b.currentSharesValue ?? 0),
       render: (text: string) => (
         <span className={classes.sharesNumber}>{text}</span>
       ),
     },
     {
-      title: "% of Class",
-      dataIndex: "percentOfClass",
-      key: "percentOfClass",
-      width: 180,
+      title: "% of Shares Outstanding",
+      dataIndex: "percentOfShareOutstanding",
+      key: "percentOfShareOutstanding",
+      width: 200,
       sorter: (a, b) =>
-        (a.percentOfClassValue ?? 0) - (b.percentOfClassValue ?? 0),
+        (a.percentOfShareOutstandingValue ?? 0) -
+        (b.percentOfShareOutstandingValue ?? 0),
       render: (text: string) => (
         <span className={classes.percentage}>{text}</span>
       ),
     },
     {
-      title: "Shared Voting Power",
-      dataIndex: "sharedVotingPower",
-      key: "sharedVotingPower",
+      title: "Current Value",
+      dataIndex: "currentValue",
+      key: "currentValue",
       width: 180,
-      sorter: (a, b) =>
-        (a.sharedVotingPowerValue ?? 0) - (b.sharedVotingPowerValue ?? 0),
+      sorter: (a, b) => (a.currentValueValue ?? 0) - (b.currentValueValue ?? 0),
       render: (text: string) => (
         <span className={classes.currentValue}>{text}</span>
       ),
     },
     {
-      title: "Shared Dispositive Power",
-      dataIndex: "sharedDispositivePower",
-      key: "sharedDispositivePower",
-      width: 200,
+      title: "% of Total Assets Managed",
+      dataIndex: "percentOfTotalAssetsManaged",
+      key: "percentOfTotalAssetsManaged",
+      width: 240,
       sorter: (a, b) =>
-        (a.sharedDispositivePowerValue ?? 0) -
-        (b.sharedDispositivePowerValue ?? 0),
-      render: (text: string) => (
-        <span className={classes.currentValue}>{text}</span>
-      ),
-    },
-    {
-      title: "Reporting Person Type",
-      dataIndex: "typeOfReportingPerson",
-      key: "typeOfReportingPerson",
-      width: 300,
+        (a.percentOfTotalAssetsManagedValue ?? 0) -
+        (b.percentOfTotalAssetsManagedValue ?? 0),
       render: (text: string) => (
         <span className={classes.weighting}>{text}</span>
       ),
