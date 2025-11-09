@@ -17,6 +17,10 @@ import {
   getInsiderTrading,
   getRankingScore,
   getRating,
+  getDividendsBulk,
+  getBulkIncomeStatement,
+  getBulkBalanceSheet,
+  getBulkCashFlowStatement,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -53,6 +57,14 @@ import type {
   RankingScoreResponse,
   RatingRequest,
   RatingResponse,
+  DividendsBulkRequest,
+  DividendsBulkResponse,
+  BulkIncomeStatementRequest,
+  BulkIncomeStatementResponse,
+  BulkBalanceSheetRequest,
+  BulkBalanceSheetResponse,
+  BulkCashFlowStatementRequest,
+  BulkCashFlowStatementResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -96,6 +108,14 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "ranking-score", payload] as const,
   rating: (payload: RatingRequest) =>
     [...financialIntegrationKeys.all, "rating", payload] as const,
+  dividendsBulk: (payload: DividendsBulkRequest) =>
+    [...financialIntegrationKeys.all, "dividends-bulk", payload] as const,
+  incomeStatementBulk: (payload: BulkIncomeStatementRequest) =>
+    [...financialIntegrationKeys.all, "income-statement-bulk", payload] as const,
+  balanceSheetBulk: (payload: BulkBalanceSheetRequest) =>
+    [...financialIntegrationKeys.all, "balance-sheet-bulk", payload] as const,
+  cashFlowBulk: (payload: BulkCashFlowStatementRequest) =>
+    [...financialIntegrationKeys.all, "cash-flow-bulk", payload] as const,
 };
 
 // Get income statement query
@@ -382,6 +402,78 @@ export const useRating = (
   return useQuery({
     queryKey: financialIntegrationKeys.rating(payload),
     queryFn: () => getRating(payload),
+    enabled:
+      (options?.enabled ?? true) &&
+      Array.isArray(payload.symbols) &&
+      payload.symbols.length > 0,
+    ...options,
+  });
+};
+
+export const useDividendsBulk = (
+  payload: DividendsBulkRequest,
+  options?: Omit<
+    UseQueryOptions<DividendsBulkResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.dividendsBulk(payload),
+    queryFn: () => getDividendsBulk(payload),
+    enabled:
+      (options?.enabled ?? true) &&
+      Array.isArray(payload.symbols) &&
+      payload.symbols.length > 0,
+    ...options,
+  });
+};
+
+export const useBulkIncomeStatement = (
+  payload: BulkIncomeStatementRequest,
+  options?: Omit<
+    UseQueryOptions<BulkIncomeStatementResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.incomeStatementBulk(payload),
+    queryFn: () => getBulkIncomeStatement(payload),
+    enabled:
+      (options?.enabled ?? true) &&
+      Array.isArray(payload.symbols) &&
+      payload.symbols.length > 0,
+    ...options,
+  });
+};
+
+export const useBulkBalanceSheet = (
+  payload: BulkBalanceSheetRequest,
+  options?: Omit<
+    UseQueryOptions<BulkBalanceSheetResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.balanceSheetBulk(payload),
+    queryFn: () => getBulkBalanceSheet(payload),
+    enabled:
+      (options?.enabled ?? true) &&
+      Array.isArray(payload.symbols) &&
+      payload.symbols.length > 0,
+    ...options,
+  });
+};
+
+export const useBulkCashFlowStatement = (
+  payload: BulkCashFlowStatementRequest,
+  options?: Omit<
+    UseQueryOptions<BulkCashFlowStatementResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.cashFlowBulk(payload),
+    queryFn: () => getBulkCashFlowStatement(payload),
     enabled:
       (options?.enabled ?? true) &&
       Array.isArray(payload.symbols) &&

@@ -34,6 +34,14 @@ import type {
   RankingScoreResponse,
   RatingRequest,
   RatingResponse,
+  DividendsBulkRequest,
+  DividendsBulkResponse,
+  BulkIncomeStatementRequest,
+  BulkIncomeStatementResponse,
+  BulkBalanceSheetRequest,
+  BulkBalanceSheetResponse,
+  BulkCashFlowStatementRequest,
+  BulkCashFlowStatementResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -103,6 +111,50 @@ export const getRating = async (
 ): Promise<RatingResponse> => {
   const response = await api.post<RatingResponse>(
     "/financial-analytics/bulk/rating",
+    payload
+  );
+  return response.data;
+};
+
+// Get dividends bulk
+export const getDividendsBulk = async (
+  payload: DividendsBulkRequest
+): Promise<DividendsBulkResponse> => {
+  const response = await api.post<DividendsBulkResponse>(
+    "/financial-analytics/bulk/dividends",
+    payload
+  );
+  return response.data;
+};
+
+// Get income statement bulk
+export const getBulkIncomeStatement = async (
+  payload: BulkIncomeStatementRequest
+): Promise<BulkIncomeStatementResponse> => {
+  const response = await api.post<BulkIncomeStatementResponse>(
+    "/financial-analytics/bulk/income-statement",
+    payload
+  );
+  return response.data;
+};
+
+// Get balance sheet bulk
+export const getBulkBalanceSheet = async (
+  payload: BulkBalanceSheetRequest
+): Promise<BulkBalanceSheetResponse> => {
+  const response = await api.post<BulkBalanceSheetResponse>(
+    "/financial-analytics/bulk/balance-sheet",
+    payload
+  );
+  return response.data;
+};
+
+// Get cash flow statement bulk
+export const getBulkCashFlowStatement = async (
+  payload: BulkCashFlowStatementRequest
+): Promise<BulkCashFlowStatementResponse> => {
+  const response = await api.post<BulkCashFlowStatementResponse>(
+    "/financial-analytics/bulk/cash-flow-statement",
     payload
   );
   return response.data;

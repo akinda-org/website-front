@@ -1,3 +1,50 @@
+export interface BulkIncomeStatementItem {
+  incomeStatement: string;
+  symbol: string;
+}
+
+export interface BulkIncomeStatementRequest {
+  symbols: string[];
+}
+
+export interface BulkIncomeStatementResponse {
+  data: BulkIncomeStatementItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface BulkBalanceSheetItem {
+  balanceSheet: string;
+  symbol: string;
+}
+
+export interface BulkBalanceSheetRequest {
+  symbols: string[];
+}
+
+export interface BulkBalanceSheetResponse {
+  data: BulkBalanceSheetItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface BulkCashFlowStatementItem {
+  cashFlowStatement: string;
+  symbol: string;
+}
+
+export interface BulkCashFlowStatementRequest {
+  symbols: string[];
+}
+
+export interface BulkCashFlowStatementResponse {
+  data: BulkCashFlowStatementItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
 // Financial Integration types
 
 // Income Statement data item
@@ -701,6 +748,22 @@ export interface RatingItem {
 
 export interface RatingResponse {
   data: RatingItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface DividendsBulkRequest {
+  symbols: string[];
+}
+
+export interface DividendsBulkItem {
+  dividends: string;
+  symbol: string;
+}
+
+export interface DividendsBulkResponse {
+  data: DividendsBulkItem[];
   error: string;
   message: string;
   success: boolean;
