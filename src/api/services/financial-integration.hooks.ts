@@ -16,6 +16,7 @@ import {
   getBulkProfile,
   getInsiderTrading,
   getRankingScore,
+  getRating,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -50,6 +51,8 @@ import type {
   GetInsiderTradingResponse,
   RankingScoreRequest,
   RankingScoreResponse,
+  RatingRequest,
+  RatingResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -91,6 +94,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "insider-trading", query] as const,
   rankingScore: (payload: RankingScoreRequest) =>
     [...financialIntegrationKeys.all, "ranking-score", payload] as const,
+  rating: (payload: RatingRequest) =>
+    [...financialIntegrationKeys.all, "rating", payload] as const,
 };
 
 // Get income statement query
@@ -362,6 +367,21 @@ export const useRankingScore = (
   return useQuery({
     queryKey: financialIntegrationKeys.rankingScore(payload),
     queryFn: () => getRankingScore(payload),
+    enabled:
+      (options?.enabled ?? true) &&
+      Array.isArray(payload.symbols) &&
+      payload.symbols.length > 0,
+    ...options,
+  });
+};
+
+export const useRating = (
+  payload: RatingRequest,
+  options?: Omit<UseQueryOptions<RatingResponse, Error>, "queryKey" | "queryFn">
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.rating(payload),
+    queryFn: () => getRating(payload),
     enabled:
       (options?.enabled ?? true) &&
       Array.isArray(payload.symbols) &&

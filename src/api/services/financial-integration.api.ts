@@ -32,6 +32,8 @@ import type {
   GetInsiderTradingResponse,
   RankingScoreRequest,
   RankingScoreResponse,
+  RatingRequest,
+  RatingResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -90,6 +92,17 @@ export const getRankingScore = async (
 ): Promise<RankingScoreResponse> => {
   const response = await api.post<RankingScoreResponse>(
     "/financial-analytics/bulk/ranking-score",
+    payload
+  );
+  return response.data;
+};
+
+// Get rating
+export const getRating = async (
+  payload: RatingRequest
+): Promise<RatingResponse> => {
+  const response = await api.post<RatingResponse>(
+    "/financial-analytics/bulk/rating",
     payload
   );
   return response.data;

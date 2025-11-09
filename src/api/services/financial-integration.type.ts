@@ -678,4 +678,32 @@ export interface RankingScoreResponse {
   success: boolean;
 }
 
+export interface RatingRequest {
+  symbols: string[];
+}
+
+export interface RatingData {
+  symbol: string;
+  strongBuy: number;
+  buy: number;
+  hold: number;
+  sell: number;
+  strongSell: number;
+  consensus: string;
+}
+
+export interface RatingItem {
+  symbol: string;
+  ratingData: RatingData;
+  saAnalystsCovering: number;
+  wallStreetAnalysts: number;
+}
+
+export interface RatingResponse {
+  data: RatingItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
 // Beneficial ownership item
