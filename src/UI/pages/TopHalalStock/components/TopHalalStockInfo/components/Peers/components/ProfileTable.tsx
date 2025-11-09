@@ -1,7 +1,11 @@
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
+import { Spin } from "antd";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../../src/assets/colors";
+import { useParams } from "react-router-dom";
+import { useBulkProfile } from "../../../../../../../../api/services/financial-integration.hooks";
+import type { BulkProfileItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   container: {
@@ -41,93 +45,62 @@ const useStyles = createUseStyles({
       borderBottom: "none",
     },
   },
+  stateMessage: {
+    padding: "24px",
+    textAlign: "center",
+    color: Color.text.quaternary["500"],
+  },
 });
 
-// Mock data for profile comparison
-const mockProfileData = [
-  {
-    key: "1",
-    attribute: "Company Name",
-    amzn: "Amazon",
-    msft1: "Microsoft Corporation",
-    msft2: "Microsoft Corporation",
-    msft3: "Microsoft Corporation",
-    msft4: "Microsoft Corporation",
-  },
-  {
-    key: "2",
-    attribute: "Sector",
-    amzn: "Consumer Discretionary",
-    msft1: "Information Technol...",
-    msft2: "Information Technol...",
-    msft3: "Information Technol...",
-    msft4: "Information Technol...",
-  },
-  {
-    key: "3",
-    attribute: "Industry",
-    amzn: "Internet Retail",
-    msft1: "Systems Software",
-    msft2: "Systems Software",
-    msft3: "Systems Software",
-    msft4: "Systems Software",
-  },
-  {
-    key: "4",
-    attribute: "Market Cap",
-    amzn: "1.52T",
-    msft1: "3.26T",
-    msft2: "3.26T",
-    msft3: "3.26T",
-    msft4: "3.26T",
-  },
-  {
-    key: "5",
-    attribute: "Enterprise Value",
-    amzn: "1.58T",
-    msft1: "3.29T",
-    msft2: "3.29T",
-    msft3: "3.29T",
-    msft4: "3.29T",
-  },
-  {
-    key: "6",
-    attribute: "Employees",
-    amzn: "1,540,000",
-    msft1: "228,000",
-    msft2: "228,000",
-    msft3: "228,000",
-    msft4: "228,000",
-  },
-  {
-    key: "7",
-    attribute: "SA Analysts Covering",
-    amzn: "28",
-    msft1: "34",
-    msft2: "34",
-    msft3: "34",
-    msft4: "34",
-  },
-  {
-    key: "8",
-    attribute: "Wall Street Analysts",
-    amzn: "52",
-    msft1: "60",
-    msft2: "60",
-    msft3: "60",
-    msft4: "60",
-  },
+interface ProfileRow {
+  key: string;
+  attribute: string;
+  [symbol: string]: string;
+}
+
+const ATTRIBUTE_MAP: Array<{ key: keyof BulkProfileItem; label: string }> = [
+  { key: "companyName", label: "Company Name" },
+  { key: "sector", label: "Sector" },
+  { key: "industry", label: "Industry" },
+  { key: "marketCap", label: "Market Cap" },
+  { key: "enterpriseValue", label: "Enterprise Value" },
+  { key: "employees", label: "Employees" },
 ];
 
 export const ProfileTable = () => {
   const classes = useStyles();
+  const { symbol = "AAPL" } = useParams();
+  const requestSymbols = [symbol.toUpperCase()];
 
-  const columns: ColumnType<(typeof mockProfileData)[0]>[] = [
+  const { data, isLoading, error } = useBulkProfile(
+    { symbols: requestSymbols },
+    { refetchOnWindowFocus: false }
+  );
+
+  const profiles = (data?.data ?? []).filter((profile) =>
+    Boolean(profile?.symbol)
+  );
+
+  const uniqueProfiles: BulkProfileItem[] = Array.from(
+    new Map(profiles.map((profile) => [profile.symbol, profile])).values()
+  );
+
+  const tableData: ProfileRow[] = ATTRIBUTE_MAP.map(({ key, label }) => {
+    const row: ProfileRow = { key: key, attribute: label };
+
+    uniqueProfiles.forEach((profile) => {
+      row[profile.symbol] = profile[key] ?? "—";
+    });
+
+    return row;
+  }).filter((row) => uniqueProfiles.some((profile) => row[profile.symbol]));
+
+  const columns: ColumnType<ProfileRow>[] = [
     {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 180,
+      width: 200,
       render: (text: string) => (
         <div
           style={{
@@ -140,97 +113,50 @@ export const ProfileTable = () => {
         </div>
       ),
     },
-    {
-      title: "AMZN",
-      dataIndex: "amzn",
-      key: "amzn",
-      width: 140,
-      align: "left",
-      render: (text: string) => (
-        <div
-          style={{
-            color: Color.brand.solid,
-            textDecoration: "underline",
-            cursor: "pointer",
-          }}
-        >
-          {text}
-        </div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft1",
-      key: "msft1",
-      width: 140,
-      align: "left",
-      render: (text: string) => (
-        <div
-          style={{
-            color: Color.brand.solid,
-            textDecoration: "underline",
-            cursor: "pointer",
-          }}
-        >
-          {text}
-        </div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft2",
-      key: "msft2",
-      width: 140,
-      align: "left",
-      render: (text: string) => (
-        <div
-          style={{
-            color: Color.brand.solid,
-            textDecoration: "underline",
-            cursor: "pointer",
-          }}
-        >
-          {text}
-        </div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft3",
-      key: "msft3",
-      width: 140,
-      align: "left",
-      render: (text: string) => (
-        <div
-          style={{
-            color: Color.brand.solid,
-            textDecoration: "underline",
-            cursor: "pointer",
-          }}
-        >
-          {text}
-        </div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft4",
-      key: "msft4",
-      width: 140,
-      align: "left",
-      render: (text: string) => (
-        <div
-          style={{
-            color: Color.brand.solid,
-            textDecoration: "underline",
-            cursor: "pointer",
-          }}
-        >
-          {text}
-        </div>
-      ),
-    },
+    ...uniqueProfiles.map((profile) => ({
+      title: profile.symbol,
+      dataIndex: profile.symbol,
+      key: profile.symbol,
+      width: 160,
+      align: "left" as const,
+    })),
   ];
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className={classes.stateMessage}>
+          <Spin />
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className={classes.stateMessage}>
+          {`Failed to load profile data: ${error.message}`}
+        </div>
+      );
+    }
+
+    if (!uniqueProfiles.length) {
+      return (
+        <div className={classes.stateMessage}>No profile data available.</div>
+      );
+    }
+
+    return (
+      <Table
+        columns={columns}
+        dataSource={tableData}
+        pagination={false}
+        bordered
+        scroll={{ x: 200 * uniqueProfiles.length }}
+        size="middle"
+        className={classes.profileTable}
+      />
+    );
+  };
 
   return (
     <div className={classes.container}>
@@ -238,15 +164,7 @@ export const ProfileTable = () => {
         <h3 className={classes.title}>Profile</h3>
       </div>
 
-      <Table
-        columns={columns}
-        dataSource={mockProfileData}
-        pagination={false}
-        bordered
-        scroll={{ x: 800 }}
-        size="middle"
-        className={classes.profileTable}
-      />
+      {renderContent()}
     </div>
   );
 };

@@ -619,3 +619,26 @@ export interface GetHistoricalPriceEodResponse {
   message: string;
   success: boolean;
 }
+
+export interface BulkProfileRequest {
+  symbols: string[];
+}
+
+export interface BulkProfileItem {
+  companyName: string;
+  employees: string;
+  enterpriseValue: string;
+  industry: string;
+  marketCap: string;
+  sector: string;
+  symbol: string;
+}
+
+export interface BulkProfileResponse {
+  data: BulkProfileItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+// Beneficial ownership item

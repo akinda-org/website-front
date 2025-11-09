@@ -26,8 +26,8 @@ import type {
   GetBeneficialOwnershipResponse,
   GetHistoricalPriceEodQuery,
   GetHistoricalPriceEodResponse,
-  GetInsiderTradingQuery,
-  GetInsiderTradingResponse,
+  BulkProfileRequest,
+  BulkProfileResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -65,6 +65,17 @@ export const getHistoricalPriceEod = async (
     {
       params: query,
     }
+  );
+  return response.data;
+};
+
+// Get bulk profile
+export const getBulkProfile = async (
+  payload: BulkProfileRequest
+): Promise<BulkProfileResponse> => {
+  const response = await api.post<BulkProfileResponse>(
+    "/financial-analytics/bulk/profile",
+    payload
   );
   return response.data;
 };
