@@ -11,6 +11,9 @@ import {
   StackedBarChart,
   type StackedBarData,
   type StackedBarSeries,
+  LineChart,
+  type LineChartData,
+  type LineChartSeries,
 } from "../../../../../../../../components/Charts";
 import type { AnalystRatingItem } from "../../../../../../../../../api/services/financial-integration.type";
 import { useAnalystRating } from "../../../../../../../../../api/services/financial-integration.hooks";
@@ -92,15 +95,30 @@ const TIME_RANGE_MONTHS: Record<string, number> = {
 const STACKED_BAR_SERIES: StackedBarSeries[] = [
   {
     dataKey: "strongBuy",
-    name: "Strong Buy",
+    name: "Total",
     fill: "#8B5CF6",
     radius: [0, 0, 0, 0],
   },
   {
     dataKey: "buy",
-    name: "Buy",
+    name: "Buy + Srong Buy",
     fill: "#D1D5DB",
     radius: [0, 0, 0, 0],
+  },
+];
+
+const LINE_CHART_SERIES: LineChartSeries[] = [
+  {
+    dataKey: "strongBuy",
+    name: "Total",
+    stroke: "#8B5CF6",
+    strokeWidth: 3,
+  },
+  {
+    dataKey: "buy",
+    name: "Buy + Strong Buy",
+    stroke: "#6366F1",
+    strokeWidth: 3,
   },
 ];
 
@@ -118,8 +136,13 @@ const sortByDateAsc = (a: AnalystRatingItem, b: AnalystRatingItem) =>
 const createChartData = (data: AnalystRatingItem[]): StackedBarData[] => {
   return data.map((item) => ({
     month: formatMonthLabel(item.date),
-    strongBuy: item.analystRatingsStrongBuy,
-    buy: item.analystRatingsBuy,
+    strongBuy:
+      item.analystRatingsStrongBuy +
+      item.analystRatingsBuy +
+      item.analystRatingsHold +
+      item.analystRatingsSell +
+      item.analystRatingsStrongSell,
+    buy: item.analystRatingsBuy + item.analystRatingsStrongBuy,
   }));
 };
 
@@ -315,13 +338,30 @@ export const RecommendetTrends = () => {
     return (
       <>
         <div className={classes.chartContainer}>
-          <StackedBarChart
-            data={chartData}
-            series={STACKED_BAR_SERIES}
-            xAxisKey="month"
-            height={250}
-            showLegend={false}
-          />
+          {chartType === "Line Chart" ? (
+            <LineChart
+              data={chartData as LineChartData[]}
+              series={LINE_CHART_SERIES}
+              xAxisKey="month"
+              height={250}
+              legendProps={{
+                align: "center",
+                verticalAlign: "bottom",
+                wrapperStyle: { paddingTop: 16 },
+              }}
+              tooltipFormatter={(value) =>
+                typeof value === "number" ? value.toString() : `${value}`
+              }
+            />
+          ) : (
+            <StackedBarChart
+              data={chartData}
+              series={STACKED_BAR_SERIES}
+              xAxisKey="month"
+              height={250}
+              showLegend={false}
+            />
+          )}
         </div>
 
         <div className={classes.tableContainer}>

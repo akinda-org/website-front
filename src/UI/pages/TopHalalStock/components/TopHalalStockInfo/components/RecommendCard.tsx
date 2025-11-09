@@ -1,33 +1,233 @@
-import { Tag } from "antd";
+import { Tag, Spin } from "antd";
 import styles from "./RecommendCard.module.css";
-import { ArrowUpOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  MinusOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
+import { useParams } from "react-router-dom";
 import { Button } from "../../../../../components/CustomAntdComponents/Button";
+import { useFinancialAnalytics } from "../../../../../../api/services/financial-integration.hooks";
+
+const DEFAULT_LOGO = "/amazon.png";
+
+const parseNumericValue = (value?: string | number | null): number | null => {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+
+  if (typeof value === "string") {
+    const sanitized = value.replace(/[^0-9.+-]+/g, "");
+    if (!sanitized) {
+      return null;
+    }
+    const parsed = Number.parseFloat(sanitized);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
+};
+
+const formatCurrency = (
+  value: number | null,
+  currency: string,
+  fallback?: string
+): string => {
+  if (value === null) {
+    return fallback ?? "-";
+  }
+
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return fallback ?? value.toString();
+  }
+};
+
+const formatSignedCurrency = (
+  value: number | null,
+  currency: string,
+  fallback?: string
+): string => {
+  if (value === null) {
+    return fallback ?? "-";
+  }
+
+  const absoluteFormatted = formatCurrency(Math.abs(value), currency, fallback);
+  if (value > 0) {
+    return `+${absoluteFormatted}`;
+  }
+
+  if (value < 0) {
+    return `-${absoluteFormatted}`;
+  }
+
+  return absoluteFormatted;
+};
+
+const formatPercentage = (value?: string | number | null): string | null => {
+  const numeric = parseNumericValue(value);
+
+  if (numeric === null) {
+    if (typeof value === "string" && value.trim().length > 0) {
+      return value;
+    }
+    return null;
+  }
+
+  const formatted = `${
+    numeric > 0 ? "+" : numeric < 0 ? "" : ""
+  }${numeric.toFixed(2)}%`;
+  return formatted;
+};
+
+const joinClasses = (...classNames: Array<string | false | undefined>) =>
+  classNames.filter(Boolean).join(" ");
 
 export const RecommendCard = () => {
+  const { symbol = "" } = useParams<{ symbol: string }>();
+  const { data, isLoading, error } = useFinancialAnalytics(
+    { symbol },
+    { enabled: Boolean(symbol) }
+  );
+
+  const analytics = data?.data;
+  const companyProfile = analytics?.companyProfile;
+  const currency = companyProfile?.currency || "USD";
+  const priceNumber = parseNumericValue(companyProfile?.price);
+  const priceDisplay = formatCurrency(
+    priceNumber,
+    currency,
+    companyProfile?.price
+  );
+  const changeNumber = parseNumericValue(companyProfile?.change);
+  const changePercentageNumber =
+    parseNumericValue(companyProfile?.changePercentage) ??
+    parseNumericValue(analytics?.changePercentage);
+  const changePercentageDisplay =
+    formatPercentage(companyProfile?.changePercentage) ??
+    formatPercentage(analytics?.changePercentage) ??
+    "-";
+  const changeDisplay = formatSignedCurrency(
+    changeNumber,
+    currency,
+    companyProfile?.change
+  );
+  const isPositiveChange =
+    typeof changePercentageNumber === "number"
+      ? changePercentageNumber > 0
+      : typeof changeNumber === "number"
+      ? changeNumber > 0
+      : null;
+
+  const statsIcon =
+    isPositiveChange === null
+      ? MinusOutlined
+      : isPositiveChange
+      ? ArrowUpOutlined
+      : ArrowDownOutlined;
+
+  const statsClassName =
+    isPositiveChange === null
+      ? styles.statsNeutral
+      : isPositiveChange
+      ? styles.statsPositive
+      : styles.statsNegative;
+
+  const consensus = analytics?.gradeConsensus?.consensus;
+  const overtitleParts = [
+    companyProfile?.exchange,
+    analytics?.symbol ?? symbol?.toUpperCase(),
+    companyProfile?.country ? `(${companyProfile.country})` : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const overtitle =
+    overtitleParts.trim().length > 0
+      ? overtitleParts
+      : symbol
+      ? symbol.toUpperCase()
+      : undefined;
+
+  const timeLabel =
+    companyProfile?.exchangeFullName ||
+    companyProfile?.exchange ||
+    companyProfile?.currency;
+
+  const ChangeIcon = statsIcon;
+
+  const logoSource =
+    analytics?.logoURL || companyProfile?.image || companyProfile?.defaultImage;
+
   return (
     <div className={styles.card}>
       <div className={styles.logo}>
-        <img src="/amazon.png" alt="amazon" />
-      </div>
-      <div className={styles.info}>
-        <div className={styles.overtitle}>NSA: AMZN (USA) Ordinary shares</div>
-        <div className={styles.title}>
-          Amazon.com Inc <Tag color="green">Shariah complaint</Tag>
-        </div>
-        <div className={styles.subtitle}>
-          <div className={styles.price}>$193.27</div>
-          <div className={styles.stats}>
-            <ArrowUpOutlined />
-            +4.5647 (+2.42%)
+        {isLoading ? (
+          <div className={styles.loader}>
+            <Spin size="small" />
           </div>
-          <div className={styles.time}>12:40 PM EST</div>
-        </div>
+        ) : (
+          <img
+            src={logoSource || DEFAULT_LOGO}
+            alt={companyProfile?.companyName ?? analytics?.symbol ?? symbol}
+            onError={(event) => {
+              const target = event.currentTarget;
+              if (target.src !== DEFAULT_LOGO) {
+                target.src = DEFAULT_LOGO;
+              }
+            }}
+          />
+        )}
       </div>
+
+      <div className={styles.info}>
+        {isLoading ? (
+          <div className={styles.loader}>
+            <Spin />
+          </div>
+        ) : error ? (
+          <div className={styles.errorMessage}>
+            Failed to load financial analytics.
+          </div>
+        ) : analytics ? (
+          <>
+            <div className={styles.overtitle}>{overtitle ?? "—"}</div>
+            <div className={styles.title}>
+              {companyProfile?.companyName ?? analytics.symbol}
+              {consensus ? <Tag color="green">{consensus}</Tag> : null}
+            </div>
+            <div className={styles.subtitle}>
+              <div className={styles.price}>{priceDisplay}</div>
+              <div className={joinClasses(styles.stats, statsClassName)}>
+                <ChangeIcon />
+                {changeDisplay}
+                {changePercentageDisplay ? ` (${changePercentageDisplay})` : ""}
+              </div>
+              {timeLabel ? (
+                <div className={styles.time}>{timeLabel}</div>
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <div className={styles.statusMessage}>
+            No financial analytics data available.
+          </div>
+        )}
+      </div>
+
       <Button
         className={styles.btn}
         type="primary"
         size="large"
         icon={<PlusOutlined />}
+        disabled={isLoading || !!error}
       >
         Add to watchlist{" "}
       </Button>

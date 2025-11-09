@@ -769,4 +769,83 @@ export interface DividendsBulkResponse {
   success: boolean;
 }
 
+export interface GetFinancialAnalyticsQuery {
+  symbol: string;
+}
+
+export interface FinancialAnalyticsCompanyProfile {
+  address: string;
+  averageVolume: string;
+  beta: string;
+  ceo: string;
+  change: string;
+  changePercentage: string;
+  cik: string;
+  city: string;
+  companyName: string;
+  country: string;
+  currency: string;
+  cusip: string;
+  defaultImage: string;
+  description: string;
+  exchange: string;
+  exchangeFullName: string;
+  fullTimeEmployees: string;
+  image: string;
+  industry: string;
+  ipoDate: string;
+  isActivelyTrading: string;
+  isAdr: string;
+  isEtf: string;
+  isFund: string;
+  isin: string;
+  lastDividend: string;
+  marketCap: string;
+  pe: string;
+  phone: string;
+  price: string;
+  range: string;
+  sector: string;
+  state: string;
+  symbol: string;
+  volume: string;
+  website: string;
+  zip: string;
+}
+
+export interface FinancialAnalyticsGradeConsensus {
+  buy: number;
+  consensus: string;
+  hold: number;
+  sell: number;
+  strongBuy: number;
+  strongSell: number;
+  symbol: string;
+}
+
+export interface FinancialAnalyticsPriceTargetConsensus {
+  symbol: string;
+  targetConsensus: number;
+  targetHigh: number;
+  targetLow: number;
+  targetMedian: number;
+}
+
+export interface FinancialAnalyticsData {
+  changePercentage: number;
+  companyProfile: FinancialAnalyticsCompanyProfile;
+  gradeConsensus: FinancialAnalyticsGradeConsensus;
+  logoURL: string;
+  overallRank: RankingScoreOverall;
+  priceTargetConsensus: FinancialAnalyticsPriceTargetConsensus;
+  symbol: string;
+}
+
+export interface GetFinancialAnalyticsResponse {
+  data: FinancialAnalyticsData;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
 // Beneficial ownership item

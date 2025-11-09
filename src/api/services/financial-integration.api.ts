@@ -42,6 +42,8 @@ import type {
   BulkBalanceSheetResponse,
   BulkCashFlowStatementRequest,
   BulkCashFlowStatementResponse,
+  GetFinancialAnalyticsQuery,
+  GetFinancialAnalyticsResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -123,6 +125,16 @@ export const getDividendsBulk = async (
   const response = await api.post<DividendsBulkResponse>(
     "/financial-analytics/bulk/dividends",
     payload
+  );
+  return response.data;
+};
+
+// Get financial analytics by symbol
+export const getFinancialAnalytics = async (
+  query: GetFinancialAnalyticsQuery
+): Promise<GetFinancialAnalyticsResponse> => {
+  const response = await api.get<GetFinancialAnalyticsResponse>(
+    `/financial-analytics/${encodeURIComponent(query.symbol)}`
   );
   return response.data;
 };

@@ -21,6 +21,7 @@ import {
   getBulkIncomeStatement,
   getBulkBalanceSheet,
   getBulkCashFlowStatement,
+  getFinancialAnalytics,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -65,6 +66,8 @@ import type {
   BulkBalanceSheetResponse,
   BulkCashFlowStatementRequest,
   BulkCashFlowStatementResponse,
+  GetFinancialAnalyticsQuery,
+  GetFinancialAnalyticsResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -116,6 +119,8 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "balance-sheet-bulk", payload] as const,
   cashFlowBulk: (payload: BulkCashFlowStatementRequest) =>
     [...financialIntegrationKeys.all, "cash-flow-bulk", payload] as const,
+  financialAnalytics: (query: GetFinancialAnalyticsQuery) =>
+    [...financialIntegrationKeys.all, "financial-analytics", query] as const,
 };
 
 // Get income statement query
@@ -478,6 +483,21 @@ export const useBulkCashFlowStatement = (
       (options?.enabled ?? true) &&
       Array.isArray(payload.symbols) &&
       payload.symbols.length > 0,
+    ...options,
+  });
+};
+
+export const useFinancialAnalytics = (
+  query: GetFinancialAnalyticsQuery,
+  options?: Omit<
+    UseQueryOptions<GetFinancialAnalyticsResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.financialAnalytics(query),
+    queryFn: () => getFinancialAnalytics(query),
+    enabled: (options?.enabled ?? true) && !!query.symbol,
     ...options,
   });
 };

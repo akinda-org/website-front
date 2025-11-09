@@ -7,32 +7,258 @@ import {
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
+  Legend,
 } from "recharts";
+import type { LegendProps, LineProps, XAxisProps, YAxisProps } from "recharts";
 import { createUseStyles } from "react-jss";
+import { Color } from "../../../assets/colors";
 
 const useStyles = createUseStyles({
+  container: {
+    backgroundColor: "white",
+    borderRadius: "12px",
+    border: `1px solid ${Color.border.secondary}`,
+    overflow: "hidden",
+    padding: "20px 24px 24px 24px",
+  },
+  title: {
+    fontSize: "18px",
+    fontWeight: 600,
+    lineHeight: "28px",
+    color: "#181d27",
+    margin: "0 0 20px 0",
+  },
   chartContainer: {
+    height: "300px",
     width: "100%",
-    height: "400px",
-    padding: "20px",
   },
   customTooltip: {
     backgroundColor: "white",
-    border: "1px solid #E5E7EB",
+    border: `1px solid ${Color.border.secondary}`,
     borderRadius: "8px",
     padding: "12px",
-    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+  },
+  tooltipLabel: {
+    fontSize: "14px",
+    fontWeight: 600,
+    color: "#181d27",
+    marginBottom: "8px",
+  },
+  tooltipItem: {
+    fontSize: "12px",
+    color: Color.text.quaternary["500"],
+    marginBottom: "4px",
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+  },
+  tooltipDot: {
+    width: "10px",
+    height: "10px",
+    borderRadius: "50%",
   },
 });
 
-interface ForecastLineChartProps {
-  data: Array<{
-    date: string;
-    historical?: number;
-    high?: number;
-    average?: number;
-    low?: number;
-  }>;
+export interface LineChartData {
+  [key: string]: string | number | null | undefined;
+}
+
+export interface LineChartSeries {
+  dataKey: string;
+  name: string;
+  stroke: string;
+  strokeWidth?: number;
+  strokeDasharray?: string;
+  type?: LineProps["type"];
+  dot?: LineProps["dot"];
+  activeDot?: LineProps["activeDot"];
+  connectNulls?: boolean;
+  isAnimationActive?: boolean;
+}
+
+export interface LineChartProps {
+  title?: string;
+  data: LineChartData[];
+  series: LineChartSeries[];
+  xAxisKey: string;
+  height?: number;
+  showGrid?: boolean;
+  showLegend?: boolean;
+  showTooltip?: boolean;
+  tooltipFormatter?: (
+    value: string | number,
+    name: string,
+    dataKey: string
+  ) => string;
+  tooltipLabelFormatter?: (label: string) => string;
+  margin?: {
+    top?: number;
+    right?: number;
+    left?: number;
+    bottom?: number;
+  };
+  xAxisProps?: Partial<XAxisProps>;
+  yAxisProps?: Partial<YAxisProps>;
+  legendProps?: Partial<LegendProps>;
+}
+
+interface TooltipEntry {
+  color?: string;
+  dataKey?: string;
+  name?: string;
+  value?: string | number | null;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: TooltipEntry[];
+  label?: string | number;
+  formatter?: LineChartProps["tooltipFormatter"];
+  labelFormatter?: LineChartProps["tooltipLabelFormatter"];
+}
+
+const CustomTooltip: React.FC<CustomTooltipProps> = ({
+  active,
+  payload,
+  label,
+  formatter,
+  labelFormatter,
+}) => {
+  const classes = useStyles();
+
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+
+  const formattedLabel =
+    label && labelFormatter ? labelFormatter(String(label)) : label;
+
+  return (
+    <div className={classes.customTooltip}>
+      <div className={classes.tooltipLabel}>{formattedLabel}</div>
+      {payload.map((entry, index) => {
+        if (!entry || entry.value === undefined || entry.value === null) {
+          return null;
+        }
+
+        const rawValue = entry.value as string | number;
+        const formattedValue = formatter
+          ? formatter(
+              rawValue,
+              entry.name ? String(entry.name) : "",
+              entry.dataKey ?? ""
+            )
+          : rawValue;
+
+        return (
+          <div
+            key={entry.dataKey ?? `${index}`}
+            className={classes.tooltipItem}
+          >
+            <div
+              className={classes.tooltipDot}
+              style={{ backgroundColor: entry.color }}
+            />
+            <span>
+              {entry.name ?? entry.dataKey}: {formattedValue}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const LineChart: React.FC<LineChartProps> = ({
+  title,
+  data,
+  series,
+  xAxisKey,
+  height = 300,
+  showGrid = true,
+  showLegend = true,
+  showTooltip = true,
+  tooltipFormatter,
+  tooltipLabelFormatter,
+  margin = {
+    top: 20,
+    right: 30,
+    left: 20,
+    bottom: 5,
+  },
+  xAxisProps,
+  yAxisProps,
+  legendProps,
+}) => {
+  const classes = useStyles();
+
+  return (
+    <div className={classes.container}>
+      {title && <h3 className={classes.title}>{title}</h3>}
+
+      <div className={classes.chartContainer} style={{ height: `${height}px` }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <RechartsLineChart data={data} margin={margin}>
+            {showGrid && (
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            )}
+            <XAxis
+              dataKey={xAxisKey}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 12, fill: Color.text.quaternary["500"] }}
+              {...xAxisProps}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 12, fill: Color.text.quaternary["500"] }}
+              {...yAxisProps}
+            />
+            {showTooltip && (
+              <Tooltip
+                content={
+                  <CustomTooltip
+                    formatter={tooltipFormatter}
+                    labelFormatter={tooltipLabelFormatter}
+                  />
+                }
+              />
+            )}
+            {showLegend && <Legend {...legendProps} />}
+            {series.map((lineSeries) => (
+              <Line
+                key={lineSeries.dataKey}
+                type={lineSeries.type ?? "monotone"}
+                dataKey={lineSeries.dataKey}
+                name={lineSeries.name}
+                stroke={lineSeries.stroke}
+                strokeWidth={lineSeries.strokeWidth ?? 2}
+                strokeDasharray={lineSeries.strokeDasharray}
+                dot={lineSeries.dot ?? { r: 0 }}
+                activeDot={lineSeries.activeDot ?? { r: 4 }}
+                connectNulls={lineSeries.connectNulls ?? true}
+                isAnimationActive={lineSeries.isAnimationActive ?? true}
+              />
+            ))}
+          </RechartsLineChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+};
+
+export interface ForecastLineChartData extends LineChartData {
+  date: string;
+  historical?: number;
+  high?: number;
+  average?: number;
+  low?: number;
+}
+
+export interface ForecastLineChartProps {
+  data: ForecastLineChartData[];
   height?: number;
 }
 
@@ -40,97 +266,60 @@ export const ForecastLineChart: React.FC<ForecastLineChartProps> = ({
   data,
   height = 400,
 }) => {
-  const classes = useStyles();
-
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className={classes.customTooltip}>
-          <p style={{ margin: "0 0 8px 0", fontWeight: "600" }}>{label}</p>
-          {payload.map((entry: any, index: number) => (
-            <p key={index} style={{ margin: "0", color: entry.color }}>
-              {entry.name}: {entry.value ? `$${entry.value}` : "N/A"}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
+  const series: LineChartSeries[] = [
+    {
+      dataKey: "historical",
+      name: "Historical",
+      stroke: "#8B5CF6",
+      strokeWidth: 3,
+      dot: { fill: "#8B5CF6", strokeWidth: 2, r: 4 },
+      connectNulls: false,
+    },
+    {
+      dataKey: "high",
+      name: "High",
+      stroke: "#10B981",
+      strokeDasharray: "5 5",
+      dot: { fill: "#10B981", strokeWidth: 2, r: 4 },
+      connectNulls: false,
+    },
+    {
+      dataKey: "average",
+      name: "Average",
+      stroke: "#1F2937",
+      strokeDasharray: "5 5",
+      dot: { fill: "#1F2937", strokeWidth: 2, r: 4 },
+      connectNulls: false,
+    },
+    {
+      dataKey: "low",
+      name: "Low",
+      stroke: "#EF4444",
+      strokeDasharray: "5 5",
+      dot: { fill: "#EF4444", strokeWidth: 2, r: 4 },
+      connectNulls: false,
+    },
+  ];
 
   return (
-    <div className={classes.chartContainer} style={{ height: `${height}px` }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <RechartsLineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-          <XAxis
-            dataKey="date"
-            stroke="#6B7280"
-            fontSize={12}
-            tickLine={false}
-            axisLine={false}
-          />
-          <YAxis
-            stroke="#6B7280"
-            fontSize={12}
-            tickLine={false}
-            axisLine={false}
-            domain={[150, 400]}
-            tickFormatter={(value) => `$${value}`}
-          />
-          <Tooltip content={<CustomTooltip />} />
-
-          {/* Historical Line */}
-          <Line
-            type="monotone"
-            dataKey="historical"
-            stroke="#8B5CF6"
-            strokeWidth={3}
-            dot={{ fill: "#8B5CF6", strokeWidth: 2, r: 4 }}
-            connectNulls={false}
-            name="Historical"
-          />
-
-          {/* High Forecast Line */}
-          <Line
-            type="monotone"
-            dataKey="high"
-            stroke="#10B981"
-            strokeWidth={2}
-            strokeDasharray="5 5"
-            dot={{ fill: "#10B981", strokeWidth: 2, r: 4 }}
-            connectNulls={false}
-            name="High"
-          />
-
-          {/* Average Forecast Line */}
-          <Line
-            type="monotone"
-            dataKey="average"
-            stroke="#1F2937"
-            strokeWidth={2}
-            strokeDasharray="5 5"
-            dot={{ fill: "#1F2937", strokeWidth: 2, r: 4 }}
-            connectNulls={false}
-            name="Average"
-          />
-
-          {/* Low Forecast Line */}
-          <Line
-            type="monotone"
-            dataKey="low"
-            stroke="#EF4444"
-            strokeWidth={2}
-            strokeDasharray="5 5"
-            dot={{ fill: "#EF4444", strokeWidth: 2, r: 4 }}
-            connectNulls={false}
-            name="Low"
-          />
-        </RechartsLineChart>
-      </ResponsiveContainer>
-    </div>
+    <LineChart
+      data={data}
+      series={series}
+      xAxisKey="date"
+      height={height}
+      tooltipFormatter={(value) =>
+        typeof value === "number" ? `$${value}` : "N/A"
+      }
+      tooltipLabelFormatter={(label) => label}
+      yAxisProps={{
+        domain: ["auto", "auto"],
+        tickFormatter: (value: number) => `$${value}`,
+      }}
+      legendProps={{
+        align: "center",
+        verticalAlign: "bottom",
+        wrapperStyle: { paddingTop: 20 },
+      }}
+    />
   );
 };
-
-// Export alias for compatibility
-export const LineChart = ForecastLineChart;

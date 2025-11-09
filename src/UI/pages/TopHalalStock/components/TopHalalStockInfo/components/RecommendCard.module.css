@@ -52,7 +52,6 @@
         color: #222;
       }
       .stats {
-        color: var(--colors-text-text-success-primary-600, #079455);
         font-size: 15px;
         display: flex;
         align-items: center;
@@ -60,6 +59,15 @@
         svg {
           font-size: 16px;
         }
+      }
+      .statsPositive {
+        color: var(--colors-text-text-success-primary-600, #079455);
+      }
+      .statsNegative {
+        color: #f04438;
+      }
+      .statsNeutral {
+        color: #6b7280;
       }
       .time {
         color: #aaa;
@@ -73,5 +81,20 @@
     border-radius: 8px;
     align-self: start;
     gap: 6px;
+  }
+  .loader {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+  }
+  .statusMessage {
+    font-size: 14px;
+    color: #6b7280;
+  }
+  .errorMessage {
+    font-size: 14px;
+    color: #f04438;
   }
 }
