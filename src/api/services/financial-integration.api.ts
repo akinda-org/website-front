@@ -28,6 +28,8 @@ import type {
   GetHistoricalPriceEodResponse,
   BulkProfileRequest,
   BulkProfileResponse,
+  GetInsiderTradingQuery,
+  GetInsiderTradingResponse,
 } from "./financial-integration.type";
 
 // Get income statement
