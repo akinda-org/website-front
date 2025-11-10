@@ -1,4 +1,4 @@
-import { Space, Tag, Form, InputNumber } from "antd";
+import { Space, Tag, Form, InputNumber, AutoComplete, Spin } from "antd";
 import { useState } from "react";
 import { useSearchStocks } from "../../../api/services/stock-analysis.hooks";
 import type { StockSearchResult } from "../../../api/services/stock-analysis.type";
@@ -30,8 +30,22 @@ export const AddSymbolModal = ({
 
   const stocks = searchResults?.data || [];
 
-  const handleStockSelect = (stock: StockSearchResult) => {
-    if (!selectedStocks.find((s) => s.symbol === stock.symbol)) {
+  const autocompleteOptions = stocks.slice(0, 5).map((stock) => ({
+    value: stock.symbol,
+    label: (
+      <div className={styles["search-result-item"]}>
+        <div className={styles["stock-info"]}>
+          <span className={styles["stock-symbol"]}>{stock.symbol}</span>
+          <span className={styles["stock-name"]}>{stock.name}</span>
+        </div>
+        <span className={styles["stock-exchange"]}>{stock.exchange}</span>
+      </div>
+    ),
+  }));
+
+  const handleStockSelect = (symbol: string) => {
+    const stock = stocks.find((s) => s.symbol === symbol);
+    if (stock && !selectedStocks.find((s) => s.symbol === stock.symbol)) {
       setSelectedStocks([...selectedStocks, stock]);
     }
     setSearchValue("");
@@ -88,47 +102,26 @@ export const AddSymbolModal = ({
       <div className={styles["modal-content-wrapper"]}>
         {/* Search Input */}
         <div className={styles["search-container"]}>
-          <Input
-            placeholder="Search stocks"
+          <AutoComplete
+            options={autocompleteOptions}
+            onSearch={(value) => setSearchValue(value)}
+            onSelect={(value) => handleStockSelect(value)}
             value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            prefix={<SearchIcon />}
-          />
-
-          {/* Search Results Dropdown */}
-          {searchValue && stocks.length > 0 && (
-            <div className={styles["search-results"]}>
-              {stocks.slice(0, 5).map((stock) => (
-                <div
-                  key={stock.symbol}
-                  className={styles["search-result-item"]}
-                  onClick={() => handleStockSelect(stock)}
-                >
-                  <div className={styles["stock-info"]}>
-                    <span className={styles["stock-symbol"]}>
-                      {stock.symbol}
-                    </span>
-                    <span className={styles["stock-name"]}>{stock.name}</span>
-                  </div>
-                  <span className={styles["stock-exchange"]}>
-                    {stock.exchange}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {searchValue && isSearching && (
-            <div className={styles["search-results"]}>
-              <div className={styles["loading-text"]}>Searching...</div>
-            </div>
-          )}
-
-          {searchValue && !isSearching && stocks.length === 0 && (
-            <div className={styles["search-results"]}>
-              <div className={styles["no-results"]}>No stocks found</div>
-            </div>
-          )}
+            style={{ width: "100%" }}
+            notFoundContent={
+              searchValue.length > 0 && !isSearching
+                ? "No stocks found"
+                : isSearching
+                ? "Searching..."
+                : null
+            }
+            filterOption={false}
+          >
+            <Input
+              placeholder="Search stocks"
+              prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
+            />
+          </AutoComplete>
         </div>
 
         {/* Selected Stocks Tags */}
