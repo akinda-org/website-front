@@ -1,0 +1,58 @@
+.modal-content-wrapper {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stock-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stock-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #181d27;
+}
+
+.stock-subtitle {
+  font-size: 14px;
+  color: #535862;
+}
+
+.stock-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f9fafb;
+  border: 1px solid #eceef2;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.detail-label {
+  color: #717680;
+}
+
+.detail-value {
+  color: #181d27;
+  font-weight: 500;
+}
+
+.cancel-button {
+  border-radius: 8px;
+  padding: 0 20px;
+}
+
+.primary-button {
+  border-radius: 8px;
+  padding: 0 20px;
+}

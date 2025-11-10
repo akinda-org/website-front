@@ -1,16 +1,20 @@
-import { Space, Tag } from "antd";
+import { Space, Tag, Form, InputNumber } from "antd";
 import { useState } from "react";
 import { useSearchStocks } from "../../../api/services/stock-analysis.hooks";
 import type { StockSearchResult } from "../../../api/services/stock-analysis.type";
 import { BriefCaseIcon, SearchIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import { Input } from "../../components/CustomAntdComponents/Input";
 import styles from "./AddSymbolModal.module.css";
+import { Input } from "../../components/CustomAntdComponents/Input";
 
 interface AddSymbolModalProps {
   isAddSymbolModalOpen: boolean;
   setIsAddSymbolModalOpen: (isOpen: boolean) => void;
+}
+
+interface AddSymbolFormFields {
+  quantity: number;
 }
 
 export const AddSymbolModal = ({
@@ -19,6 +23,7 @@ export const AddSymbolModal = ({
 }: AddSymbolModalProps) => {
   const [searchValue, setSearchValue] = useState<string>("");
   const [selectedStocks, setSelectedStocks] = useState<StockSearchResult[]>([]);
+  const [form] = Form.useForm<AddSymbolFormFields>();
 
   const { data: searchResults, isLoading: isSearching } =
     useSearchStocks(searchValue);
@@ -36,17 +41,24 @@ export const AddSymbolModal = ({
     setSelectedStocks(selectedStocks.filter((s) => s.symbol !== symbol));
   };
 
-  const handleAddSymbols = () => {
-    // Handle adding symbols
-    setIsAddSymbolModalOpen(false);
-    setSelectedStocks([]);
-    setSearchValue("");
+  const handleAddSymbols = async () => {
+    try {
+      await form.validateFields();
+      // Handle adding symbols and quantity here
+      setIsAddSymbolModalOpen(false);
+      setSelectedStocks([]);
+      setSearchValue("");
+      form.resetFields();
+    } catch {
+      // Do not close modal or clear state if form is not valid
+    }
   };
 
   const handleCancel = () => {
     setIsAddSymbolModalOpen(false);
     setSelectedStocks([]);
     setSearchValue("");
+    form.resetFields();
   };
 
   return (
@@ -136,6 +148,36 @@ export const AddSymbolModal = ({
             </Space>
           </div>
         )}
+
+        {/* Quantity Form */}
+        <Form
+          form={form}
+          layout="vertical"
+          className={styles["add-symbol-form"]}
+          initialValues={{ quantity: undefined }}
+        >
+          <Form.Item
+            label="Quantity"
+            name="quantity"
+            rules={[
+              { required: true, message: "Quantity is required" },
+              {
+                type: "number",
+                min: 1,
+                message: "Quantity must be greater than 0",
+                transform: (value) => (value === "" ? undefined : value),
+              },
+            ]}
+          >
+            <InputNumber
+              placeholder="Enter quantity"
+              style={{ width: "100%" }}
+              min={1}
+              size="large"
+              controls
+            />
+          </Form.Item>
+        </Form>
       </div>
     </BaseModal>
   );
