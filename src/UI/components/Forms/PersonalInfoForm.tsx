@@ -1,14 +1,16 @@
 import { DownOutlined, UserOutlined } from "@ant-design/icons";
-import { Button, Form, Typography } from "antd";
+import { App, Form } from "antd";
 import type { FC } from "react";
+import type { RcFile } from "antd/es/upload";
 import React from "react";
 import { createUseStyles } from "react-jss";
-import { UploadCloudIcon } from "../../../assets/icons";
+import { Color } from "../../../assets/colors";
 import { FormIds, type FormTypeType } from "../../../type";
 import { Input } from "../CustomAntdComponents/Input";
 import Select from "../CustomAntdComponents/Select";
-import Upload from "../CustomAntdComponents/Upload";
 import { useRoles } from "../../../api/services/role.hooks";
+import { ImageUpload } from "../form/ImageUpload";
+import uploadFile from "../../../tools/uploadFile";
 
 const { TextArea } = Input;
 
@@ -49,11 +51,6 @@ const useStyles = createUseStyles({
     gridTemplateColumns: "auto 1fr",
     gap: 20,
   },
-  upload: {
-    display: "grid",
-    justifyItems: "center",
-    gap: "4px",
-  },
   avatar: {
     width: 64,
     height: 64,
@@ -61,10 +58,22 @@ const useStyles = createUseStyles({
     backgroundColor: "#f5f5f5",
     display: "flex",
     justifyContent: "center",
+    alignItems: "center",
     "& .anticon": {
       fontSize: 20,
       color: "#bfbfbf",
     },
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: "50%",
+    objectFit: "cover",
+  },
+  avatarInitials: {
+    fontWeight: 600,
+    fontSize: 20,
+    color: Color.brand.secondary,
   },
 });
 
@@ -76,6 +85,16 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
   const classes = useStyles();
   const [form] = Form.useForm();
   const [selectedRoleId, setSelectedRoleId] = React.useState<string>("");
+  const { message } = App.useApp();
+  const avatarUrl = Form.useWatch("avatar", form) as string | undefined;
+  const firstName = Form.useWatch("firstName", form) as string | undefined;
+  const lastName = Form.useWatch("lastName", form) as string | undefined;
+  const avatarInitials = React.useMemo(() => {
+    const firstInitial = firstName?.trim().charAt(0) ?? "";
+    const lastInitial = lastName?.trim().charAt(0) ?? "";
+    const initials = `${firstInitial}${lastInitial}`.trim();
+    return initials ? initials.toUpperCase() : "";
+  }, [firstName, lastName]);
 
   // Fetch roles from API
   const {
@@ -99,6 +118,22 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
     console.log("Role changed to:", roleId);
     setSelectedRoleId(roleId);
   };
+
+  const handleAvatarUpload = React.useCallback(
+    async (file: RcFile) => {
+      const uploadedUrl = await uploadFile({
+        file,
+        messageApi: message,
+        successMessage: "Avatar uploaded successfully",
+        errorMessage: "Failed to upload avatar",
+      });
+
+      form.setFieldValue("avatar", uploadedUrl);
+
+      return uploadedUrl;
+    },
+    [form, message]
+  );
 
   // Get client_type_id from selected role
   const getClientTypeId = (): string => {
@@ -171,27 +206,32 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         <Input />
       </Form.Item>
 
-      <Form.Item name="avatar">
+      <Form.Item name="avatar" label="Avatar" valuePropName="value">
         <div className={classes.avatarSection}>
           <div className={classes.avatar}>
-            <UserOutlined />
-          </div>
-          <Upload>
-            <div className={classes.upload}>
-              <Button
-                style={{ marginBottom: "8px" }}
-                icon={<UploadCloudIcon />}
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="Avatar preview"
+                className={classes.avatarImage}
               />
-              <Typography.Text type="secondary">
-                {" "}
-                <span className="linkText">Click to upload</span> or drag and
-                drop
-              </Typography.Text>
-              <Typography.Text type="secondary">
-                SVG, PNG, JPG or GIF (max. 800x400px)
-              </Typography.Text>
-            </div>
-          </Upload>
+            ) : avatarInitials ? (
+              <span className={classes.avatarInitials}>{avatarInitials}</span>
+            ) : (
+              <UserOutlined />
+            )}
+          </div>
+          <ImageUpload
+            uploadRequest={handleAvatarUpload}
+            onUploadSuccess={(url) => {
+              form.setFieldValue("avatar", url);
+            }}
+            title="Click to upload avatar"
+            description="or drag and drop"
+            hint="SVG, PNG, JPG or GIF (max. 800×400px)"
+            replaceHint="Click or drag to replace avatar"
+            previewAlt="Avatar preview"
+          />
         </div>
       </Form.Item>
 

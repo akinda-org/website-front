@@ -21,6 +21,7 @@ import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import { SIGNAL_DISPLAY_MAP } from "../StockAnalyses/constants";
 import api from "../../../api/auth/api";
+import uploadFile from "../../../tools/uploadFile";
 
 function CreateReport() {
   const { message } = App.useApp();
@@ -50,29 +51,13 @@ function CreateReport() {
   const updateStockAnalysisMutation = useUpdateStockAnalysis();
 
   // Handle file upload
-  const handleFileUpload = async (file: File) => {
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await api.post("/file/upload", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      if (!response.data.success) {
-        throw new Error("Failed to upload image");
-      }
-
-      message.success("Image uploaded successfully");
-      return response.data.data;
-    } catch (error) {
-      message.error("Failed to upload image");
-      throw error instanceof Error
-        ? error
-        : new Error("Failed to upload image");
-    }
-  };
+  const handleFileUpload = (file: File) =>
+    uploadFile({
+      file,
+      messageApi: message,
+      successMessage: "Image uploaded successfully",
+      errorMessage: "Failed to upload image",
+    });
 
   // Handle stock search
   const handleStockSearch = async (searchQuery: string) => {
@@ -248,7 +233,12 @@ function CreateReport() {
         </Form.Item>
 
         <Form.Item name="url" label="Cover Image" valuePropName="value">
-          <ImageUpload uploadRequest={handleFileUpload} />
+          <ImageUpload
+            uploadRequest={handleFileUpload}
+            onUploadSuccess={(uploadedUrl) => {
+              form.setFieldValue("url", uploadedUrl);
+            }}
+          />
         </Form.Item>
 
         <Form.Item label="Report Body">
