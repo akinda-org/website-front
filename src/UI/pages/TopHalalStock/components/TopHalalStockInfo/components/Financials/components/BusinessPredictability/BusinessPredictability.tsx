@@ -1,5 +1,5 @@
-import React from "react";
 import { QuestionCircleOutlined } from "@ant-design/icons";
+import React from "react";
 import styles from "./BusinessPredictability.module.css";
 
 interface BusinessPredictabilityProps {
@@ -192,6 +192,17 @@ The GF Value represents the current intrinsic value of a stock derived from our 
               {formatPrice(priceTarget)} ({formatPercentage(priceTargetChange)})
             </span>
           </div>
+        </div>
+        <div className={styles.progressbarBlock}>
+          <div className={styles.undervalued}>Undervalued</div>
+          <div className={styles.progressbar}>
+            <img className={styles.ring} src={"/Ring.svg"} />
+            <div className={styles.progressbarPrice}>
+              <div className={styles.label}>Stock Price</div>
+              <div className={styles.price}>{formatPercentage(stockPrice)}</div>
+            </div>
+          </div>
+          <div className={styles.overvalued}>Overvalued</div>
         </div>
       </div>
 
