@@ -106,10 +106,8 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
   // Set initial values when component mounts or initialValues change
   React.useEffect(() => {
     if (initialValues) {
-      console.log("Setting initial values:", initialValues);
       form.setFieldsValue(initialValues);
       setSelectedRoleId(initialValues.role || "");
-      console.log("Set selectedRoleId to:", initialValues.role);
     }
   }, [initialValues, form]);
 

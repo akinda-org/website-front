@@ -112,7 +112,10 @@ const ProgileMenuContent = () => {
 };
 
 export const ProfileMenu = () => {
+  const { user } = useAuth();
+
   const classes = useStyles();
+  console.log(user);
 
   return (
     <Popover
@@ -121,7 +124,11 @@ export const ProfileMenu = () => {
       trigger="click"
       placement="bottomLeft"
     >
-      <Avatar icon={<UserOutlined />} className={classes.avatar} />
+      <Avatar
+        src={user?.user?.image}
+        icon={<UserOutlined />}
+        className={classes.avatar}
+      />
     </Popover>
   );
 };

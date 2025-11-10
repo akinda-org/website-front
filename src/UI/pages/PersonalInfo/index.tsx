@@ -42,8 +42,6 @@ function PersonalInfo() {
   } = useUser(authUser?.user?.id || "");
 
   const user = userResponse?.data;
-  console.log("user from API:", user);
-
   // Ref to track if we need to update saved values after a successful save
   const pendingValuesRef = useRef<FormValues | null>(null);
 

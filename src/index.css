@@ -92,34 +92,33 @@ h6 {
   font-weight: 400;
 }
 /* text styles */
-.linkText{
-  color: #6941C6;
-
+.linkText {
+  color: #6941c6;
 }
-.linkText:hover{
-  color: #4F299E;
+.linkText:hover {
+  color: #4f299e;
   text-decoration: underline;
 }
 
 /* ant form styles */
-.ant-form-item{
+.ant-form-item {
   margin-bottom: 20px;
 }
-.ant-form-item-extra{
+.ant-form-item-extra {
   font-size: 14px;
   font-weight: 400;
   color: #535862;
   margin-top: 6px;
 }
 
-.ant-form-item-required::before{
-  color: #7F56D9 !important;
+.ant-form-item-required::before {
+  color: #7f56d9 !important;
 }
 
-.ck .ck-content{
+.ck .ck-content {
   height: 500px;
 }
-.recharts-wrapper{
+.recharts-wrapper {
   width: 100%;
   height: 100%;
 }
