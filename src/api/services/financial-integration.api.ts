@@ -44,6 +44,8 @@ import type {
   BulkCashFlowStatementResponse,
   GetFinancialAnalyticsQuery,
   GetFinancialAnalyticsResponse,
+  GetMarginOfSafetyQuery,
+  GetMarginOfSafetyResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -312,5 +314,18 @@ export const getDividendHistory = async (
       params: query,
     }
   );
+  return response.data;
+};
+
+export const getMarginOfSafety = async (
+  { symbol }: GetMarginOfSafetyQuery
+): Promise<GetMarginOfSafetyResponse> => {
+  const response = await api.get<GetMarginOfSafetyResponse>(
+    "/financial-integration/margin-of-safety",
+    {
+      params: { symbol },
+    }
+  );
+
   return response.data;
 };

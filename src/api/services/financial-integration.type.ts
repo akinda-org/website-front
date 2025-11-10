@@ -849,3 +849,25 @@ export interface GetFinancialAnalyticsResponse {
 }
 
 // Beneficial ownership item
+
+export interface GetMarginOfSafetyQuery {
+  symbol: string;
+}
+
+export interface MarginOfSafetyData {
+  currentPrice: number;
+  date: string;
+  intrinsicValue: number;
+  isOvervalued: boolean;
+  isUndervalued: boolean;
+  marginOfSafety: number;
+  priceDifference: number;
+  symbol: string;
+}
+
+export interface GetMarginOfSafetyResponse {
+  data: MarginOfSafetyData;
+  error: string;
+  message: string;
+  success: boolean;
+}

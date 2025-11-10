@@ -22,6 +22,7 @@ import {
   getBulkBalanceSheet,
   getBulkCashFlowStatement,
   getFinancialAnalytics,
+  getMarginOfSafety,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -68,6 +69,7 @@ import type {
   BulkCashFlowStatementResponse,
   GetFinancialAnalyticsQuery,
   GetFinancialAnalyticsResponse,
+  GetMarginOfSafetyQuery,
 } from "./financial-integration.type";
 
 // Query keys
@@ -499,5 +501,20 @@ export const useFinancialAnalytics = (
     queryFn: () => getFinancialAnalytics(query),
     enabled: (options?.enabled ?? true) && !!query.symbol,
     ...options,
+  });
+};
+
+const marginOfSafetyKeys = {
+  all: ["margin-of-safety"] as const,
+  detail: (symbol: string) => [...marginOfSafetyKeys.all, symbol] as const,
+};
+
+export const useMarginOfSafety = (query: GetMarginOfSafetyQuery) => {
+  const { symbol } = query;
+
+  return useQuery({
+    queryKey: marginOfSafetyKeys.detail(symbol),
+    queryFn: () => getMarginOfSafety(query),
+    enabled: Boolean(symbol),
   });
 };
