@@ -1,10 +1,11 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { FormType } from "../../../type";
-import { Form, App, Upload, Typography } from "antd";
+import { Form, App } from "antd";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import Select from "../../components/CustomAntdComponents/Select";
+import { ImageUpload } from "../../components/form/ImageUpload";
 import {
   useCreateCombinedStockAnalysis,
   useUpdateStockAnalysis,
@@ -15,25 +16,13 @@ import type {
   CreateCombinedStockAnalysisRequest,
   UpdateStockAnalysisRequest,
 } from "../../../api/services/stock-analysis.type";
-import { useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
-import { UploadCloudIcon } from "../../../assets/icons";
 import { SIGNAL_DISPLAY_MAP } from "../StockAnalyses/constants";
 import api from "../../../api/auth/api";
-import { createUseStyles } from "react-jss";
-
-const useStyles = createUseStyles({
-  upload: {
-    display: "grid",
-    justifyItems: "center",
-    gap: "4px",
-  },
-});
 
 function CreateReport() {
-  const classes = useStyles();
-
   const { message } = App.useApp();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -45,14 +34,13 @@ function CreateReport() {
       : "Create Stock Analysis";
   const [form] = Form.useForm();
   const [editorData, setEditorData] = useState("");
-  const [coverImageUrl, setCoverImageUrl] = useState("");
   const [stockOptions, setStockOptions] = useState<
     { value: string; label: string }[]
   >([]);
 
   // Fetch stock analysis data for editing
   const { data: stockAnalysisResponse, isLoading: isLoadingStockAnalysis } =
-    useStockAnalysis(id || "dummy");
+    useStockAnalysis(id ?? "");
 
   // Fetch categories
   const { data: categoriesResponse } = useStockCategories();
@@ -72,28 +60,17 @@ function CreateReport() {
           "Content-Type": "multipart/form-data",
         },
       });
-      if (response.data.success) {
-        setCoverImageUrl(response.data.data);
-        form.setFieldsValue({ url: response.data.data });
-        message.success("Image uploaded successfully");
-        return response.data.data;
-      } else {
-        message.error("Failed to upload image");
-        return "";
+      if (!response.data.success) {
+        throw new Error("Failed to upload image");
       }
+
+      message.success("Image uploaded successfully");
+      return response.data.data;
     } catch (error) {
       message.error("Failed to upload image");
-      return "";
-    }
-  };
-
-  const customRequest = async ({ file, onSuccess, onError }: any) => {
-    try {
-      const url = await handleFileUpload(file as File);
-
-      onSuccess(url);
-    } catch (error) {
-      onError(error);
+      throw error instanceof Error
+        ? error
+        : new Error("Failed to upload image");
     }
   };
 
@@ -150,7 +127,7 @@ function CreateReport() {
           signal: data.signal,
           ticket: data.stock,
           title: data.title,
-          url: coverImageUrl,
+          url: data.url,
         };
 
         await createCombinedStockAnalysisMutation.mutateAsync(createData);
@@ -167,23 +144,22 @@ function CreateReport() {
     }
   };
 
-  // Prepare initial values for edit mode
-  const initialValues = useMemo(() => {
-    if (isEdit && stockAnalysisResponse?.data) {
-      const analysis = stockAnalysisResponse.data;
-      setEditorData(analysis.body || "");
-      setCoverImageUrl(analysis.url || "");
-      return {
-        title: analysis.title,
-        author: analysis.given_by,
-        stock: analysis.ticket,
-        stockCategory: analysis.category_id,
-        signal: analysis.signal,
-        url: analysis.url,
-      };
+  useEffect(() => {
+    if (!isEdit || !stockAnalysisResponse?.data) {
+      return;
     }
-    return {};
-  }, [isEdit, stockAnalysisResponse]);
+
+    const analysis = stockAnalysisResponse.data;
+    setEditorData(analysis.body || "");
+    form.setFieldsValue({
+      title: analysis.title,
+      author: analysis.given_by,
+      stock: analysis.ticket,
+      stockCategory: analysis.category_id,
+      signal: analysis.signal,
+      url: analysis.url,
+    });
+  }, [form, isEdit, stockAnalysisResponse]);
 
   if (isEdit && isLoadingStockAnalysis) {
     return <div>Loading stock analysis data...</div>;
@@ -207,12 +183,7 @@ function CreateReport() {
   return (
     <div>
       <PageTitle>{PageTitleText}</PageTitle>
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onSubmit}
-        initialValues={initialValues}
-      >
+      <Form form={form} layout="vertical" onFinish={onSubmit}>
         <Form.Item
           name="title"
           label="Report Title"
@@ -276,43 +247,8 @@ function CreateReport() {
           </Select>
         </Form.Item>
 
-        <Form.Item name="url" label="Cover Image">
-          <Upload
-            customRequest={customRequest}
-            listType="picture"
-            maxCount={1}
-            accept="image/*"
-          >
-            <div className={classes.upload}>
-              {coverImageUrl ? (
-                <img
-                  src={coverImageUrl}
-                  alt="Cover"
-                  style={{ maxWidth: 200, maxHeight: 200 }}
-                />
-              ) : (
-                <div
-                  style={{
-                    display: "grid",
-                    justifyItems: "center",
-                    gap: "4px",
-                  }}
-                >
-                  <Button
-                    style={{ marginBottom: "8px" }}
-                    icon={<UploadCloudIcon />}
-                  />
-                  <Typography.Text type="secondary">
-                    <span className="linkText">Click to upload</span> or drag
-                    and drop
-                  </Typography.Text>
-                  <Typography.Text type="secondary">
-                    SVG, PNG, JPG or GIF (max. 800x400px)
-                  </Typography.Text>
-                </div>
-              )}
-            </div>
-          </Upload>
+        <Form.Item name="url" label="Cover Image" valuePropName="value">
+          <ImageUpload uploadRequest={handleFileUpload} />
         </Form.Item>
 
         <Form.Item label="Report Body">
