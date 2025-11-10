@@ -29,7 +29,7 @@ export default function Ownership() {
         <Others />
       </div>
       <MSFTStockInstitutionalOwnershipInsiderOwnership />
-      <TopDirectHolders />
+      <TopDirectHolders symbol={symbol} />
       <TopFundHolders symbol={symbol} />
     </div>
   );

@@ -13,7 +13,7 @@ export default function Dividends() {
     <div className={styles.wrapper}>
       <DividendSummary symbol={symbol} />
       <ConsensusDividendEstimates symbol={symbol} />
-      <DividendChart />
+      <DividendChart symbol={symbol} />
       <DividendHistory />
       <PriceDividendHistory />
       <DividendPayoutHistory symbol={symbol} />
