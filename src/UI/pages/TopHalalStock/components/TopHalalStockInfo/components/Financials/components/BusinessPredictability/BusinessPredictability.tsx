@@ -2,10 +2,19 @@ import { QuestionCircleOutlined } from "@ant-design/icons";
 import React from "react";
 import styles from "./BusinessPredictability.module.css";
 
+const getMeaningMarginSafety = (marginOfSafety: number) => {
+  if (marginOfSafety >= 30) return "strong_undervalued"; // ≥ +30%
+  if (marginOfSafety >= 10 && marginOfSafety < 30) return "undervalued"; // +10% — +30%
+  if (marginOfSafety >= -10 && marginOfSafety < 10) return "fair_value"; // -10% — +10%
+  if (marginOfSafety >= -25 && marginOfSafety < -10) return "overvalued"; // -25% — -10%
+  if (marginOfSafety < -25) return "strong_overvalued"; // < -25%
+  return "fair_value"; // безопасный дефолт
+};
+
 interface BusinessPredictabilityProps {
   stockPrice?: number;
   fairValue?: number;
-  marginOfSafety?: number;
+  marginOfSafety: number;
   priceTarget?: number;
   priceTargetChange?: number;
   status?: "undervalued" | "overvalued";
@@ -37,11 +46,11 @@ const StarIcon: React.FC<StarIconProps> = ({ filled, className }) => {
 };
 
 export const BusinessPredictability: React.FC<BusinessPredictabilityProps> = ({
-  stockPrice = 193.27,
-  fairValue = 184.06,
-  marginOfSafety = -6.23,
-  priceTarget = 247.59,
-  priceTargetChange = 19.06,
+  stockPrice = 0,
+  fairValue = 0,
+  marginOfSafety = 0,
+  priceTarget = 0,
+  priceTargetChange = 0,
   // status = "undervalued",
   rating = 4,
   description = `Amazon.com Inc's share price is $205.71. Its GF Value is $171.1. Based on the relationship between the current stock price and the GF Value, GuruFocus believes Amazon.com Inc stock is Modestly Overvalued.
@@ -139,6 +148,8 @@ The GF Value represents the current intrinsic value of a stock derived from our 
     return parts.length > 0 ? parts : [text];
   };
 
+  console.log(getMeaningMarginSafety(20), 20);
+
   return (
     <div className={styles.container}>
       <div className={styles.about}>
@@ -194,15 +205,24 @@ The GF Value represents the current intrinsic value of a stock derived from our 
           </div>
         </div>
         <div className={styles.progressbarBlock}>
-          <div className={styles.undervalued}>Undervalued</div>
+          <div className={styles.overvalued}>Overvalued</div>
           <div className={styles.progressbar}>
             <img className={styles.ring} src={"/Ring.svg"} />
+            {!!marginOfSafety && (
+              <img
+                className={`${styles.arrow} ${
+                  styles[getMeaningMarginSafety(40)]
+                }`}
+                src="/arrow.svg"
+                alt="arrow"
+              />
+            )}
             <div className={styles.progressbarPrice}>
               <div className={styles.label}>Stock Price</div>
-              <div className={styles.price}>{formatPercentage(stockPrice)}</div>
+              <div className={styles.price}>{formatPrice(stockPrice)}</div>
             </div>
           </div>
-          <div className={styles.overvalued}>Overvalued</div>
+          <div className={styles.undervalued}>Undervalued</div>
         </div>
       </div>
 

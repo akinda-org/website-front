@@ -265,14 +265,14 @@
 }
 
 .undervalued {
-  color: #f04438;
+  color: #4ca30d;
   text-align: center;
   font-weight: 600;
   line-height: 20px; /* 142.857% */
 }
 
 .overvalued {
-  color: #4ca30d;
+  color: #f04438;
   text-align: center;
   font-weight: 600;
   line-height: 20px; /* 142.857% */
@@ -314,4 +314,49 @@
   font-weight: 600;
   line-height: 30px; /* 150% */
   text-align: center;
+}
+
+.progressbar .arrow.strong_undervalued {
+  position: absolute;
+  bottom: -10px;
+  right: 25px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(90deg);
+}
+
+.progressbar .arrow.undervalued {
+  position: absolute;
+  bottom: 37px;
+  left: 124px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(43deg);
+}
+
+.progressbar .arrow.fair_value {
+  position: absolute;
+  bottom: 42px;
+  left: 87px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(0deg);
+}
+
+.progressbar .arrow.overvalued {
+  position: absolute;
+  bottom: 37px;
+  left: 49px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(-40deg);
+}
+
+.progressbar .arrow.strong_overvalued {
+  position: absolute;
+  bottom: -15px;
+  left: 25px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(-90deg);
 }
