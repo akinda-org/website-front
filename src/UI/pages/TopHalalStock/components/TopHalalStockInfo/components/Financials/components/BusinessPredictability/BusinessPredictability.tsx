@@ -211,7 +211,7 @@ The GF Value represents the current intrinsic value of a stock derived from our 
             {!!marginOfSafety && (
               <img
                 className={`${styles.arrow} ${
-                  styles[getMeaningMarginSafety(40)]
+                  styles[getMeaningMarginSafety(marginOfSafety)]
                 }`}
                 src="/arrow.svg"
                 alt="arrow"
