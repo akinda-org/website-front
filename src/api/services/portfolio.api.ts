@@ -4,6 +4,8 @@ import type {
   CreatePortfolioFolderResponse,
   GetPortfolioFoldersQuery,
   GetPortfolioFoldersResponse,
+  UpdatePortfolioFolderRequest,
+  UpdatePortfolioFolderResponse,
 } from "./portfolio.type";
 
 export const getPortfolioFolders = async (
@@ -28,5 +30,21 @@ export const createPortfolioFolder = async (
   );
 
   return response.data;
+};
+
+export const updatePortfolioFolder = async (
+  payload: UpdatePortfolioFolderRequest
+): Promise<UpdatePortfolioFolderResponse> => {
+  const { id, name } = payload;
+  const response = await api.put<UpdatePortfolioFolderResponse>(
+    `/portfolio/folders/${id}`,
+    { name }
+  );
+
+  return response.data;
+};
+
+export const deletePortfolioFolder = async (id: string): Promise<void> => {
+  await api.delete(`/portfolio/folders/${id}`);
 };
 

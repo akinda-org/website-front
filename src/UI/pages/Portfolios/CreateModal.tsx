@@ -1,5 +1,5 @@
 import { message } from "antd";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BriefCaseIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -11,16 +11,48 @@ export const CreateModal: React.FC = () => {
   const [portfolioName, setPortfolioName] = useState<string>("");
   const {
     createPortfolio,
+    updatePortfolio,
     isCreateModalOpen,
     closeCreateModal,
     isCreatingPortfolio,
+    isUpdatingPortfolio,
+    modalMode,
+    editingPortfolio,
   } = usePortfoliosContext();
+
+  const isEditMode = modalMode === "edit";
+  const isSubmitting = isEditMode ? isUpdatingPortfolio : isCreatingPortfolio;
+
+  useEffect(() => {
+    if (isCreateModalOpen) {
+      if (isEditMode && editingPortfolio) {
+        setPortfolioName(editingPortfolio.name);
+      } else {
+        setPortfolioName("");
+      }
+    }
+  }, [isCreateModalOpen, isEditMode, editingPortfolio]);
+
+  const modalTitle = useMemo(
+    () => (isEditMode ? "Update Portfolio" : "Create Portfolio"),
+    [isEditMode]
+  );
+
+  const modalSubtitle = useMemo(
+    () =>
+      isEditMode
+        ? "Rename the selected portfolio folder"
+        : "Please enter a name for portfolio",
+    [isEditMode]
+  );
+
+  const submitButtonLabel = isEditMode ? "Update" : "Create";
 
   const resetForm = () => {
     setPortfolioName("");
   };
 
-  const handleCreatePortfolio = async () => {
+  const handleSubmit = async () => {
     const trimmedName = portfolioName.trim();
     if (!trimmedName) {
       message.warning("Please enter a portfolio name.");
@@ -28,11 +60,15 @@ export const CreateModal: React.FC = () => {
     }
 
     try {
-      await createPortfolio(trimmedName);
+      if (isEditMode && editingPortfolio) {
+        await updatePortfolio(editingPortfolio.id, trimmedName);
+      } else {
+        await createPortfolio(trimmedName);
+      }
       closeCreateModal();
       resetForm();
     } catch (error) {
-      console.error("Create portfolio failed:", error);
+      console.error("Saving portfolio failed:", error);
     }
   };
 
@@ -46,8 +82,8 @@ export const CreateModal: React.FC = () => {
       open={isCreateModalOpen}
       onCancel={handleCancel}
       width={400}
-      title="Create Portfolio"
-      subtitle="Please enter a name for portfolio"
+      title={modalTitle}
+      subtitle={modalSubtitle}
       icon={<BriefCaseIcon />}
       footer={
         <>
@@ -56,12 +92,12 @@ export const CreateModal: React.FC = () => {
           </Button>
           <Button
             type="primary"
-            onClick={handleCreatePortfolio}
+            onClick={handleSubmit}
             className={styles["create-button"]}
-            disabled={!portfolioName.trim() || isCreatingPortfolio}
-            loading={isCreatingPortfolio}
+            disabled={!portfolioName.trim() || isSubmitting}
+            loading={isSubmitting}
           >
-            Create
+            {submitButtonLabel}
           </Button>
         </>
       }

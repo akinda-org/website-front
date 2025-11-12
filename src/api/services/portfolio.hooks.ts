@@ -1,8 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createPortfolioFolder, getPortfolioFolders } from "./portfolio.api";
+import {
+  createPortfolioFolder,
+  deletePortfolioFolder,
+  getPortfolioFolders,
+  updatePortfolioFolder,
+} from "./portfolio.api";
 import type {
   CreatePortfolioFolderRequest,
   GetPortfolioFoldersQuery,
+  UpdatePortfolioFolderRequest,
 } from "./portfolio.type";
 
 export const portfolioKeys = {
@@ -25,6 +31,33 @@ export const useCreatePortfolioFolder = () => {
   return useMutation({
     mutationFn: (payload: CreatePortfolioFolderRequest) =>
       createPortfolioFolder(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: portfolioKeys.folders(),
+      });
+    },
+  });
+};
+
+export const useUpdatePortfolioFolder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: UpdatePortfolioFolderRequest) =>
+      updatePortfolioFolder(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: portfolioKeys.folders(),
+      });
+    },
+  });
+};
+
+export const useDeletePortfolioFolder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deletePortfolioFolder(id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: portfolioKeys.folders(),

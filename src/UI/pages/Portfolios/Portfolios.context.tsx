@@ -1,23 +1,43 @@
 import { message } from "antd";
 import React from "react";
+import { useQueryState } from "nuqs";
 import {
   useCreatePortfolioFolder,
+  useDeletePortfolioFolder,
   usePortfolioFolders,
+  useUpdatePortfolioFolder,
 } from "../../../api/services/portfolio.hooks";
 import type { PortfolioFolder } from "../../../api/services/portfolio.type";
 
+type PortfolioModalMode = "create" | "edit";
+
 interface PortfoliosContextValue {
   portfolios: PortfolioFolder[];
+  currentPortfolio?: PortfolioFolder;
   isLoading: boolean;
   isError: boolean;
   isEmpty: boolean;
   selectedPortfolioId?: string;
-  setSelectedPortfolioId: (portfolioId: string) => void;
+  setSelectedPortfolioId: (portfolioId?: string) => void;
   isCreateModalOpen: boolean;
+  modalMode: PortfolioModalMode;
+  editingPortfolio?: PortfolioFolder | null;
   openCreateModal: () => void;
+  openUpdateModal: (portfolio: PortfolioFolder) => void;
   closeCreateModal: () => void;
   createPortfolio: (name: string) => Promise<PortfolioFolder | undefined>;
+  updatePortfolio: (
+    portfolioId: string,
+    name: string
+  ) => Promise<PortfolioFolder | undefined>;
   isCreatingPortfolio: boolean;
+  isUpdatingPortfolio: boolean;
+  openDeleteModal: (portfolio: PortfolioFolder) => void;
+  closeDeleteModal: () => void;
+  isDeleteModalOpen: boolean;
+  portfolioToDelete?: PortfolioFolder | null;
+  deletePortfolio: (portfolioId: string) => Promise<void>;
+  isDeletingPortfolio: boolean;
 }
 
 const PortfoliosContext = React.createContext<
@@ -27,6 +47,10 @@ const PortfoliosContext = React.createContext<
 export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const [portfolioIdParam, setPortfolioIdParam] = useQueryState("portfolioId", {
+    history: "replace",
+    defaultValue: "",
+  });
   const [selectedPortfolioId, setSelectedPortfolioId] = React.useState<
     string | undefined
   >(undefined);
@@ -34,6 +58,12 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
     PortfolioFolder[]
   >([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
+  const [modalMode, setModalMode] = React.useState<PortfolioModalMode>("create");
+  const [editingPortfolio, setEditingPortfolio] =
+    React.useState<PortfolioFolder | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+  const [portfolioToDelete, setPortfolioToDelete] =
+    React.useState<PortfolioFolder | null>(null);
 
   const { data, isLoading, isError } = usePortfolioFolders({
     page: 1,
@@ -43,16 +73,20 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
     mutateAsync: createPortfolioMutation,
     isPending: isCreatingPortfolio,
   } = useCreatePortfolioFolder();
+  const {
+    mutateAsync: updatePortfolioMutation,
+    isPending: isUpdatingPortfolio,
+  } = useUpdatePortfolioFolder();
+  const {
+    mutateAsync: deletePortfolioMutation,
+    isPending: isDeletingPortfolio,
+  } = useDeletePortfolioFolder();
 
   const remotePortfolios = React.useMemo<PortfolioFolder[]>(() => {
     return data?.data ?? [];
   }, [data]);
 
   const portfolios = React.useMemo<PortfolioFolder[]>(() => {
-    if (customPortfolios.length === 0) {
-      return remotePortfolios;
-    }
-
     const portfolioMap = new Map<string, PortfolioFolder>();
 
     remotePortfolios.forEach((portfolio) => {
@@ -60,45 +94,114 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
     });
 
     customPortfolios.forEach((portfolio) => {
-      if (!portfolioMap.has(portfolio.id)) {
-        portfolioMap.set(portfolio.id, portfolio);
-      }
+      portfolioMap.set(portfolio.id, portfolio);
     });
 
-    return Array.from(portfolioMap.values());
+    return Array.from(portfolioMap.values()).sort((a, b) => {
+      const aTime = new Date(a.created_at).getTime();
+      const bTime = new Date(b.created_at).getTime();
+      return bTime - aTime;
+    });
   }, [remotePortfolios, customPortfolios]);
 
   React.useEffect(() => {
-    if (!selectedPortfolioId && portfolios.length > 0) {
-      setSelectedPortfolioId(portfolios[0].id);
+    if (portfolioIdParam) {
+      setSelectedPortfolioId(portfolioIdParam);
+    } else {
+      setSelectedPortfolioId(undefined);
     }
-  }, [portfolios, selectedPortfolioId]);
+  }, [portfolioIdParam]);
 
   const openCreateModal = React.useCallback(() => {
+    setModalMode("create");
+    setEditingPortfolio(null);
+    setIsCreateModalOpen(true);
+  }, []);
+
+  const openUpdateModal = React.useCallback((portfolio: PortfolioFolder) => {
+    setModalMode("edit");
+    setEditingPortfolio(portfolio);
     setIsCreateModalOpen(true);
   }, []);
 
   const closeCreateModal = React.useCallback(() => {
     setIsCreateModalOpen(false);
+    setEditingPortfolio(null);
+    setModalMode("create");
   }, []);
 
-  const updateSelectedPortfolioId = React.useCallback((portfolioId: string) => {
-    setSelectedPortfolioId(portfolioId);
+  const openDeleteModal = React.useCallback((portfolio: PortfolioFolder) => {
+    setPortfolioToDelete(portfolio);
+    setIsDeleteModalOpen(true);
+  }, []);
+
+  const closeDeleteModal = React.useCallback(() => {
+    setIsDeleteModalOpen(false);
+    setPortfolioToDelete(null);
+  }, []);
+
+  const updateSelectedPortfolioId = React.useCallback(
+    (portfolioId?: string) => {
+      setSelectedPortfolioId(portfolioId);
+      setPortfolioIdParam(portfolioId ?? "");
+    },
+    [setPortfolioIdParam]
+  );
+
+  const upsertCustomPortfolio = React.useCallback(
+    (portfolio: PortfolioFolder) => {
+      setCustomPortfolios((prev) => {
+        const withoutCurrent = prev.filter((item) => item.id !== portfolio.id);
+        return [portfolio, ...withoutCurrent];
+      });
+    },
+    []
+  );
+
+  const removeCustomPortfolio = React.useCallback((portfolioId: string) => {
+    setCustomPortfolios((prev) =>
+      prev.filter((portfolio) => portfolio.id !== portfolioId)
+    );
   }, []);
 
   const handlePortfolioCreated = React.useCallback(
     (portfolio: PortfolioFolder) => {
-      setCustomPortfolios((prev) => {
-        const exists = prev.some((item) => item.id === portfolio.id);
-        if (exists) {
-          return prev;
-        }
-        return [portfolio, ...prev];
-      });
-      setSelectedPortfolioId(portfolio.id);
+      upsertCustomPortfolio(portfolio);
+      updateSelectedPortfolioId(portfolio.id);
     },
-    []
+    [updateSelectedPortfolioId, upsertCustomPortfolio]
   );
+
+  const handlePortfolioUpdated = React.useCallback(
+    (portfolio: PortfolioFolder) => {
+      upsertCustomPortfolio(portfolio);
+      updateSelectedPortfolioId(portfolio.id);
+    },
+    [updateSelectedPortfolioId, upsertCustomPortfolio]
+  );
+
+  React.useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    if (portfolios.length === 0) {
+      updateSelectedPortfolioId(undefined);
+      return;
+    }
+
+    if (
+      selectedPortfolioId &&
+      portfolios.some((portfolio) => portfolio.id === selectedPortfolioId)
+    ) {
+      return;
+    }
+
+    const latestPortfolio = portfolios[0];
+    if (latestPortfolio) {
+      updateSelectedPortfolioId(latestPortfolio.id);
+    }
+  }, [isLoading, portfolios, selectedPortfolioId, updateSelectedPortfolioId]);
 
   const createPortfolio = React.useCallback(
     async (name: string): Promise<PortfolioFolder | undefined> => {
@@ -115,9 +218,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         return undefined;
       } catch (error) {
         const errorMessage =
-          error instanceof Error
-            ? error.message
-            : "Failed to create portfolio.";
+          error instanceof Error ? error.message : "Failed to create portfolio.";
         message.error(errorMessage);
         throw error;
       }
@@ -125,31 +226,115 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
     [createPortfolioMutation, handlePortfolioCreated]
   );
 
+  const updatePortfolio = React.useCallback(
+    async (portfolioId: string, name: string) => {
+      try {
+        const response = await updatePortfolioMutation({ id: portfolioId, name });
+
+        if (response?.data) {
+          handlePortfolioUpdated(response.data);
+          message.success("Portfolio updated successfully.");
+          return response.data;
+        }
+
+        message.success("Portfolio updated.");
+        return undefined;
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to update portfolio.";
+        message.error(errorMessage);
+        throw error;
+      }
+    },
+    [handlePortfolioUpdated, updatePortfolioMutation]
+  );
+
+  const deletePortfolio = React.useCallback(
+    async (portfolioId: string) => {
+      try {
+        await deletePortfolioMutation(portfolioId);
+        removeCustomPortfolio(portfolioId);
+        message.success("Portfolio deleted successfully.");
+
+        if (selectedPortfolioId === portfolioId) {
+          updateSelectedPortfolioId(undefined);
+        }
+        closeDeleteModal();
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to delete portfolio.";
+        message.error(errorMessage);
+        throw error;
+      }
+    },
+    [
+      closeDeleteModal,
+      deletePortfolioMutation,
+      removeCustomPortfolio,
+      selectedPortfolioId,
+      updateSelectedPortfolioId,
+    ]
+  );
+
+  const currentPortfolio = React.useMemo(() => {
+    if (!selectedPortfolioId) {
+      return undefined;
+    }
+
+    return portfolios.find(
+      (portfolio) => portfolio.id === selectedPortfolioId
+    );
+  }, [portfolios, selectedPortfolioId]);
+
   const value = React.useMemo<PortfoliosContextValue>(
     () => ({
       portfolios,
+      currentPortfolio,
       isLoading,
       isError,
       isEmpty: !isLoading && portfolios.length === 0,
       selectedPortfolioId,
       setSelectedPortfolioId: updateSelectedPortfolioId,
       isCreateModalOpen,
+      modalMode,
+      editingPortfolio,
       openCreateModal,
+      openUpdateModal,
       closeCreateModal,
       createPortfolio,
+      updatePortfolio,
       isCreatingPortfolio,
+      isUpdatingPortfolio,
+      openDeleteModal,
+      closeDeleteModal,
+      isDeleteModalOpen,
+      portfolioToDelete,
+      deletePortfolio,
+      isDeletingPortfolio,
     }),
     [
       portfolios,
+      currentPortfolio,
       isLoading,
       isError,
       selectedPortfolioId,
+      updateSelectedPortfolioId,
       isCreateModalOpen,
+      modalMode,
+      editingPortfolio,
       openCreateModal,
+      openUpdateModal,
       closeCreateModal,
       createPortfolio,
+      updatePortfolio,
       isCreatingPortfolio,
-      updateSelectedPortfolioId,
+      isUpdatingPortfolio,
+      openDeleteModal,
+      closeDeleteModal,
+      isDeleteModalOpen,
+      portfolioToDelete,
+      deletePortfolio,
+      isDeletingPortfolio,
     ]
   );
 
@@ -171,3 +356,4 @@ export const usePortfoliosContext = (): PortfoliosContextValue => {
 
   return context;
 };
+

@@ -44,3 +44,15 @@ export interface CreatePortfolioFolderResponse {
   error: string;
 }
 
+export interface UpdatePortfolioFolderRequest {
+  id: string;
+  name: string;
+}
+
+export interface UpdatePortfolioFolderResponse {
+  success: boolean;
+  data: PortfolioFolder;
+  message: string;
+  error: string;
+}
+
