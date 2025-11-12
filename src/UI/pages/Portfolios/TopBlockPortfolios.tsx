@@ -6,11 +6,19 @@ import { useState } from "react";
 import styles from "./TopBlockPortfolios.module.css";
 import { AddSymbolModal } from "./AddSymbolModal";
 import { PortfolioSelect } from "./components/PortfolioSelect";
+import { CreateModal } from "./CreateModal";
 
 export const TopBlockPortfolios = () => {
   const [selectedPortfolioId, setSelectedPortfolioId] = useState<string>("2");
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
 
+  const handleCreateModalClose = () => {
+    setIsCreateModalOpen(false);
+  };
+  const handleCreateModalOpen = () => {
+    setIsCreateModalOpen(true);
+  };
   const handlePortfolioChange = (value: string) => {
     setSelectedPortfolioId(value);
   };
@@ -20,13 +28,16 @@ export const TopBlockPortfolios = () => {
       <div className={styles.leftSection}>
         <PageTitle withoutMb>My Portfolio</PageTitle>
         <div className={styles.gainInfo}>
-          <div>Today's gain</div>
           <div className={styles.trendInfo}>
             <TrendUpIcon />
-            0.51%
+            $10.500️ +500.10 (5.01%)
           </div>
         </div>
       </div>
+      <CreateModal
+        isCreateModalOpen={isCreateModalOpen}
+        setIsCreateModalOpen={handleCreateModalClose}
+      />
       <div className={styles.rightSection}>
         <PortfolioSelect
           className={styles.select}
@@ -34,6 +45,13 @@ export const TopBlockPortfolios = () => {
           value={selectedPortfolioId}
           onChange={handlePortfolioChange}
         />
+        <Button
+          icon={<PlusOutlined />}
+          onClick={handleCreateModalOpen}
+          size="large"
+        >
+          Create Portfolio
+        </Button>
         <Button icon={<ShareAltOutlined />} size="large">
           Share portfolio
         </Button>

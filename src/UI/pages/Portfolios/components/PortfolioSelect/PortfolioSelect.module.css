@@ -3,7 +3,6 @@
 }
 
 .portfolioSelect :global(.ant-select-selector) {
-  border: 2px solid #9e77ed !important;
   border-radius: 8px !important;
   transition: all 0.3s ease !important;
   padding: 8px 12px !important;
@@ -39,7 +38,6 @@
 .dropdown {
   position: relative;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 8px;
   max-height: 256px;
   overflow-y: auto;
