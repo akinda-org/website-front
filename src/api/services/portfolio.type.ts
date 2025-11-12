@@ -33,3 +33,14 @@ export interface PortfolioFoldersErrorResponse {
   message: string;
 }
 
+export interface CreatePortfolioFolderRequest {
+  name: string;
+}
+
+export interface CreatePortfolioFolderResponse {
+  success: boolean;
+  data: PortfolioFolder;
+  message: string;
+  error: string;
+}
+

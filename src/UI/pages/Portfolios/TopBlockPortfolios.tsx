@@ -3,6 +3,7 @@ import { TrendUpIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { PlusOutlined, ShareAltOutlined } from "@ant-design/icons";
 import { useState } from "react";
+import type { PortfolioFolder } from "../../../api/services/portfolio.type";
 import styles from "./TopBlockPortfolios.module.css";
 import { AddSymbolModal } from "./AddSymbolModal";
 import { PortfolioSelect } from "./components/PortfolioSelect";
@@ -12,10 +13,10 @@ export const TopBlockPortfolios = () => {
   const [selectedPortfolioId, setSelectedPortfolioId] = useState<string>("2");
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
+  const [customPortfolios, setCustomPortfolios] = useState<PortfolioFolder[]>(
+    []
+  );
 
-  const handleCreateModalClose = () => {
-    setIsCreateModalOpen(false);
-  };
   const handleCreateModalOpen = () => {
     setIsCreateModalOpen(true);
   };
@@ -36,7 +37,17 @@ export const TopBlockPortfolios = () => {
       </div>
       <CreateModal
         isCreateModalOpen={isCreateModalOpen}
-        setIsCreateModalOpen={handleCreateModalClose}
+        setIsCreateModalOpen={setIsCreateModalOpen}
+        onPortfolioCreated={(portfolio) => {
+          setCustomPortfolios((prev) => {
+            const exists = prev.some((item) => item.id === portfolio.id);
+            if (exists) {
+              return prev;
+            }
+            return [portfolio, ...prev];
+          });
+          setSelectedPortfolioId(portfolio.id);
+        }}
       />
       <div className={styles.rightSection}>
         <PortfolioSelect
@@ -44,6 +55,7 @@ export const TopBlockPortfolios = () => {
           size="large"
           value={selectedPortfolioId}
           onChange={handlePortfolioChange}
+          portfolios={customPortfolios}
         />
         <Button
           icon={<PlusOutlined />}

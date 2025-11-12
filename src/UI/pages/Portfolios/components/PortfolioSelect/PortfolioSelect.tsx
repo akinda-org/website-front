@@ -30,10 +30,23 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
   }, [data]);
 
   const portfolioOptions = React.useMemo<PortfolioFolder[]>(() => {
-    if (portfolios && portfolios.length > 0) {
-      return portfolios;
+    if (!portfolios || portfolios.length === 0) {
+      return remotePortfolios;
     }
-    return remotePortfolios;
+
+    const portfolioMap = new Map<string, PortfolioFolder>();
+
+    portfolios.forEach((portfolio) => {
+      portfolioMap.set(portfolio.id, portfolio);
+    });
+
+    remotePortfolios.forEach((portfolio) => {
+      if (!portfolioMap.has(portfolio.id)) {
+        portfolioMap.set(portfolio.id, portfolio);
+      }
+    });
+
+    return Array.from(portfolioMap.values());
   }, [portfolios, remotePortfolios]);
 
   const selectedValue = React.useMemo(() => {

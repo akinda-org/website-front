@@ -1,45 +1,61 @@
-import { useState, useRef } from "react";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
+import { message } from "antd";
+import { useState } from "react";
+import { useCreatePortfolioFolder } from "../../../api/services/portfolio.hooks";
+import type { PortfolioFolder } from "../../../api/services/portfolio.type";
 import { BriefCaseIcon } from "../../../assets/icons";
-import styles from "./CreateModal.module.css";
+import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
+import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
+import styles from "./CreateModal.module.css";
 
 interface CreateModalProps {
   isCreateModalOpen: boolean;
   setIsCreateModalOpen: (isOpen: boolean) => void;
+  onPortfolioCreated?: (portfolio: PortfolioFolder) => void;
 }
 
 export const CreateModal = ({
   isCreateModalOpen,
   setIsCreateModalOpen,
+  onPortfolioCreated,
 }: CreateModalProps) => {
   const [portfolioName, setPortfolioName] = useState<string>("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { mutateAsync: createPortfolio, isPending } =
+    useCreatePortfolioFolder();
 
-  const handleCreatePortfolio = () => {
-    // Handle portfolio creation with portfolioName and selectedFile
-    console.log("Creating portfolio:", portfolioName, selectedFile);
-    setIsCreateModalOpen(false);
+  const resetForm = () => {
     setPortfolioName("");
-    setSelectedFile(null);
+  };
+
+  const handleCreatePortfolio = async () => {
+    const trimmedName = portfolioName.trim();
+    if (!trimmedName) {
+      message.warning("Please enter a portfolio name.");
+      return;
+    }
+
+    try {
+      const response = await createPortfolio({ name: trimmedName });
+
+      if (response?.data) {
+        message.success("Portfolio created successfully.");
+        onPortfolioCreated?.(response.data);
+      } else {
+        message.success("Portfolio created.");
+      }
+
+      setIsCreateModalOpen(false);
+      resetForm();
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to create portfolio.";
+      message.error(errorMessage);
+    }
   };
 
   const handleCancel = () => {
     setIsCreateModalOpen(false);
-    setPortfolioName("");
-    setSelectedFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-    }
+    resetForm();
   };
 
   return (
@@ -59,7 +75,8 @@ export const CreateModal = ({
             type="primary"
             onClick={handleCreatePortfolio}
             className={styles["create-button"]}
-            disabled={!portfolioName.trim()}
+            disabled={!portfolioName.trim() || isPending}
+            loading={isPending}
           >
             Create
           </Button>
@@ -76,14 +93,6 @@ export const CreateModal = ({
             className={styles["portfolio-input"]}
           />
         </div>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".csv"
-          onChange={handleFileChange}
-          style={{ display: "none" }}
-        />
       </div>
     </BaseModal>
   );
