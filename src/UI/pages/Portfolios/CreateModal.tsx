@@ -1,27 +1,20 @@
 import { message } from "antd";
 import { useState } from "react";
-import { useCreatePortfolioFolder } from "../../../api/services/portfolio.hooks";
-import type { PortfolioFolder } from "../../../api/services/portfolio.type";
 import { BriefCaseIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
+import { usePortfoliosContext } from "./Portfolios.context";
 import styles from "./CreateModal.module.css";
 
-interface CreateModalProps {
-  isCreateModalOpen: boolean;
-  setIsCreateModalOpen: (isOpen: boolean) => void;
-  onPortfolioCreated?: (portfolio: PortfolioFolder) => void;
-}
-
-export const CreateModal = ({
-  isCreateModalOpen,
-  setIsCreateModalOpen,
-  onPortfolioCreated,
-}: CreateModalProps) => {
+export const CreateModal: React.FC = () => {
   const [portfolioName, setPortfolioName] = useState<string>("");
-  const { mutateAsync: createPortfolio, isPending } =
-    useCreatePortfolioFolder();
+  const {
+    createPortfolio,
+    isCreateModalOpen,
+    closeCreateModal,
+    isCreatingPortfolio,
+  } = usePortfoliosContext();
 
   const resetForm = () => {
     setPortfolioName("");
@@ -35,26 +28,16 @@ export const CreateModal = ({
     }
 
     try {
-      const response = await createPortfolio({ name: trimmedName });
-
-      if (response?.data) {
-        message.success("Portfolio created successfully.");
-        onPortfolioCreated?.(response.data);
-      } else {
-        message.success("Portfolio created.");
-      }
-
-      setIsCreateModalOpen(false);
+      await createPortfolio(trimmedName);
+      closeCreateModal();
       resetForm();
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to create portfolio.";
-      message.error(errorMessage);
+      console.error("Create portfolio failed:", error);
     }
   };
 
   const handleCancel = () => {
-    setIsCreateModalOpen(false);
+    closeCreateModal();
     resetForm();
   };
 
@@ -75,8 +58,8 @@ export const CreateModal = ({
             type="primary"
             onClick={handleCreatePortfolio}
             className={styles["create-button"]}
-            disabled={!portfolioName.trim() || isPending}
-            loading={isPending}
+            disabled={!portfolioName.trim() || isCreatingPortfolio}
+            loading={isCreatingPortfolio}
           >
             Create
           </Button>
