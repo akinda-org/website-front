@@ -1,32 +1,44 @@
 import { PlusOutlined } from "@ant-design/icons";
 import React from "react";
-import { BriefCaseIcon } from "../../../../../assets/icons";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
+import { CreateModal } from "../../CreateModal";
 import { usePortfoliosContext } from "../../Portfolios.context";
 import styles from "./EmptyPortfolioState.module.css";
 
 export const EmptyPortfolioState: React.FC = () => {
   const { openCreateModal } = usePortfoliosContext();
 
+  const handleCreatePortfolio = () => {
+    openCreateModal();
+  };
+
   return (
-    <div className={styles.container}>
-      <div className={styles.iconWrapper}>
-        <BriefCaseIcon />
+    <>
+      <div className={styles.container}>
+        <img
+          className={styles.pattern}
+          src="/Background_pattern_decorative.png"
+          alt="bg pattern"
+        />
+        <div className={styles.content}>
+          <div className={styles.iconWrapper}>
+            <img src="/folder.svg" />
+          </div>
+          <h2 className={styles.title}>You haven't created a portfolio yet.</h2>
+          <p className={styles.description}>
+            As soon as you create your portfolio, it’ll appear here.
+          </p>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            size="large"
+            onClick={handleCreatePortfolio}
+          >
+            Create Portfolio
+          </Button>
+        </div>
       </div>
-      <h2 className={styles.title}>Create Your First Portfolio</h2>
-      <p className={styles.description}>
-        Organize your halal investments in dedicated folders to track
-        performance, rebalance, and collaborate with your team.
-      </p>
-      <Button
-        type="primary"
-        icon={<PlusOutlined />}
-        size="large"
-        onClick={openCreateModal}
-      >
-        Create Portfolio
-      </Button>
-    </div>
+      <CreateModal />
+    </>
   );
 };
-

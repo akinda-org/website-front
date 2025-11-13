@@ -5,21 +5,18 @@
   justify-content: center;
   gap: 16px;
   padding: 64px 24px;
-  border: 1px dashed #d5d7da;
+  border: 1px dashed #e9eaeb;
   border-radius: 16px;
-  background: #f9fafb;
+  background: #fdfdfd;
   text-align: center;
+  height: calc(100vh - 200px);
 }
 
 .iconWrapper {
-  width: 64px;
-  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: #ede9fe;
-  color: #7f56d9;
+  margin-bottom: 16px;
 }
 
 .title {
@@ -28,6 +25,7 @@
   line-height: 32px;
   font-weight: 600;
   color: #181d27;
+  margin-bottom: 4px;
 }
 
 .description {
@@ -36,5 +34,13 @@
   font-size: 16px;
   line-height: 24px;
   color: #535862;
+  margin-bottom: 24px;
+  max-width: 352px;
+}
+.content {
+  position: relative;
 }
 
+.pattern {
+  position: absolute;
+}
