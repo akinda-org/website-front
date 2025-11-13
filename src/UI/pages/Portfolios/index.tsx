@@ -1,169 +1,144 @@
-import { Divider, Flex } from "antd";
+import { Divider } from "antd";
 import type { ColumnType } from "antd/es/table";
+import dayjs from "dayjs";
+import React from "react";
+import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import { TrashtIcon } from "../../../assets/icons";
 import Table from "../../components/CustomAntdComponents/Table";
 import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
 import ChartsBlock from "./ChartsBlock";
-import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
+import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
 
-const columns = [
-  {
-    title: "Ticker",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Company ",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Sector",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Country",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Market Cap",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "P/E",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Price",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Change",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Target Price",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Analyst Rating",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    title: "Ranking",
-    key: "name",
-    render: () => "-",
-  },
-  {
-    fixed: "right",
-    key: "actions",
-    render: () => (
-      <Flex gap={2} align="center">
-        <TableActionButton icon={<TrashtIcon />} title="Delete" />
-      </Flex>
-    ),
-  },
-];
-
-const mockData = [
-  {
-    key: "1",
-    name: "John Doe",
-    avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-    email: "john@example.com",
-    optOut: false,
-    purchases: 100.14,
-    status: "no",
-    lastLogin: "2025-01-16",
-    joined: "2025-01-16",
-  },
-  {
-    key: "1",
-    name: "John Doe",
-    avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-    email: "john@example.com",
-    optOut: true,
-    purchases: 100.14,
-    status: "paid",
-    lastLogin: "2025-01-16",
-    joined: "2025-01-16",
-  },
-  {
-    key: "1",
-    name: "John Doe",
-    avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-    email: "john@example.com",
-    optOut: true,
-    purchases: 100.14,
-    status: "paid",
-    lastLogin: "2025-01-16",
-    joined: "2025-01-16",
-  },
-  {
-    key: "1",
-    name: "John Doe",
-    avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-    email: "john@example.com",
-    optOut: true,
-    purchases: 100.14,
-    status: "paid",
-    lastLogin: "2025-01-16",
-    joined: "2025-01-16",
-  },
-  {
-    key: "1",
-    name: "John Doe",
-    avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-    email: "john@example.com",
-    optOut: true,
-    purchases: 100.14,
-    status: "paid",
-    lastLogin: "2025-01-16",
-    joined: "2025-01-16",
-  },
-  {
-    key: "1",
-    name: "John Doe",
-    avatar: "https://xsgames.co/randomusers/avatar.php?g=pixel",
-    email: "john@example.com",
-    optOut: true,
-    purchases: 100.14,
-    status: "paid",
-    lastLogin: "2025-01-16",
-    joined: "2025-01-16",
-  },
-];
-
 const PortfoliosContent: React.FC = () => {
-  const { isEmpty } = usePortfoliosContext();
+  const {
+    isEmpty,
+    stocks,
+    stocksPagination,
+    stocksQuery,
+    setStocksQuery,
+    isStocksLoading,
+    deleteStock,
+  } = usePortfoliosContext();
+
+  const columns: ColumnType<PortfolioStock>[] = [
+    {
+      title: "Ticker",
+      dataIndex: "ticker",
+      key: "ticker",
+    },
+    {
+      title: "Company",
+      dataIndex: "company",
+      key: "company",
+      ellipsis: true,
+    },
+    {
+      title: "Sector",
+      dataIndex: "sector",
+      key: "sector",
+      ellipsis: true,
+    },
+    {
+      title: "Quantity",
+      dataIndex: "quantity",
+      key: "quantity",
+    },
+    {
+      title: "Price",
+      dataIndex: "price",
+      key: "price",
+      render: (value: number) => `$${value?.toFixed(2)}`,
+    },
+    {
+      title: "Current Price",
+      dataIndex: "current_price",
+      key: "current_price",
+      render: (value: number) => `$${value?.toFixed(2)}`,
+    },
+    {
+      title: "Change",
+      dataIndex: "change",
+      key: "change",
+      render: (value: number) => `${value?.toFixed(2)}%`,
+    },
+    {
+      title: "Value",
+      dataIndex: "value",
+      key: "value",
+      render: (value: number) => `$${value?.toFixed(2)}`,
+    },
+    {
+      title: "Analyst Rating",
+      dataIndex: "analyst_rating",
+      key: "analyst_rating",
+    },
+    {
+      title: "Added",
+      dataIndex: "added_at",
+      key: "added_at",
+      render: (value: string) =>
+        value ? dayjs(value).format("YYYY-MM-DD") : "—",
+    },
+    {
+      key: "actions",
+      fixed: "right",
+      render: (_, record) => (
+        <TableActionButton
+          icon={<TrashtIcon />}
+          title="Delete"
+          onClick={() => deleteStock(record.id, record.ticker)}
+        />
+      ),
+    },
+  ];
+
+  const pagination = stocksPagination
+    ? {
+        current: stocksPagination.page,
+        pageSize: stocksPagination.limit,
+        total: stocksPagination.total,
+        showSizeChanger: true,
+      }
+    : false;
+
+  const handleTableChange = (paginationConfig: {
+    current?: number;
+    pageSize?: number;
+  }) => {
+    const { current = 1, pageSize = stocksQuery.limit ?? 10 } =
+      paginationConfig;
+    setStocksQuery((prev) => ({
+      ...prev,
+      page: current,
+      limit: pageSize,
+    }));
+  };
+
+  if (isEmpty) {
+    return <EmptyPortfolioState />;
+  }
 
   return (
     <>
-      {isEmpty ? (
-        <EmptyPortfolioState />
-      ) : (
-        <>
-          <TopBlockPortfolios />
-          <Divider />
-          <Table
-            bordered
-            scroll={{ x: 1600 }}
-            columns={columns as ColumnType<(typeof mockData)[0]>[]}
-            dataSource={mockData}
-          />
-          <ChartsBlock />
-        </>
-      )}
+      <TopBlockPortfolios />
+      <Divider />
+      <Table
+        bordered
+        scroll={{ x: 1000 }}
+        columns={columns}
+        dataSource={stocks.map((stock) => ({ ...stock, key: stock.id }))}
+        loading={isStocksLoading}
+        pagination={
+          pagination && {
+            ...pagination,
+            onChange: (page, pageSize) =>
+              handleTableChange({ current: page, pageSize }),
+          }
+        }
+      />
+      <ChartsBlock />
     </>
   );
 };

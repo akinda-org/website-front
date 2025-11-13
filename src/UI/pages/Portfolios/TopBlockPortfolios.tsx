@@ -34,7 +34,7 @@ export const TopBlockPortfolios = () => {
   return (
     <div className={styles.container}>
       <div className={styles.leftSection}>
-        <Flex>
+        <Flex wrap gap={12}>
           <div>
             <PageTitle withoutMb>{currentPortfolioName}</PageTitle>
             <div className={styles.gainInfo}>
@@ -81,6 +81,7 @@ export const TopBlockPortfolios = () => {
           size="large"
           type="primary"
           onClick={() => setIsAddSymbolModalOpen(true)}
+          disabled={!hasCurrentPortfolio}
         >
           Add Symbol
         </Button>

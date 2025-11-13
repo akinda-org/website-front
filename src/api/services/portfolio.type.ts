@@ -56,3 +56,69 @@ export interface UpdatePortfolioFolderResponse {
   error: string;
 }
 
+export interface PortfolioStock {
+  id: string;
+  folder_id: string;
+  ticker: string;
+  company: string;
+  sector: string;
+  analyst_rating: string;
+  price: number;
+  current_price: number;
+  change: number;
+  quantity: number;
+  value: number;
+  added_at: string;
+  created_at: string;
+  updated_at: string;
+  user_id: string;
+}
+
+export interface PortfolioStocksPagination {
+  limit: number;
+  page: number;
+  total: number;
+  total_pages: number;
+}
+
+export interface GetPortfolioStocksQuery {
+  page?: number;
+  limit?: number;
+  folder_id?: string;
+  filter?: string;
+  field?: string;
+}
+
+export interface GetPortfolioStocksResponse {
+  success: boolean;
+  data: PortfolioStock[];
+  message: string;
+  error: string;
+  pagination: PortfolioStocksPagination;
+}
+
+export interface CreatePortfolioStockRequest {
+  folder_id: string;
+  ticker: string;
+  quantity: number;
+}
+
+export interface CreatePortfolioStockResponse {
+  success: boolean;
+  data: PortfolioStock;
+  message: string;
+  error: string;
+}
+
+export interface UpdatePortfolioStockRequest {
+  id: string;
+  ticker: string;
+}
+
+export interface UpdatePortfolioStockResponse {
+  success: boolean;
+  data: PortfolioStock;
+  message: string;
+  error: string;
+}
+

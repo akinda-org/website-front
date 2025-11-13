@@ -2,10 +2,16 @@ import api from "../auth/api";
 import type {
   CreatePortfolioFolderRequest,
   CreatePortfolioFolderResponse,
+  CreatePortfolioStockRequest,
+  CreatePortfolioStockResponse,
   GetPortfolioFoldersQuery,
   GetPortfolioFoldersResponse,
+  GetPortfolioStocksQuery,
+  GetPortfolioStocksResponse,
   UpdatePortfolioFolderRequest,
   UpdatePortfolioFolderResponse,
+  UpdatePortfolioStockRequest,
+  UpdatePortfolioStockResponse,
 } from "./portfolio.type";
 
 export const getPortfolioFolders = async (
@@ -46,5 +52,45 @@ export const updatePortfolioFolder = async (
 
 export const deletePortfolioFolder = async (id: string): Promise<void> => {
   await api.delete(`/portfolio/folders/${id}`);
+};
+
+export const getPortfolioStocks = async (
+  query: GetPortfolioStocksQuery
+): Promise<GetPortfolioStocksResponse> => {
+  const response = await api.get<GetPortfolioStocksResponse>(
+    "/portfolio/stocks",
+    {
+      params: query,
+    }
+  );
+
+  return response.data;
+};
+
+export const createPortfolioStock = async (
+  data: CreatePortfolioStockRequest
+): Promise<CreatePortfolioStockResponse> => {
+  const response = await api.post<CreatePortfolioStockResponse>(
+    "/portfolio/stocks",
+    data
+  );
+
+  return response.data;
+};
+
+export const updatePortfolioStock = async (
+  payload: UpdatePortfolioStockRequest
+): Promise<UpdatePortfolioStockResponse> => {
+  const { id, ...rest } = payload;
+  const response = await api.put<UpdatePortfolioStockResponse>(
+    `/portfolios/stocks/${id}`,
+    rest
+  );
+
+  return response.data;
+};
+
+export const deletePortfolioStock = async (id: string): Promise<void> => {
+  await api.delete(`/portfolio/stocks/${id}`);
 };
 
