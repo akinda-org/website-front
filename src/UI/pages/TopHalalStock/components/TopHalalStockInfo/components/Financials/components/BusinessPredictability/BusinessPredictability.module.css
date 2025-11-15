@@ -151,6 +151,14 @@
   white-space: nowrap;
 }
 
+.priceTargetValueRed {
+  color: #d92d20;
+}
+
+.priceTargetValueGreen {
+  color: #079455;
+}
+
 .progressContainer {
   display: flex;
   gap: 12px;

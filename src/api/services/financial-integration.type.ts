@@ -863,6 +863,7 @@ export interface MarginOfSafetyData {
   marginOfSafety: number;
   priceDifference: number;
   symbol: string;
+  targetPrice: number;
 }
 
 export interface GetMarginOfSafetyResponse {

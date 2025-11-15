@@ -18,7 +18,7 @@ export const getPortfolioFolders = async (
   query: GetPortfolioFoldersQuery = {}
 ): Promise<GetPortfolioFoldersResponse> => {
   const response = await api.get<GetPortfolioFoldersResponse>(
-    "/portfolio/folders",
+    "/portfolio/folders/my",
     {
       params: query,
     }
@@ -93,4 +93,3 @@ export const updatePortfolioStock = async (
 export const deletePortfolioStock = async (id: string): Promise<void> => {
   await api.delete(`/portfolio/stocks/${id}`);
 };
-

@@ -13,8 +13,8 @@ export default function Valuation() {
       <BusinessPredictability
         stockPrice={marginOfSafety?.data.currentPrice}
         fairValue={marginOfSafety?.data.intrinsicValue}
-        marginOfSafety={marginOfSafety?.data.marginOfSafety}
-        // priceTarget={}
+        marginOfSafety={marginOfSafety?.data.marginOfSafety || 0}
+        priceTarget={marginOfSafety?.data.targetPrice}
         // priceTargetChange={}
         // status={}
         // rating={}

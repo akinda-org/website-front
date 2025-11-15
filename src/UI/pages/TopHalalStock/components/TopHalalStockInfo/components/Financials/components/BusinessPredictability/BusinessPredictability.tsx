@@ -50,12 +50,23 @@ export const BusinessPredictability: React.FC<BusinessPredictabilityProps> = ({
   fairValue = 0,
   marginOfSafety = 0,
   priceTarget = 0,
-  priceTargetChange = 0,
+  priceTargetChange,
   // status = "undervalued",
   rating = 4,
   description = `Amazon.com Inc's share price is $205.71. Its GF Value is $171.1. Based on the relationship between the current stock price and the GF Value, GuruFocus believes Amazon.com Inc stock is Modestly Overvalued.
 The GF Value represents the current intrinsic value of a stock derived from our proprietary algorithm. It is based primarily on the historical multiples of where the stocks have been traded and the future growth of the business, adjusted for the past returns and growth. The GF Value has been verified by backtesting and daily updated model portfolios.`,
 }) => {
+  // Calculate percentage difference between priceTarget and stockPrice
+  const calculatePriceTargetChange = (): number => {
+    if (stockPrice === 0 || !priceTarget) return 0;
+    return ((priceTarget - stockPrice) / stockPrice) * 100;
+  };
+
+  const priceTargetChangePercentage =
+    priceTargetChange !== undefined
+      ? priceTargetChange
+      : calculatePriceTargetChange();
+
   const formatPrice = (price: number): string => {
     return `$${price.toFixed(2)}`;
   };
@@ -199,8 +210,17 @@ The GF Value represents the current intrinsic value of a stock derived from our 
         <div className={styles.progressBadge}>
           <div className={styles.priceTargetContainer}>
             <span className={styles.priceTargetLabel}>Price Target:</span>
-            <span className={styles.priceTargetValue}>
-              {formatPrice(priceTarget)} ({formatPercentage(priceTargetChange)})
+            <span
+              className={`${styles.priceTargetValue} ${
+                priceTarget > stockPrice
+                  ? styles.priceTargetValueGreen
+                  : priceTarget < stockPrice
+                  ? styles.priceTargetValueRed
+                  : styles.priceTargetValueGreen
+              }`}
+            >
+              {formatPrice(priceTarget)} (
+              {formatPercentage(priceTargetChangePercentage)})
             </span>
           </div>
         </div>

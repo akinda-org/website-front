@@ -1,0 +1,38 @@
+.container {
+  width: 100%;
+  padding: 80px 24px;
+  background: #ffffff;
+}
+
+.wrapper {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.tablesWrapper {
+  width: 100%;
+  align-items: flex-start;
+}
+
+.stockAnalysisWrapper {
+  flex: 1;
+  min-width: 300px;
+}
+
+.stocksTableWrapper {
+  flex: 1;
+  min-width: 300px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 48px 16px;
+  }
+
+  .stockAnalysisWrapper,
+  .stocksTableWrapper {
+    width: 100%;
+    min-width: 100%;
+  }
+}

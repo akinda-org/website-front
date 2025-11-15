@@ -26,6 +26,7 @@ export const LoadingSpinner = () => (
 
 // Lazy load auth-related pages
 const Login = lazy(() => import("../UI/pages/Login"));
+const Home = lazy(() => import("../UI/pages/Home"));
 const Users = lazy(() => import("../UI/pages/Users"));
 const UsersCreate = lazy(() => import("../UI/pages/UsersCreate"));
 const AdminRolesCreate = lazy(() => import("../UI/pages/AdminRolesCreate"));
@@ -71,7 +72,6 @@ const TopHalalStockInfo = lazy(
 );
 
 // Dashboard and other components
-const Dashboard = () => <> it is empty</>;
 const Profile = () => <>it is empty</>;
 const WebsiteAnalytics = () => <>it is empty</>;
 const StockReport = () => <>it is empty</>;
@@ -85,7 +85,7 @@ export const router = createBrowserRouter([
         path: Paths.HOME,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
-            <Dashboard />
+            <Home />
           </Suspense>
         ),
       },

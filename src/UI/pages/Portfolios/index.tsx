@@ -10,6 +10,7 @@ import ChartsBlock from "./ChartsBlock";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
 import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
+import { LoadingSpinner } from "../../../router/router";
 
 const PortfoliosContent: React.FC = () => {
   const {
@@ -20,6 +21,7 @@ const PortfoliosContent: React.FC = () => {
     setStocksQuery,
     isStocksLoading,
     deleteStock,
+    isLoading: isPortfoliosLoading,
   } = usePortfoliosContext();
 
   const columns: ColumnType<PortfolioStock>[] = [
@@ -115,6 +117,10 @@ const PortfoliosContent: React.FC = () => {
       limit: pageSize,
     }));
   };
+
+  if (isPortfoliosLoading) {
+    return <LoadingSpinner />;
+  }
 
   if (isEmpty) {
     return <EmptyPortfolioState />;
