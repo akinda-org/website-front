@@ -116,7 +116,7 @@ export const useUpdatePortfolioStock = () => {
   return useMutation({
     mutationFn: (payload: UpdatePortfolioStockRequest) =>
       updatePortfolioStock(payload),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: portfolioKeys.stocks(),
       });
@@ -160,4 +160,3 @@ export const useDeletePortfolioStock = () => {
     },
   });
 };
-
