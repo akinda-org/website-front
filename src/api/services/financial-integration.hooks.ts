@@ -23,6 +23,7 @@ import {
   getBulkCashFlowStatement,
   getFinancialAnalytics,
   getMarginOfSafety,
+  getSecFilingsBySector,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -70,6 +71,8 @@ import type {
   GetFinancialAnalyticsQuery,
   GetFinancialAnalyticsResponse,
   GetMarginOfSafetyQuery,
+  GetSecFilingsBySectorQuery,
+  GetSecFilingsBySectorResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -516,5 +519,28 @@ export const useMarginOfSafety = (query: GetMarginOfSafetyQuery) => {
     queryKey: marginOfSafetyKeys.detail(symbol),
     queryFn: () => getMarginOfSafety(query),
     enabled: Boolean(symbol),
+  });
+};
+
+const secFilingsBySectorKeys = {
+  all: ["sec-filings-by-sector"] as const,
+  detail: (ticker: string, year: number) =>
+    [...secFilingsBySectorKeys.all, ticker, year] as const,
+};
+
+export const useSecFilingsBySector = (
+  query: GetSecFilingsBySectorQuery,
+  options?: Omit<
+    UseQueryOptions<GetSecFilingsBySectorResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  const { ticker, year } = query;
+
+  return useQuery({
+    queryKey: secFilingsBySectorKeys.detail(ticker, year),
+    queryFn: () => getSecFilingsBySector(query),
+    enabled: (options?.enabled ?? true) && Boolean(ticker) && Boolean(year),
+    ...options,
   });
 };

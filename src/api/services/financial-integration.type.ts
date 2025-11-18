@@ -872,3 +872,37 @@ export interface GetMarginOfSafetyResponse {
   message: string;
   success: boolean;
 }
+
+// SEC Filings by Sector
+export interface SecFilingItem {
+  acceptedDate: string;
+  changePercent: number;
+  cik: string;
+  filingDate: string;
+  filingDatePrice: number;
+  finalLink: string;
+  formType: string;
+  link: string;
+  symbol: string;
+}
+
+export interface SecFilingsBySectorData {
+  currentPrice: number;
+  financials: SecFilingItem[];
+  material_news_releases: SecFilingItem[];
+  others: SecFilingItem[];
+  ownership: SecFilingItem[];
+  proxy: SecFilingItem[];
+}
+
+export interface GetSecFilingsBySectorQuery {
+  ticker: string;
+  year: number;
+}
+
+export interface GetSecFilingsBySectorResponse {
+  data: SecFilingsBySectorData;
+  error: string;
+  message: string;
+  success: boolean;
+}

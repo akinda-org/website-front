@@ -46,6 +46,8 @@ import type {
   GetFinancialAnalyticsResponse,
   GetMarginOfSafetyQuery,
   GetMarginOfSafetyResponse,
+  GetSecFilingsBySectorQuery,
+  GetSecFilingsBySectorResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -327,5 +329,21 @@ export const getMarginOfSafety = async (
     }
   );
 
+  return response.data;
+};
+
+// Get SEC filings by sector
+export const getSecFilingsBySector = async (
+  query: GetSecFilingsBySectorQuery
+): Promise<GetSecFilingsBySectorResponse> => {
+  const response = await api.get<GetSecFilingsBySectorResponse>(
+    "/financial-integration/sec-filings-by-sector",
+    {
+      params: {
+        ticker: query.ticker,
+        year: query.year,
+      },
+    }
+  );
   return response.data;
 };

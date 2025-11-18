@@ -1,11 +1,20 @@
 .separateTwoContainer {
-  display: grid;
+  display: flex;
   gap: 24px;
-  grid-template-columns: 1fr 1fr;
   width: 100%;
+  flex-wrap: wrap;
+}
+
+.separateTwoContainer div {
+  flex-grow: 1;
 }
 
 .wrapper {
   display: grid;
   gap: 32px;
+}
+
+.tabs {
+  display: flex;
+  justify-content: start;
 }
