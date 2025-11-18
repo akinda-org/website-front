@@ -2,11 +2,8 @@ import React, { useMemo } from "react";
 import type { ColumnsType } from "antd/es/table";
 import { Table } from "../../../../../../../components/CustomAntdComponents/Table";
 import { createUseStyles } from "react-jss";
-import type { SecFilingItem } from "../../../../../../../api/services/financial-integration.type";
-import {
-  transformSecFilingData,
-  type FilingData,
-} from "../utils";
+import { transformSecFilingData, type FilingData } from "../utils";
+import type { SecFilingItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   documentLink: {
@@ -36,7 +33,6 @@ interface FilingsTableProps {
 
 export const FilingsTable: React.FC<FilingsTableProps> = ({
   data,
-  currentPrice,
   loading = false,
   title,
 }) => {
@@ -132,4 +128,3 @@ export const FilingsTable: React.FC<FilingsTableProps> = ({
     />
   );
 };
-

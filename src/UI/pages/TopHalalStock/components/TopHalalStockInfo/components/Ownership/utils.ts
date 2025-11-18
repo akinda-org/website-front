@@ -1,4 +1,4 @@
-import type { SecFilingItem } from "../../../../../../api/services/financial-integration.type";
+import type { SecFilingItem } from "../../../../../../../api/services/financial-integration.type";
 
 export interface FilingData {
   key: string;
@@ -29,16 +29,14 @@ export const formatPriceWithChange = (
 ): string => {
   const safePrice = price ?? 0;
   const safeChangePercent = changePercent ?? 0;
-  
+
   const formattedPrice = `$${safePrice.toFixed(2)}`;
   const sign = safeChangePercent >= 0 ? "+" : "";
   const formattedChange = `${sign}${safeChangePercent.toFixed(2)}%`;
   return `${formattedPrice} (${formattedChange})`;
 };
 
-export const transformSecFilingData = (
-  data: SecFilingItem[]
-): FilingData[] => {
+export const transformSecFilingData = (data: SecFilingItem[]): FilingData[] => {
   return data.map((item, index) => ({
     key: `${item.cik}-${item.filingDate}-${index}`,
     document: item.formType || "N/A",
@@ -51,4 +49,3 @@ export const transformSecFilingData = (
     link: item.finalLink || item.link,
   }));
 };
-

@@ -1,19 +1,18 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
+import type { TabsProps } from "antd";
+import { useSecFilingsBySector } from "../../../../../../../api/services/financial-integration.hooks";
+import Tabs from "../../../../../../components/CustomAntdComponents/Tabs";
+import { Financials } from "./components/Financials";
 import { MaterialNewsReleases } from "./components/MaterialNewsReleases";
 import { Others } from "./components/Others";
-import { Financials } from "./components/Financials";
-import { RecentFilings } from "./components/RecentFilings";
-import styles from "./index.module.css";
-import { Proxy } from "./components/Proxy";
 import { Ownership as OwnershipTable } from "./components/Ownership";
-import { TopFundHolders } from "./components/TopFundHolders";
-import { MSFTStockInstitutionalOwnershipInsiderOwnership } from "./components/MSFTStockInstitutionalOwnershipInsiderOwnership";
+import { Proxy } from "./components/Proxy";
+import { RecentFilings } from "./components/RecentFilings";
 import { TopDirectHolders } from "./components/TopDirectHolders";
-import Tabs from "../../../../../../components/CustomAntdComponents/Tabs";
-import { useSecFilingsBySector } from "../../../../../../../api/services/financial-integration.hooks";
-import type { TabsProps } from "antd";
+import { TopFundHolders } from "./components/TopFundHolders";
+import styles from "./index.module.css";
 
 export default function Ownership() {
   const { symbol } = useParams();
@@ -97,7 +96,7 @@ export default function Ownership() {
       </div>
       <div className={styles.separateTwoContainer}></div>
       <div className={styles.separateTwoContainer}></div>
-      <MSFTStockInstitutionalOwnershipInsiderOwnership />
+      {/* <MSFTStockInstitutionalOwnershipInsiderOwnership /> */}
       <TopDirectHolders symbol={symbol} />
       <TopFundHolders symbol={symbol} />
     </div>

@@ -2,8 +2,8 @@ import React, { useMemo } from "react";
 import type { ColumnsType } from "antd/es/table";
 import { Table } from "../../../../../../../components/CustomAntdComponents/Table";
 import { createUseStyles } from "react-jss";
-import type { SecFilingItem } from "../../../../../../../api/services/financial-integration.type";
 import { transformSecFilingData, type FilingData } from "../utils";
+import type { SecFilingItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   documentLink: {
@@ -32,7 +32,6 @@ interface FinancialsProps {
 
 export const Financials: React.FC<FinancialsProps> = ({
   data,
-  currentPrice,
   loading = false,
 }) => {
   const classes = useStyles();

@@ -1,5 +1,5 @@
 import React from "react";
-import type { SecFilingItem } from "../../../../../../../api/services/financial-integration.type";
+import type { SecFilingItem } from "../../../../../../../../api/services/financial-integration.type";
 import { FilingsTable } from "./FilingsTable";
 
 interface MaterialNewsReleasesProps {
