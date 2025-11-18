@@ -24,6 +24,7 @@ import {
   getFinancialAnalytics,
   getMarginOfSafety,
   getSecFilingsBySector,
+  getSwotScore,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -73,6 +74,8 @@ import type {
   GetMarginOfSafetyQuery,
   GetSecFilingsBySectorQuery,
   GetSecFilingsBySectorResponse,
+  GetSwotScoreQuery,
+  GetSwotScoreResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -541,6 +544,28 @@ export const useSecFilingsBySector = (
     queryKey: secFilingsBySectorKeys.detail(ticker, year),
     queryFn: () => getSecFilingsBySector(query),
     enabled: (options?.enabled ?? true) && Boolean(ticker) && Boolean(year),
+    ...options,
+  });
+};
+
+const swotScoreKeys = {
+  all: ["swot-score"] as const,
+  detail: (symbol: string) => [...swotScoreKeys.all, symbol] as const,
+};
+
+export const useSwotScore = (
+  query: GetSwotScoreQuery,
+  options?: Omit<
+    UseQueryOptions<GetSwotScoreResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  const { symbol } = query;
+
+  return useQuery({
+    queryKey: swotScoreKeys.detail(symbol),
+    queryFn: () => getSwotScore(query),
+    enabled: (options?.enabled ?? true) && Boolean(symbol),
     ...options,
   });
 };

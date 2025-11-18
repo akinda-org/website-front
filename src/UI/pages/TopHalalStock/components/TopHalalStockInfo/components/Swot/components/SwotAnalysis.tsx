@@ -1,8 +1,11 @@
-import React from "react";
-import { Segmented } from "antd";
+import type { TabsProps } from "antd";
+import { useMemo, useState } from "react";
 import { createUseStyles } from "react-jss";
+import { useParams } from "react-router-dom";
+import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
+import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
 
 const useStyles = createUseStyles({
   container: {
@@ -10,44 +13,55 @@ const useStyles = createUseStyles({
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
-    padding: "24px",
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "32px",
-    alignItems: "flex-start",
+    display: "flex",
+    flexDirection: "column",
+  },
+  header: {
+    backgroundColor: "#ffffff",
+    padding: "20px 24px",
+    borderBottom: `1px solid ${Color.border.secondary}`,
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
     color: "#181d27",
-    margin: "0 0 24px 0",
-    gridColumn: "1 / -1",
+    margin: 0,
+  },
+  content: {
+    padding: "20px 24px",
+    display: "flex",
+    gap: "16px",
+    alignItems: "center",
   },
   chartSection: {
     display: "flex",
-    flexDirection: "column",
+    gap: "16px",
     alignItems: "center",
-    gap: "24px",
+    flex: 1,
+  },
+  pieChart: {
+    flexShrink: 0,
   },
   legendContainer: {
     display: "flex",
     flexDirection: "column",
-    gap: "12px",
-    width: "100%",
+    gap: "4px",
   },
   legendItem: {
     display: "flex",
     alignItems: "center",
     gap: "8px",
     fontSize: "14px",
-    color: "#6B7280",
-    fontWeight: "500",
+    color: "#535862",
+    fontWeight: 400,
+    lineHeight: "20px",
   },
   legendDot: {
-    width: "12px",
-    height: "12px",
+    width: "8px",
+    height: "8px",
     borderRadius: "50%",
+    flexShrink: 0,
   },
   strengthColor: {
     backgroundColor: "#2563EB",
@@ -61,29 +75,34 @@ const useStyles = createUseStyles({
   threatsColor: {
     backgroundColor: "#EF4444",
   },
-  contentSection: {
+  tabsContainer: {
     display: "flex",
-    flexDirection: "column",
-    gap: "16px",
+    justifyContent: "start",
+    padding: "16px 24px",
+    borderTop: `1px solid ${Color.border.secondary}`,
   },
   contentList: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
+    border: `1px solid ${Color.border.secondary}`,
+    borderTop: "none",
   },
   listItem: {
     display: "flex",
-    alignItems: "flex-start",
-    gap: "12px",
+    alignItems: "center",
+    gap: "8px",
+    padding: "16px 24px",
+    borderBottom: `1px solid ${Color.border.secondary}`,
     fontSize: "14px",
-    color: "#6B7280",
+    fontWeight: 500,
     lineHeight: "20px",
+    color: "#181d27",
+    "&:last-child": {
+      borderBottom: "none",
+    },
   },
   bulletPoint: {
     width: "8px",
     height: "8px",
     borderRadius: "50%",
-    marginTop: "6px",
     flexShrink: 0,
   },
   strengthBullet: {
@@ -98,69 +117,83 @@ const useStyles = createUseStyles({
   threatsBullet: {
     backgroundColor: "#EF4444",
   },
+  loading: {
+    padding: "40px",
+    textAlign: "center",
+    color: "#6B7280",
+  },
+  empty: {
+    padding: "40px",
+    textAlign: "center",
+    color: "#6B7280",
+  },
 });
 
-// SWOT data for donut chart
-const swotData = [
-  {
-    name: "Strength",
-    value: 50,
-    color: "#2563EB",
-  },
-  {
-    name: "Weakness",
-    value: 25,
-    color: "#F59E0B",
-  },
-  {
-    name: "Opportunity",
-    value: 15,
-    color: "#10B981",
-  },
-  {
-    name: "Threats",
-    value: 10,
-    color: "#EF4444",
-  },
-];
-
-// Content for each SWOT category
-const swotContent = {
-  Strength: [
-    "25% subscriber growth in Q1",
-    "3.2% customer churn (industry average: 4-6%)",
-    "Strong brand recognition in target market",
-    "Robust financial position with low debt",
-    "Innovative product development pipeline",
-  ],
-  Weakness: [
-    "Limited international market presence",
-    "High customer acquisition costs",
-    "Dependence on key suppliers",
-    "Seasonal revenue fluctuations",
-    "Limited diversification in product portfolio",
-  ],
-  Opportunity: [
-    "Expanding into emerging markets",
-    "Digital transformation initiatives",
-    "Strategic partnerships and acquisitions",
-    "Growing demand for sustainable solutions",
-    "New technology adoption opportunities",
-  ],
-  Threats: [
-    "Intense competitive pressure",
-    "Economic downturn risks",
-    "Regulatory changes in key markets",
-    "Supply chain disruptions",
-    "Cybersecurity threats",
-  ],
-};
+type SwotCategory = "Strength" | "Weakness" | "Opportunity" | "Threats";
 
 export const SwotAnalysis = () => {
   const classes = useStyles();
-  const [selectedCategory, setSelectedCategory] = React.useState("Strength");
+  const { symbol } = useParams();
+  const [selectedCategory, setSelectedCategory] =
+    useState<SwotCategory>("Strength");
 
-  const getBulletClass = (category: string) => {
+  const { data: swotData, isLoading } = useSwotScore({
+    symbol: symbol || "",
+  });
+
+  const chartData = useMemo(() => {
+    if (!swotData?.data) {
+      return [
+        { name: "Strength", value: 0, color: "#2563EB" },
+        { name: "Weakness", value: 0, color: "#F59E0B" },
+        { name: "Opportunity", value: 0, color: "#10B981" },
+        { name: "Threats", value: 0, color: "#EF4444" },
+      ];
+    }
+
+    const data = swotData.data;
+    return [
+      {
+        name: "Strength",
+        value: data.strengths ?? 0,
+        color: "#2563EB",
+      },
+      {
+        name: "Weakness",
+        value: data.weaknesses ?? 0,
+        color: "#F59E0B",
+      },
+      {
+        name: "Opportunity",
+        value: data.opportunities ?? 0,
+        color: "#10B981",
+      },
+      {
+        name: "Threats",
+        value: data.threats ?? 0,
+        color: "#EF4444",
+      },
+    ];
+  }, [swotData]);
+
+  const getCategoryDescriptions = (category: SwotCategory): string[] => {
+    if (!swotData?.data) return [];
+
+    switch (category) {
+      case "Strength":
+        return swotData.data.strengthsDescriptions || [];
+      case "Weakness":
+        return swotData.data.weaknessesDescriptions || [];
+      case "Opportunity":
+        return swotData.data.opportunitiesDescriptions || [];
+      case "Threats":
+        return swotData.data.threatsDescriptions || [];
+      default:
+        return [];
+    }
+  };
+
+  const getBulletClass = (category: SwotCategory) => {
     switch (category) {
       case "Strength":
         return `${classes.bulletPoint} ${classes.strengthBullet}`;
@@ -170,56 +203,91 @@ export const SwotAnalysis = () => {
         return `${classes.bulletPoint} ${classes.opportunityBullet}`;
       case "Threats":
         return `${classes.bulletPoint} ${classes.threatsBullet}`;
-      default:
-        return classes.bulletPoint;
     }
   };
 
+  const tabItems: TabsProps["items"] = [
+    {
+      key: "Strength",
+      label: "Strength",
+    },
+    {
+      key: "Weakness",
+      label: "Weakness",
+    },
+    {
+      key: "Opportunity",
+      label: "Opportunity",
+    },
+    {
+      key: "Threats",
+      label: "Threats",
+    },
+  ];
+
+  const handleTabChange = (activeKey: string) => {
+    setSelectedCategory(activeKey as SwotCategory);
+  };
+
+  const descriptions = getCategoryDescriptions(selectedCategory);
+
+  if (isLoading) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>SWOT Analysis</h3>
+        </div>
+        <div className={classes.loading}>Loading...</div>
+      </div>
+    );
+  }
+
+  if (!swotData?.data) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>SWOT Analysis</h3>
+        </div>
+        <div className={classes.empty}>No data available</div>
+      </div>
+    );
+  }
+
   return (
     <div className={classes.container}>
-      <h3 className={classes.title}>SWOT Analysis</h3>
+      <div className={classes.header}>
+        <h3 className={classes.title}>SWOT Analysis</h3>
+      </div>
 
-      <div className={classes.chartSection}>
-        <PieChartComponent data={swotData} />
-
-        <div className={classes.legendContainer}>
-          {swotData.map((item, index) => (
-            <div key={index} className={classes.legendItem}>
-              <div
-                className={`${classes.legendDot} ${
-                  item.name === "Strength"
-                    ? classes.strengthColor
-                    : item.name === "Weakness"
-                    ? classes.weaknessColor
-                    : item.name === "Opportunity"
-                    ? classes.opportunityColor
-                    : classes.threatsColor
-                }`}
-              />
-              <span>{item.name}</span>
-            </div>
-          ))}
+      <div className={classes.content}>
+        <div className={classes.chartSection}>
+          <div className={classes.pieChart}>
+            <PieChartComponent data={chartData} />
+          </div>
         </div>
       </div>
 
-      <div className={classes.contentSection}>
-        <Segmented
-          size="large"
-          options={["Strength", "Weakness", "Opportunity", "Threats"]}
-          value={selectedCategory}
-          onChange={(value) => setSelectedCategory(value as string)}
+      <div className={classes.tabsContainer}>
+        <Tabs
+          items={tabItems}
+          activeKey={selectedCategory}
+          onChange={handleTabChange}
         />
+      </div>
 
-        <div className={classes.contentList}>
-          {swotContent[selectedCategory as keyof typeof swotContent].map(
-            (item, index) => (
-              <div key={index} className={classes.listItem}>
-                <div className={getBulletClass(selectedCategory)} />
-                <span>{item}</span>
-              </div>
-            )
-          )}
-        </div>
+      <div className={classes.contentList}>
+        {descriptions.length > 0 ? (
+          descriptions.map((item, index) => (
+            <div key={index} className={classes.listItem}>
+              <div className={getBulletClass(selectedCategory)} />
+              <span>{item}</span>
+            </div>
+          ))
+        ) : (
+          <div className={classes.listItem}>
+            <span>No {selectedCategory.toLowerCase()} data available</span>
+          </div>
+        )}
       </div>
     </div>
   );

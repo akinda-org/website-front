@@ -906,3 +906,100 @@ export interface GetSecFilingsBySectorResponse {
   message: string;
   success: boolean;
 }
+
+// SWOT Score
+export interface SwotScoreData {
+  action: string;
+  altmanZScore: number;
+  analystUpside: number;
+  assetTurnoverTTM: number;
+  beta: number;
+  cashRatioTTM: number;
+  consensus: string;
+  currentGrossMargin: number;
+  currentPrice: number;
+  currentRatio: number;
+  currentRatioTTM: number;
+  currentRevenueGrowth: number;
+  date: string;
+  debtToAssetsRatioTTM: number;
+  debtToCapitalRatioTTM: number;
+  debtToEquityRatioTTM: number;
+  dividendPayoutRatioTTM: number;
+  dividendYieldTTM: number;
+  ebitMarginTTM: number;
+  ebitdaMarginTTM: number;
+  enterpriseValueTTM: number;
+  epsActual: number;
+  epsEstimated: number;
+  epsGrowth: number;
+  freeCashFlow: number;
+  freeCashFlowMargin: number;
+  freeCashFlowToEquityTTM: number;
+  freeCashFlowToFirmTTM: number;
+  freeCashFlowYield: number;
+  grossProfitMarginTTM: number;
+  growthDividendPaid: number;
+  interestCoverage: number;
+  interestCoverageRatio: number;
+  inventoryTurnoverTTM: number;
+  marketCap: number;
+  meaning: string;
+  negativeFCFCount: number;
+  netDebtToEBITDA: number;
+  netProfitMarginTTM: number;
+  operatingCashFlow: number;
+  operatingProfitMarginTTM: number;
+  operatingReturnOnAssetsTTM: number;
+  opportunities: number;
+  opportunitiesDescriptions: string[];
+  opportunityAnalystUpside: boolean;
+  opportunityRevenueGrowth: boolean;
+  previousGrossMargin: number;
+  previousRevenueGrowth: number;
+  priceToBookRatioTTM: number;
+  priceToEarningsGrowthRatioTTM: number;
+  priceToEarningsRatioTTM: number;
+  priceToFreeCashFlowRatioTTM: number;
+  priceToSalesRatioTTM: number;
+  quickRatioTTM: number;
+  rating: string;
+  returnOnAssetsTTM: number;
+  returnOnCapitalEmployedTTM: number;
+  returnOnEquityTTM: number;
+  returnOnInvestedCapitalTTM: number;
+  revenueGrowth: number;
+  roe: number;
+  roic: number;
+  score: number;
+  strengthFCFMargin: boolean;
+  strengthLowLeverage: boolean;
+  strengthROICROE: boolean;
+  strengths: number;
+  strengthsDescriptions: string[];
+  symbol: string;
+  targetConsensus: number;
+  threatGrossMargin: boolean;
+  threatNegativeNews: boolean;
+  threats: number;
+  threatsDescriptions: string[];
+  totalPurchases: number;
+  totalSales: number;
+  weaknessAltmanZ: boolean;
+  weaknessInterestCoverage: boolean;
+  weaknessNegativeFCF: boolean;
+  weaknesses: number;
+  weaknessesDescriptions: string[];
+  workingCapitalTTM: number;
+}
+
+export interface GetSwotScoreQuery {
+  symbol: string;
+}
+
+export interface GetSwotScoreResponse {
+  data: SwotScoreData;
+  error: string;
+  message: string;
+  success: boolean;
+}

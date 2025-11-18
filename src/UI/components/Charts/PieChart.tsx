@@ -1,5 +1,12 @@
 import { createUseStyles } from "react-jss";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from "recharts";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Legend,
+  Tooltip,
+} from "recharts";
 
 const useStyles = createUseStyles({
   chartContainer: {
@@ -46,6 +53,10 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
       <div className={classes.pieArea}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
+            <Tooltip
+              formatter={(value: number) => `${value}`}
+              labelFormatter={(label: string) => `${label}`}
+            />
             <Pie
               data={data}
               cx="50%"
