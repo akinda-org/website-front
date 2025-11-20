@@ -36,6 +36,7 @@ const useStyles = createUseStyles({
 });
 
 interface PieChartComponentProps {
+  legen?: boolean;
   data: Array<{
     name: string;
     value: number;
@@ -45,6 +46,7 @@ interface PieChartComponentProps {
 
 export const PieChartComponent: React.FC<PieChartComponentProps> = ({
   data,
+  legen = true,
 }) => {
   const classes = useStyles();
 
@@ -74,32 +76,34 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <div className={classes.legendArea}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Legend
-              layout="horizontal"
-              align="center"
-              verticalAlign="middle"
-              iconType="circle"
-            />
-            {/* Dummy Pie for Legend to work */}
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="name"
-              cx={0}
-              cy={0}
-              outerRadius={0}
-              fill="#8884d8"
-            >
-              {data.map((entry, index) => (
-                <Cell key={`legend-cell-${index}`} fill={entry.color} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
+      {legen && (
+        <div className={classes.legendArea}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Legend
+                layout="horizontal"
+                align="center"
+                verticalAlign="middle"
+                iconType="circle"
+              />
+              {/* Dummy Pie for Legend to work */}
+              <Pie
+                data={data}
+                dataKey="value"
+                nameKey="name"
+                cx={0}
+                cy={0}
+                outerRadius={0}
+                fill="#8884d8"
+              >
+                {data.map((entry, index) => (
+                  <Cell key={`legend-cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 };

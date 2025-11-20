@@ -1003,3 +1003,33 @@ export interface GetSwotScoreResponse {
   message: string;
   success: boolean;
 }
+
+// Key Stats
+export interface RangeData {
+  high: number;
+  low: number;
+}
+
+export interface KeyStatsData {
+  averageVolume: number;
+  consensusRating: string;
+  dividendYield: number;
+  fiftyDaysRange: RangeData;
+  fiftyTwoWeekRange: RangeData;
+  marketCapitalization: number;
+  peRatio: number;
+  priceTarget: number;
+  todayRange: RangeData;
+  volume: number;
+}
+
+export interface GetKeyStatsQuery {
+  symbol: string;
+}
+
+export interface GetKeyStatsResponse {
+  data: KeyStatsData;
+  error: string;
+  message: string;
+  success: boolean;
+}

@@ -1,85 +1,19 @@
 import { Typography, Segmented } from "antd";
 import { createUseStyles } from "react-jss";
-import { useState } from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
+import { useState, useMemo } from "react";
+import { useParams } from "react-router-dom";
+import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
+import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 
 const { Text } = Typography;
 
-// Интерфейс для SWOT данных
-interface SwotItem {
-  category: "strengths" | "weaknesses" | "opportunities" | "threats";
-  title: string;
-  items: string[];
-  percentage: number;
-}
-
-// Цвета для категорий SWOT
+// Цвета для категорий SWOT (соответствуют SwotAnalysis.tsx)
 const COLORS = {
-  strengths: "#16b364",
-  weaknesses: "#f79009",
-  opportunities: "#2e90fa",
-  threats: "#f04438",
+  strengths: "#2563EB",
+  weaknesses: "#F59E0B",
+  opportunities: "#10B981",
+  threats: "#EF4444",
 };
-
-// Данные для круговой диаграммы
-const pieData = [
-  { name: "Strength", value: 35, color: COLORS.strengths },
-  { name: "Weakness", value: 25, color: COLORS.weaknesses },
-  { name: "Opportunity", value: 25, color: COLORS.opportunities },
-  { name: "Threats", value: 15, color: COLORS.threats },
-];
-
-// Данные для SWOT анализа
-const swotData: SwotItem[] = [
-  {
-    category: "strengths",
-    title: "Strengths",
-    percentage: 35,
-    items: [
-      "25% subscriber growth in Q1",
-      "3.2% customer churn (industry average: 4–6%)",
-      "Strong brand recognition and market presence",
-      "Diversified product portfolio",
-      "Robust financial performance",
-    ],
-  },
-  {
-    category: "weaknesses",
-    title: "Weaknesses",
-    percentage: 25,
-    items: [
-      "High debt-to-equity ratio",
-      "Limited international presence",
-      "Dependency on key suppliers",
-      "Aging infrastructure",
-      "Regulatory compliance costs",
-    ],
-  },
-  {
-    category: "opportunities",
-    title: "Opportunities",
-    percentage: 25,
-    items: [
-      "Emerging market expansion",
-      "Digital transformation initiatives",
-      "Strategic partnerships",
-      "New product development",
-      "Sustainability initiatives",
-    ],
-  },
-  {
-    category: "threats",
-    title: "Threats",
-    percentage: 15,
-    items: [
-      "Intense market competition",
-      "Economic uncertainty",
-      "Regulatory changes",
-      "Technology disruption",
-      "Supply chain vulnerabilities",
-    ],
-  },
-];
 
 // Стили для SWOT таблицы
 const useStyles = createUseStyles({
@@ -112,8 +46,7 @@ const useStyles = createUseStyles({
     alignItems: "center",
   },
   pieChart: {
-    width: "160px",
-    height: "160px",
+    flexShrink: 0,
   },
   legend: {
     display: "flex",
@@ -136,6 +69,16 @@ const useStyles = createUseStyles({
     fontWeight: 400,
     lineHeight: "20px",
     color: "#535862",
+  },
+  loading: {
+    padding: "40px",
+    textAlign: "center",
+    color: "#6B7280",
+  },
+  empty: {
+    padding: "40px",
+    textAlign: "center",
+    color: "#6B7280",
   },
   segmentSection: {
     background: "#ffffff",
@@ -184,15 +127,93 @@ const useStyles = createUseStyles({
   },
 });
 
+type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
+
 export const SwotAnalyzTable = () => {
   const classes = useStyles();
-  const [selectedCategory, setSelectedCategory] = useState<
-    "strengths" | "weaknesses" | "opportunities" | "threats"
-  >("strengths");
+  const { symbol } = useParams();
+  const [selectedCategory, setSelectedCategory] =
+    useState<SwotCategory>("strengths");
 
-  const selectedData = swotData.find(
-    (item) => item.category === selectedCategory
-  );
+  const { data: swotData, isLoading } = useSwotScore({
+    symbol: symbol || "",
+  });
+
+  const chartData = useMemo(() => {
+    if (!swotData?.data) {
+      return [
+        { name: "Strength", value: 0, color: COLORS.strengths },
+        { name: "Weakness", value: 0, color: COLORS.weaknesses },
+        { name: "Opportunity", value: 0, color: COLORS.opportunities },
+        { name: "Threats", value: 0, color: COLORS.threats },
+      ];
+    }
+
+    const data = swotData.data;
+    return [
+      {
+        name: "Strength",
+        value: data.strengths ?? 0,
+        color: COLORS.strengths,
+      },
+      {
+        name: "Weakness",
+        value: data.weaknesses ?? 0,
+        color: COLORS.weaknesses,
+      },
+      {
+        name: "Opportunity",
+        value: data.opportunities ?? 0,
+        color: COLORS.opportunities,
+      },
+      {
+        name: "Threats",
+        value: data.threats ?? 0,
+        color: COLORS.threats,
+      },
+    ];
+  }, [swotData]);
+
+  const getCategoryDescriptions = (category: SwotCategory): string[] => {
+    if (!swotData?.data) return [];
+
+    switch (category) {
+      case "strengths":
+        return swotData.data.strengthsDescriptions || [];
+      case "weaknesses":
+        return swotData.data.weaknessesDescriptions || [];
+      case "opportunities":
+        return swotData.data.opportunitiesDescriptions || [];
+      case "threats":
+        return swotData.data.threatsDescriptions || [];
+      default:
+        return [];
+    }
+  };
+
+  const descriptions = getCategoryDescriptions(selectedCategory);
+
+  if (isLoading) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>SWOT Analysis</h3>
+        </div>
+        <div className={classes.loading}>Loading...</div>
+      </div>
+    );
+  }
+
+  if (!swotData?.data) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>SWOT Analysis</h3>
+        </div>
+        <div className={classes.empty}>No data available</div>
+      </div>
+    );
+  }
 
   return (
     <div className={classes.container}>
@@ -202,28 +223,11 @@ export const SwotAnalyzTable = () => {
 
       <div className={classes.chartSection}>
         <div className={classes.pieChart}>
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={pieData}
-                cx="50%"
-                cy="50%"
-                innerRadius={40}
-                outerRadius={80}
-                dataKey="value"
-                startAngle={90}
-                endAngle={450}
-              >
-                {pieData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
+          <PieChartComponent data={chartData} legen={false} />
         </div>
 
         <div className={classes.legend}>
-          {pieData.map((item, index) => (
+          {chartData.map((item, index) => (
             <div key={index} className={classes.legendItem}>
               <div
                 className={classes.legendDot}
@@ -245,22 +249,28 @@ export const SwotAnalyzTable = () => {
             { label: "Threats", value: "threats" },
           ]}
           value={selectedCategory}
-          onChange={(value) =>
-            setSelectedCategory(value as typeof selectedCategory)
-          }
+          onChange={(value) => setSelectedCategory(value as SwotCategory)}
         />
       </div>
 
       <div className={classes.tableSection}>
-        {selectedData?.items.map((item, index) => (
-          <div key={index} className={classes.tableItem}>
-            <div
-              className={classes.itemDot}
-              style={{ backgroundColor: COLORS[selectedCategory] }}
-            />
-            <Text className={classes.itemText}>{item}</Text>
+        {descriptions.length > 0 ? (
+          descriptions.map((item, index) => (
+            <div key={index} className={classes.tableItem}>
+              <div
+                className={classes.itemDot}
+                style={{ backgroundColor: COLORS[selectedCategory] }}
+              />
+              <Text className={classes.itemText}>{item}</Text>
+            </div>
+          ))
+        ) : (
+          <div className={classes.tableItem}>
+            <Text className={classes.itemText}>
+              No {selectedCategory} data available
+            </Text>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

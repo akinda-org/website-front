@@ -1,5 +1,9 @@
 import { Typography } from "antd";
 import { createUseStyles } from "react-jss";
+import { useParams } from "react-router-dom";
+import { useKeyStats } from "../../../../../../../../api/services/financial-integration.hooks";
+import type { ColumnType } from "antd/es/table";
+import Table from "../../../../../../../components/CustomAntdComponents/Table";
 
 const { Text } = Typography;
 
@@ -8,13 +12,6 @@ interface RangeData {
   min: number;
   max: number;
   current: number;
-}
-
-// Интерфейс для финансовых метрик
-interface FinancialMetric {
-  metric: string;
-  value: string | RangeData;
-  type: "range" | "text";
 }
 
 // Стили для компонента диапазона
@@ -55,7 +52,8 @@ const useRangeStyles = createUseStyles({
 // Компонент для отображения диапазона цен
 const RangeDisplay = ({ min, max, current }: RangeData) => {
   const classes = useRangeStyles();
-  const percentage = ((current - min) / (max - min)) * 100;
+  const range = max - min;
+  const percentage = range > 0 ? ((current - min) / range) * 100 : 50;
 
   return (
     <div className={classes.rangeContainer}>
@@ -63,7 +61,7 @@ const RangeDisplay = ({ min, max, current }: RangeData) => {
       <div className={classes.rangeBar}>
         <div
           className={classes.rangeFill}
-          style={{ width: `${percentage}%` }}
+          style={{ width: `${Math.max(0, Math.min(100, percentage))}%` }}
         />
       </div>
       <Text className={classes.rangeValue}>${max.toFixed(2)}</Text>
@@ -88,65 +86,17 @@ const TextValue = ({ value }: { value: string }) => {
   return <Text className={classes.textValue}>{value}</Text>;
 };
 
-// Данные для таблицы ключевых статистик
-const keyStatsData: FinancialMetric[] = [
-  {
-    metric: "Today's Range",
-    value: { min: 188.82, max: 193.29, current: 191.5 },
-    type: "range",
-  },
-  {
-    metric: "50-Day Range",
-    value: { min: 167.32, max: 208.36, current: 190.0 },
-    type: "range",
-  },
-  {
-    metric: "52-Week Range",
-    value: { min: 151.61, max: 242.52, current: 200.0 },
-    type: "range",
-  },
-  {
-    metric: "Volume",
-    value: "17.50 million shs",
-    type: "text",
-  },
-  {
-    metric: "Average Volume",
-    value: "41.60 million shs",
-    type: "text",
-  },
-  {
-    metric: "Market Capitalization",
-    value: "$2.06 trillion",
-    type: "text",
-  },
-  {
-    metric: "P/E Ratio",
-    value: "34.99",
-    type: "text",
-  },
-  {
-    metric: "Dividend Yield",
-    value: "N/A",
-    type: "text",
-  },
-  {
-    metric: "Price Target",
-    value: "$244.09",
-    type: "text",
-  },
-  {
-    metric: "Consensus Rating",
-    value: "Moderate Buy",
-    type: "text",
-  },
-];
+// Интерфейс для строки таблицы
+interface KeyStatsRow {
+  key: string;
+  metric: string;
+  value: React.ReactNode;
+}
 
 // Стили для кастомной таблицы
 const useCustomStyles = createUseStyles({
   container: {
     background: "#fdfdfd",
-    border: "1px solid #e9eaeb",
     borderRadius: "12px",
     width: "100%",
     display: "flex",
@@ -192,52 +142,223 @@ const useCustomStyles = createUseStyles({
     lineHeight: "20px",
     color: "#181d27",
   },
+  tableContainer: {
+    background: "#ffffff",
+    borderTop: "1px solid #e9eaeb",
+    borderRadius: "0 0 12px 12px",
+  },
+  loading: {
+    padding: "40px",
+    textAlign: "center",
+    color: "#6B7280",
+  },
+  empty: {
+    padding: "40px",
+    textAlign: "center",
+    color: "#6B7280",
+  },
 });
+
+// Функция для форматирования больших чисел
+const formatNumber = (num: number): string => {
+  if (num >= 1e12) {
+    return `$${(num / 1e12).toFixed(2)} trillion`;
+  }
+  if (num >= 1e9) {
+    return `$${(num / 1e9).toFixed(2)} billion`;
+  }
+  if (num >= 1e6) {
+    return `$${(num / 1e6).toFixed(2)} million`;
+  }
+  if (num >= 1e3) {
+    return `$${(num / 1e3).toFixed(2)} thousand`;
+  }
+  return `$${num.toFixed(2)}`;
+};
+
+// Функция для форматирования объема
+const formatVolume = (volume: number): string => {
+  if (volume >= 1e9) {
+    return `${(volume / 1e9).toFixed(2)} billion shs`;
+  }
+  if (volume >= 1e6) {
+    return `${(volume / 1e6).toFixed(2)} million shs`;
+  }
+  if (volume >= 1e3) {
+    return `${(volume / 1e3).toFixed(2)} thousand shs`;
+  }
+  return `${volume.toFixed(2)} shs`;
+};
 
 export const KeyStatsTable = () => {
   const classes = useCustomStyles();
+  const { symbol } = useParams();
+
+  const { data: keyStatsResponse, isLoading } = useKeyStats({
+    symbol: symbol || "",
+  });
+
+  const keyStatsData = keyStatsResponse?.data;
+
+  // Преобразуем данные в формат таблицы
+  const tableData: KeyStatsRow[] = keyStatsData
+    ? [
+        {
+          key: "today-range",
+          metric: "Today's Range",
+          value: keyStatsData.todayRange ? (
+            <RangeDisplay
+              min={keyStatsData.todayRange.low}
+              max={keyStatsData.todayRange.high}
+              current={
+                (keyStatsData.todayRange.low + keyStatsData.todayRange.high) / 2
+              }
+            />
+          ) : (
+            <TextValue value="N/A" />
+          ),
+        },
+        {
+          key: "50-day-range",
+          metric: "50-Day Range",
+          value: keyStatsData.fiftyDaysRange ? (
+            <RangeDisplay
+              min={keyStatsData.fiftyDaysRange.low}
+              max={keyStatsData.fiftyDaysRange.high}
+              current={
+                (keyStatsData.fiftyDaysRange.low +
+                  keyStatsData.fiftyDaysRange.high) /
+                2
+              }
+            />
+          ) : (
+            <TextValue value="N/A" />
+          ),
+        },
+        {
+          key: "52-week-range",
+          metric: "52-Week Range",
+          value: keyStatsData.fiftyTwoWeekRange ? (
+            <RangeDisplay
+              min={keyStatsData.fiftyTwoWeekRange.low}
+              max={keyStatsData.fiftyTwoWeekRange.high}
+              current={
+                (keyStatsData.fiftyTwoWeekRange.low +
+                  keyStatsData.fiftyTwoWeekRange.high) /
+                2
+              }
+            />
+          ) : (
+            <TextValue value="N/A" />
+          ),
+        },
+        {
+          key: "volume",
+          metric: "Volume",
+          value: <TextValue value={formatVolume(keyStatsData.volume || 0)} />,
+        },
+        {
+          key: "average-volume",
+          metric: "Average Volume",
+          value: (
+            <TextValue value={formatVolume(keyStatsData.averageVolume || 0)} />
+          ),
+        },
+        {
+          key: "market-cap",
+          metric: "Market Capitalization",
+          value: (
+            <TextValue
+              value={formatNumber(keyStatsData.marketCapitalization || 0)}
+            />
+          ),
+        },
+        {
+          key: "pe-ratio",
+          metric: "P/E Ratio",
+          value: (
+            <TextValue value={keyStatsData.peRatio?.toFixed(2) || "N/A"} />
+          ),
+        },
+        {
+          key: "dividend-yield",
+          metric: "Dividend Yield",
+          value: (
+            <TextValue
+              value={
+                keyStatsData.dividendYield && keyStatsData.dividendYield > 0
+                  ? `${(keyStatsData.dividendYield * 100).toFixed(2)}%`
+                  : "N/A"
+              }
+            />
+          ),
+        },
+        {
+          key: "price-target",
+          metric: "Price Target",
+          value: (
+            <TextValue
+              value={
+                keyStatsData.priceTarget
+                  ? `$${keyStatsData.priceTarget.toFixed(2)}`
+                  : "N/A"
+              }
+            />
+          ),
+        },
+        {
+          key: "consensus-rating",
+          metric: "Consensus Rating",
+          value: <TextValue value={keyStatsData.consensusRating || "N/A"} />,
+        },
+      ]
+    : [];
+
+  const columns: ColumnType<KeyStatsRow>[] = [
+    {
+      title: "Metric",
+      dataIndex: "metric",
+      key: "metric",
+      render: (text: string) => (
+        <Text className={classes.metricName}>{text}</Text>
+      ),
+    },
+    {
+      title: "Value",
+      dataIndex: "value",
+      key: "value",
+    },
+  ];
+
+  if (isLoading) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>Key Stats</h3>
+        </div>
+        <div className={classes.loading}>Loading...</div>
+      </div>
+    );
+  }
+
+  if (!keyStatsData) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>Key Stats</h3>
+        </div>
+        <div className={classes.empty}>No data available</div>
+      </div>
+    );
+  }
 
   return (
-    <div className={classes.container}>
-      <div className={classes.header}>
-        <h3 className={classes.title}>Key Stats</h3>
-      </div>
-
-      <div className={classes.table}>
-        <div className={classes.tableRow}>
-          {/* Колонка с названиями метрик */}
-          <div className={classes.tableColumn}>
-            {keyStatsData.map((item, index) => (
-              <div
-                key={item.metric}
-                className={`${classes.tableCell} ${
-                  index === keyStatsData.length - 1 ? classes.tableCellLast : ""
-                }`}
-              >
-                <Text className={classes.metricName}>{item.metric}</Text>
-              </div>
-            ))}
-          </div>
-
-          {/* Колонка со значениями */}
-          <div className={classes.tableColumn}>
-            {keyStatsData.map((item, index) => (
-              <div
-                key={item.metric}
-                className={`${classes.tableCell} ${
-                  index === keyStatsData.length - 1 ? classes.tableCellLast : ""
-                }`}
-              >
-                {item.type === "range" ? (
-                  <RangeDisplay {...(item.value as RangeData)} />
-                ) : (
-                  <TextValue value={item.value as string} />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+    <Table
+      title={() => <div style={{ padding: "20px 24px" }}>Key stats</div>}
+      columns={columns}
+      dataSource={tableData}
+      pagination={false}
+      showHeader={false}
+    />
   );
 };

@@ -54,6 +54,7 @@ export function Table<T extends object = {}>(props: CustomTableProps<T>) {
 
   return (
     <AntTable
+      bordered
       {...restProps}
       className={classNames(classes.customTable, className)}
     />

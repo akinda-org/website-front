@@ -50,6 +50,8 @@ import type {
   GetSecFilingsBySectorResponse,
   GetSwotScoreQuery,
   GetSwotScoreResponse,
+  GetKeyStatsQuery,
+  GetKeyStatsResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -356,6 +358,21 @@ export const getSwotScore = async (
 ): Promise<GetSwotScoreResponse> => {
   const response = await api.get<GetSwotScoreResponse>(
     "/financial-integration/swot-score",
+    {
+      params: {
+        symbol: query.symbol,
+      },
+    }
+  );
+  return response.data;
+};
+
+// Get key stats
+export const getKeyStats = async (
+  query: GetKeyStatsQuery
+): Promise<GetKeyStatsResponse> => {
+  const response = await api.get<GetKeyStatsResponse>(
+    "/financial-integration/key-stats",
     {
       params: {
         symbol: query.symbol,

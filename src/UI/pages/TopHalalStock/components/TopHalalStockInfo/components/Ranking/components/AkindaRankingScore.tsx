@@ -255,7 +255,7 @@ export const AkindaRankingScore = () => {
       columns={columns}
       dataSource={rankingData}
       pagination={false}
-      showHeader={true}
+      showHeader={false}
       bordered
     />
   );
