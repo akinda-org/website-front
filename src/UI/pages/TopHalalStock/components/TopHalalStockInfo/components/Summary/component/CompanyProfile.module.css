@@ -34,7 +34,7 @@
 .logo {
   width: 86px;
   height: 48px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 4px;
 }
 
@@ -147,4 +147,3 @@
   text-align: center;
   color: #6b7280;
 }
-
