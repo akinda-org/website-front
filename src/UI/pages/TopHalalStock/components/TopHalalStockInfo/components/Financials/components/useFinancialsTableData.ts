@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import type {
-  IncomeStatementItem,
   BalanceSheetItem,
   CashFlowStatementItem,
-  RatiosItem,
-  GetIncomeStatementResponse,
   GetBalanceSheetResponse,
   GetCashFlowStatementResponse,
+  GetIncomeStatementResponse,
   GetRatiosResponse,
+  IncomeStatementItem,
+  RatiosItem,
 } from "../../../../../../../../api/services/financial-integration.type";
 
 type ReportType = "Income" | "Balance Sheet" | "Cash Flow" | "Ratios";
@@ -68,9 +68,7 @@ const calculatePercentageChange = (
 };
 
 // Helper function to group data by fiscal year
-const groupByFiscalYear = <
-  T extends { fiscalYear?: string; period?: string }
->(
+const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string }>(
   items: T[]
 ): Record<string, T> => {
   return items.reduce((acc, item) => {
@@ -178,7 +176,8 @@ export const useFinancialsTableData = ({
           {
             key: "netReceivables",
             label: "Receivable",
-            getValue: (item: BalanceSheetItem) => formatNumber(item.netReceivables),
+            getValue: (item: BalanceSheetItem) =>
+              formatNumber(item.netReceivables),
           },
           {
             key: "inventory",
@@ -242,7 +241,8 @@ export const useFinancialsTableData = ({
           {
             key: "netIncome",
             label: "Net income",
-            getValue: (item: CashFlowStatementItem) => formatNumber(item.netIncome),
+            getValue: (item: CashFlowStatementItem) =>
+              formatNumber(item.netIncome),
           },
           {
             key: "depreciationAndAmortization",
@@ -276,7 +276,8 @@ export const useFinancialsTableData = ({
           {
             key: "inventory",
             label: "Change inventory",
-            getValue: (item: CashFlowStatementItem) => formatNumber(item.inventory),
+            getValue: (item: CashFlowStatementItem) =>
+              formatNumber(item.inventory),
           },
           {
             key: "accountsPayables",
@@ -365,12 +366,14 @@ export const useFinancialsTableData = ({
           {
             key: "priceToSalesRatio",
             label: "PS Ratio",
-            getValue: (item: RatiosItem) => item.priceToSalesRatio?.toFixed(2) || "-",
+            getValue: (item: RatiosItem) =>
+              item.priceToSalesRatio?.toFixed(2) || "-",
           },
           {
             key: "priceToBookRatio",
             label: "PB Ratio",
-            getValue: (item: RatiosItem) => item.priceToBookRatio?.toFixed(2) || "-",
+            getValue: (item: RatiosItem) =>
+              item.priceToBookRatio?.toFixed(2) || "-",
           },
           {
             key: "priceToTangibleBookRatio",
@@ -492,23 +495,6 @@ export const useFinancialsTableData = ({
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.interestIncome),
           },
-          {
-            key: "netIncome",
-            label: "Net Income",
-            getValue: (item: IncomeStatementItem) =>
-              formatNumber(item.netIncome),
-          },
-          {
-            key: "eps",
-            label: "EPS",
-            getValue: (item: IncomeStatementItem) => formatNumber(item.eps),
-          },
-          {
-            key: "epsDiluted",
-            label: "EPS Diluted",
-            getValue: (item: IncomeStatementItem) =>
-              formatNumber(item.epsDiluted),
-          },
         ];
 
         return metrics.map((metric) => ({
@@ -526,4 +512,3 @@ export const useFinancialsTableData = ({
 
   return tableData;
 };
-
