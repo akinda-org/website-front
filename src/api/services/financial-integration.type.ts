@@ -1033,3 +1033,56 @@ export interface GetKeyStatsResponse {
   message: string;
   success: boolean;
 }
+
+// Stock News
+export interface StockNewsItem {
+  image: string;
+  publishedDate: string;
+  publisher: string;
+  site: string;
+  symbol: string;
+  text: string;
+  title: string;
+  url: string;
+}
+
+export interface GetStockNewsQuery {
+  symbols: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface GetStockNewsResponse {
+  data: StockNewsItem[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+// Company Profile
+export interface CompanyProfileData {
+  address: string;
+  city: string;
+  country: string;
+  description: string;
+  employees: string;
+  founded: string;
+  image: string;
+  industry: string;
+  phone: string;
+  sector: string;
+  state: string;
+  website: string;
+  zip: string;
+}
+
+export interface GetCompanyProfileQuery {
+  symbol: string;
+}
+
+export interface GetCompanyProfileResponse {
+  data: CompanyProfileData;
+  error: string;
+  message: string;
+  success: boolean;
+}

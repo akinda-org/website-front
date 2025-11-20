@@ -1,0 +1,176 @@
+.container {
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.title {
+  font-family: "Inter", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #181d27;
+  margin: 0;
+}
+
+.divider {
+  height: 1px;
+  background: #e9eaeb;
+  width: 100%;
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tableItem {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid #e9eaeb;
+  min-height: 86px;
+}
+
+.tableItem:last-child {
+  border-bottom: none;
+}
+
+.logomark {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.logomarkContainer {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 0.25px solid rgba(10, 13, 18, 0.12);
+  background: linear-gradient(
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(10, 13, 18, 0.1) 100%
+    ),
+    linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logomarkContainer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: 0px -0.625px 0.625px 0px inset rgba(10, 13, 18, 0.1);
+}
+
+.logomarkIcon {
+  width: 27.5px;
+  height: 17.5px;
+  background: #181d27;
+  border-radius: 2px;
+  position: relative;
+}
+
+.logomarkIcon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 12px;
+  background: #ffffff;
+  border-radius: 1px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.itemTitle {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #181d27;
+  margin: 0;
+  word-wrap: break-word;
+}
+
+.metaInfo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.source {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.separator {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 20px;
+  color: #535862;
+}
+
+.date {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.comments {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
+}
+
+.viewAllButton {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #6941c6;
+  cursor: pointer;
+}
+
+.viewAllButton:hover {
+  text-decoration: underline;
+}
+

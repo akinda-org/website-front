@@ -52,6 +52,10 @@ import type {
   GetSwotScoreResponse,
   GetKeyStatsQuery,
   GetKeyStatsResponse,
+  GetStockNewsQuery,
+  GetStockNewsResponse,
+  GetCompanyProfileQuery,
+  GetCompanyProfileResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -373,6 +377,38 @@ export const getKeyStats = async (
 ): Promise<GetKeyStatsResponse> => {
   const response = await api.get<GetKeyStatsResponse>(
     "/financial-integration/key-stats",
+    {
+      params: {
+        symbol: query.symbol,
+      },
+    }
+  );
+  return response.data;
+};
+
+// Get stock news
+export const getStockNews = async (
+  query: GetStockNewsQuery
+): Promise<GetStockNewsResponse> => {
+  const response = await api.get<GetStockNewsResponse>(
+    "/financial-integration/stock-news",
+    {
+      params: {
+        symbols: query.symbols,
+        page: query.page ?? 0,
+        limit: query.limit ?? 10,
+      },
+    }
+  );
+  return response.data;
+};
+
+// Get company profile
+export const getCompanyProfile = async (
+  query: GetCompanyProfileQuery
+): Promise<GetCompanyProfileResponse> => {
+  const response = await api.get<GetCompanyProfileResponse>(
+    "/financial-integration/company-profile",
     {
       params: {
         symbol: query.symbol,

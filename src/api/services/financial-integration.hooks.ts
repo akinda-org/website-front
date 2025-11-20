@@ -26,6 +26,8 @@ import {
   getSecFilingsBySector,
   getSwotScore,
   getKeyStats,
+  getStockNews,
+  getCompanyProfile,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -79,6 +81,10 @@ import type {
   GetSwotScoreResponse,
   GetKeyStatsQuery,
   GetKeyStatsResponse,
+  GetStockNewsQuery,
+  GetStockNewsResponse,
+  GetCompanyProfileQuery,
+  GetCompanyProfileResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -590,6 +596,53 @@ export const useKeyStats = (
   return useQuery({
     queryKey: keyStatsKeys.detail(symbol),
     queryFn: () => getKeyStats(query),
+    enabled: (options?.enabled ?? true) && Boolean(symbol),
+    ...options,
+  });
+};
+
+const stockNewsKeys = {
+  all: ["stock-news"] as const,
+  list: (query: GetStockNewsQuery) =>
+    [...stockNewsKeys.all, query] as const,
+};
+
+export const useStockNews = (
+  query: GetStockNewsQuery,
+  options?: Omit<
+    UseQueryOptions<GetStockNewsResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: stockNewsKeys.list(query),
+    queryFn: () => getStockNews(query),
+    enabled:
+      (options?.enabled ?? true) &&
+      Boolean(query.symbols) &&
+      (query.page === undefined || query.page >= 0) &&
+      (query.limit === undefined || query.limit > 0),
+    ...options,
+  });
+};
+
+const companyProfileKeys = {
+  all: ["company-profile"] as const,
+  detail: (symbol: string) => [...companyProfileKeys.all, symbol] as const,
+};
+
+export const useCompanyProfile = (
+  query: GetCompanyProfileQuery,
+  options?: Omit<
+    UseQueryOptions<GetCompanyProfileResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  const { symbol } = query;
+
+  return useQuery({
+    queryKey: companyProfileKeys.detail(symbol),
+    queryFn: () => getCompanyProfile(query),
     enabled: (options?.enabled ?? true) && Boolean(symbol),
     ...options,
   });
