@@ -1,12 +1,8 @@
 .separateTwoContainer {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
   gap: 24px;
   width: 100%;
-  flex-wrap: wrap;
-}
-
-.separateTwoContainer div {
-  flex-grow: 1;
 }
 
 .wrapper {
