@@ -1,7 +1,12 @@
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
+import { useMemo } from "react";
+import { useParams } from "react-router-dom";
+import { Spin } from "antd";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../../src/assets/colors";
+import { useBulkIncomeStatement } from "../../../../../../../../api/services/financial-integration.hooks";
+import type { IncomeStatementItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   container: {
@@ -47,69 +52,118 @@ const useStyles = createUseStyles({
     fontWeight: 500,
     color: "#181d27",
   },
+  stateMessage: {
+    padding: "24px",
+    textAlign: "center",
+    color: Color.text.quaternary["500"],
+  },
 });
 
-// Mock data for Income Statement (TTM) table
-const mockIncomeStatementData = [
+interface IncomeStatementRow {
+  key: string;
+  attribute: string;
+  [symbol: string]: string | number;
+}
+
+// Map of income statement attributes to display labels
+// Ordered according to user requirements
+const INCOME_STATEMENT_ATTRIBUTES: Array<{
+  key: keyof IncomeStatementItem;
+  label: string;
+}> = [
+  { key: "revenue", label: "Revenue" },
+  { key: "grossProfit", label: "Revenue Grows" },
+  { key: "costOfRevenue", label: "Cost of Revenue" },
+  { key: "grossProfit", label: "Gross Profit" },
   {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
+    key: "generalAndAdministrativeExpenses",
+    label: "Selling, General & Admin",
   },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
+  { key: "researchAndDevelopmentExpenses", label: "Research, Development" },
+  { key: "operatingExpenses", label: "Other Operating Expenses" },
+  { key: "operatingIncome", label: "Operating Income" },
+  { key: "interestExpense", label: "Interest Expenses" },
+  { key: "interestIncome", label: "Interest Invest Income" },
 ];
+
+// Format number to readable format (e.g., 3698000000 -> "3.70B")
+const formatNumber = (value: number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  if (value === 0) return "0";
+
+  const absValue = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+
+  if (absValue >= 1e12) {
+    return `${sign}${(absValue / 1e12).toFixed(2)}T`;
+  }
+  if (absValue >= 1e9) {
+    return `${sign}${(absValue / 1e9).toFixed(2)}B`;
+  }
+  if (absValue >= 1e6) {
+    return `${sign}${(absValue / 1e6).toFixed(2)}M`;
+  }
+  if (absValue >= 1e3) {
+    return `${sign}${(absValue / 1e3).toFixed(2)}K`;
+  }
+  return `${sign}${absValue.toFixed(2)}`;
+};
 
 export const IncomeStatementTable = () => {
   const classes = useStyles();
+  const { symbol = "AAPL" } = useParams();
+  const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
-  const columns: ColumnType<(typeof mockIncomeStatementData)[0]>[] = [
-    {
+  const { data, isLoading, error } = useBulkIncomeStatement(
+    { symbols: requestSymbols },
+    { refetchOnWindowFocus: false }
+  );
+
+  // Get the latest income statement for each symbol (TTM - most recent period)
+  const incomeStatementData = useMemo(() => {
+    if (!data?.data) return [];
+
+    return data.data
+      .filter(
+        (item) => Boolean(item.symbol) && item.incomeStatement?.length > 0
+      )
+      .map((item) => {
+        // Get the most recent income statement (first item in array, or latest by date)
+        const latestStatement = item.incomeStatement[0];
+        return {
+          symbol: item.symbol,
+          statement: latestStatement,
+        };
+      });
+  }, [data]);
+
+  // Create table rows from income statement attributes
+  const tableData: IncomeStatementRow[] = useMemo(() => {
+    if (!incomeStatementData.length) return [];
+
+    return INCOME_STATEMENT_ATTRIBUTES.map(({ key, label }, index) => {
+      const row: IncomeStatementRow = {
+        key: `${key}-${index}`, // Use index to make unique keys for duplicate grossProfit
+        attribute: label,
+      };
+
+      incomeStatementData.forEach(({ symbol, statement }) => {
+        const fieldValue = statement[key as keyof IncomeStatementItem];
+        const value = formatNumber(fieldValue as number);
+        row[symbol] = value;
+      });
+
+      return row;
+    });
+  }, [incomeStatementData]);
+
+  // Create dynamic columns based on available symbols
+  const columns: ColumnType<IncomeStatementRow>[] = useMemo(() => {
+    const baseColumn: ColumnType<IncomeStatementRow> = {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 200,
+      width: 250,
       render: (text: string) => (
         <div
           style={{
@@ -121,88 +175,60 @@ export const IncomeStatementTable = () => {
           {text}
         </div>
       ),
-    },
-    {
-      title: "AMZN",
-      dataIndex: "amzn",
-      key: "amzn",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft1",
-      key: "msft1",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft2",
-      key: "msft2",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft3",
-      key: "msft3",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft4",
-      key: "msft4",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft5",
-      key: "msft5",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft6",
-      key: "msft6",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft7",
-      key: "msft7",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-  ];
+    };
+
+    const symbolColumns: ColumnType<IncomeStatementRow>[] =
+      incomeStatementData.map(({ symbol }) => ({
+        title: symbol,
+        dataIndex: symbol,
+        key: symbol,
+        width: 150,
+        align: "right" as const,
+        render: (value: string | number) => (
+          <div className={classes.valueCell}>{String(value)}</div>
+        ),
+      }));
+
+    return [baseColumn, ...symbolColumns];
+  }, [incomeStatementData, classes.valueCell]);
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className={classes.stateMessage}>
+          <Spin />
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className={classes.stateMessage}>
+          {`Failed to load income statement data: ${error.message}`}
+        </div>
+      );
+    }
+
+    if (!incomeStatementData.length || !tableData.length) {
+      return (
+        <div className={classes.stateMessage}>
+          No income statement data available.
+        </div>
+      );
+    }
+
+    return (
+      <Table
+        columns={columns}
+        dataSource={tableData}
+        pagination={false}
+        bordered
+        scroll={{ x: 150 * incomeStatementData.length + 250 }}
+        size="middle"
+        className={classes.financialTable}
+      />
+    );
+  };
 
   return (
     <div className={classes.container}>
@@ -210,14 +236,7 @@ export const IncomeStatementTable = () => {
         <h3 className={classes.title}>Income Statement (TTM)</h3>
       </div>
 
-      <Table
-        columns={columns}
-        dataSource={mockIncomeStatementData}
-        bordered
-        scroll={{ x: 900 }}
-        size="middle"
-        className={classes.financialTable}
-      />
+      {renderContent()}
     </div>
   );
 };

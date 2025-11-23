@@ -1,7 +1,12 @@
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
+import { useMemo } from "react";
+import { useParams } from "react-router-dom";
+import { Spin } from "antd";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../../src/assets/colors";
+import { useBulkCashFlowStatement } from "../../../../../../../../api/services/financial-integration.hooks";
+import type { CashFlowStatementItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   container: {
@@ -47,81 +52,116 @@ const useStyles = createUseStyles({
     fontWeight: 500,
     color: "#181d27",
   },
+  stateMessage: {
+    padding: "24px",
+    textAlign: "center",
+    color: Color.text.quaternary["500"],
+  },
 });
 
-// Mock data for Cash Flow Statement (TTM) table
-const mockCashFlowData = [
-  {
-    key: "1",
-    attribute: "Net Operating Cash Flow",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Net Operating Cash Flow",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Net Operating Cash Flow",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Net Operating Cash Flow",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Net Operating Cash Flow",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
+interface CashFlowRow {
+  key: string;
+  attribute: string;
+  [symbol: string]: string | number;
+}
+
+// Map of cash flow attributes to display labels
+// Ordered according to user requirements
+const CASH_FLOW_ATTRIBUTES: Array<{
+  key: keyof CashFlowStatementItem;
+  label: string;
+}> = [
+  { key: "netIncome", label: "Net Income" },
+  { key: "depreciationAndAmortization", label: "Depreciation & Amortization" },
+  // Asset Writedown & Restructuring Costs - not available in API, skipped
+  { key: "stockBasedCompensation", label: "Stock-Based Compensation" },
+  { key: "otherNonCashItems", label: "Other Operating Activities" },
+  { key: "accountsReceivables", label: "Change in Accounts Receivable" },
+  { key: "inventory", label: "Change in Inventory" },
+  { key: "accountsPayables", label: "Change in Accounts Payable" },
+  // Change in Unearned Revenue - not available in API, skipped
+  // Change in Other Net Operating Assets - using otherWorkingCapital
+  { key: "otherWorkingCapital", label: "Change in Other Net Operating Assets" },
+  { key: "operatingCashFlow", label: "Operating Cash Flow" },
 ];
+
+// Format number to readable format (e.g., 3698000000 -> "3.70B")
+const formatNumber = (value: number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  if (value === 0) return "0";
+
+  const absValue = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+
+  if (absValue >= 1e12) {
+    return `${sign}${(absValue / 1e12).toFixed(2)}T`;
+  }
+  if (absValue >= 1e9) {
+    return `${sign}${(absValue / 1e9).toFixed(2)}B`;
+  }
+  if (absValue >= 1e6) {
+    return `${sign}${(absValue / 1e6).toFixed(2)}M`;
+  }
+  if (absValue >= 1e3) {
+    return `${sign}${(absValue / 1e3).toFixed(2)}K`;
+  }
+  return `${sign}${absValue.toFixed(2)}`;
+};
 
 export const CashFlowTable = () => {
   const classes = useStyles();
+  const { symbol = "AAPL" } = useParams();
+  const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
-  const columns: ColumnType<(typeof mockCashFlowData)[0]>[] = [
-    {
+  const { data, isLoading, error } = useBulkCashFlowStatement(
+    { symbols: requestSymbols },
+    { refetchOnWindowFocus: false }
+  );
+
+  // Get the latest cash flow statement for each symbol (TTM - most recent period)
+  const cashFlowData = useMemo(() => {
+    if (!data?.data) return [];
+
+    return data.data
+      .filter(
+        (item) => Boolean(item.symbol) && item.cashFlowStatement?.length > 0
+      )
+      .map((item) => {
+        // Get the most recent cash flow statement (first item in array, or latest by date)
+        const latestStatement = item.cashFlowStatement[0];
+        return {
+          symbol: item.symbol,
+          statement: latestStatement,
+        };
+      });
+  }, [data]);
+
+  // Create table rows from cash flow attributes
+  const tableData: CashFlowRow[] = useMemo(() => {
+    return CASH_FLOW_ATTRIBUTES.map(({ key, label }) => {
+      const row: CashFlowRow = {
+        key: key as string,
+        attribute: label,
+      };
+
+      cashFlowData.forEach(({ symbol, statement }) => {
+        const value = statement[key];
+        row[symbol] = formatNumber(value as number);
+      });
+
+      return row;
+    }).filter((row) =>
+      cashFlowData.some(({ symbol }) => row[symbol] !== undefined)
+    );
+  }, [cashFlowData]);
+
+  // Create dynamic columns based on available symbols
+  const columns: ColumnType<CashFlowRow>[] = useMemo(() => {
+    const baseColumn: ColumnType<CashFlowRow> = {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 200,
+      width: 250,
       render: (text: string) => (
         <div
           style={{
@@ -133,88 +173,59 @@ export const CashFlowTable = () => {
           {text}
         </div>
       ),
-    },
-    {
-      title: "AMZN",
-      dataIndex: "amzn",
-      key: "amzn",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft1",
-      key: "msft1",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft2",
-      key: "msft2",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft3",
-      key: "msft3",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft4",
-      key: "msft4",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft5",
-      key: "msft5",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft6",
-      key: "msft6",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft7",
-      key: "msft7",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-  ];
+    };
+
+    const symbolColumns: ColumnType<CashFlowRow>[] = cashFlowData.map(
+      ({ symbol }) => ({
+        title: symbol,
+        dataIndex: symbol,
+        key: symbol,
+        width: 150,
+        align: "right" as const,
+        render: (value: string | number) => (
+          <div className={classes.valueCell}>{String(value)}</div>
+        ),
+      })
+    );
+
+    return [baseColumn, ...symbolColumns];
+  }, [cashFlowData, classes.valueCell]);
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className={classes.stateMessage}>
+          <Spin />
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className={classes.stateMessage}>
+          {`Failed to load cash flow data: ${error.message}`}
+        </div>
+      );
+    }
+
+    if (!cashFlowData.length || !tableData.length) {
+      return (
+        <div className={classes.stateMessage}>No cash flow data available.</div>
+      );
+    }
+
+    return (
+      <Table
+        columns={columns}
+        dataSource={tableData}
+        pagination={false}
+        bordered
+        scroll={{ x: 150 * cashFlowData.length + 250 }}
+        size="middle"
+        className={classes.financialTable}
+      />
+    );
+  };
 
   return (
     <div className={classes.container}>
@@ -222,15 +233,7 @@ export const CashFlowTable = () => {
         <h3 className={classes.title}>Cash Flow Statement (TTM)</h3>
       </div>
 
-      <Table
-        columns={columns}
-        dataSource={mockCashFlowData}
-        pagination={false}
-        bordered
-        scroll={{ x: 900 }}
-        size="middle"
-        className={classes.financialTable}
-      />
+      {renderContent()}
     </div>
   );
 };

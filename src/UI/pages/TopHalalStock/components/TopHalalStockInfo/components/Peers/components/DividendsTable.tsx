@@ -1,7 +1,12 @@
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
+import { useMemo } from "react";
+import { useParams } from "react-router-dom";
+import { Spin } from "antd";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../../src/assets/colors";
+import { useDividendsBulk } from "../../../../../../../../api/services/financial-integration.hooks";
+import type { DividendHistoryItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   container: {
@@ -47,69 +52,98 @@ const useStyles = createUseStyles({
     fontWeight: 500,
     color: "#181d27",
   },
+  stateMessage: {
+    padding: "24px",
+    textAlign: "center",
+    color: Color.text.quaternary["500"],
+  },
 });
 
-// Mock data for Dividends table
-const mockDividendsData = [
-  {
-    key: "1",
-    attribute: "Dividend Yield (FWD)",
-    amzn: "0.76%",
-    msft1: "0.76%",
-    msft2: "0.76%",
-    msft3: "0.76%",
-    msft4: "0.76%",
-    msft5: "0.76%",
-    msft6: "0.76%",
-    msft7: "0.76%",
-  },
-  {
-    key: "1",
-    attribute: "Dividend Yield (FWD)",
-    amzn: "0.76%",
-    msft1: "0.76%",
-    msft2: "0.76%",
-    msft3: "0.76%",
-    msft4: "0.76%",
-    msft5: "0.76%",
-    msft6: "0.76%",
-    msft7: "0.76%",
-  },
-  {
-    key: "1",
-    attribute: "Dividend Yield (FWD)",
-    amzn: "0.76%",
-    msft1: "0.76%",
-    msft2: "0.76%",
-    msft3: "0.76%",
-    msft4: "0.76%",
-    msft5: "0.76%",
-    msft6: "0.76%",
-    msft7: "0.76%",
-  },
-  {
-    key: "1",
-    attribute: "Dividend Yield (FWD)",
-    amzn: "0.76%",
-    msft1: "0.76%",
-    msft2: "0.76%",
-    msft3: "0.76%",
-    msft4: "0.76%",
-    msft5: "0.76%",
-    msft6: "0.76%",
-    msft7: "0.76%",
-  },
+interface DividendsRow {
+  key: string;
+  attribute: string;
+  [symbol: string]: string | number;
+}
+
+// Map of dividends attributes to display labels
+const DIVIDENDS_ATTRIBUTES: Array<{
+  key: keyof DividendHistoryItem;
+  label: string;
+  formatAsPercentage?: boolean;
+}> = [
+  { key: "dividend", label: "Dividend" },
+  { key: "yield", label: "Yield", formatAsPercentage: true },
+  { key: "annualPayoutFWD", label: "Annual Payout" },
 ];
+
+// Format number to readable format (e.g., 0.4 -> "0.40")
+const formatNumber = (value: number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  return value.toFixed(2);
+};
+
+// Format percentage (e.g., 2.15 -> "2.15%")
+const formatPercentage = (value: number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  if (isNaN(value)) return "—";
+  return `${value.toFixed(2)}%`;
+};
 
 export const DividendsTable = () => {
   const classes = useStyles();
+  const { symbol = "AAPL" } = useParams();
+  const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
-  const columns: ColumnType<(typeof mockDividendsData)[0]>[] = [
-    {
+  const { data, isLoading, error } = useDividendsBulk(
+    { symbols: requestSymbols },
+    { refetchOnWindowFocus: false }
+  );
+
+  // Get the latest dividend data for each symbol
+  const dividendsData = useMemo(() => {
+    if (!data?.data) return [];
+
+    return data.data
+      .filter((item) => Boolean(item.symbol) && item.dividends?.length > 0)
+      .map((item) => {
+        // Get the most recent dividend (first item in array, or latest by date)
+        const latestDividend = item.dividends[0];
+        return {
+          symbol: item.symbol,
+          dividend: latestDividend,
+        };
+      });
+  }, [data]);
+
+  // Create table rows from dividends attributes
+  const tableData: DividendsRow[] = useMemo(() => {
+    if (!dividendsData.length) return [];
+
+    return DIVIDENDS_ATTRIBUTES.map(({ key, label, formatAsPercentage }) => {
+      const row: DividendsRow = {
+        key: key as string,
+        attribute: label,
+      };
+
+      dividendsData.forEach(({ symbol, dividend }) => {
+        const fieldValue = dividend[key as keyof DividendHistoryItem];
+        const value = formatAsPercentage
+          ? formatPercentage(fieldValue as number)
+          : formatNumber(fieldValue as number);
+        row[symbol] = value;
+      });
+
+      return row;
+    });
+  }, [dividendsData]);
+
+  // Create dynamic columns based on available symbols
+  const columns: ColumnType<DividendsRow>[] = useMemo(() => {
+    const baseColumn: ColumnType<DividendsRow> = {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 200,
+      width: 250,
       render: (text: string) => (
         <div
           style={{
@@ -121,88 +155,59 @@ export const DividendsTable = () => {
           {text}
         </div>
       ),
-    },
-    {
-      title: "AMZN",
-      dataIndex: "amzn",
-      key: "amzn",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft1",
-      key: "msft1",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft2",
-      key: "msft2",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft3",
-      key: "msft3",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft4",
-      key: "msft4",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft5",
-      key: "msft5",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft6",
-      key: "msft6",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft7",
-      key: "msft7",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-  ];
+    };
+
+    const symbolColumns: ColumnType<DividendsRow>[] = dividendsData.map(
+      ({ symbol }) => ({
+        title: symbol,
+        dataIndex: symbol,
+        key: symbol,
+        width: 150,
+        align: "right" as const,
+        render: (value: string | number) => (
+          <div className={classes.valueCell}>{String(value)}</div>
+        ),
+      })
+    );
+
+    return [baseColumn, ...symbolColumns];
+  }, [dividendsData, classes.valueCell]);
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className={classes.stateMessage}>
+          <Spin />
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className={classes.stateMessage}>
+          {`Failed to load dividends data: ${error.message}`}
+        </div>
+      );
+    }
+
+    if (!dividendsData.length || !tableData.length) {
+      return (
+        <div className={classes.stateMessage}>No dividends data available.</div>
+      );
+    }
+
+    return (
+      <Table
+        columns={columns}
+        dataSource={tableData}
+        pagination={false}
+        bordered
+        scroll={{ x: 150 * dividendsData.length + 250 }}
+        size="middle"
+        className={classes.financialTable}
+      />
+    );
+  };
 
   return (
     <div className={classes.container}>
@@ -210,15 +215,7 @@ export const DividendsTable = () => {
         <h3 className={classes.title}>Dividends</h3>
       </div>
 
-      <Table
-        columns={columns}
-        dataSource={mockDividendsData}
-        pagination={false}
-        bordered
-        scroll={{ x: 900 }}
-        size="middle"
-        className={classes.financialTable}
-      />
+      {renderContent()}
     </div>
   );
 };

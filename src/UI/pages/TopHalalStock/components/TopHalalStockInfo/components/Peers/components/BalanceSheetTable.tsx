@@ -1,7 +1,12 @@
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
+import { useMemo } from "react";
+import { useParams } from "react-router-dom";
+import { Spin } from "antd";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../../src/assets/colors";
+import { useBulkBalanceSheet } from "../../../../../../../../api/services/financial-integration.hooks";
+import type { BalanceSheetItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   container: {
@@ -47,141 +52,161 @@ const useStyles = createUseStyles({
     fontWeight: 500,
     color: "#181d27",
   },
+  stateMessage: {
+    padding: "24px",
+    textAlign: "center",
+    color: Color.text.quaternary["500"],
+  },
 });
 
-// Mock data for Balance Sheet (MRQ) table
-const mockBalanceSheetData = [
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
-  {
-    key: "1",
-    attribute: "Revenue",
-    amzn: "55.78B",
-    msft1: "55.78B",
-    msft2: "55.78B",
-    msft3: "55.78B",
-    msft4: "55.78B",
-    msft5: "55.78B",
-    msft6: "55.78B",
-    msft7: "55.78B",
-  },
+interface BalanceSheetRow {
+  key: string;
+  attribute: string;
+  [symbol: string]: string | number;
+}
+
+// Map of balance sheet attributes to display labels
+// Ordered according to user requirements
+const BALANCE_SHEET_ATTRIBUTES: Array<{
+  key: keyof BalanceSheetItem | "cashGrows";
+  label: string;
+  isPercentage?: boolean;
+}> = [
+  { key: "cashAndCashEquivalents", label: "Cash & Equivalents" },
+  { key: "shortTermInvestments", label: "Short-Term Investment" },
+  { key: "cashAndShortTermInvestments", label: "Cash - Short Term Investment" },
+  { key: "cashGrows", label: "Cash Grows", isPercentage: true },
+  { key: "accountsReceivables", label: "Accounts Receivable" },
+  { key: "otherReceivables", label: "Other Receivable" },
+  { key: "netReceivables", label: "Receivable" },
+  { key: "inventory", label: "Inventory" },
+  { key: "prepaids", label: "Prepaid Expenses" },
+  // Restricted cash - not available in API, skipped
+  { key: "totalCurrentAssets", label: "Total Current Assets" },
 ];
+
+// Format number to readable format (e.g., 3698000000 -> "3.70B")
+const formatNumber = (value: number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  if (value === 0) return "0";
+
+  const absValue = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+
+  if (absValue >= 1e12) {
+    return `${sign}${(absValue / 1e12).toFixed(2)}T`;
+  }
+  if (absValue >= 1e9) {
+    return `${sign}${(absValue / 1e9).toFixed(2)}B`;
+  }
+  if (absValue >= 1e6) {
+    return `${sign}${(absValue / 1e6).toFixed(2)}M`;
+  }
+  if (absValue >= 1e3) {
+    return `${sign}${(absValue / 1e3).toFixed(2)}K`;
+  }
+  return `${sign}${absValue.toFixed(2)}`;
+};
+
+// Format percentage (e.g., 0.15 -> "15.00%")
+const formatPercentage = (value: number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  if (isNaN(value)) return "—";
+  return `${(value * 100).toFixed(2)}%`;
+};
+
+// Calculate percentage change between two values
+const calculatePercentageChange = (
+  current: number | null | undefined,
+  previous: number | null | undefined
+): number | null => {
+  if (
+    current === null ||
+    current === undefined ||
+    previous === null ||
+    previous === undefined ||
+    previous === 0
+  ) {
+    return null;
+  }
+  return (current - previous) / previous;
+};
 
 export const BalanceSheetTable = () => {
   const classes = useStyles();
+  const { symbol = "AAPL" } = useParams();
+  const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
-  const columns: ColumnType<(typeof mockBalanceSheetData)[0]>[] = [
-    {
+  const { data, isLoading, error } = useBulkBalanceSheet(
+    { symbols: requestSymbols },
+    { refetchOnWindowFocus: false }
+  );
+
+  // Get balance sheet data for each symbol
+  // For cash grows calculation, we need current and previous period
+  const balanceSheetData = useMemo(() => {
+    if (!data?.data) return [];
+
+    return data.data
+      .filter((item) => Boolean(item.symbol) && item.balanceSheet?.length > 0)
+      .map((item) => {
+        // Get the most recent balance sheet (first item) and previous one (second item)
+        const currentStatement = item.balanceSheet[0];
+        const previousStatement = item.balanceSheet[1] || null;
+
+        return {
+          symbol: item.symbol,
+          currentStatement,
+          previousStatement,
+        };
+      });
+  }, [data]);
+
+  // Create table rows from balance sheet attributes
+  const tableData: BalanceSheetRow[] = useMemo(() => {
+    return BALANCE_SHEET_ATTRIBUTES.map(({ key, label, isPercentage }) => {
+      const row: BalanceSheetRow = {
+        key: key as string,
+        attribute: label,
+      };
+
+      balanceSheetData.forEach(
+        ({ symbol, currentStatement, previousStatement }) => {
+          let value: string;
+
+          if (key === "cashGrows") {
+            // Calculate percentage change for cash grows
+            const currentCash = currentStatement.cashAndCashEquivalents;
+            const previousCash = previousStatement?.cashAndCashEquivalents;
+            const percentageChange = calculatePercentageChange(
+              currentCash,
+              previousCash
+            );
+            value = formatPercentage(percentageChange);
+          } else {
+            const fieldValue = currentStatement[key as keyof BalanceSheetItem];
+            value = isPercentage
+              ? formatPercentage(fieldValue as number)
+              : formatNumber(fieldValue as number);
+          }
+
+          row[symbol] = value;
+        }
+      );
+
+      return row;
+    }).filter((row) =>
+      balanceSheetData.some(({ symbol }) => row[symbol] !== undefined)
+    );
+  }, [balanceSheetData]);
+
+  // Create dynamic columns based on available symbols
+  const columns: ColumnType<BalanceSheetRow>[] = useMemo(() => {
+    const baseColumn: ColumnType<BalanceSheetRow> = {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 200,
+      width: 250,
       render: (text: string) => (
         <div
           style={{
@@ -193,88 +218,61 @@ export const BalanceSheetTable = () => {
           {text}
         </div>
       ),
-    },
-    {
-      title: "AMZN",
-      dataIndex: "amzn",
-      key: "amzn",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft1",
-      key: "msft1",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft2",
-      key: "msft2",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft3",
-      key: "msft3",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft4",
-      key: "msft4",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft5",
-      key: "msft5",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft6",
-      key: "msft6",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-    {
-      title: "MSFT",
-      dataIndex: "msft7",
-      key: "msft7",
-      width: 100,
-      align: "right",
-      render: (value: string) => (
-        <div className={classes.valueCell}>{value}</div>
-      ),
-    },
-  ];
+    };
+
+    const symbolColumns: ColumnType<BalanceSheetRow>[] = balanceSheetData.map(
+      ({ symbol }) => ({
+        title: symbol,
+        dataIndex: symbol,
+        key: symbol,
+        width: 150,
+        align: "right" as const,
+        render: (value: string | number) => (
+          <div className={classes.valueCell}>{String(value)}</div>
+        ),
+      })
+    );
+
+    return [baseColumn, ...symbolColumns];
+  }, [balanceSheetData, classes.valueCell]);
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className={classes.stateMessage}>
+          <Spin />
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className={classes.stateMessage}>
+          {`Failed to load balance sheet data: ${error.message}`}
+        </div>
+      );
+    }
+
+    if (!balanceSheetData.length || !tableData.length) {
+      return (
+        <div className={classes.stateMessage}>
+          No balance sheet data available.
+        </div>
+      );
+    }
+
+    return (
+      <Table
+        columns={columns}
+        dataSource={tableData}
+        pagination={false}
+        bordered
+        scroll={{ x: 150 * balanceSheetData.length + 250 }}
+        size="middle"
+        className={classes.financialTable}
+      />
+    );
+  };
 
   return (
     <div className={classes.container}>
@@ -282,15 +280,7 @@ export const BalanceSheetTable = () => {
         <h3 className={classes.title}>Balance Sheet (MRQ)</h3>
       </div>
 
-      <Table
-        columns={columns}
-        dataSource={mockBalanceSheetData}
-        pagination={false}
-        bordered
-        scroll={{ x: 900 }}
-        size="middle"
-        className={classes.financialTable}
-      />
+      {renderContent()}
     </div>
   );
 };

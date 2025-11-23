@@ -1,6 +1,6 @@
 export interface BulkIncomeStatementItem {
-  incomeStatement: string;
   symbol: string;
+  incomeStatement: IncomeStatementItem[];
 }
 
 export interface BulkIncomeStatementRequest {
@@ -15,8 +15,8 @@ export interface BulkIncomeStatementResponse {
 }
 
 export interface BulkBalanceSheetItem {
-  balanceSheet: string;
   symbol: string;
+  balanceSheet: BalanceSheetItem[];
 }
 
 export interface BulkBalanceSheetRequest {
@@ -31,8 +31,8 @@ export interface BulkBalanceSheetResponse {
 }
 
 export interface BulkCashFlowStatementItem {
-  cashFlowStatement: string;
   symbol: string;
+  cashFlowStatement: CashFlowStatementItem[];
 }
 
 export interface BulkCashFlowStatementRequest {
@@ -758,8 +758,8 @@ export interface DividendsBulkRequest {
 }
 
 export interface DividendsBulkItem {
-  dividends: string;
   symbol: string;
+  dividends: DividendHistoryItem[];
 }
 
 export interface DividendsBulkResponse {
@@ -1082,6 +1082,38 @@ export interface GetCompanyProfileQuery {
 
 export interface GetCompanyProfileResponse {
   data: CompanyProfileData;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+// Annualized Return types
+export interface AnnualizedReturnData {
+  symbol: string;
+  "1D": number;
+  "5D": number;
+  "1M": number;
+  "3M": number;
+  "6M": number;
+  ytd: number;
+  "1Y": number;
+  "3Y": number;
+  "5Y": number;
+  "10Y": number;
+  max: number;
+}
+
+export interface BulkAnnualizedReturnRequest {
+  symbols: string[];
+}
+
+export interface BulkAnnualizedReturnItem {
+  symbol: string;
+  annualizedReturn: AnnualizedReturnData;
+}
+
+export interface BulkAnnualizedReturnResponse {
+  data: BulkAnnualizedReturnItem[];
   error: string;
   message: string;
   success: boolean;

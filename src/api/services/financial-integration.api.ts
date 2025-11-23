@@ -42,6 +42,8 @@ import type {
   BulkBalanceSheetResponse,
   BulkCashFlowStatementRequest,
   BulkCashFlowStatementResponse,
+  BulkAnnualizedReturnRequest,
+  BulkAnnualizedReturnResponse,
   GetFinancialAnalyticsQuery,
   GetFinancialAnalyticsResponse,
   GetMarginOfSafetyQuery,
@@ -136,6 +138,17 @@ export const getDividendsBulk = async (
 ): Promise<DividendsBulkResponse> => {
   const response = await api.post<DividendsBulkResponse>(
     "/financial-analytics/bulk/dividends",
+    payload
+  );
+  return response.data;
+};
+
+// Get annualized return bulk
+export const getBulkAnnualizedReturn = async (
+  payload: BulkAnnualizedReturnRequest
+): Promise<BulkAnnualizedReturnResponse> => {
+  const response = await api.post<BulkAnnualizedReturnResponse>(
+    "/financial-analytics/bulk/annualized-return",
     payload
   );
   return response.data;

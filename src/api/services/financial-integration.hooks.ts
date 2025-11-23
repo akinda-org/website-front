@@ -21,6 +21,7 @@ import {
   getBulkIncomeStatement,
   getBulkBalanceSheet,
   getBulkCashFlowStatement,
+  getBulkAnnualizedReturn,
   getFinancialAnalytics,
   getMarginOfSafety,
   getSecFilingsBySector,
@@ -72,6 +73,8 @@ import type {
   BulkBalanceSheetResponse,
   BulkCashFlowStatementRequest,
   BulkCashFlowStatementResponse,
+  BulkAnnualizedReturnRequest,
+  BulkAnnualizedReturnResponse,
   GetFinancialAnalyticsQuery,
   GetFinancialAnalyticsResponse,
   GetMarginOfSafetyQuery,
@@ -136,6 +139,12 @@ export const financialIntegrationKeys = {
     [...financialIntegrationKeys.all, "balance-sheet-bulk", payload] as const,
   cashFlowBulk: (payload: BulkCashFlowStatementRequest) =>
     [...financialIntegrationKeys.all, "cash-flow-bulk", payload] as const,
+  annualizedReturnBulk: (payload: BulkAnnualizedReturnRequest) =>
+    [
+      ...financialIntegrationKeys.all,
+      "annualized-return-bulk",
+      payload,
+    ] as const,
   financialAnalytics: (query: GetFinancialAnalyticsQuery) =>
     [...financialIntegrationKeys.all, "financial-analytics", query] as const,
 };
@@ -496,6 +505,24 @@ export const useBulkCashFlowStatement = (
   return useQuery({
     queryKey: financialIntegrationKeys.cashFlowBulk(payload),
     queryFn: () => getBulkCashFlowStatement(payload),
+    enabled:
+      (options?.enabled ?? true) &&
+      Array.isArray(payload.symbols) &&
+      payload.symbols.length > 0,
+    ...options,
+  });
+};
+
+export const useBulkAnnualizedReturn = (
+  payload: BulkAnnualizedReturnRequest,
+  options?: Omit<
+    UseQueryOptions<BulkAnnualizedReturnResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.annualizedReturnBulk(payload),
+    queryFn: () => getBulkAnnualizedReturn(payload),
     enabled:
       (options?.enabled ?? true) &&
       Array.isArray(payload.symbols) &&

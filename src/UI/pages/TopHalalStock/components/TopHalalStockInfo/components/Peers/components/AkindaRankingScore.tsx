@@ -5,7 +5,6 @@ import { Spin } from "antd";
 import { useParams } from "react-router-dom";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
-import { ProgressBar } from "../../Summary/component";
 import { useRankingScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import type {
   RankingScoreDetail,
@@ -21,63 +20,39 @@ const useStyles = createUseStyles({
     overflow: "hidden",
   },
   header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "20px 24px",
+    padding: "20px",
     borderBottom: `1px solid ${Color.border.secondary}`,
     backgroundColor: "white",
-    gap: "16px",
   },
   title: {
-    fontSize: "18px",
+    fontSize: "20px",
     fontWeight: 600,
-    lineHeight: "28px",
+    lineHeight: "30px",
     color: "#181d27",
     margin: 0,
-  },
-  averageList: {
-    display: "flex",
-    gap: "16px",
-    flexWrap: "wrap",
-  },
-  averageItem: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-  },
-  averageLabel: {
-    fontSize: "12px",
-    color: Color.text.quaternary["500"],
-    textTransform: "uppercase",
-    letterSpacing: "0.04em",
-  },
-  averageValue: {
-    fontSize: "16px",
-    fontWeight: 600,
-    color: "#181d27",
   },
   rankingTable: {
     "& .ant-table": {
       borderRadius: 0,
     },
     "& .ant-table-thead > tr > th": {
-      textAlign: "center",
-      fontWeight: 600,
-      fontSize: "12px",
-      color: Color.text.quaternary["500"],
+      backgroundColor: "white",
       borderBottom: `1px solid ${Color.border.secondary}`,
+      padding: "16px",
+      height: "50px",
     },
     "& .ant-table-tbody > tr > td": {
       borderBottom: `1px solid ${Color.border.secondary}`,
-      padding: "16px 20px",
+      padding: "16px 24px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
       borderBottom: "none",
     },
   },
   criterionCell: {
-    fontWeight: 600,
+    fontWeight: 500,
+    fontSize: "14px",
+    lineHeight: "20px",
     color: "#181d27",
     textAlign: "left",
   },
@@ -88,27 +63,48 @@ const useStyles = createUseStyles({
   },
   scoreCell: {
     display: "flex",
-    flexDirection: "column",
+    flexDirection: "row",
     alignItems: "center",
-    gap: "8px",
+    gap: "12px",
+    width: "100%",
   },
   progressWrapper: {
-    width: "100%",
+    flex: 1,
+    height: "8px",
+    position: "relative",
+    borderRadius: "9999px",
+    backgroundColor: Color.border.secondary,
+    overflow: "hidden",
+  },
+  progressBar: {
+    height: "100%",
+    borderRadius: "9999px",
+    transition: "width 0.3s ease",
   },
   scoreValue: {
     fontSize: "14px",
-    fontWeight: 600,
-    color: "#181d27",
-  },
-  ratingTag: {
-    fontSize: "12px",
     fontWeight: 500,
-    color: "#6B7280",
-    textTransform: "capitalize",
+    lineHeight: "20px",
+    color: "#414651",
+    whiteSpace: "nowrap",
   },
-  dateText: {
+  headerCell: {
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+  },
+  headerText: {
     fontSize: "12px",
+    fontWeight: 600,
+    lineHeight: "18px",
     color: Color.text.quaternary["500"],
+  },
+  peerCell: {
+    fontSize: "14px",
+    fontWeight: 500,
+    lineHeight: "20px",
+    color: "#181d27",
+    textAlign: "left",
   },
 });
 
@@ -132,12 +128,12 @@ const getScoreColor = (score?: number, rating?: string) => {
     switch (rating.toLowerCase()) {
       case "elite":
       case "excellent":
-        return "#079455";
+        return "#17b26a"; // success/500
       case "good":
       case "above average":
-        return "#10B981";
+        return "#17b26a";
       case "average":
-        return "#f79009";
+        return "#f79009"; // warning/500
       case "weak":
       case "poor":
         return "#f04438";
@@ -147,26 +143,12 @@ const getScoreColor = (score?: number, rating?: string) => {
   }
 
   if (typeof score === "number") {
-    if (score >= 7) return "#079455";
-    if (score >= 5) return "#f79009";
+    if (score >= 7) return "#17b26a"; // success/500
+    if (score >= 5) return "#f79009"; // warning/500
     return "#f04438";
   }
 
   return "#6B7280";
-};
-
-const formatDate = (value?: string) => {
-  if (!value) return undefined;
-
-  try {
-    return new Intl.DateTimeFormat("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "2-digit",
-    }).format(new Date(value));
-  } catch (error) {
-    return value;
-  }
 };
 
 type RankingRow = {
@@ -224,15 +206,27 @@ export const AkindaRankingScore = () => {
       },
     ];
 
-    const symbolColumns = rankingItems.map((item) => ({
-      title: item.symbol,
-      dataIndex: item.symbol,
-      key: item.symbol,
+    // First column shows average ranking in header and progress bar in cells
+    const firstItem = rankingItems[0];
+    const firstColumn: ColumnType<RankingRow> = {
+      title: (
+        <div className={classes.headerCell}>
+          <span className={classes.headerText}>
+            {firstItem &&
+            typeof firstItem.averageRanking === "number" &&
+            !Number.isNaN(firstItem.averageRanking)
+              ? `${firstItem.averageRanking.toFixed(0)}/10`
+              : "—"}
+          </span>
+        </div>
+      ),
+      dataIndex: firstItem?.symbol || "",
+      key: firstItem?.symbol || "first",
       width: 220,
-      align: "center" as const,
+      align: "left" as const,
       render: (value: RankingScoreDetail | string | undefined) => {
         if (!value || typeof value === "string") {
-          return <div className={classes.scoreCell}>—</div>;
+          return <div className={classes.peerCell}>—</div>;
         }
 
         const score =
@@ -242,36 +236,60 @@ export const AkindaRankingScore = () => {
             : undefined;
 
         if (score === undefined) {
-          return <div className={classes.scoreCell}>—</div>;
+          return <div className={classes.peerCell}>—</div>;
         }
 
         const color = getScoreColor(score, value.rating);
-        const formattedDate = formatDate(value.date);
+        const percentage = (score / 10) * 100;
 
         return (
           <div className={classes.scoreCell}>
             <div className={classes.progressWrapper}>
-              <ProgressBar
-                value={Number(score.toFixed(2))}
-                max={10}
-                color={color}
-                showLabel={false}
-                height={10}
+              <div
+                className={classes.progressBar}
+                style={{
+                  width: `${percentage}%`,
+                  backgroundColor: color,
+                }}
               />
             </div>
-            <span className={classes.scoreValue}>{score.toFixed(2)}/10</span>
-            {value.rating ? (
-              <span className={classes.ratingTag}>{value.rating}</span>
-            ) : null}
-            {formattedDate ? (
-              <span className={classes.dateText}>{formattedDate}</span>
-            ) : null}
+            <span className={classes.scoreValue}>{score.toFixed(0)}/10</span>
           </div>
         );
       },
+    };
+
+    // Other columns show symbol in header and simple text in cells
+    const peerColumns = rankingItems.slice(1).map((item) => ({
+      title: (
+        <div className={classes.headerCell}>
+          <span className={classes.headerText}>{item.symbol}</span>
+        </div>
+      ),
+      dataIndex: item.symbol,
+      key: item.symbol,
+      width: 220,
+      align: "left" as const,
+      render: (value: RankingScoreDetail | string | undefined) => {
+        if (!value || typeof value === "string") {
+          return <div className={classes.peerCell}>—</div>;
+        }
+
+        const score =
+          typeof value.total_score === "number" &&
+          !Number.isNaN(value.total_score)
+            ? value.total_score
+            : undefined;
+
+        if (score === undefined) {
+          return <div className={classes.peerCell}>—</div>;
+        }
+
+        return <div className={classes.peerCell}>{score.toFixed(0)}/10</div>;
+      },
     }));
 
-    return [...baseColumns, ...symbolColumns];
+    return [...baseColumns, firstColumn, ...peerColumns];
   }, [classes, rankingItems]);
 
   const renderContent = () => {
@@ -316,19 +334,6 @@ export const AkindaRankingScore = () => {
     <div className={classes.container}>
       <div className={classes.header}>
         <h3 className={classes.title}>Akinda Ranking Score</h3>
-        <div className={classes.averageList}>
-          {rankingItems.map((item) => (
-            <div key={item.symbol} className={classes.averageItem}>
-              <span className={classes.averageLabel}>{item.symbol}</span>
-              <span className={classes.averageValue}>
-                {typeof item.averageRanking === "number" &&
-                !Number.isNaN(item.averageRanking)
-                  ? `${item.averageRanking.toFixed(2)}/10`
-                  : "—"}
-              </span>
-            </div>
-          ))}
-        </div>
       </div>
 
       {renderContent()}
