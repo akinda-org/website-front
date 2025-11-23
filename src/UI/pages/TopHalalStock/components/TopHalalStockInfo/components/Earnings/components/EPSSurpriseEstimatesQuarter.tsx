@@ -3,26 +3,28 @@ import dayjs from "dayjs";
 import { useParams } from "react-router-dom";
 import { createUseStyles } from "react-jss";
 import {
-  StackedBarChart,
-  type StackedBarData,
-  type StackedBarSeries,
+  BarChart,
+  type BarChartData,
+  type BarChartSeries,
 } from "../../../../../../../../UI/components/Charts";
 import { Color } from "../../../../../../../../assets/colors";
 import { useEarnings } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { EarningsItem } from "../../../../../../../../api/services/financial-integration.type";
 
-const EPS_SERIES: StackedBarSeries[] = [
+const EPS_SERIES: BarChartSeries[] = [
   {
     dataKey: "actual",
     name: "EPS Actual",
     fill: "#8B5CF6",
-    radius: [0, 0, 4, 4],
+    radius: [4, 4, 4, 4],
+    barSize: 32,
   },
   {
     dataKey: "estimate",
     name: "EPS Estimated",
     fill: "#E5E7EB",
-    radius: [4, 4, 0, 0],
+    radius: [4, 4, 4, 4],
+    barSize: 32,
   },
 ];
 
@@ -78,7 +80,7 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
     { enabled: Boolean(symbol) }
   );
 
-  const chartData = React.useMemo<StackedBarData[]>(() => {
+  const chartData = React.useMemo<BarChartData[]>(() => {
     if (!data?.data?.length) {
       return [];
     }
@@ -93,9 +95,12 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
       }));
   }, [data]);
 
-  const formatTooltipValue = React.useCallback((value: number) => {
-    return `$${value.toFixed(2)}`;
-  }, []);
+  const formatTooltipValue = React.useCallback(
+    (value: number, _name: string) => {
+      return `$${value.toFixed(2)}`;
+    },
+    []
+  );
 
   if (isLoading) {
     return (
@@ -133,7 +138,7 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
   }
 
   return (
-    <StackedBarChart
+    <BarChart
       title="EPS Surprise & Estimates by Quarter"
       data={chartData}
       series={EPS_SERIES}
@@ -142,6 +147,7 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
       showGrid
       showLegend
       showTooltip
+      showYAxis
       formatTooltipValue={formatTooltipValue}
     />
   );
