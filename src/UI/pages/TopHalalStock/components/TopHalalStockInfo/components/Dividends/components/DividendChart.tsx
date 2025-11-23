@@ -1,31 +1,34 @@
 import { useMemo } from "react";
 import {
-  StackedBarChart,
-  type StackedBarData,
-  type StackedBarSeries,
-} from "../../../../../../../../../src/UI/components/Charts/StackedBarChart";
+  BarChart,
+  type BarChartData,
+  type BarChartSeries,
+} from "../../../../../../../../../src/UI/components/Charts";
 import { useHistoricalPriceEod } from "../../../../../../../../api/services/financial-integration.hooks";
 
 interface DividendChartProps {
   symbol?: string;
 }
 
-const dividendSeries: StackedBarSeries[] = [
+const dividendSeries: BarChartSeries[] = [
   {
     dataKey: "actual",
     name: "Dividend Actual",
     fill: "#8B5CF6",
-    radius: [0, 0, 4, 4],
+    radius: [4, 4, 4, 4],
+    barSize: 32,
   },
   {
     dataKey: "estimate",
     name: "Dividend Estimate",
     fill: "#E5E7EB",
-    radius: [4, 4, 0, 0],
+    radius: [4, 4, 4, 4],
+    barSize: 32,
   },
 ];
 
-const formatTooltipValue = (value: number) => `$${value.toFixed(2)}`;
+const formatTooltipValue = (value: number, _name: string) =>
+  `$${value.toFixed(2)}`;
 
 const formatDateParam = (date: Date) => date.toISOString().split("T")[0];
 
@@ -45,7 +48,7 @@ export const DividendChart = ({ symbol = "AAPL" }: DividendChartProps) => {
     }
   );
 
-  const chartData: StackedBarData[] = useMemo(() => {
+  const chartData: BarChartData[] = useMemo(() => {
     const records = data?.data ?? [];
 
     if (!records.length) {
@@ -147,7 +150,7 @@ export const DividendChart = ({ symbol = "AAPL" }: DividendChartProps) => {
   }
 
   return (
-    <StackedBarChart
+    <BarChart
       title="Dividend Actual vs Estimate"
       data={chartData}
       series={dividendSeries}
@@ -156,6 +159,7 @@ export const DividendChart = ({ symbol = "AAPL" }: DividendChartProps) => {
       showGrid
       showLegend
       showTooltip
+      showYAxis
       formatTooltipValue={formatTooltipValue}
     />
   );
