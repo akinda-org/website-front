@@ -29,6 +29,7 @@ import {
   getKeyStats,
   getStockNews,
   getCompanyProfile,
+  getQuotes,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -88,6 +89,7 @@ import type {
   GetStockNewsResponse,
   GetCompanyProfileQuery,
   GetCompanyProfileResponse,
+  GetQuotesResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -671,6 +673,24 @@ export const useCompanyProfile = (
     queryKey: companyProfileKeys.detail(symbol),
     queryFn: () => getCompanyProfile(query),
     enabled: (options?.enabled ?? true) && Boolean(symbol),
+    ...options,
+  });
+};
+
+const quotesKeys = {
+  all: ["quotes"] as const,
+  list: () => [...quotesKeys.all] as const,
+};
+
+export const useQuotes = (
+  options?: Omit<
+    UseQueryOptions<GetQuotesResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: quotesKeys.list(),
+    queryFn: () => getQuotes(),
     ...options,
   });
 };

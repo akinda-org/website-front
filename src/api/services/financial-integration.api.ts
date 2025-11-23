@@ -58,6 +58,7 @@ import type {
   GetStockNewsResponse,
   GetCompanyProfileQuery,
   GetCompanyProfileResponse,
+  GetQuotesResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -427,6 +428,14 @@ export const getCompanyProfile = async (
         symbol: query.symbol,
       },
     }
+  );
+  return response.data;
+};
+
+// Get quotes
+export const getQuotes = async (): Promise<GetQuotesResponse> => {
+  const response = await api.get<GetQuotesResponse>(
+    "/financial-integration/quotes"
   );
   return response.data;
 };

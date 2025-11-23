@@ -8,7 +8,13 @@ import { AuthProvider } from "./api/auth/AuthProvider.tsx";
 import { App as AntApp } from "antd";
 import { NuqsAdapter } from "nuqs/adapters/react-router";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

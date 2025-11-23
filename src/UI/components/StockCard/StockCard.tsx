@@ -1,17 +1,7 @@
-import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
-import { Card, Typography } from "antd";
 import React from "react";
 import { createUseStyles } from "react-jss";
-import {
-  Area,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
-const { Title, Text } = Typography;
+import { Area, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { Color } from "../../../assets/colors";
 
 interface StockData {
   name: string;
@@ -27,81 +17,108 @@ interface StockCardProps {
 
 const useStyles = createUseStyles({
   stockCard: {
+    backgroundColor: "#ffffff",
     borderRadius: "12px",
-    border: "1px solid #f0f0f0",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
-    overflow: "hidden",
-    "&:hover": {
-      boxShadow: "0 4px 16px rgba(0, 0, 0, 0.12)",
-      transform: "translateY(-2px)",
-      transition: "all 0.3s ease",
-    },
-  },
-  cardHeader: {
+    border: `1px solid ${Color.border.secondary}`,
+    padding: "20px",
     display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "16px",
+    flexDirection: "column",
+    gap: "20px",
+    minHeight: 0,
   },
-  title: {
-    margin: "0 !important",
-    fontSize: "18px",
-    fontWeight: 600,
-    color: "#262626",
-  },
-  performanceContainer: {
+  header: {
     display: "flex",
+    gap: "12px",
     alignItems: "center",
-    gap: "4px",
-  },
-  positivePercentage: {
-    color: "#52c41a",
-    fontSize: "16px",
-    fontWeight: 600,
-  },
-  negativePercentage: {
-    color: "#ff4d4f",
-    fontSize: "16px",
-    fontWeight: 600,
-  },
-  chartContainer: {
-    height: "120px",
     width: "100%",
   },
-  customTooltip: {
-    backgroundColor: "white",
-    border: "1px solid #d9d9d9",
-    borderRadius: "6px",
-    padding: "8px 12px",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
-  },
-  tooltipLabel: {
-    fontSize: "12px",
-    color: "#666",
-    marginBottom: "4px",
-  },
-  tooltipValue: {
-    fontSize: "14px",
+  title: {
+    flex: 1,
+    fontSize: "16px",
     fontWeight: 600,
-    color: "#262626",
+    lineHeight: "24px",
+    color: "#181d27",
+    margin: 0,
+    fontFamily: "Inter, sans-serif",
+  },
+  changeContainer: {
+    display: "flex",
+    gap: "4px",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  icon: {
+    width: "16px",
+    height: "16px",
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  positivePercentage: {
+    fontSize: "14px",
+    fontWeight: 500,
+    lineHeight: "20px",
+    color: "#079455",
+    fontFamily: "Inter, sans-serif",
+    whiteSpace: "nowrap",
+  },
+  negativePercentage: {
+    fontSize: "14px",
+    fontWeight: 500,
+    lineHeight: "20px",
+    color: "#d92d20",
+    fontFamily: "Inter, sans-serif",
+    whiteSpace: "nowrap",
+  },
+  chartContainer: {
+    height: "40px",
+    width: "100%",
+    position: "relative",
+    flex: 1,
+    minHeight: 0,
   },
 });
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  const classes = useStyles();
+// Trend Up Icon (green arrow pointing up)
+const TrendUpIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+  >
+    <path
+      d="M8 12V4M8 4L4 8M8 4L12 8"
+      stroke="#17b26a"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
-  if (active && payload && payload.length) {
-    return (
-      <div className={classes.customTooltip}>
-        <div className={classes.tooltipLabel}>{label}</div>
-        <div className={classes.tooltipValue}>
-          {payload[0].value.toFixed(2)}
-        </div>
-      </div>
-    );
-  }
-  return null;
-};
+// Trend Down Icon (red arrow pointing down)
+const TrendDownIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+  >
+    <path
+      d="M8 4V12M8 12L4 8M8 12L12 8"
+      stroke="#f04438"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 export const StockCard: React.FC<StockCardProps> = ({
   title,
@@ -111,29 +128,34 @@ export const StockCard: React.FC<StockCardProps> = ({
 }) => {
   const classes = useStyles();
 
-  const IconComponent = isPositive ? CaretUpOutlined : CaretDownOutlined;
+  const strokeColor = isPositive ? "#17b26a" : "#f04438";
   const percentageClass = isPositive
     ? classes.positivePercentage
     : classes.negativePercentage;
-  const strokeColor = isPositive ? "#52c41a" : "#ff4d4f";
+
+  // Format percentage with sign
+  const formattedPercentage = isPositive
+    ? `${percentage.toFixed(2)}%`
+    : `-${percentage.toFixed(2)}%`;
 
   return (
-    <Card className={classes.stockCard} bodyStyle={{ padding: "20px" }}>
-      <div className={classes.cardHeader}>
-        <Title level={4} className={classes.title}>
-          {title}
-        </Title>
-        <div className={classes.performanceContainer}>
-          <IconComponent style={{ color: strokeColor }} />
-          <Text className={percentageClass}>
-            {Math.abs(percentage).toFixed(1)}%
-          </Text>
+    <div className={classes.stockCard}>
+      <div className={classes.header}>
+        <h3 className={classes.title}>{title}</h3>
+        <div className={classes.changeContainer}>
+          <div className={classes.icon}>
+            {isPositive ? <TrendUpIcon /> : <TrendDownIcon />}
+          </div>
+          <span className={percentageClass}>{formattedPercentage}</span>
         </div>
       </div>
 
       <div className={classes.chartContainer}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data}>
+          <LineChart
+            data={data}
+            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+          >
             <defs>
               <linearGradient
                 id={`gradient-${isPositive ? "positive" : "negative"}`}
@@ -142,36 +164,37 @@ export const StockCard: React.FC<StockCardProps> = ({
                 x2="0"
                 y2="1"
               >
-                <stop offset="5%" stopColor={strokeColor} stopOpacity={0.3} />
-                <stop offset="95%" stopColor={strokeColor} stopOpacity={0} />
+                <stop offset="0%" stopColor={strokeColor} stopOpacity={0.2} />
+                <stop offset="100%" stopColor={strokeColor} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="name" hide axisLine={false} tickLine={false} />
+            <XAxis dataKey="name" hide />
             <YAxis
               hide
-              axisLine={false}
-              tickLine={false}
-              domain={["dataMin - 10", "dataMax + 10"]}
+              domain={["dataMin", "dataMax"]}
+              allowDataOverflow={false}
             />
-            <Tooltip content={<CustomTooltip />} />
             <Area
               type="monotone"
               dataKey="value"
               stroke={strokeColor}
-              strokeWidth={2}
+              strokeWidth={1.5}
               fill={`url(#gradient-${isPositive ? "positive" : "negative"})`}
-              dot={{ fill: strokeColor, strokeWidth: 2, r: 4 }}
+              dot={false}
               activeDot={{
-                r: 6,
+                r: 3.75,
                 stroke: strokeColor,
-                strokeWidth: 2,
-                fill: "white",
+                strokeWidth: 1.429,
+                fill: "#ffffff",
+                style: {
+                  filter: "drop-shadow(0 0 0 rgba(0, 0, 0, 0))",
+                },
               }}
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
-    </Card>
+    </div>
   );
 };
 
