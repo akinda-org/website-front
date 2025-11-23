@@ -234,7 +234,7 @@ export const RecommendetTrends = () => {
   );
 
   const sortedData = React.useMemo(() => {
-    if (!data?.data) {
+    if (!data?.data || !Array.isArray(data.data)) {
       return [] as AnalystRatingItem[];
     }
 
