@@ -1,4 +1,3 @@
-import { QuestionCircleOutlined } from "@ant-design/icons";
 import React from "react";
 import styles from "./BusinessPredictability.module.css";
 
@@ -22,29 +21,6 @@ interface BusinessPredictabilityProps {
   rating?: number; // 1-5 stars
 }
 
-interface StarIconProps {
-  filled: boolean;
-  className?: string;
-}
-
-const StarIcon: React.FC<StarIconProps> = ({ filled, className }) => {
-  return (
-    <svg
-      className={`${styles.star} ${className || ""}`}
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M10 15.27L16.18 19L14.54 11.97L20 7.24L12.81 6.63L10 0L7.19 6.63L0 7.24L5.46 11.97L3.82 19L10 15.27Z"
-        fill={filled ? "#fbbf24" : "#f5f5f5"}
-      />
-    </svg>
-  );
-};
-
 export const BusinessPredictability: React.FC<BusinessPredictabilityProps> = ({
   stockPrice = 0,
   fairValue = 0,
@@ -52,7 +28,6 @@ export const BusinessPredictability: React.FC<BusinessPredictabilityProps> = ({
   priceTarget = 0,
   priceTargetChange,
   // status = "undervalued",
-  rating = 4,
   description = `Amazon.com Inc's share price is $205.71. Its GF Value is $171.1. Based on the relationship between the current stock price and the GF Value, GuruFocus believes Amazon.com Inc stock is Modestly Overvalued.
 The GF Value represents the current intrinsic value of a stock derived from our proprietary algorithm. It is based primarily on the historical multiples of where the stocks have been traded and the future growth of the business, adjusted for the past returns and growth. The GF Value has been verified by backtesting and daily updated model portfolios.`,
 }) => {
@@ -74,16 +49,6 @@ The GF Value represents the current intrinsic value of a stock derived from our 
   const formatPercentage = (value: number): string => {
     const sign = value >= 0 ? "+" : "";
     return `${sign}${value.toFixed(2)}%`;
-  };
-
-  const renderStars = () => {
-    const stars = [];
-    for (let i = 0; i < 5; i++) {
-      stars.push(
-        <StarIcon key={i} filled={i < rating} className={styles.star} />
-      );
-    }
-    return stars;
   };
 
   const parseDescription = (text: string) => {
@@ -159,17 +124,13 @@ The GF Value represents the current intrinsic value of a stock derived from our 
     return parts.length > 0 ? parts : [text];
   };
 
-  console.log(getMeaningMarginSafety(20), 20);
-
   return (
     <div className={styles.container}>
       <div className={styles.about}>
         <div className={styles.tableCell}>
           <div className={styles.labelContainer}>
             <span className={styles.label}>Business predictability</span>
-            <QuestionCircleOutlined className={styles.helpIcon} />
           </div>
-          <div className={styles.starsContainer}>{renderStars()}</div>
         </div>
 
         <div className={styles.table}>

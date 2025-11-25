@@ -10,7 +10,7 @@ import {
 
 const useStyles = createUseStyles({
   chartContainer: {
-    width: 300,
+    width: 400,
     height: 300,
     display: "flex",
     flexDirection: "column",
@@ -20,18 +20,10 @@ const useStyles = createUseStyles({
   },
   pieArea: {
     width: "100%",
-    height: 180,
+    height: 280,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-  },
-  legendArea: {
-    width: "100%",
-    height: 100,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 0,
   },
 });
 
@@ -56,8 +48,13 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Tooltip
-              formatter={(value: number) => `${value}`}
-              labelFormatter={(label: string) => `${label}`}
+              formatter={(value: number) => [`${value}%`, "Percentage"]}
+              labelFormatter={(label: string) => label}
+              contentStyle={{
+                backgroundColor: "#fff",
+                border: "1px solid #e8e8e8",
+                borderRadius: "4px",
+              }}
             />
             <Pie
               data={data}
@@ -68,42 +65,24 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
               paddingAngle={2}
               dataKey="value"
               nameKey="name"
+              label={false}
             >
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-      {legen && (
-        <div className={classes.legendArea}>
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+            {legen && (
               <Legend
                 layout="horizontal"
                 align="center"
-                verticalAlign="middle"
+                verticalAlign="bottom"
                 iconType="circle"
+                wrapperStyle={{ paddingTop: "20px" }}
               />
-              {/* Dummy Pie for Legend to work */}
-              <Pie
-                data={data}
-                dataKey="value"
-                nameKey="name"
-                cx={0}
-                cy={0}
-                outerRadius={0}
-                fill="#8884d8"
-              >
-                {data.map((entry, index) => (
-                  <Cell key={`legend-cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-      )}
+            )}
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 };

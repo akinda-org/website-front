@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
-import { DownOutlined, StarFilled } from "@ant-design/icons";
 import { createUseStyles } from "react-jss";
 
 import { Color } from "../../../../../../../../assets/colors";
@@ -310,22 +309,6 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
     [classes.ratingDot, ratingDotClassMap]
   );
 
-  const renderStars = useCallback(
-    (ratingValue: number) => {
-      if (ratingValue <= 0) {
-        return null;
-      }
-
-      const stars: React.ReactElement[] = [];
-      for (let i = 0; i < ratingValue; i += 1) {
-        stars.push(<StarFilled key={i} className={classes.star} />);
-      }
-
-      return <div className={classes.starRating}>{stars}</div>;
-    },
-    [classes.star, classes.starRating]
-  );
-
   const formatPrice = useCallback((price?: number) => {
     if (price === null || price === undefined || Number.isNaN(price)) {
       return "—";
@@ -362,7 +345,6 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         render: (_: string, record) => (
           <div>
             <div className={classes.analystName}>{record.analyst}</div>
-            {renderStars(record.starRating)}
           </div>
         ),
       },
@@ -444,7 +426,6 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
       classes.priceTarget,
       getRatingDotClass,
       getRatingStyle,
-      renderStars,
       formatDate,
       formatPrice,
     ]
@@ -494,24 +475,6 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         title={() => (
           <div className={classes.header}>
             <h3 className={classes.title}>Rating History</h3>
-
-            <div className={classes.filtersContainer}>
-              <button className={classes.filterButton}>
-                Columns <DownOutlined />
-              </button>
-              <button className={classes.filterButton}>
-                Analyst Performance <DownOutlined />
-              </button>
-              <button className={classes.filterButton}>
-                Rating <DownOutlined />
-              </button>
-              <button className={classes.filterButton}>
-                Upside <DownOutlined />
-              </button>
-              <button className={classes.filterButton}>
-                Action <DownOutlined />
-              </button>
-            </div>
           </div>
         )}
         columns={columns}

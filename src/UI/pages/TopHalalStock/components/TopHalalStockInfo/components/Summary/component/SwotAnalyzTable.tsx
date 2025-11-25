@@ -125,6 +125,23 @@ const useStyles = createUseStyles({
     lineHeight: "20px",
     color: "#181d27",
   },
+  viewAllButton: {
+    fontFamily: "Inter, sans-serif",
+    fontSize: "14px",
+    fontStyle: "normal",
+    fontWeight: 600,
+    lineHeight: "20px",
+    color: "#6941C6",
+    background: "none",
+    border: "none",
+    padding: "16px 24px",
+    cursor: "pointer",
+    textAlign: "left",
+    width: "100%",
+    "&:hover": {
+      textDecoration: "underline",
+    },
+  },
 });
 
 type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
@@ -255,15 +272,27 @@ export const SwotAnalyzTable = () => {
 
       <div className={classes.tableSection}>
         {descriptions.length > 0 ? (
-          descriptions.map((item, index) => (
-            <div key={index} className={classes.tableItem}>
-              <div
-                className={classes.itemDot}
-                style={{ backgroundColor: COLORS[selectedCategory] }}
-              />
-              <Text className={classes.itemText}>{item}</Text>
-            </div>
-          ))
+          <>
+            {descriptions.slice(0, 4).map((item, index) => (
+              <div key={index} className={classes.tableItem}>
+                <div
+                  className={classes.itemDot}
+                  style={{ backgroundColor: COLORS[selectedCategory] }}
+                />
+                <Text className={classes.itemText}>{item}</Text>
+              </div>
+            ))}
+            {descriptions.length > 4 && (
+              <button
+                className={classes.viewAllButton}
+                onClick={() => {
+                  window.location.href = `http://localhost:5050/symbol/${symbol}?tab=6`;
+                }}
+              >
+                View all
+              </button>
+            )}
+          </>
         ) : (
           <div className={classes.tableItem}>
             <Text className={classes.itemText}>

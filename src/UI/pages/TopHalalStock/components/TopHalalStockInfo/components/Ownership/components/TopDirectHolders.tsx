@@ -184,8 +184,30 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
       return [];
     }
 
-    const totalShares = tableData.reduce(
-      (sum, holder) => sum + (holder.sharesValue ?? 0),
+    // Группируем держателей по имени и суммируем их акции
+    const holderMap = new Map<string, number>();
+    
+    tableData.forEach((holder) => {
+      const holderName = holder.holder;
+      const sharesValue = holder.sharesValue ?? 0;
+      
+      if (holderMap.has(holderName)) {
+        holderMap.set(holderName, holderMap.get(holderName)! + sharesValue);
+      } else {
+        holderMap.set(holderName, sharesValue);
+      }
+    });
+
+    // Преобразуем Map в массив и сортируем по количеству акций (по убыванию)
+    const groupedHolders = Array.from(holderMap.entries())
+      .map(([name, sharesValue]) => ({
+        name,
+        sharesValue,
+      }))
+      .sort((a, b) => b.sharesValue - a.sharesValue);
+
+    const totalShares = groupedHolders.reduce(
+      (sum, holder) => sum + holder.sharesValue,
       0
     );
 
@@ -193,12 +215,23 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
       return [];
     }
 
-    const colors = ["#10B981", "#2563EB", "#8B5CF6", "#F97316", "#EC4899"];
+    const colors = [
+      "#10B981",
+      "#2563EB",
+      "#8B5CF6",
+      "#F97316",
+      "#EC4899",
+      "#F59E0B",
+      "#EF4444",
+      "#06B6D4",
+      "#84CC16",
+      "#A855F7",
+    ];
 
-    return tableData.slice(0, colors.length).map((holder, index) => ({
-      name: holder.holder,
+    return groupedHolders.map((holder, index) => ({
+      name: holder.name,
       value: Number(
-        (((holder.sharesValue ?? 0) / totalShares) * 100).toFixed(2)
+        ((holder.sharesValue / totalShares) * 100).toFixed(2)
       ),
       color: colors[index % colors.length],
     }));

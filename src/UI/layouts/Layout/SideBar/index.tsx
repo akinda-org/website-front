@@ -1,23 +1,32 @@
 import { Layout as AntLayout, Button, Drawer, Flex, Image } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import classNames from "classnames";
 import { motion } from "framer-motion";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Color } from "../../../../assets/colors";
 import { MenuIcon } from "../../../../assets/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
-import { Paths } from "../../../../router/paths";
+import { Paths, PathGenerators } from "../../../../router/paths";
 import { Menu } from "./Menu";
 import { menuItems } from "./menuItems";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { useSidebar } from "./SidebarContext";
+import { ProfileMenu } from "../Header/ProfileMenu";
+import { StockSearch } from "../../../components/StockSearch";
 
 const useStyle = createUseStyles(() => ({
   header: {
     padding: "16px",
     borderBottom: `1px solid ${Color.border.secondary}`,
+    gap: "12px",
+  },
+  searchContainer: {
+    flex: 1,
+    maxWidth: "300px",
+    position: "relative",
+    top: -2,
   },
   contentBlock: {
     border: "1px solid #e8e8e8",
@@ -82,28 +91,44 @@ export const Sidebar = () => {
   const { isCollapsed, toggleSidebar } = useSidebar();
   const classes = useStyle();
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const handleStockSelect = (symbol: string) => {
+    navigate(PathGenerators.SYMBOL(symbol));
+  };
 
   const { Sider } = AntLayout;
 
   return isMobile ? (
     <>
       <Flex justify="space-between" align="center" className={classes.header}>
-        <Image
-          preview={false}
-          src="/Logo.svg"
-          alt="logo"
-          width={160}
-          height={32}
-        />
         <Link to={Paths.HOME}>
-          <Button
-            type="text"
-            icon={<MenuIcon />}
-            onClick={() => setDrawerOpen(true)}
+          <Image
+            preview={false}
+            src="/Logomark.png"
+            alt="logo"
+            width={48}
+            height={48}
           />
         </Link>
+        <div className={classes.searchContainer}>
+          <StockSearch
+            width="100%"
+            placeholder="Search stocks..."
+            onSelect={handleStockSelect}
+          />
+        </div>
+        <Flex gap={8} align="center">
+          <Button
+            style={{ width: 38, height: 38 }}
+            onClick={() => setDrawerOpen(true)}
+          >
+            <MenuIcon />
+          </Button>
+          <ProfileMenu />
+        </Flex>
       </Flex>
       <Drawer
         placement="right"
@@ -137,7 +162,7 @@ export const Sidebar = () => {
         <div className={isCollapsed ? classes.logoCollapsed : classes.logo}>
           <Link to={Paths.HOME}>
             <motion.img
-              src="/Logo.svg"
+              src={isCollapsed ? "/Logomark.png" : "/Logo.svg"}
               alt="logo"
               className={`${classes.logoImage} ${
                 isCollapsed ? classes.logoImageCollapsed : ""

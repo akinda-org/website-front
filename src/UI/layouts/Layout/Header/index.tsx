@@ -1,17 +1,14 @@
-import { Layout, AutoComplete, Spin } from "antd";
+import { Layout } from "antd";
 import { createUseStyles } from "react-jss";
 import { Color } from "../../../../assets/colors";
-import { SearchIcon } from "../../../../assets/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
-import { Input } from "../../../components/CustomAntdComponents/Input";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { ProfileMenu } from "./ProfileMenu";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { Link, useNavigate } from "react-router-dom";
 import { Paths, PathGenerators } from "../../../../router/paths";
-import { useSearchStocks } from "../../../../api/services/stock-analysis.hooks";
-import { useState, useMemo, useEffect } from "react";
+import { StockSearch } from "../../../components/StockSearch";
 
 const { Header: AntdHeader } = Layout;
 
@@ -62,44 +59,9 @@ export const Header = () => {
   const { user } = useAuth();
   const classes = useStyles({ borderColor: Color.border.secondary });
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchValue, setSearchValue] = useState("");
 
-  // Search stocks with debounce
-  const { data: searchResponse, isLoading: searchLoading } =
-    useSearchStocks(searchQuery);
-
-  // Transform search results to autocomplete options
-  const searchOptions = useMemo(() => {
-    if (!searchResponse?.data) return [];
-    return searchResponse.data.map((stock) => ({
-      value: stock.symbol,
-      label: `${stock.symbol} - ${stock.name}`,
-      stock: stock,
-    }));
-  }, [searchResponse]);
-
-  // Debounce search query
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (searchValue.length > 0) {
-        setSearchQuery(searchValue);
-      } else {
-        setSearchQuery("");
-      }
-    }, 300);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchValue]);
-
-  const handleSearch = (value: string) => {
-    setSearchValue(value);
-  };
-
-  const handleSelect = (value: string) => {
-    navigate(PathGenerators.SYMBOL(value));
-    setSearchValue("");
-    setSearchQuery("");
+  const handleStockSelect = (symbol: string) => {
+    navigate(PathGenerators.SYMBOL(symbol));
   };
 
   const isMobile = useIsMobile();
@@ -109,27 +71,12 @@ export const Header = () => {
       <AntdHeader className={classes.header}>
         <div className={classes.headerContent}>
           <div className={classes.headerLeft}>
-            <AutoComplete
-              options={searchOptions}
-              onSearch={handleSearch}
-              onSelect={handleSelect}
-              value={searchValue}
-              style={{ width: "320px" }}
-              notFoundContent={
-                searchQuery.length > 0 && !searchLoading
-                  ? "No stocks found"
-                  : searchLoading
-                  ? "Searching..."
-                  : null
-              }
-              filterOption={false}
-            >
-              <Input
-                prefix={searchLoading ? <Spin size="small" /> : <SearchIcon />}
-                placeholder="Search stocks..."
-                className={classes.searchInput}
-              />
-            </AutoComplete>
+            <StockSearch
+              width="320px"
+              placeholder="Search stocks..."
+              onSelect={handleStockSelect}
+              className={classes.searchInput}
+            />
           </div>
           <div className={classes.headerRight}>
             {user ? (

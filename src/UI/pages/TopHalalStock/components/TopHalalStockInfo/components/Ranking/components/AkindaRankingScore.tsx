@@ -211,7 +211,7 @@ export const AkindaRankingScore = () => {
     {
       dataIndex: "score",
       key: "score",
-      render: (_, record) => (
+      render: (score, record) => (
         <div className={classes.progressContainer}>
           <ProgressBar
             value={record.score}
@@ -221,6 +221,7 @@ export const AkindaRankingScore = () => {
             height={12}
             backgroundColor="#F3F4F6"
           />
+          {score}/{record.maxScore}
         </div>
       ),
     },
