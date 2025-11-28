@@ -48,78 +48,78 @@ export const BusinessPredictability: React.FC<BusinessPredictabilityProps> = ({
     return `${sign}${value.toFixed(2)}%`;
   };
 
-  const parseDescription = (text: string) => {
-    // Find all price values and status text
-    const pricePattern = /\$[\d,]+\.\d+/g;
-    const statusPattern =
-      /(Modestly |Significantly )?(Overvalued|Undervalued|Fairly Valued)/g;
+  // const parseDescription = (text: string) => {
+  //   // Find all price values and status text
+  //   const pricePattern = /\$[\d,]+\.\d+/g;
+  //   const statusPattern =
+  //     /(Modestly |Significantly )?(Overvalued|Undervalued|Fairly Valued)/g;
 
-    const parts: React.ReactNode[] = [];
-    let match;
+  //   const parts: React.ReactNode[] = [];
+  //   let match;
 
-    // Find all matches and their positions
-    const matches: Array<{
-      index: number;
-      length: number;
-      type: "price" | "status";
-      text: string;
-    }> = [];
+  //   // Find all matches and their positions
+  //   const matches: Array<{
+  //     index: number;
+  //     length: number;
+  //     type: "price" | "status";
+  //     text: string;
+  //   }> = [];
 
-    // Find price matches
-    while ((match = pricePattern.exec(text)) !== null) {
-      matches.push({
-        index: match.index,
-        length: match[0].length,
-        type: "price",
-        text: match[0],
-      });
-    }
+  //   // Find price matches
+  //   while ((match = pricePattern.exec(text)) !== null) {
+  //     matches.push({
+  //       index: match.index,
+  //       length: match[0].length,
+  //       type: "price",
+  //       text: match[0],
+  //     });
+  //   }
 
-    // Find status matches
-    pricePattern.lastIndex = 0; // Reset regex
-    while ((match = statusPattern.exec(text)) !== null) {
-      matches.push({
-        index: match.index,
-        length: match[0].length,
-        type: "status",
-        text: match[0],
-      });
-    }
+  //   // Find status matches
+  //   pricePattern.lastIndex = 0; // Reset regex
+  //   while ((match = statusPattern.exec(text)) !== null) {
+  //     matches.push({
+  //       index: match.index,
+  //       length: match[0].length,
+  //       type: "status",
+  //       text: match[0],
+  //     });
+  //   }
 
-    // Sort matches by index
-    matches.sort((a, b) => a.index - b.index);
+  //   // Sort matches by index
+  //   matches.sort((a, b) => a.index - b.index);
 
-    // Build parts
-    let currentIndex = 0;
-    matches.forEach((match) => {
-      // Add text before match
-      if (match.index > currentIndex) {
-        parts.push(text.substring(currentIndex, match.index));
-      }
-      // Add matched text with appropriate styling
-      if (match.type === "price") {
-        parts.push(
-          <span key={`price-${match.index}`} className={styles.highlight}>
-            {match.text}
-          </span>
-        );
-      } else if (match.type === "status") {
-        parts.push(
-          <span key={`status-${match.index}`} className={styles.error}>
-            {match.text}
-          </span>
-        );
-      }
-      currentIndex = match.index + match.length;
-    });
+  //   // Build parts
+  //   let currentIndex = 0;
+  //   matches.forEach((match) => {
+  //     // Add text before match
+  //     if (match.index > currentIndex) {
+  //       parts.push(text.substring(currentIndex, match.index));
+  //     }
+  //     // Add matched text with appropriate styling
+  //     if (match.type === "price") {
+  //       parts.push(
+  //         <span key={`price-${match.index}`} className={styles.highlight}>
+  //           {match.text}
+  //         </span>
+  //       );
+  //     } else if (match.type === "status") {
+  //       parts.push(
+  //         <span key={`status-${match.index}`} className={styles.error}>
+  //           {match.text}
+  //         </span>
+  //       );
+  //     }
+  //     currentIndex = match.index + match.length;
+  //   });
 
-    // Add remaining text
-    if (currentIndex < text.length) {
-      parts.push(text.substring(currentIndex));
-    }
+  //   // Add remaining text
+  //   if (currentIndex < text.length) {
+  //     parts.push(text.substring(currentIndex));
+  //   }
 
-    return parts.length > 0 ? parts : [text];
-  };
+  //   return parts.length > 0 ? parts : [text];
+  // };
 
   return (
     <div className={styles.container}>

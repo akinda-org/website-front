@@ -123,34 +123,6 @@ const METRIC_CONFIG: Array<{ key: RankingScoreMetricKey; label: string }> = [
   { key: "dividend_score", label: "Divident" },
 ];
 
-const getScoreColor = (score?: number, rating?: string) => {
-  if (rating) {
-    switch (rating.toLowerCase()) {
-      case "elite":
-      case "excellent":
-        return "#17b26a"; // success/500
-      case "good":
-      case "above average":
-        return "#17b26a";
-      case "average":
-        return "#f79009"; // warning/500
-      case "weak":
-      case "poor":
-        return "#f04438";
-      default:
-        break;
-    }
-  }
-
-  if (typeof score === "number") {
-    if (score >= 7) return "#17b26a"; // success/500
-    if (score >= 5) return "#f79009"; // warning/500
-    return "#f04438";
-  }
-
-  return "#6B7280";
-};
-
 type RankingRow = {
   key: string;
   criterion: string;
