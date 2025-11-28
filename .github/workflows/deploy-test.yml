@@ -1,0 +1,64 @@
+name: Build and Deploy Frontend Test (npm)
+
+on:
+  push:
+    branches:
+      - test  # test branch for test environment
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build --no-cache -t ghcr.io/akinda-org/web_front:test .
+
+      - name: Push Docker image
+        run: |
+          docker push ghcr.io/akinda-org/web_front:test
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies and build app (npm)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
+            
+            # Create network if it doesn't exist
+            docker network create akinda-test || true
+            
+            # Stop and remove the old container
+            docker stop web_front_test || true
+            docker rm web_front_test || true
+
+            # Remove old image
+            docker rmi ghcr.io/akinda-org/web_front:test || true
+
+            # Pull latest Docker image
+            docker pull ghcr.io/akinda-org/web_front:test
+
+            # Run new container with network
+            docker run -d --restart always --name web_front_test --network akinda-test -p 5150:5150 ghcr.io/akinda-org/web_front:test
+
