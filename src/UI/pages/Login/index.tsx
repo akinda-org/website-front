@@ -51,14 +51,20 @@ function Login() {
           subtitle="Welcome back! Please enter your details."
           logo="/Logomark.png"
         />
-        <Form className={styles.authForm} layout="vertical" onFinish={onFinish}>
+        <Form
+          className={styles.authForm}
+          layout="vertical"
+          onFinish={onFinish}
+          validateTrigger="onSubmit"
+        >
           <Form.Item
             required={false}
             label="Email"
             name="email"
+            validateTrigger="onSubmit"
             rules={[
               { required: true, message: "Please input your email!" },
-              { type: "email", message: "Please enter a valid email!" },
+              { type: "email", message: "Please enter a valid email address" },
             ]}
           >
             <Input placeholder="Enter your email" size="large" />
@@ -67,7 +73,8 @@ function Login() {
             required={false}
             label="Password"
             name="password"
-            rules={[{ required: true, message: "Please input your password!" }]}
+            validateTrigger="onSubmit"
+            rules={[{ required: true, message: "Password is required" }]}
           >
             <Input.Password placeholder="Enter your password" size="large" />
           </Form.Item>
@@ -77,7 +84,7 @@ function Login() {
               <Checkbox>Remember for 30 days</Checkbox>
               <Link to={Paths.FORGOT_PASSWORD}>
                 <Typography.Text className="linkText">
-                  Forgot password?
+                  Forgot password
                 </Typography.Text>
               </Link>
             </Row>

@@ -38,12 +38,12 @@ export const VerifyEmail = () => {
   }, [resendTimer]);
 
   // Redirect if no email
-  useEffect(() => {
-    if (!email) {
-      message.error("No email provided. Please sign up first.");
-      navigate(isForgotPassword ? Paths.FORGOT_PASSWORD : Paths.SIGN_UP);
-    }
-  }, [email, navigate, isForgotPassword]);
+  // useEffect(() => {
+  //   if (!email) {
+  //     message.error("No email provided. Please sign up first.");
+  //     navigate(isForgotPassword ? Paths.FORGOT_PASSWORD : Paths.SIGN_UP);
+  //   }
+  // }, [email, navigate, isForgotPassword]);
 
   const handleVerify = async () => {
     if (!otpValue || otpValue.length !== 6) {
@@ -118,12 +118,11 @@ export const VerifyEmail = () => {
   };
 
   const handleOtpChange = (value: string) => {
-    setOtpValue(value);
-
-    // Auto-submit when 6 digits entered
-    if (value.length === 6) {
-      form.setFieldsValue({ otp: value });
-    }
+    // Remove any non-digit characters and limit to 6 digits
+    const cleanValue = value.replace(/\D/g, "").slice(0, 6);
+    setOtpValue(cleanValue);
+    // Always sync form value with OTP input
+    form.setFieldsValue({ otp: cleanValue });
   };
 
   return (
@@ -139,9 +138,15 @@ export const VerifyEmail = () => {
           email={email}
           logo="/Logomark.png"
         />
-        <Form className={styles.authForm} layout="vertical" form={form}>
+        <Form
+          className={styles.authForm}
+          layout="vertical"
+          form={form}
+          validateTrigger="onSubmit"
+        >
           <Form.Item
             name="otp"
+            validateTrigger="onSubmit"
             rules={[
               { required: true, message: "Please enter verification code!" },
               { len: 6, message: "Code must be 6 digits!" },

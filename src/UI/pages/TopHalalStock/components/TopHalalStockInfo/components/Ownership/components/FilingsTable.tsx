@@ -62,8 +62,8 @@ export const FilingsTable: React.FC<FilingsTableProps> = ({
       title: "Filling Date",
       dataIndex: "fillingDate",
       key: "fillingDate",
-      sorter: (a, b) =>
-        new Date(a.fillingDate).getTime() - new Date(b.fillingDate).getTime(),
+      // sorter: (a, b) =>
+      //   new Date(a.fillingDate).getTime() - new Date(b.fillingDate).getTime(),
       render: (text: string) => (
         <span style={{ color: "#6B7280", fontWeight: "500" }}>{text}</span>
       ),
@@ -72,15 +72,15 @@ export const FilingsTable: React.FC<FilingsTableProps> = ({
       title: "Filling date price",
       dataIndex: "fillingDatePrice",
       key: "fillingDatePrice",
-      sorter: (a, b) => {
-        const aPrice = parseFloat(
-          a.fillingDatePrice.replace(/[$()]/g, "").split(" ")[0]
-        );
-        const bPrice = parseFloat(
-          b.fillingDatePrice.replace(/[$()]/g, "").split(" ")[0]
-        );
-        return aPrice - bPrice;
-      },
+      // sorter: (a, b) => {
+      //   const aPrice = parseFloat(
+      //     a.fillingDatePrice.replace(/[$()]/g, "").split(" ")[0]
+      //   );
+      //   const bPrice = parseFloat(
+      //     b.fillingDatePrice.replace(/[$()]/g, "").split(" ")[0]
+      //   );
+      //   return aPrice - bPrice;
+      // },
       render: (text: string) => {
         const isPositive = text.includes("+");
         const changeClass = isPositive
@@ -98,13 +98,13 @@ export const FilingsTable: React.FC<FilingsTableProps> = ({
       title: "Document Date",
       dataIndex: "documentDate",
       key: "documentDate",
-      sorter: (a, b) => {
-        if (a.documentDate === "N/A" || b.documentDate === "N/A") return 0;
-        return (
-          new Date(a.documentDate).getTime() -
-          new Date(b.documentDate).getTime()
-        );
-      },
+      // sorter: (a, b) => {
+      //   if (a.documentDate === "N/A" || b.documentDate === "N/A") return 0;
+      //   return (
+      //     new Date(a.documentDate).getTime() -
+      //     new Date(b.documentDate).getTime()
+      //   );
+      // },
       render: (text: string) => (
         <span style={{ color: "#6B7280", fontWeight: "500" }}>{text}</span>
       ),

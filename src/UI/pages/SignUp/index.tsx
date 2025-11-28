@@ -52,11 +52,13 @@ export const SignUp = () => {
           layout="vertical"
           form={form}
           onFinish={handleSubmit}
+          validateTrigger="onSubmit"
         >
           <Form.Item
             required={false}
             label="Name"
             name="first_name"
+            validateTrigger="onSubmit"
             rules={[{ required: true, message: "Please input your name!" }]}
           >
             <Input placeholder="Enter your name" size="large" />
@@ -66,9 +68,10 @@ export const SignUp = () => {
             required={false}
             label="Email"
             name="email"
+            validateTrigger="onSubmit"
             rules={[
               { required: true, message: "Please input your email!" },
-              { type: "email", message: "Please enter a valid email!" },
+              { type: "email", message: "Please enter a valid email address" },
             ]}
           >
             <Input placeholder="Enter your email" size="large" />
@@ -78,8 +81,9 @@ export const SignUp = () => {
             required={false}
             label="Password"
             name="password"
+            validateTrigger="onSubmit"
             rules={[
-              { required: true, message: "Please input your password!" },
+              { required: true, message: "Password is required" },
               { min: 8, message: "Password must be at least 8 characters!" },
             ]}
             extra="Must be at least 8 characters."

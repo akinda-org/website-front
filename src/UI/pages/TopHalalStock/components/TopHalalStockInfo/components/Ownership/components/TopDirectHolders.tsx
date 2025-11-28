@@ -140,7 +140,7 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
       dataIndex: "holder",
       key: "holder",
       width: 200,
-      sorter: (a, b) => a.holder.localeCompare(b.holder),
+      // sorter: (a, b) => a.holder.localeCompare(b.holder),
       render: (text: string) => (
         <span className={classes.holderName}>{text}</span>
       ),
@@ -150,7 +150,7 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
       dataIndex: "position",
       key: "position",
       width: 120,
-      sorter: (a, b) => a.position.localeCompare(b.position),
+      // sorter: (a, b) => a.position.localeCompare(b.position),
       render: (text: string) => (
         <span className={classes.position}>{text}</span>
       ),
@@ -160,7 +160,7 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
       dataIndex: "shares",
       key: "shares",
       width: 150,
-      sorter: (a, b) => (a.sharesValue ?? 0) - (b.sharesValue ?? 0),
+      // sorter: (a, b) => (a.sharesValue ?? 0) - (b.sharesValue ?? 0),
       render: (text: string) => <span className={classes.shares}>{text}</span>,
     },
     {
@@ -168,11 +168,11 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
       dataIndex: "reportDate",
       key: "reportDate",
       width: 140,
-      sorter: (a, b) => {
-        const dateA = a.reportDateRaw ? new Date(a.reportDateRaw).getTime() : 0;
-        const dateB = b.reportDateRaw ? new Date(b.reportDateRaw).getTime() : 0;
-        return dateA - dateB;
-      },
+      // sorter: (a, b) => {
+      //   const dateA = a.reportDateRaw ? new Date(a.reportDateRaw).getTime() : 0;
+      //   const dateB = b.reportDateRaw ? new Date(b.reportDateRaw).getTime() : 0;
+      //   return dateA - dateB;
+      // },
       render: (text: string) => (
         <span className={classes.reportDate}>{text}</span>
       ),
@@ -186,11 +186,11 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
 
     // Группируем держателей по имени и суммируем их акции
     const holderMap = new Map<string, number>();
-    
+
     tableData.forEach((holder) => {
       const holderName = holder.holder;
       const sharesValue = holder.sharesValue ?? 0;
-      
+
       if (holderMap.has(holderName)) {
         holderMap.set(holderName, holderMap.get(holderName)! + sharesValue);
       } else {
@@ -230,9 +230,7 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
 
     return groupedHolders.map((holder, index) => ({
       name: holder.name,
-      value: Number(
-        ((holder.sharesValue / totalShares) * 100).toFixed(2)
-      ),
+      value: Number(((holder.sharesValue / totalShares) * 100).toFixed(2)),
       color: colors[index % colors.length],
     }));
   }, [tableData]);

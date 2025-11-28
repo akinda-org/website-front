@@ -1,16 +1,15 @@
-import { useState } from "react";
+import { Card } from "antd";
 import {
-  LineChart,
+  CartesianGrid,
+  Label,
   Line,
+  LineChart,
+  ReferenceDot,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-  ReferenceDot,
-  Label,
 } from "recharts";
-import { Card, Segmented } from "antd";
 
 interface DataPoint {
   name: string;
@@ -36,8 +35,6 @@ const forecastData = [
 ];
 
 export const AmazonForecastChart = () => {
-  const [view, setView] = useState("All analysts");
-
   return (
     <Card
       title="Amazon Stock Forecast"
@@ -47,13 +44,6 @@ export const AmazonForecastChart = () => {
         boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
         marginBottom: "32px",
       }}
-      extra={
-        <Segmented
-          options={["All analysts", "Top analysts"]}
-          value={view}
-          onChange={setView}
-        />
-      }
     >
       <div style={{ width: "100%", height: 350 }}>
         <ResponsiveContainer>

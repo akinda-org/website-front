@@ -206,61 +206,8 @@ export const AkindaRankingScore = () => {
       },
     ];
 
-    // First column shows average ranking in header and progress bar in cells
-    const firstItem = rankingItems[0];
-    const firstColumn: ColumnType<RankingRow> = {
-      title: (
-        <div className={classes.headerCell}>
-          <span className={classes.headerText}>
-            {firstItem &&
-            typeof firstItem.averageRanking === "number" &&
-            !Number.isNaN(firstItem.averageRanking)
-              ? `${firstItem.averageRanking.toFixed(0)}/10`
-              : "—"}
-          </span>
-        </div>
-      ),
-      dataIndex: firstItem?.symbol || "",
-      key: firstItem?.symbol || "first",
-      width: 220,
-      align: "left" as const,
-      render: (value: RankingScoreDetail | string | undefined) => {
-        if (!value || typeof value === "string") {
-          return <div className={classes.peerCell}>—</div>;
-        }
-
-        const score =
-          typeof value.total_score === "number" &&
-          !Number.isNaN(value.total_score)
-            ? value.total_score
-            : undefined;
-
-        if (score === undefined) {
-          return <div className={classes.peerCell}>—</div>;
-        }
-
-        const color = getScoreColor(score, value.rating);
-        const percentage = (score / 10) * 100;
-
-        return (
-          <div className={classes.scoreCell}>
-            <div className={classes.progressWrapper}>
-              <div
-                className={classes.progressBar}
-                style={{
-                  width: `${percentage}%`,
-                  backgroundColor: color,
-                }}
-              />
-            </div>
-            <span className={classes.scoreValue}>{score.toFixed(0)}/10</span>
-          </div>
-        );
-      },
-    };
-
     // Other columns show symbol in header and simple text in cells
-    const peerColumns = rankingItems.slice(1).map((item) => ({
+    const peerColumns = rankingItems.map((item) => ({
       title: (
         <div className={classes.headerCell}>
           <span className={classes.headerText}>{item.symbol}</span>
@@ -289,7 +236,7 @@ export const AkindaRankingScore = () => {
       },
     }));
 
-    return [...baseColumns, firstColumn, ...peerColumns];
+    return [...baseColumns, ...peerColumns];
   }, [classes, rankingItems]);
 
   const renderContent = () => {

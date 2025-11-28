@@ -22,7 +22,7 @@ const EPS_SERIES: BarChartSeries[] = [
   {
     dataKey: "estimate",
     name: "EPS Estimated",
-    fill: "#E5E7EB",
+    fill: "#535862",
     radius: [4, 4, 4, 4],
     barSize: 32,
   },

@@ -68,7 +68,7 @@ export const ForgotPassword = () => {
     <div className={classes.container}>
       <AuthHeader
         logo="/key.svg"
-        title="Forgot password?"
+        title="Forgot password"
         subtitle="No worries, we'll send you reset instructions."
       />
       <Form
@@ -76,14 +76,16 @@ export const ForgotPassword = () => {
         layout="vertical"
         form={form}
         onFinish={handleSubmit}
+        validateTrigger="onSubmit"
       >
         <Form.Item
           required={false}
           label="Email"
           name="email"
+          validateTrigger="onSubmit"
           rules={[
-            { required: true, message: "Please input your email!" },
-            { type: "email", message: "Please enter a valid email!" },
+            { required: true, message: "Email is required" },
+            { type: "email", message: "Please enter a valid email address" },
           ]}
         >
           <Input placeholder="Enter your email" size="large" />

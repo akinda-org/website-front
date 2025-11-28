@@ -198,7 +198,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         label="Email Address"
         rules={[
           { required: true, message: "Please input your email!" },
-          { type: "email", message: "Please enter a valid email!" },
+          { type: "email", message: "Please enter a valid email address" },
         ]}
       >
         <Input />
@@ -309,7 +309,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
           <Form.Item
             name="password"
             label="Password"
-            rules={[{ required: true, message: "Please input your password!" }]}
+            rules={[{ required: true, message: "Password is required" }]}
           >
             <Input.Password />
           </Form.Item>

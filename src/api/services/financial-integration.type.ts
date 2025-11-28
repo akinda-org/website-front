@@ -402,6 +402,13 @@ export interface FinancialRatiosItem {
   evToEBITDATTM?: number | string;
   evToOperatingCashFlowTTM?: number | string;
   evToFreeCashFlowTTM?: number | string;
+  // Enterprise Value ratios (direct from backend)
+  evToSales?: number | string;
+  evToEBITDA?: number | string;
+  evToEBIT?: number | string;
+  evToOperatingCashFlow?: number | string;
+  evToFreeCashFlow?: number | string;
+  evToInvestedCapital?: number | string;
 }
 
 // Financial Ratios query parameters

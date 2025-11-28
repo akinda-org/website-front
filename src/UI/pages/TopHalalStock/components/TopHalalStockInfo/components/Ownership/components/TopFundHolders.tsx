@@ -107,50 +107,57 @@ interface TopFundHoldersRow {
   sourceUrl?: string;
 }
 
-const formatNumber = (value?: string | null) => {
-  if (!value) {
+/**
+ * Formats a number with spaces as thousands separator (1 000 000).
+ * If value is empty/null/invalid, returns "—"
+ * @param value
+ */
+const formatSharesWithSpaces = (value?: string | null) => {
+  if (
+    value === undefined ||
+    value === null ||
+    value === "" ||
+    isNaN(Number(value))
+  ) {
     return "—";
   }
-
-  const parsedValue = Number.parseFloat(value);
-
-  if (Number.isNaN(parsedValue)) {
-    return value;
-  }
-
-  return new Intl.NumberFormat("en-US").format(parsedValue);
+  // remove decimal part and grouping
+  const numValue = parseInt(value.replace(/,/g, ""), 10);
+  if (isNaN(numValue)) return "—";
+  // Format with spaces as thousands separator
+  return numValue.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 };
 
-const formatPercentage = (value?: string | null) => {
-  if (!value) {
+/**
+ * Formats a percentage (string) to 00.00 (no % sign), or "—" if invalid.
+ */
+const formatPercentageValue = (value?: string | null) => {
+  if (
+    value === undefined ||
+    value === null ||
+    value === "" ||
+    isNaN(Number(value))
+  ) {
     return "—";
   }
-
-  const parsedValue = Number.parseFloat(value);
-
-  if (Number.isNaN(parsedValue)) {
-    return value;
-  }
-
-  return `${parsedValue.toFixed(2)}%`;
+  const numValue = parseFloat(value);
+  return numValue.toFixed(2);
 };
 
+/**
+ * For currency, just leave as 00.00, no thousands separator or currency sign, per instructions.
+ */
 const formatCurrency = (value?: string | null) => {
-  if (!value) {
+  if (
+    value === undefined ||
+    value === null ||
+    value === "" ||
+    isNaN(Number(value))
+  ) {
     return "—";
   }
-
-  const parsedValue = Number.parseFloat(value);
-
-  if (Number.isNaN(parsedValue)) {
-    return value;
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(parsedValue);
+  const numValue = parseFloat(value);
+  return numValue.toFixed(2);
 };
 
 const parseNumber = (value?: string | null) => {
@@ -206,13 +213,14 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
     return data.data.map((item, index) => ({
       key: `${item.cik}-${item.nameOfReportingPerson}-${item.filingDate}-${index}`,
       guru: item.nameOfReportingPerson,
-      currentShares: formatNumber(item.amountBeneficiallyOwned),
+      // Store raw value for "Current Shares" to be formatted in the render below (with spaces)
+      currentShares: item.amountBeneficiallyOwned,
       currentSharesValue: parseNumber(item.amountBeneficiallyOwned),
-      percentOfShareOutstanding: formatPercentage(item.percentOfClass),
+      percentOfShareOutstanding: formatPercentageValue(item.percentOfClass),
       percentOfShareOutstandingValue: parseNumber(item.percentOfClass),
       currentValue: formatCurrency(item.currentValue),
       currentValueValue: parseNumber(item.currentValue),
-      percentOfTotalAssetsManaged: formatPercentage(
+      percentOfTotalAssetsManaged: formatPercentageValue(
         item.percentOfTotalAssetsManaged
       ),
       percentOfTotalAssetsManagedValue: parseNumber(
@@ -230,7 +238,6 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       dataIndex: "guru",
       key: "guru",
       width: 220,
-      sorter: (a, b) => a.guru.localeCompare(b.guru),
       render: (text: string) => (
         <span className={classes.guruName}>{text}</span>
       ),
@@ -240,10 +247,10 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       dataIndex: "currentShares",
       key: "currentShares",
       width: 180,
-      sorter: (a, b) =>
-        (a.currentSharesValue ?? 0) - (b.currentSharesValue ?? 0),
       render: (text: string) => (
-        <span className={classes.sharesNumber}>{text}</span>
+        <span className={classes.sharesNumber}>
+          {formatSharesWithSpaces(text)}
+        </span>
       ),
     },
     {
@@ -251,9 +258,6 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       dataIndex: "percentOfShareOutstanding",
       key: "percentOfShareOutstanding",
       width: 200,
-      sorter: (a, b) =>
-        (a.percentOfShareOutstandingValue ?? 0) -
-        (b.percentOfShareOutstandingValue ?? 0),
       render: (text: string) => (
         <span className={classes.percentage}>{text}</span>
       ),
@@ -263,21 +267,8 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       dataIndex: "currentValue",
       key: "currentValue",
       width: 180,
-      sorter: (a, b) => (a.currentValueValue ?? 0) - (b.currentValueValue ?? 0),
       render: (text: string) => (
         <span className={classes.currentValue}>{text}</span>
-      ),
-    },
-    {
-      title: "% of Total Assets Managed",
-      dataIndex: "percentOfTotalAssetsManaged",
-      key: "percentOfTotalAssetsManaged",
-      width: 240,
-      sorter: (a, b) =>
-        (a.percentOfTotalAssetsManagedValue ?? 0) -
-        (b.percentOfTotalAssetsManagedValue ?? 0),
-      render: (text: string) => (
-        <span className={classes.weighting}>{text}</span>
       ),
     },
     {
@@ -285,11 +276,6 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       dataIndex: "filingDate",
       key: "filingDate",
       width: 140,
-      sorter: (a, b) => {
-        const dateA = a.filingDateRaw ? new Date(a.filingDateRaw).getTime() : 0;
-        const dateB = b.filingDateRaw ? new Date(b.filingDateRaw).getTime() : 0;
-        return dateA - dateB;
-      },
       render: (text: string) => (
         <span className={classes.fillingDate}>{text}</span>
       ),
