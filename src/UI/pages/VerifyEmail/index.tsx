@@ -53,14 +53,6 @@ export const VerifyEmail = () => {
 
     try {
       setIsLoading(true);
-      console.log(
-        "Verifying email:",
-        email,
-        "with OTP:",
-        otpValue,
-        "isForgotPassword:",
-        isForgotPassword
-      );
 
       if (isForgotPassword) {
         // For forgot password flow, check OTP and navigate to set new password
@@ -68,10 +60,6 @@ export const VerifyEmail = () => {
           email,
           otp: otpValue,
         });
-
-        console.log(
-          "OTP verification successful, navigating to set new password..."
-        );
         message.success("Code verified successfully!");
         navigate(Paths.SET_NEW_PASSWORD, {
           state: { email, otp: otpValue },
@@ -83,7 +71,6 @@ export const VerifyEmail = () => {
           otp: otpValue,
         });
 
-        console.log("Verification successful, navigating to home...");
         message.success("Email verified successfully! Welcome to Akinda!");
         navigate(Paths.HOME);
       }

@@ -30,8 +30,6 @@ function UsersCreate() {
   // Fetch user data for editing
   const { data: userResponse, isLoading: isLoadingUser } = useUser(id || "");
 
-  console.log(userResponse);
-
   // Mutations
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
@@ -67,8 +65,6 @@ function UsersCreate() {
           bio: values.bio || "",
         };
 
-        console.log("Updating user with data:", updateData);
-        console.log("Client type ID from form (edit):", values.client_type_id);
         await updateUserMutation.mutateAsync({ id, data: updateData });
         message.success("User updated successfully");
         navigate(Paths.USERS);
@@ -89,15 +85,12 @@ function UsersCreate() {
           surname: "",
         };
 
-        console.log("Creating user with data:", createData);
-        console.log("Client type ID from form:", values.client_type_id);
         await createUserMutation.mutateAsync(createData);
         message.success("User created successfully");
         navigate(Paths.USERS);
       }
     } catch (error) {
       message.error(isEdit ? "Failed to update user" : "Failed to create user");
-      console.error("User operation error:", error);
     }
   };
 
@@ -128,7 +121,6 @@ function UsersCreate() {
         company: "",
         bio: user?.bio || "",
       };
-      console.log("Computed initialValues:", values);
       return values;
     }
 

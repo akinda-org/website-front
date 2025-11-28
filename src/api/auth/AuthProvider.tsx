@@ -99,12 +99,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error("Invalid response: missing user data");
       }
 
-      console.log("Verify email successful, setting auth data:", {
-        token: accessToken.substring(0, 20) + "...",
-        userId: apiUser.id,
-        email: apiUser.email,
-      });
-
       setAccessToken(accessToken);
       setTokenState(accessToken);
 
@@ -140,7 +134,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       };
 
       setUser(userWithDetails);
-      console.log("User data set successfully in AuthProvider");
       // user будет синхронизирован с localStorage через useEffect
     } catch (error) {
       console.error("Verify email error in AuthProvider:", error);

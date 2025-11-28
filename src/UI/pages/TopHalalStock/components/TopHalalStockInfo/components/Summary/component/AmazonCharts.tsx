@@ -151,10 +151,6 @@ export const AmazonCharts = () => {
     setActiveRange(value);
   };
 
-  // Отладочная информация
-  console.log("Chart data:", chartData);
-  console.log("Active range:", activeRange);
-
   return (
     <Card className={classes.container} bordered={false}>
       <div className={classes.header}>

@@ -115,7 +115,6 @@ export const ProfileMenu = () => {
   const { user } = useAuth();
 
   const classes = useStyles();
-  console.log(user);
 
   return (
     <Popover

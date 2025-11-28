@@ -116,7 +116,6 @@ function PersonalInfo() {
         bio: values.bio || "",
       };
 
-      console.log("Updating user with data:", updateData);
       await updateUserMutation.mutateAsync({
         id: authUser.user.id,
         data: updateData,
@@ -127,7 +126,6 @@ function PersonalInfo() {
       message.success("Personal information updated successfully");
     } catch (error) {
       message.error("Failed to update personal information");
-      console.error("Update personal info error:", error);
       // Keep previous values on error
     }
   };

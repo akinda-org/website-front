@@ -113,7 +113,6 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
 
   // Handle role change to get client_type_id
   const handleRoleChange = (roleId: string) => {
-    console.log("Role changed to:", roleId);
     setSelectedRoleId(roleId);
   };
 
@@ -138,9 +137,6 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
     const selectedRole = rolesResponse?.data?.find(
       (role) => role.id === selectedRoleId
     );
-    console.log("Selected role ID:", selectedRoleId);
-    console.log("Selected role:", selectedRole);
-    console.log("Client type ID:", selectedRole?.client_type_id);
     return selectedRole?.client_type_id || "";
   };
 
@@ -164,9 +160,6 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
       ...values,
       client_type_id: clientTypeId,
     };
-    console.log("Form values:", values);
-    console.log("Client type ID from role:", clientTypeId);
-    console.log("Submit values:", submitValues);
     onSubmit(submitValues);
   };
 

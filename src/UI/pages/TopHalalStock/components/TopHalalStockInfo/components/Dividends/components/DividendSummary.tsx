@@ -137,6 +137,8 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
 
   const shouldShowEmptyState = !isLoading && !error && !summary;
 
+  if (data === null) return null;
+
   return (
     <div className={classes.container}>
       <div className={classes.header}>

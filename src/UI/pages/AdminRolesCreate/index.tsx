@@ -65,7 +65,6 @@ function AdminRolesCreate() {
           bio: values.bio || "",
         };
 
-        console.log("Updating admin with data:", updateData);
         await updateUserMutation.mutateAsync({ id, data: updateData });
         message.success("Admin updated successfully");
         navigate(Paths.ADMIN_ROLES);
@@ -86,7 +85,6 @@ function AdminRolesCreate() {
           surname: "",
         };
 
-        console.log("Creating admin with data:", createData);
         await createUserMutation.mutateAsync(createData);
         message.success("Admin created successfully");
         navigate(Paths.ADMIN_ROLES);
@@ -95,7 +93,6 @@ function AdminRolesCreate() {
       message.error(
         isEdit ? "Failed to update admin" : "Failed to create admin"
       );
-      console.error("Admin role operation error:", error);
     }
   };
 
@@ -107,7 +104,6 @@ function AdminRolesCreate() {
   const initialValues = React.useMemo(() => {
     if (isEdit && userResponse?.data) {
       const user = userResponse.data;
-      console.log("User data for editing:", user);
       const values = {
         firstName: user?.first_name || "",
         lastName: user?.last_name || "",
@@ -121,7 +117,6 @@ function AdminRolesCreate() {
         bio: user?.bio || "",
         client_type_id: user?.client_type_id || "",
       };
-      console.log("Computed initialValues:", values);
       return values;
     }
 

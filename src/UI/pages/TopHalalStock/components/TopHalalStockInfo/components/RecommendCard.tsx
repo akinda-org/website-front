@@ -1,4 +1,5 @@
 import { Tag, Spin } from "antd";
+import { useState } from "react";
 import styles from "./RecommendCard.module.css";
 import {
   ArrowDownOutlined,
@@ -9,6 +10,7 @@ import {
 import { useParams } from "react-router-dom";
 import { Button } from "../../../../../components/CustomAntdComponents/Button";
 import { useFinancialAnalytics } from "../../../../../../api/services/financial-integration.hooks";
+import { AddToWatchlistModal } from "./AddToWatchlistModal";
 
 const DEFAULT_LOGO = "/amazon.png";
 
@@ -92,6 +94,7 @@ const joinClasses = (...classNames: Array<string | false | undefined>) =>
 
 export const RecommendCard = () => {
   const { symbol = "" } = useParams<{ symbol: string }>();
+  const [isAddToWatchlistModalOpen, setIsAddToWatchlistModalOpen] = useState(false);
   const { data, isLoading, error } = useFinancialAnalytics(
     { symbol },
     { enabled: Boolean(symbol) }
@@ -227,10 +230,16 @@ export const RecommendCard = () => {
         type="primary"
         size="large"
         icon={<PlusOutlined />}
-        disabled={isLoading || !!error}
+        disabled={isLoading || !!error || !symbol}
+        onClick={() => setIsAddToWatchlistModalOpen(true)}
       >
         Add to watchlist{" "}
       </Button>
+      <AddToWatchlistModal
+        open={isAddToWatchlistModalOpen}
+        onCancel={() => setIsAddToWatchlistModalOpen(false)}
+        symbol={symbol}
+      />
     </div>
   );
 };
