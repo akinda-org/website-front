@@ -17,6 +17,7 @@ import type {
 } from "../../../api/services/stock-analysis.type";
 import { useState } from "react";
 import { Flex, App, Popconfirm } from "antd";
+import type { ColumnType } from "antd/es/table";
 import dayjs from "dayjs";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
 import { useQueryState } from "nuqs";
@@ -80,36 +81,40 @@ export default function StockAnalyses() {
     setSelectedAnalysis(null);
   };
 
-  const baseColumns = [
+  const baseColumns: ColumnType<StockAnalysis>[] = [
     {
       title: "Company",
       dataIndex: "company",
       key: "company",
-      ellipsis: true,
+      width: 200,
       render: (company: string) => <div title={company}>{company}</div>,
     },
     {
       title: "Sector",
       dataIndex: "sector",
       key: "sector",
+      width: 130,
       render: (sector: string) => <TextTableValue text={sector || "-"} />,
     },
     {
       title: "Ticker",
       dataIndex: "ticket",
       key: "ticket",
+      width: 100,
       render: (ticket: string) => <TextTableValue text={ticket || "-"} />,
     },
     {
       title: "Given By",
       dataIndex: "given_by",
       key: "given_by",
+      width: 150,
       render: (givenBy: string) => <TextTableValue text={givenBy || "-"} />,
     },
     {
       title: "Signal",
       dataIndex: "signal",
       key: "signal",
+      width: 100,
       render: (signal: string) =>
         signal ? (
           <Tag color={getSignalTagColor(signal)}>
@@ -125,6 +130,7 @@ export default function StockAnalyses() {
       title: "Date",
       dataIndex: "data_analytic_created",
       key: "data_analytic_created",
+      width: 140,
       render: (date: string) => (
         <TextTableValue
           text={date ? dayjs(date).format("MMM DD, YYYY") : "-"}
@@ -133,8 +139,25 @@ export default function StockAnalyses() {
     },
     {
       title: "Update",
+      dataIndex: "updated_result",
+      key: "updated_result",
+      width: 100,
+      render: (signal: string) =>
+        signal ? (
+          <Tag color={getSignalTagColor(signal)}>
+            {signal
+              .replace(/-/g, " ")
+              .replace(/\b\w/g, (char) => char.toUpperCase())}
+          </Tag>
+        ) : (
+          <Tag>–</Tag>
+        ),
+    },
+    {
+      title: "Date",
       dataIndex: "data_analytic_updated",
       key: "data_analytic_updated",
+      width: 150,
       render: (date: string) => (
         <TextTableValue
           text={date ? dayjs(date).format("MMM DD, YYYY") : "-"}
@@ -145,12 +168,13 @@ export default function StockAnalyses() {
       title: "Result",
       dataIndex: "result",
       key: "result",
+      width: 100,
       render: (result: string) => <TextTableValue text={result || "-"} />,
     },
     {
-      key: "actions",
-      fixed: "right" as const,
-      width: "90",
+      key: "report",
+      width: 99,
+      fixed: "right",
       render: (record: StockAnalysis) =>
         record.report_id ? (
           <Link to={PathGenerators.REPORT_DETAIL_ID(record.report_id)}>
@@ -162,10 +186,10 @@ export default function StockAnalyses() {
     },
   ];
 
-  const editActionColumn = {
+  const editActionColumn: ColumnType<StockAnalysis> = {
     key: "actions-edit",
-    fixed: "right" as const,
-    width: "90",
+    fixed: "right",
+    width: 100,
     render: (record: StockAnalysis) => (
       <Flex gap={2} align="center">
         <Popconfirm
@@ -210,7 +234,7 @@ export default function StockAnalyses() {
     <>
       <Table
         bordered
-        scroll={{ x: 1600 }}
+        scroll={{ x: 800 }}
         columns={columns}
         dataSource={tableData}
         title={() => <StockAnalysesTableTitle />}
