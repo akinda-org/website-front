@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { Color } from "../../../assets/colors";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
