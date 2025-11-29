@@ -1,12 +1,7 @@
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { LinkIcon, TrendUpIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import {
-  DeleteOutlined,
-  EditOutlined,
-  PlusOutlined,
-  ShareAltOutlined,
-} from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import { usePortfoliosContext } from "./Portfolios.context";
 import styles from "./TopBlockPortfolios.module.css";
