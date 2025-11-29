@@ -122,3 +122,20 @@ export interface UpdatePortfolioStockResponse {
   error: string;
 }
 
+export interface PortfolioAnalyticsItem {
+  name: string;
+  total_value: number;
+  percentage: number;
+}
+
+export interface PortfolioAnalyticsResponse {
+  success: boolean;
+  data: {
+    industry_analitics: PortfolioAnalyticsItem[];
+    sector_analitics: PortfolioAnalyticsItem[];
+    total_portfolio_value: number;
+    change_percentage: number;
+    sum_wallet: number;
+  };
+}
+

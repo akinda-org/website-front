@@ -8,6 +8,7 @@ import type {
   GetPortfolioFoldersResponse,
   GetPortfolioStocksQuery,
   GetPortfolioStocksResponse,
+  PortfolioAnalyticsResponse,
   UpdatePortfolioFolderRequest,
   UpdatePortfolioFolderResponse,
   UpdatePortfolioStockRequest,
@@ -92,4 +93,14 @@ export const updatePortfolioStock = async (
 
 export const deletePortfolioStock = async (id: string): Promise<void> => {
   await api.delete(`/portfolio/stocks/${id}`);
+};
+
+export const getPortfolioAnalytics = async (
+  portfolioId: string
+): Promise<PortfolioAnalyticsResponse> => {
+  const response = await api.get<PortfolioAnalyticsResponse>(
+    `/portfolio/folders/${portfolioId}/analytics`
+  );
+
+  return response.data;
 };

@@ -4,6 +4,7 @@ import {
   createPortfolioStock,
   deletePortfolioFolder,
   deletePortfolioStock,
+  getPortfolioAnalytics,
   getPortfolioFolders,
   getPortfolioStocks,
   updatePortfolioFolder,
@@ -26,6 +27,8 @@ export const portfolioKeys = {
   stocks: () => [...portfolioKeys.all, "stocks"] as const,
   stockList: (query: GetPortfolioStocksQuery) =>
     [...portfolioKeys.stocks(), query] as const,
+  analytics: (portfolioId: string) =>
+    [...portfolioKeys.all, "analytics", portfolioId] as const,
 };
 
 export const usePortfolioFolders = (query: GetPortfolioFoldersQuery = {}) => {
@@ -106,6 +109,9 @@ export const useCreatePortfolioStock = () => {
       queryClient.invalidateQueries({
         queryKey: portfolioKeys.stocks(),
       });
+      queryClient.invalidateQueries({
+        queryKey: portfolioKeys.analytics(variables.folder_id),
+      });
     },
   });
 };
@@ -156,7 +162,18 @@ export const useDeletePortfolioStock = () => {
             field: undefined,
           }),
         });
+        queryClient.invalidateQueries({
+          queryKey: portfolioKeys.analytics(variables.folder_id),
+        });
       }
     },
+  });
+};
+
+export const usePortfolioAnalytics = (portfolioId: string | undefined) => {
+  return useQuery({
+    queryKey: portfolioKeys.analytics(portfolioId || ""),
+    queryFn: () => getPortfolioAnalytics(portfolioId!),
+    enabled: !!portfolioId,
   });
 };

@@ -11,6 +11,7 @@ import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
 import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
 import { LoadingSpinner } from "../../../router/router";
+import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
 
 const PortfoliosContent: React.FC = () => {
   const {
@@ -23,6 +24,10 @@ const PortfoliosContent: React.FC = () => {
     deleteStock,
     isLoading: isPortfoliosLoading,
   } = usePortfoliosContext();
+
+  const { selectedPortfolioId } = usePortfoliosContext();
+  const { data: analyticsResponse, isLoading } =
+    usePortfolioAnalytics(selectedPortfolioId);
 
   const columns: ColumnType<PortfolioStock>[] = [
     {
@@ -128,7 +133,7 @@ const PortfoliosContent: React.FC = () => {
 
   return (
     <>
-      <TopBlockPortfolios />
+      <TopBlockPortfolios analyticsResponse={analyticsResponse} />
       <Divider />
       <Table
         bordered
@@ -144,7 +149,10 @@ const PortfoliosContent: React.FC = () => {
           }
         }
       />
-      <ChartsBlock />
+      <ChartsBlock
+        analyticsResponse={analyticsResponse}
+        isLoading={isLoading}
+      />
     </>
   );
 };

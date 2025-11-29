@@ -1,5 +1,5 @@
 import { PageTitle } from "../../components/PageTitle/PageTitle";
-import { LinkIcon, TrendUpIcon } from "../../../assets/icons";
+import { LinkIcon, TrendDownIcon, TrendUpIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { useState } from "react";
@@ -10,8 +10,13 @@ import { PortfolioSelect } from "./components/PortfolioSelect";
 import { CreateModal } from "./CreateModal";
 import { DeletePortfolioModal } from "./DeletePortfolioModal";
 import { Flex } from "antd";
+import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
 
-export const TopBlockPortfolios = () => {
+export const TopBlockPortfolios = ({
+  analyticsResponse,
+}: {
+  analyticsResponse?: PortfolioAnalyticsResponse;
+}) => {
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = useState(false);
   const {
     openCreateModal,
@@ -22,9 +27,14 @@ export const TopBlockPortfolios = () => {
 
   const hasCurrentPortfolio = Boolean(currentPortfolio);
   const currentPortfolioName = currentPortfolio?.name ?? "Portfolio Overview";
-  const trendDescription = hasCurrentPortfolio
-    ? "Monitor performance and allocations in this portfolio."
-    : "No portfolio selected yet. Create one to get started.";
+  const sumWallet = analyticsResponse?.data.sum_wallet ?? 0;
+  const isNegative = sumWallet < 0;
+  const trendDescription =
+    String(analyticsResponse?.data.total_portfolio_value.toFixed(2)) +
+    " + " +
+    String(sumWallet.toFixed(2)) +
+    " " +
+    `(${String(analyticsResponse?.data.change_percentage.toFixed(2))}%)`;
 
   return (
     <div className={styles.container}>
@@ -32,12 +42,17 @@ export const TopBlockPortfolios = () => {
         <Flex wrap gap={12}>
           <div>
             <PageTitle withoutMb>{currentPortfolioName}</PageTitle>
-            <div className={styles.gainInfo}>
-              <div className={styles.trendInfo}>
-                <TrendUpIcon />
-                {trendDescription}
+            {
+              <div className={styles.gainInfo}>
+                <div
+                  className={styles.trendInfo}
+                  style={{ color: isNegative ? "#F04438" : undefined }}
+                >
+                  {isNegative ? <TrendDownIcon /> : <TrendUpIcon />}
+                  {trendDescription}
+                </div>
               </div>
-            </div>
+            }
           </div>
           <Flex gap={12}>
             <Button
