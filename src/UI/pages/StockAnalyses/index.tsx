@@ -250,7 +250,7 @@ export default function StockAnalyses() {
         dataSource={tableData}
         title={() => (
           <StockAnalysesTableTitle
-            updated={stockAnalysesResponse?.last_updated}
+            last_updated={stockAnalysesResponse?.last_updated || ""}
           />
         )}
         loading={isLoading}
