@@ -17,6 +17,7 @@ import {
   useDeleteArticle,
 } from "../../../api/services/article.hooks";
 import type { GetArticlesResponse } from "../../../api/services/article.type";
+import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 
 export default function Articles() {
   const { message } = App.useApp();
@@ -94,7 +95,7 @@ export default function Articles() {
 
       {isLoading ? (
         <div>Loading articles...</div>
-      ) : isSuperAdmin ? (
+      ) : showDataMonipulationButtonsByRole(userRole || "") ? (
         <div>
           <CategoryFilter
             categories={categories}

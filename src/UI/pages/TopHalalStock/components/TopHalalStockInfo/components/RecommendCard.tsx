@@ -11,6 +11,7 @@ import { useParams } from "react-router-dom";
 import { Button } from "../../../../../components/CustomAntdComponents/Button";
 import { useFinancialAnalytics } from "../../../../../../api/services/financial-integration.hooks";
 import { AddToWatchlistModal } from "./AddToWatchlistModal";
+import { useAuth } from "../../../../../../api/auth/AuthProvider";
 
 const DEFAULT_LOGO = "/amazon.png";
 
@@ -93,6 +94,7 @@ const joinClasses = (...classNames: Array<string | false | undefined>) =>
   classNames.filter(Boolean).join(" ");
 
 export const RecommendCard = () => {
+  const { user } = useAuth();
   const { symbol = "" } = useParams<{ symbol: string }>();
   const [isAddToWatchlistModalOpen, setIsAddToWatchlistModalOpen] =
     useState(false);
@@ -226,16 +228,18 @@ export const RecommendCard = () => {
         )}
       </div>
 
-      <Button
-        className={styles.btn}
-        type="primary"
-        size="large"
-        icon={<PlusOutlined />}
-        disabled={isLoading || !!error || !symbol}
-        onClick={() => setIsAddToWatchlistModalOpen(true)}
-      >
-        Add to portfolio{" "}
-      </Button>
+      {user && (
+        <Button
+          className={styles.btn}
+          type="primary"
+          size="large"
+          icon={<PlusOutlined />}
+          disabled={isLoading || !!error || !symbol}
+          onClick={() => setIsAddToWatchlistModalOpen(true)}
+        >
+          Add to portfolio{" "}
+        </Button>
+      )}
       <AddToWatchlistModal
         open={isAddToWatchlistModalOpen}
         onCancel={() => setIsAddToWatchlistModalOpen(false)}

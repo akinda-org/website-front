@@ -1,4 +1,5 @@
 import type { SecFilingItem } from "../../../../../../../api/services/financial-integration.type";
+import { Roles } from "../../../../../../../type";
 
 export interface FilingData {
   key: string;
@@ -59,4 +60,15 @@ export const getSignalTagColor = (signalRaw?: string) => {
   if (signal.startsWith("sell")) return "orange";
   if (signal.startsWith("strong-sell")) return "error";
   return "default";
+};
+
+export const showDataMonipulationButtonsByRole = (role: string) => {
+  switch (role) {
+    case Roles.SUPER_ADMIN:
+    case Roles.ADMIN:
+    case Roles.ANALITIK:
+      return true;
+    default:
+      return false;
+  }
 };

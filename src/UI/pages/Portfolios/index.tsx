@@ -12,8 +12,11 @@ import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
 import { LoadingSpinner } from "../../../router/router";
 import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
+import { useAuth } from "../../../api/auth/hooks";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 
 const PortfoliosContent: React.FC = () => {
+  const { user } = useAuth();
   const {
     isEmpty,
     stocks,
@@ -122,6 +125,10 @@ const PortfoliosContent: React.FC = () => {
       limit: pageSize,
     }));
   };
+
+  if (!user) {
+    return <LockDisplay />;
+  }
 
   if (isPortfoliosLoading) {
     return <LoadingSpinner />;

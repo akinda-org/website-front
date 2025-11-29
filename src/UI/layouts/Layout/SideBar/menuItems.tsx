@@ -211,39 +211,30 @@ export const menuItems = {
     ],
     [articlesMenuItem],
   ],
+  analitik: [
+    [
+      homeMenuItem,
+      topHalalStocksMenuItem,
+      stockAnalysesMenuItem,
+      myPortfolioMenuItem,
+      articlesMenuItem,
+    ],
+  ],
   support: [[academyMenuItem, supportTicketsMenuItem, usersMenuItem]],
   user: [
-    [homeMenuItem, marketNewsMenuItem],
     [
-      stockAnalysesMenuItem,
+      homeMenuItem,
       topHalalStocksMenuItem,
-      portfoliosMenuItem,
+      stockAnalysesMenuItem,
       myPortfolioMenuItem,
     ],
-    [financeMenuItem],
-    [academyMenuItem, articlesMenuItem],
-    [webinarsMenuItem, supportTicketsMenuItem],
   ],
-  // The unauthorized array is left as is, since the referenced variables are not defined in this file.
   unauthorized: [
     [
       homeMenuItem,
-      marketNewsMenuItem,
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
-    ],
-    [
-      screeningMenuItem,
-      insiderBySectorMenuItem,
-      dividendMenuItem,
-      investingCalculatorMenuItem,
-    ],
-    [
-      portfolioTrackingMenuItem,
-      portfolioBacktestingMenuItem,
       myPortfolioMenuItem,
     ],
-    [academyMenuItem, articlesMenuItem, webinarsMenuItem],
-    [supportTicketsMenuItem],
   ],
 };

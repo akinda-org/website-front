@@ -13,8 +13,10 @@ export const FormType = {
 export type FormTypeType = (typeof FormType)[keyof typeof FormType];
 
 export const Roles = {
-  USER: "USER",
-  ADMIN: "ADMIN",
+  SUPER_ADMIN: "super-admin",
+  ADMIN: "admin",
+  ANALITIK: "analitik",
+  USER: "user",
 } as const;
 
 export type RolesType = (typeof Roles)[keyof typeof Roles];

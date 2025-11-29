@@ -22,7 +22,11 @@ import dayjs from "dayjs";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
 import { useQueryState } from "nuqs";
 import { Tag } from "../../components/Tag/Tag";
-import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+import {
+  getSignalTagColor,
+  showDataMonipulationButtonsByRole,
+} from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 
 /**
  * Returns Ant Design Tag color for common signal values.
@@ -32,7 +36,11 @@ export default function StockAnalyses() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
-  const showDataMonipulationButtons = userRole === "super-admin";
+  console.log(userRole);
+
+  const showDataMonipulationButtons = showDataMonipulationButtonsByRole(
+    userRole || ""
+  );
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -229,6 +237,10 @@ export default function StockAnalyses() {
         key: analysis.id,
       })
     ) || [];
+
+  if (!user) {
+    return <LockDisplay />;
+  }
 
   return (
     <>

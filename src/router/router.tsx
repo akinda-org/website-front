@@ -342,7 +342,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.USERS_CREATE,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <UsersCreate />
                 </Suspense>
@@ -352,7 +352,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.USERS_DETAILS_ID,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <UsersCreate />
                 </Suspense>
@@ -452,7 +452,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.FINANCE,
             element: (
-              <RoleRoute roles={["super-admin", "user"]}>
+              <RoleRoute roles={["super-admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Finance />
                 </Suspense>
@@ -492,7 +492,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINAR_DETAIL_ID,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <WebinarDetail />
                 </Suspense>
@@ -502,7 +502,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Webinars />
                 </Suspense>
@@ -512,7 +512,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS_CREATE,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateWebinar />
                 </Suspense>
@@ -522,7 +522,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS_CREATE_ID,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateWebinar />
                 </Suspense>
@@ -552,7 +552,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.NOTIFICATIONS_CREATE,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateNotifications />
                 </Suspense>
@@ -562,7 +562,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.NOTIFICATIONS_DETAILS_ID,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateNotifications />
                 </Suspense>
@@ -572,7 +572,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.NOTIFICATIONS_SETTINGS,
             element: (
-              <RoleRoute roles={["super-admin"]}>
+              <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <NotificationSettings />
                 </Suspense>
