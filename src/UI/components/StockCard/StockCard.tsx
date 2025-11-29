@@ -1,6 +1,5 @@
 import React from "react";
 import { createUseStyles } from "react-jss";
-import { Area, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Color } from "../../../assets/colors";
 
 interface StockData {
@@ -82,7 +81,7 @@ const useStyles = createUseStyles({
 });
 
 // Trend Up Icon (green arrow pointing up)
-const TrendUpIcon: React.FC<{ className?: string }> = ({ className }) => (
+const TrendUpIcon: React.FC<{ className?: string }> = ({}) => (
   <svg
     width="16"
     height="16"
@@ -101,7 +100,7 @@ const TrendUpIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 // Trend Down Icon (red arrow pointing down)
-const TrendDownIcon: React.FC<{ className?: string }> = ({ className }) => (
+const TrendDownIcon: React.FC<{ className?: string }> = ({}) => (
   <svg
     width="16"
     height="16"
@@ -122,13 +121,11 @@ const TrendDownIcon: React.FC<{ className?: string }> = ({ className }) => (
 export const StockCard: React.FC<StockCardProps> = ({
   title,
   percentage,
-  data,
   isPositive,
   price,
 }) => {
   const classes = useStyles();
 
-  const strokeColor = isPositive ? "#17b26a" : "#f04438";
   const percentageClass = isPositive
     ? classes.positivePercentage
     : classes.negativePercentage;
