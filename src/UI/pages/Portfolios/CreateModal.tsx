@@ -106,7 +106,7 @@ export const CreateModal: React.FC = () => {
         <div className={styles["form-field"]}>
           <label className={styles["field-label"]}>Portfolio name</label>
           <Input
-            placeholder="Portfolio 1"
+            placeholder="Enter portfolio name"
             value={portfolioName}
             onChange={(e) => setPortfolioName(e.target.value)}
             className={styles["portfolio-input"]}

@@ -43,7 +43,8 @@ const TopHalalStock = lazy(() => import("../UI/pages/TopHalalStock"));
 const ReportDetail = lazy(() => import("../UI/pages/ReportDetail"));
 const WebinarDetail = lazy(() => import("../UI/pages/WebinarDetails"));
 const ArticleDetail = lazy(() => import("../UI/pages/ArticleDetails"));
-const CreateReport = lazy(() => import("../UI/pages/CreateReport"));
+const CreateReport = lazy(() => import("../UI/pages/CreateStockAnalys"));
+const EditReport = lazy(() => import("../UI/pages/EditReport"));
 const Reports = lazy(() => import("../UI/pages/Reports"));
 const Finance = lazy(() => import("../UI/pages/Finance"));
 const Articles = lazy(() => import("../UI/pages/Articles"));
@@ -607,6 +608,16 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: Paths.EDIT_REPORT_ID,
+            element: (
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <EditReport />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
             path: Paths.ARTICLE_DETAIL_ID,
             element: (
               <RoleRoute roles={["super-admin", "admin", "editor"]}>
@@ -635,9 +646,11 @@ export const router = createBrowserRouter([
           {
             path: Paths.CREATE_REPORT_ID,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <CreateReport />
-              </Suspense>
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateReport />
+                </Suspense>
+              </RoleRoute>
             ),
           },
           {

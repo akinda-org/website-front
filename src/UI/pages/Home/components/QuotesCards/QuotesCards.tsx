@@ -26,7 +26,7 @@ const useStyles = createUseStyles({
 
 // Mapping of display names to API symbols
 const INDEX_MAPPING: Record<string, string> = {
-  "S&P500": "^GSPC",
+  "S&P 500": "SPY",
   NASDAQ: "^NDAQ",
   "Dow Jones": "^DJI",
   "Russell 2000": "^RUT",
@@ -59,14 +59,14 @@ export const QuotesCards: React.FC = () => {
 
   // Prepare data for each index
   const indicesData = useMemo(() => {
-    const sp500Quote = findQuote("S&P500");
+    const sp500Quote = findQuote("S&P 500");
     const nasdaqQuote = findQuote("NASDAQ");
     const dowQuote = findQuote("Dow Jones");
     const russellQuote = findQuote("Russell 2000");
 
     return [
       {
-        displayName: "S&P500",
+        displayName: "S&P 500",
         quote: sp500Quote,
       },
       {
@@ -123,6 +123,7 @@ export const QuotesCards: React.FC = () => {
         return (
           <div key={displayName} className={classes.cardWrapper}>
             <StockCard
+              price={quote.price}
               title={displayName}
               percentage={percentage}
               data={chartData}

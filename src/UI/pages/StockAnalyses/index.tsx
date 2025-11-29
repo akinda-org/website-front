@@ -1,3 +1,4 @@
+import React from "react";
 import { Link } from "react-router-dom";
 import { Color } from "../../../assets/colors";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
@@ -20,6 +21,12 @@ import { Flex, App, Popconfirm } from "antd";
 import dayjs from "dayjs";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
 import { useQueryState } from "nuqs";
+import { Tag } from "../../components/Tag/Tag";
+import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+
+/**
+ * Returns Ant Design Tag color for common signal values.
+ */
 
 export default function StockAnalyses() {
   const { message } = App.useApp();
@@ -70,8 +77,6 @@ export default function StockAnalyses() {
   };
 
   const handleModalSave = () => {
-    // Modal will handle the save logic and show success message
-    // This callback is just to refresh data and close modal
     setIsModalOpen(false);
     setSelectedAnalysis(null);
   };
@@ -91,12 +96,6 @@ export default function StockAnalyses() {
       render: (sector: string) => <TextTableValue text={sector || "-"} />,
     },
     {
-      title: "Market Cap",
-      dataIndex: "market_cap",
-      key: "market_cap",
-      render: (marketCap: string) => <TextTableValue text={marketCap || "-"} />,
-    },
-    {
       title: "Ticker",
       dataIndex: "ticket",
       key: "ticket",
@@ -112,7 +111,16 @@ export default function StockAnalyses() {
       title: "Signal",
       dataIndex: "signal",
       key: "signal",
-      render: (signal: string) => <TextTableValue text={signal || "-"} />,
+      render: (signal: string) =>
+        signal ? (
+          <Tag color={getSignalTagColor(signal)}>
+            {signal
+              .replace(/-/g, " ")
+              .replace(/\b\w/g, (char) => char.toUpperCase())}
+          </Tag>
+        ) : (
+          <Tag>–</Tag>
+        ),
     },
     {
       title: "Date",
@@ -144,11 +152,14 @@ export default function StockAnalyses() {
       key: "actions",
       fixed: "right" as const,
       width: "90",
-      render: (record: StockAnalysis) => (
-        <Link to={PathGenerators.REPORT_DETAIL_ID(record.report_id)}>
-          <TextTableValue color={Color.brand.secondary} text={"Report"} />
-        </Link>
-      ),
+      render: (record: StockAnalysis) =>
+        record.report_id ? (
+          <Link to={PathGenerators.REPORT_DETAIL_ID(record.report_id)}>
+            <TextTableValue color={Color.brand.secondary} text={"Report"} />
+          </Link>
+        ) : (
+          "-"
+        ),
     },
   ];
 

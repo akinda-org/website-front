@@ -23,7 +23,7 @@ import { SIGNAL_DISPLAY_MAP } from "../StockAnalyses/constants";
 import api from "../../../api/auth/api";
 import uploadFile from "../../../tools/uploadFile";
 
-function CreateReport() {
+function CreateStockAnalys() {
   const { message } = App.useApp();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -293,4 +293,4 @@ function CreateReport() {
     </div>
   );
 }
-export default CreateReport;
+export default CreateStockAnalys;

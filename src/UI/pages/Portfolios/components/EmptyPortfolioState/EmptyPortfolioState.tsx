@@ -34,7 +34,7 @@ export const EmptyPortfolioState: React.FC = () => {
             size="large"
             onClick={handleCreatePortfolio}
           >
-            Create Portfolio
+            Create New Portfolio
           </Button>
         </div>
       </div>

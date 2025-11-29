@@ -1,4 +1,4 @@
-import { Form, InputNumber, message } from "antd";
+import { App, Form, InputNumber } from "antd";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { PlusOutlined } from "@ant-design/icons";
@@ -30,6 +30,7 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
   onCancel,
   symbol,
 }) => {
+  const { message } = App.useApp();
   const [form] = Form.useForm<AddToWatchlistFormFields>();
   const navigate = useNavigate();
 
@@ -64,7 +65,21 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
         quantity,
       });
 
-      message.success("Stock added to portfolio successfully.");
+      const portfolio = portfolios.find((p) => p.id === portfolioId);
+      const portfolioName = portfolio?.name || "portfolio";
+
+      message.success({
+        content: (
+          <span
+            onClick={() => navigate(`/portfolios?portfolioId=${portfolioId}`)}
+            style={{ cursor: "pointer", textDecoration: "underline" }}
+          >
+            Stock added to {portfolioName} successfully. Click to view.
+          </span>
+        ),
+        duration: 5,
+      });
+
       handleCancel();
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) {

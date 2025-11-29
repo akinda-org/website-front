@@ -49,3 +49,14 @@ export const transformSecFilingData = (data: SecFilingItem[]): FilingData[] => {
     link: item.finalLink || item.link,
   }));
 };
+
+export const getSignalTagColor = (signalRaw?: string) => {
+  if (!signalRaw) return "default";
+  const signal = signalRaw.trim().toLowerCase();
+  if (signal.startsWith("strong-buy")) return "blue";
+  if (signal.startsWith("buy")) return "success";
+  if (signal.startsWith("hold")) return "gray";
+  if (signal.startsWith("sell")) return "orange";
+  if (signal.startsWith("strong-sell")) return "error";
+  return "default";
+};

@@ -1,5 +1,5 @@
 import { Flex } from "antd";
-import Select from "../../../../components/CustomAntdComponents/Select";
+import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
 import { useStockSectors } from "../../../../../api/services/stock-analysis.hooks";
 
 export const TopHalalStockTableTitle = ({
@@ -13,12 +13,14 @@ export const TopHalalStockTableTitle = ({
   const { data: sectorsResponse, isLoading: sectorsLoading } =
     useStockSectors();
 
-  // Extract unique sectors from response
-  const sectorOptions =
-    sectorsResponse?.data?.map((item) => ({
+  // Extract unique sectors from response and add "All Sectors" option
+  const sectorOptions = [
+    { value: "all", label: "All Sectors" },
+    ...(sectorsResponse?.data?.map((item) => ({
       value: item.sector,
       label: item.sector,
-    })) || [];
+    })) || []),
+  ];
 
   const handleSectorChange = (value: string | undefined) => {
     if (onSectorChange) {
@@ -70,21 +72,15 @@ export const TopHalalStockTableTitle = ({
         align="center"
         style={{ padding: "12px 24px", background: "#F5F5F5" }}
       >
-        <Select
-          placeholder="All Sectors"
-          style={{ flex: "0 0 150px" }}
-          loading={sectorsLoading}
-          value={selectedSector || "all"}
-          onChange={handleSectorChange}
-          allowClear
-        >
-          <Select.Option value="all">All Sectors</Select.Option>
-          {sectorOptions.map((option) => (
-            <Select.Option key={option.value} value={option.value}>
-              {option.label}
-            </Select.Option>
-          ))}
-        </Select>
+        <div style={{ flex: "0 0 150px" }}>
+          <CustomSelect
+            placeholder="All Sectors"
+            value={selectedSector || "all"}
+            onChange={handleSectorChange}
+            options={sectorOptions}
+            disabled={sectorsLoading}
+          />
+        </div>
       </Flex>
 
       {/* <AddHalalStockModal

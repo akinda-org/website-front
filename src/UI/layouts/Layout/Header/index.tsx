@@ -2,7 +2,6 @@ import { Layout } from "antd";
 import { createUseStyles } from "react-jss";
 import { Color } from "../../../../assets/colors";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
-import { NotificationsMenu } from "./NotificationsMenu";
 import { ProfileMenu } from "./ProfileMenu";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { Button } from "../../../components/CustomAntdComponents/Button";
@@ -81,12 +80,12 @@ export const Header = () => {
           <div className={classes.headerRight}>
             {user ? (
               <>
-                <NotificationsMenu />
+                {/* <NotificationsMenu /> */}
                 <ProfileMenu />
               </>
             ) : (
               <>
-                <NotificationsMenu />
+                {/* <NotificationsMenu /> */}
                 <Link to={Paths.LOGIN}>
                   <Button type="default">Login</Button>
                 </Link>

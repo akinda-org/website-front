@@ -1,15 +1,18 @@
 import { App } from "antd";
+import { EditOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useReport } from "../../../api/services/report.hooks";
 import { CopyIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
+import { PathGenerators } from "../../../router/paths";
 import styles from "./index.module.css";
 
 function ReportDetail() {
   const { message } = App.useApp();
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
   const { data: reportsResponse, isLoading, error } = useReport(id || "");
 
@@ -38,8 +41,23 @@ function ReportDetail() {
     }
   };
 
+  const handleEdit = () => {
+    if (!id) return;
+    navigate(PathGenerators.EDIT_REPORT_ID(id));
+  };
+
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   return (
     <div className={styles.container}>
+      {/* Back Button */}
+      <div className={styles.header} style={{ marginBottom: 16 }}>
+        <Button onClick={handleBack} type="default" style={{ marginBottom: 8 }}>
+          ← Back
+        </Button>
+      </div>
       <article>
         <header className={styles.header}>
           {/* <ul className={styles.categories}>
@@ -67,6 +85,9 @@ function ReportDetail() {
           <div className={styles.buttons}>
             <Button icon={<CopyIcon />} onClick={handleCopyLink}>
               Copy link
+            </Button>
+            <Button icon={<EditOutlined />} onClick={handleEdit}>
+              Edit
             </Button>
           </div>
         </footer>

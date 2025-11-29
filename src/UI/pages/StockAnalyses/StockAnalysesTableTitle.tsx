@@ -5,15 +5,18 @@ import { useQueryState } from "nuqs";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { useStockCategories } from "../../../api/services/stock-category.hooks";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import Tabs from "../../components/CustomAntdComponents/Tabs";
+import CustomSelect from "../../components/CustomSelect/CustomSelect";
 
 export const StockAnalysesTableTitle = () => {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = userRole === "super-admin";
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   const [selectedCategory, setSelectedCategory] = useQueryState("category", {
     defaultValue: "all",
@@ -29,6 +32,26 @@ export const StockAnalysesTableTitle = () => {
     setSelectedCategory(categoryId === "all" ? "all" : categoryId);
   };
 
+  const handleSelectChange = (value: string | undefined) => {
+    setSelectedCategory(value || "all");
+  };
+
+  const tabsItems = [
+    {
+      label: "All",
+      key: "all",
+    },
+    ...(categoriesResponse?.data.map((category) => ({
+      label: category.name,
+      key: category.id,
+    })) || []),
+  ];
+
+  const selectOptions = tabsItems.map((item) => ({
+    label: item.label,
+    value: item.key,
+  }));
+
   return (
     <>
       <Flex
@@ -36,8 +59,9 @@ export const StockAnalysesTableTitle = () => {
         justify="space-between"
         gap={8}
         style={{ padding: "20px 24px" }}
+        wrap={true}
       >
-        <Flex align="start" gap={8}>
+        <Flex align="start" gap={8} wrap>
           Stock Analyses
           <Tag
             style={{
@@ -50,21 +74,21 @@ export const StockAnalysesTableTitle = () => {
             Updated: {dayjs(new Date()).format("MMM DD, YYYY")}
           </Tag>
         </Flex>
-        <Flex align="start" gap={16}>
-          <Tabs
-            items={[
-              {
-                label: "All",
-                key: "all",
-              },
-              ...(categoriesResponse?.data.map((category) => ({
-                label: category.name,
-                key: category.id,
-              })) || []),
-            ]}
-            activeKey={selectedCategory}
-            onChange={handleCategoryChange}
-          />
+        <Flex align="start" gap={16} wrap>
+          {isMobile ? (
+            <CustomSelect
+              value={selectedCategory}
+              onChange={handleSelectChange}
+              placeholder="Select category"
+              options={selectOptions}
+            />
+          ) : (
+            <Tabs
+              items={tabsItems}
+              activeKey={selectedCategory}
+              onChange={handleCategoryChange}
+            />
+          )}
           {!!showDataManipulationButtons && (
             <Button
               size="large"

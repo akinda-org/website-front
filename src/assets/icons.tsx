@@ -766,3 +766,39 @@ export const PieChartIcon = (props: Partial<CustomIconComponentProps>) => (
 export const BellIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={Bell} {...props} />
 );
+
+export const ChervonDown = () => (
+  <svg
+    width="12"
+    height="8"
+    viewBox="0 0 12 8"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M1 1.5L6 6.5L11 1.5"
+      stroke="#667085"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const Check = () => (
+  <svg
+    width="21"
+    height="20"
+    viewBox="0 0 21 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M17.1666 5L7.99992 14.1667L3.83325 10"
+      stroke="currentColor"
+      strokeWidth="1.66667"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

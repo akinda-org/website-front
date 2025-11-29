@@ -2,7 +2,6 @@ import type { ColumnType } from "antd/es/table";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
 import { Color } from "../../../../../assets/colors";
-import { Tag } from "antd";
 import {
   type ExtendedStockAnalysis,
   sortByMarketCap,
@@ -10,6 +9,8 @@ import {
   sortByRating,
   sortByRanking,
 } from "./utils";
+import { Tag } from "../../../../components/Tag/Tag";
+import { getSignalTagColor } from "../TopHalalStockInfo/components/Ownership/utils";
 
 export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
   {
@@ -108,7 +109,17 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     render: (consensus: string, record: StockAnalysis) => {
       // Try consensus first, then grade, then signal as fallback
       const rating = consensus || (record as any).grade || record.signal || "-";
-      return <Tag>{rating}</Tag>;
+      const signalValue =
+        record.signal || consensus || (record as any).grade || "";
+      return rating && rating !== "-" ? (
+        <Tag color={getSignalTagColor(signalValue)}>
+          {rating
+            .replace(/-/g, " ")
+            .replace(/\b\w/g, (char: string) => char.toUpperCase())}
+        </Tag>
+      ) : (
+        <Tag>–</Tag>
+      );
     },
   },
   {

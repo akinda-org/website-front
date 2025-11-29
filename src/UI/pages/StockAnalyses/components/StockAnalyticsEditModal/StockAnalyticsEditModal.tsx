@@ -188,13 +188,13 @@ export const StockAnalyticsEditModal = ({
                 placeholder="Select update"
               />
             </Form.Item>
-            <DatePicker
+            {/* <DatePicker
               placeholder="Select date"
               defaultValue={dayjs()}
               suffixIcon={<CalendarOutlined />}
               className={styles["date-picker"]}
               format="MMM DD, YYYY"
-            />
+            /> */}
           </div>
         </div>
 
