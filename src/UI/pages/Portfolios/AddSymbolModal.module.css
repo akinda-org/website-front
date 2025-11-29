@@ -18,21 +18,21 @@
 .search-input :global(.ant-input) {
   height: 44px;
   border-radius: 8px;
-  border: 1px solid #d5d7da;
+  /* border: 1px solid #d5d7da; */
   font-size: 14px;
   padding-left: 40px;
   transition: all 0.3s ease;
 }
 
-.search-input :global(.ant-input:hover) {
+/* .search-input :global(.ant-input:hover) {
   border-color: #7f56d9;
-}
+} */
 
-.search-input :global(.ant-input:focus),
+/* .search-input :global(.ant-input:focus),
 .search-input :global(.ant-input-focused) {
   border-color: #7f56d9;
   box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1);
-}
+} */
 
 .search-icon {
   color: #6c757d;
@@ -40,7 +40,7 @@
 }
 
 /* Search Results Dropdown */
-.search-results {
+/* .search-results {
   position: absolute;
   top: 100%;
   left: 0;
@@ -54,7 +54,7 @@
   max-height: 300px;
   overflow-y: auto;
   z-index: 1000;
-}
+} */
 
 .search-result-item {
   display: flex;
@@ -111,6 +111,7 @@
 /* Selected Stocks */
 .selected-stocks {
   width: 100%;
+  margin-bottom: 20px;
 }
 
 .tags-container {
@@ -183,4 +184,3 @@
   border-color: #6941c6;
   color: #ffffff;
 }
-

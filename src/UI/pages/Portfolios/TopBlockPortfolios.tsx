@@ -1,5 +1,5 @@
 import { PageTitle } from "../../components/PageTitle/PageTitle";
-import { TrendUpIcon } from "../../../assets/icons";
+import { LinkIcon, TrendUpIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import {
   DeleteOutlined,
@@ -73,7 +73,7 @@ export const TopBlockPortfolios = () => {
           Create Portfolio
         </Button>
 
-        <Button icon={<ShareAltOutlined />} size="large">
+        <Button icon={<LinkIcon />} size="large">
           Share portfolio
         </Button>
         <Button

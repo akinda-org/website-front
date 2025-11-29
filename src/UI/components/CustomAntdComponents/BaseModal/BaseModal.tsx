@@ -13,6 +13,7 @@ export interface BaseModalProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   loading?: boolean;
+  iconWithBorder?: boolean;
 }
 
 /**
@@ -48,6 +49,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   children,
   footer,
   loading = false,
+  iconWithBorder = true,
 }) => {
   const modalClassName = `${styles["base-modal"]} ${className}`.trim();
 
@@ -71,7 +73,12 @@ export const BaseModal: React.FC<BaseModalProps> = ({
         {(title || subtitle || icon) && (
           <div className={styles["modal-header"]}>
             <div className={styles["header-left"]}>
-              {icon && <div className={styles["icon-container"]}>{icon}</div>}
+              {icon &&
+                (iconWithBorder ? (
+                  <div className={styles["icon-container"]}>{icon}</div>
+                ) : (
+                  icon
+                ))}
               {(title || subtitle) && (
                 <div className={styles["title-section"]}>
                   {title && <h3 className={styles["modal-title"]}>{title}</h3>}

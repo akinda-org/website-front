@@ -1,13 +1,15 @@
-import { Form, InputNumber, AutoComplete, Spin, message, Space } from "antd";
+import { AutoComplete, Form, Spin, message } from "antd";
 import { useState } from "react";
 import { useSearchStocks } from "../../../api/services/stock-analysis.hooks";
 import type { StockSearchResult } from "../../../api/services/stock-analysis.type";
-import { BriefCaseIcon, SearchIcon } from "../../../assets/icons";
+import { BigFolderIcon, SearchIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import styles from "./AddSymbolModal.module.css";
 import { Input } from "../../components/CustomAntdComponents/Input";
+import { Tag } from "../../components/Tag/Tag";
+import styles from "./AddSymbolModal.module.css";
 import { usePortfoliosContext } from "./Portfolios.context";
+import { InputNumber } from "../../components/CustomAntdComponents/InputNumber";
 
 interface AddSymbolModalProps {
   isAddSymbolModalOpen: boolean;
@@ -109,7 +111,8 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
       width={400}
       title="Add Stocks to Follow"
       subtitle="Please add stocks for portfolio"
-      icon={<BriefCaseIcon />}
+      icon={<BigFolderIcon />}
+      iconWithBorder={false}
       footer={
         <>
           <Button onClick={handleCancel} className={styles["cancel-button"]}>
@@ -129,91 +132,80 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
     >
       <div className={styles["modal-content-wrapper"]}>
         {/* Search Input */}
-        <div className={styles["search-container"]}>
-          <Form
-            form={form}
-            layout="vertical"
-            className={styles["add-symbol-form"]}
-            initialValues={{ quantity: undefined, symbol: undefined }}
+        <Form
+          form={form}
+          layout="vertical"
+          className={styles["add-symbol-form"]}
+          initialValues={{ quantity: undefined, symbol: undefined }}
+        >
+          <Form.Item
+            label="Stock"
+            name="symbol"
+            rules={[{ required: true, message: "" }]}
+            messageVariables={{}}
+            validateTrigger={["onChange", "onBlur"]}
           >
-            <Form.Item
-              label="Stock"
-              name="symbol"
-              rules={[{ required: true, message: "Stock is required" }]}
-              validateTrigger={["onChange", "onBlur"]}
+            <AutoComplete
+              options={autocompleteOptions}
+              onSearch={(value) => {
+                setSearchValue(value);
+                if (!value) {
+                  handleClearStock();
+                }
+              }}
+              onSelect={(value) => handleStockSelect(value)}
+              value={
+                selectedStock
+                  ? `${selectedStock.symbol} - ${selectedStock.name}`
+                  : searchValue
+              }
+              style={{ width: "100%" }}
+              notFoundContent={
+                searchValue.length > 0 && !isSearching
+                  ? "No stocks found"
+                  : isSearching
+                  ? "Searching..."
+                  : null
+              }
+              filterOption={false}
+              allowClear
+              onClear={handleClearStock}
+              disabled={!!selectedStock}
             >
-              <AutoComplete
-                options={autocompleteOptions}
-                onSearch={(value) => {
-                  setSearchValue(value);
-                  if (!value) {
-                    handleClearStock();
-                  }
-                }}
-                onSelect={(value) => handleStockSelect(value)}
-                value={
-                  selectedStock
-                    ? `${selectedStock.symbol} - ${selectedStock.name}`
-                    : searchValue
-                }
-                style={{ width: "100%" }}
-                notFoundContent={
-                  searchValue.length > 0 && !isSearching
-                    ? "No stocks found"
-                    : isSearching
-                    ? "Searching..."
-                    : null
-                }
-                filterOption={false}
-                allowClear
-                onClear={handleClearStock}
+              <Input
+                placeholder="Search stocks"
+                prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
                 disabled={!!selectedStock}
-              >
-                <Input
-                  placeholder="Search stocks"
-                  prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
-                  disabled={!!selectedStock}
-                />
-              </AutoComplete>
-            </Form.Item>
-            {selectedStock && (
-              <div className={styles["selected-stocks"]}>
-                <Space wrap className={styles["tags-container"]}>
-                  {selectedStock.symbol} - {selectedStock.name}
-                  <Button
-                    type="text"
-                    size="small"
-                    className={styles["stock-tag-close"]}
-                    onClick={handleClearStock}
-                  >
-                    ×
-                  </Button>
-                </Space>
-              </div>
-            )}
-            <Form.Item
-              label="Quantity"
-              name="quantity"
-              rules={[
-                { required: true, message: "Quantity is required" },
-                {
-                  type: "number",
-                  min: 1,
-                  message: "Quantity must be greater than 0",
-                  transform: (value) => (value === "" ? undefined : value),
-                },
-              ]}
-            >
-              <InputNumber
-                placeholder="Enter quantity"
-                style={{ width: "100%" }}
-                min={1}
-                size="large"
-                controls
               />
-            </Form.Item>
-          </Form>
-        </div>
+            </AutoComplete>
+          </Form.Item>
+          {selectedStock && (
+            <Tag closable onClose={handleClearStock} color="blue">
+              {selectedStock.symbol} - {selectedStock.name}
+            </Tag>
+          )}
+          <Form.Item
+            label="Quantity"
+            name="quantity"
+            rules={[
+              { required: true, message: "" },
+              {
+                type: "number",
+                min: 1,
+                message: "",
+                transform: (value) => (value === "" ? undefined : value),
+              },
+            ]}
+          >
+            <InputNumber
+              placeholder="Enter quantity"
+              style={{ width: "100%" }}
+              min={1}
+              size="large"
+              controls
+            />
+          </Form.Item>
+        </Form>
       </div>
     </BaseModal>
   );

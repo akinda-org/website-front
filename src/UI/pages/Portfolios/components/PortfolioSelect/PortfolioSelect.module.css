@@ -2,38 +2,6 @@
   width: 100%;
 }
 
-.portfolioSelect :global(.ant-select-selector) {
-  border-radius: 8px !important;
-  transition: all 0.3s ease !important;
-  padding: 8px 12px !important;
-}
-
-.portfolioSelect :global(.ant-select-selector:hover) {
-  border-color: #9e77ed !important;
-}
-
-.portfolioSelect :global(.ant-select-focused .ant-select-selector) {
-  border-color: #9e77ed !important;
-  box-shadow: 0 0 0 2px rgba(158, 119, 237, 0.1) !important;
-}
-
-.portfolioSelect :global(.ant-select-selection-item) {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-  color: #181d27;
-  font-family: "Inter", sans-serif;
-  padding: 0 !important;
-}
-
-.portfolioSelect :global(.ant-select-selection-placeholder) {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-  color: #181d27;
-  font-family: "Inter", sans-serif;
-}
-
 /* Dropdown Styles */
 .dropdown {
   position: relative;

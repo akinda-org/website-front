@@ -1,11 +1,11 @@
 import { message } from "antd";
 import { useEffect, useMemo, useState } from "react";
-import { BriefCaseIcon } from "../../../assets/icons";
+import { BigFolderIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
-import { usePortfoliosContext } from "./Portfolios.context";
 import styles from "./CreateModal.module.css";
+import { usePortfoliosContext } from "./Portfolios.context";
 
 export const CreateModal: React.FC = () => {
   const [portfolioName, setPortfolioName] = useState<string>("");
@@ -84,7 +84,8 @@ export const CreateModal: React.FC = () => {
       width={400}
       title={modalTitle}
       subtitle={modalSubtitle}
-      icon={<BriefCaseIcon />}
+      icon={<BigFolderIcon />}
+      iconWithBorder={false}
       footer={
         <>
           <Button onClick={handleCancel} className={styles["upload-button"]}>

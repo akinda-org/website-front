@@ -185,31 +185,3 @@
   border-color: #6941c6;
   color: #ffffff;
 }
-
-/* Select Override Styles */
-.base-modal :global(.ant-select-selector) {
-  height: 44px !important;
-  border-radius: 8px !important;
-  border: 1px solid #d9d9d9 !important;
-  transition: all 0.3s ease !important;
-}
-
-.base-modal :global(.ant-select-selector:hover) {
-  border-color: #7f56d9 !important;
-}
-
-.base-modal :global(.ant-select-focused .ant-select-selector) {
-  border-color: #7f56d9 !important;
-  box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1) !important;
-}
-
-.base-modal :global(.ant-select-selection-item) {
-  line-height: 42px !important;
-  font-size: 14px !important;
-}
-
-.base-modal :global(.ant-select-selection-placeholder) {
-  line-height: 42px !important;
-  font-size: 14px !important;
-  color: #9ca3af !important;
-}
