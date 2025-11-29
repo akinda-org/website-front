@@ -76,9 +76,9 @@ const CASH_FLOW_ATTRIBUTES: Array<{
   // Asset Writedown & Restructuring Costs - not available in API, skipped
   { key: "stockBasedCompensation", label: "Stock-Based Compensation" },
   { key: "otherNonCashItems", label: "Other Operating Activities" },
-  { key: "accountsReceivables", label: "Change in Accounts Receivable" },
-  { key: "inventory", label: "Change in Inventory" },
-  { key: "accountsPayables", label: "Change in Accounts Payable" },
+  // { key: "accountsReceivables", label: "Change in Accounts Receivable" },
+  // { key: "inventory", label: "Change in Inventory" },
+  // { key: "accountsPayables", label: "Change in Accounts Payable" },
   // Change in Unearned Revenue - not available in API, skipped
   // Change in Other Net Operating Assets - using otherWorkingCapital
   { key: "otherWorkingCapital", label: "Change in Other Net Operating Assets" },

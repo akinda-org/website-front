@@ -190,9 +190,10 @@ export const useFinancialsTableData = ({
             getValue: (item: BalanceSheetItem) => formatNumber(item.prepaids),
           },
           {
-            key: "restrictedCash",
-            label: "Restricted cash",
-            getValue: () => "-",
+            key: "otherCurrentAssets",
+            label: "Other current Assets",
+            getValue: (item: BalanceSheetItem) =>
+              formatNumber(item.otherCurrentAssets),
           },
           {
             key: "totalCurrentAssets",
@@ -268,32 +269,34 @@ export const useFinancialsTableData = ({
               formatNumber(item.otherNonCashItems),
           },
           {
-            key: "accountsReceivables",
+            key: "changeInAccountsReceivable",
             label: "Change in Accounts Receivable",
             getValue: (item: CashFlowStatementItem) =>
-              formatNumber(item.accountsReceivables),
+              formatNumber(item.changeInAccountsReceivable),
           },
           {
-            key: "inventory",
-            label: "Change inventory",
+            key: "changeInInventory",
+            label: "Change in Inventory",
             getValue: (item: CashFlowStatementItem) =>
-              formatNumber(item.inventory),
+              formatNumber(item.changeInInventory),
           },
           {
-            key: "accountsPayables",
+            key: "changeInAccountsPayable",
             label: "Change in Accounts Payable",
             getValue: (item: CashFlowStatementItem) =>
-              formatNumber(item.accountsPayables),
+              formatNumber(item.changeInAccountsPayable),
           },
           {
             key: "changeInUnearnedRevenue",
             label: "Change in Unearned Revenue",
-            getValue: () => "-",
+            getValue: (item: CashFlowStatementItem) =>
+              formatNumber(item.changeInUnearnedRevenue),
           },
           {
-            key: "otherNetOperatingAssets",
+            key: "changeInOtherNetOperatingAssets",
             label: "Change in Other Net Operating Assets",
-            getValue: () => "-",
+            getValue: (item: CashFlowStatementItem) =>
+              formatNumber(item.changeInOtherNetOperatingAssets),
           },
           {
             key: "operatingCashFlow",
@@ -333,12 +336,18 @@ export const useFinancialsTableData = ({
           {
             key: "marketCap",
             label: "Market Capitalization",
-            getValue: () => "-",
+            getValue: (item: RatiosItem) =>
+              item.marketCap !== undefined && item.marketCap !== null
+                ? formatNumber(item.marketCap)
+                : "-",
           },
           {
             key: "marketCapGrowth",
             label: "Market Cap Growth",
-            getValue: () => "-",
+            getValue: (item: RatiosItem) =>
+              item.marketCap !== undefined && item.marketCap !== null
+                ? formatNumber(item.marketCapGrowth)
+                : "-",
           },
           {
             key: "enterpriseValueMultiple",
@@ -347,50 +356,75 @@ export const useFinancialsTableData = ({
               formatNumber(item.enterpriseValueMultiple * 1_000_000),
           },
           {
-            key: "lastClosePrice",
+            key: "previousClose",
             label: "Last Close Price",
-            getValue: () => "-",
+            getValue: (item: RatiosItem) =>
+              item.previousClose !== undefined && item.previousClose !== null
+                ? formatNumber(item.previousClose)
+                : "-",
           },
           {
             key: "priceToEarningsRatio",
             label: "PE Ratio",
             getValue: (item: RatiosItem) =>
-              item.priceToEarningsRatio?.toFixed(2) || "-",
+              item.priceToEarningsRatio !== undefined &&
+              item.priceToEarningsRatio !== null
+                ? item.priceToEarningsRatio.toFixed(2)
+                : "-",
           },
           {
             key: "forwardPriceToEarningsGrowthRatio",
             label: "Forward PE",
             getValue: (item: RatiosItem) =>
-              item.forwardPriceToEarningsGrowthRatio?.toFixed(2) || "-",
+              item.forwardPriceToEarningsGrowthRatio !== undefined &&
+              item.forwardPriceToEarningsGrowthRatio !== null
+                ? item.forwardPriceToEarningsGrowthRatio.toFixed(2)
+                : "-",
           },
           {
             key: "priceToSalesRatio",
             label: "PS Ratio",
             getValue: (item: RatiosItem) =>
-              item.priceToSalesRatio?.toFixed(2) || "-",
+              item.priceToSalesRatio !== undefined &&
+              item.priceToSalesRatio !== null
+                ? item.priceToSalesRatio.toFixed(2)
+                : "-",
           },
           {
             key: "priceToBookRatio",
             label: "PB Ratio",
             getValue: (item: RatiosItem) =>
-              item.priceToBookRatio?.toFixed(2) || "-",
+              item.priceToBookRatio !== undefined &&
+              item.priceToBookRatio !== null
+                ? item.priceToBookRatio.toFixed(2)
+                : "-",
           },
           {
-            key: "priceToTangibleBookRatio",
+            key: "priceToBookValueRatio",
             label: "P/TBV Ratio",
-            getValue: () => "-",
+            getValue: (item: RatiosItem) =>
+              item.priceToBookValueRatio !== undefined &&
+              item.priceToBookValueRatio !== null
+                ? item.priceToBookValueRatio.toFixed(2)
+                : "-",
           },
           {
             key: "priceToFreeCashFlowRatio",
             label: "P/FCF Ratio",
             getValue: (item: RatiosItem) =>
-              item.priceToFreeCashFlowRatio?.toFixed(2) || "-",
+              item.priceToFreeCashFlowRatio !== undefined &&
+              item.priceToFreeCashFlowRatio !== null
+                ? item.priceToFreeCashFlowRatio.toFixed(2)
+                : "-",
           },
           {
             key: "priceToOperatingCashFlowRatio",
             label: "P/OCF Ratio",
             getValue: (item: RatiosItem) =>
-              item.priceToOperatingCashFlowRatio?.toFixed(2) || "-",
+              item.priceToOperatingCashFlowRatio !== undefined &&
+              item.priceToOperatingCashFlowRatio !== null
+                ? item.priceToOperatingCashFlowRatio.toFixed(2)
+                : "-",
           },
         ];
 
@@ -445,7 +479,8 @@ export const useFinancialsTableData = ({
           {
             key: "revenueGrowth",
             label: "Revenue Growth (YoY)",
-            getValue: () => "-",
+            getValue: (item: IncomeStatementItem) =>
+              item.growthRevenue?.toFixed(2),
           },
           {
             key: "costOfRevenue",
@@ -470,6 +505,12 @@ export const useFinancialsTableData = ({
             label: "Research & Development",
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.researchAndDevelopmentExpenses),
+          },
+          {
+            key: "otherExpenses",
+            label: "Other Operating Expenses",
+            getValue: (item: IncomeStatementItem) =>
+              item?.otherExpenses?.toFixed(2),
           },
           {
             key: "operatingExpenses",

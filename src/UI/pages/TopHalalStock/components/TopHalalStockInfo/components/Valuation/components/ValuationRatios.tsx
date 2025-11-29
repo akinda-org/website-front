@@ -141,9 +141,6 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
         key: "priceToTangibleBookValue",
         label: "Price to Tangible Book Value",
         getValue: (item: FinancialRatiosItem) => {
-          // According to documentation: Price to Tangible Book Value - tangibleBookValuePerShare
-          // But tangibleBookValuePerShare is a per-share value, not a ratio
-          // Calculate as: Price/Tangible Book = Price/Book * (Book/Tangible Book)
           if (
             item.priceToBookRatio !== null &&
             item.priceToBookRatio !== undefined &&
@@ -156,7 +153,6 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
             !isNaN(item.tangibleBookValuePerShare) &&
             item.tangibleBookValuePerShare !== 0
           ) {
-            // Price/Tangible Book = Price/Book * (Book/Tangible Book)
             const bookToTangibleRatio =
               item.bookValuePerShare / item.tangibleBookValuePerShare;
             return formatNumber(item.priceToBookRatio * bookToTangibleRatio);
@@ -189,51 +185,43 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
           formatPercentage(calculateEarningsYield(item.priceToEarningsRatio)),
       },
       {
-        key: "evToInvestedCapital",
+        key: "enterpriseValueToInvestedCapital",
         label: "Enterprise Value to Invested Capital",
         getValue: (item: FinancialRatiosItem) => {
-          // Direct value from backend: enterpriseValue / investedCapital
-          return formatNumber(item.evToInvestedCapital);
+          // New field from backend: enterpriseValueToInvestedCapital
+          return formatNumber(item.enterpriseValueToInvestedCapital);
         },
       },
       {
-        key: "evToRevenue",
+        key: "enterpriseValueToRevenue",
         label: "Enterprise Value to Revenue",
         getValue: (item: FinancialRatiosItem) => {
-          // Direct value from backend: evToSales
-          return formatNumber(item.evToSales);
+          // New field from backend: enterpriseValueToRevenue
+          return formatNumber(item.enterpriseValueToRevenue);
         },
       },
       {
-        key: "evToEBITDA",
+        key: "enterpriseValueToEBITDA",
         label: "Enterprise Value to EBITDA",
         getValue: (item: FinancialRatiosItem) => {
-          // Direct value from backend: evToEBITDA
-          return formatNumber(item.evToEBITDA);
+          // New field from backend: enterpriseValueToEBITDA
+          return formatNumber(item.enterpriseValueToEBITDA);
         },
       },
       {
-        key: "evToEBIT",
-        label: "Enterprise Value to EBIT",
-        getValue: (item: FinancialRatiosItem) => {
-          // Direct value from backend: EV / EBIT
-          return formatNumber(item.evToEBIT);
-        },
-      },
-      {
-        key: "evToOperatingCashFlow",
+        key: "enterpriseValueToOperatingCashFlow",
         label: "Enterprise Value to Operating Cash Flow",
         getValue: (item: FinancialRatiosItem) => {
-          // Direct value from backend: evToOperatingCashFlow
-          return formatNumber(item.evToOperatingCashFlow);
+          // New field from backend: enterpriseValueToOperatingCashFlow
+          return formatNumber(item.enterpriseValueToOperatingCashFlow);
         },
       },
       {
-        key: "evToFreeCashFlow",
+        key: "enterpriseValueToFreeCashFlow",
         label: "Enterprise Value to Free Cash Flow",
         getValue: (item: FinancialRatiosItem) => {
-          // Direct value from backend: evToFreeCashFlow
-          return formatNumber(item.evToFreeCashFlow);
+          // New field from backend: enterpriseValueToFreeCashFlow
+          return formatNumber(item.enterpriseValueToFreeCashFlow);
         },
       },
     ];
@@ -283,44 +271,37 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
           const val = item.priceToEarningsRatio;
           return val !== null && val !== undefined && !isNaN(val) ? val : null;
         }
-        if (metric.key === "evToInvestedCapital") {
-          // Direct value from backend: enterpriseValue / investedCapital
-          const val = item.evToInvestedCapital;
+        if (metric.key === "enterpriseValueToInvestedCapital") {
+          // Direct value from backend: enterpriseValueToInvestedCapital
+          const val = item.enterpriseValueToInvestedCapital;
           if (val === null || val === undefined) return null;
           const numVal = typeof val === "string" ? parseFloat(val) : val;
           return numVal !== null && !isNaN(numVal) ? numVal : null;
         }
-        if (metric.key === "evToRevenue") {
-          // Direct value from backend: evToSales
-          const val = item.evToSales;
+        if (metric.key === "enterpriseValueToRevenue") {
+          // Direct value from backend: enterpriseValueToRevenue
+          const val = item.enterpriseValueToRevenue;
           if (val === null || val === undefined) return null;
           const numVal = typeof val === "string" ? parseFloat(val) : val;
           return numVal !== null && !isNaN(numVal) ? numVal : null;
         }
-        if (metric.key === "evToEBITDA") {
-          // Direct value from backend: evToEBITDA
-          const val = item.evToEBITDA;
+        if (metric.key === "enterpriseValueToEBITDA") {
+          // Direct value from backend: enterpriseValueToEBITDA
+          const val = item.enterpriseValueToEBITDA;
           if (val === null || val === undefined) return null;
           const numVal = typeof val === "string" ? parseFloat(val) : val;
           return numVal !== null && !isNaN(numVal) ? numVal : null;
         }
-        if (metric.key === "evToEBIT") {
-          // Direct value from backend: EV / EBIT
-          const val = item.evToEBIT;
+        if (metric.key === "enterpriseValueToOperatingCashFlow") {
+          // Direct value from backend: enterpriseValueToOperatingCashFlow
+          const val = item.enterpriseValueToOperatingCashFlow;
           if (val === null || val === undefined) return null;
           const numVal = typeof val === "string" ? parseFloat(val) : val;
           return numVal !== null && !isNaN(numVal) ? numVal : null;
         }
-        if (metric.key === "evToOperatingCashFlow") {
-          // Direct value from backend: evToOperatingCashFlow
-          const val = item.evToOperatingCashFlow;
-          if (val === null || val === undefined) return null;
-          const numVal = typeof val === "string" ? parseFloat(val) : val;
-          return numVal !== null && !isNaN(numVal) ? numVal : null;
-        }
-        if (metric.key === "evToFreeCashFlow") {
-          // Direct value from backend: evToFreeCashFlow
-          const val = item.evToFreeCashFlow;
+        if (metric.key === "enterpriseValueToFreeCashFlow") {
+          // Direct value from backend: enterpriseValueToFreeCashFlow
+          const val = item.enterpriseValueToFreeCashFlow;
           if (val === null || val === undefined) return null;
           const numVal = typeof val === "string" ? parseFloat(val) : val;
           return numVal !== null && !isNaN(numVal) ? numVal : null;

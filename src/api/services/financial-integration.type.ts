@@ -49,6 +49,7 @@ export interface BulkCashFlowStatementResponse {
 
 // Income Statement data item
 export interface IncomeStatementItem {
+  growthRevenue: number;
   acceptedDate: string;
   bottomLineNetIncome: number;
   cik: string;
@@ -198,9 +199,14 @@ export interface CashFlowStatementItem {
   deferredIncomeTax: number;
   stockBasedCompensation: number;
   changeInWorkingCapital: number;
-  accountsReceivables: number;
-  inventory: number;
-  accountsPayables: number;
+
+  // Changed fields according to instructions
+  changeInAccountsReceivable: number; // Change in Accounts Receivable
+  changeInInventory: number; // Change in Inventory
+  changeInAccountsPayable: number; // Change in Accounts Payable
+  changeInUnearnedRevenue: number; // Change in Unearned Revenue
+  changeInOtherNetOperatingAssets: number; // Change in Other Net Operating Assets
+
   otherWorkingCapital: number;
   otherNonCashItems: number;
   netCashProvidedByOperatingActivities: number;
@@ -250,11 +256,14 @@ export interface GetCashFlowStatementResponse {
 
 // Ratios data item
 export interface RatiosItem {
+  marketCapGrowth: number;
   symbol: string;
   date: string;
   fiscalYear: string;
   period: string;
   reportedCurrency: string;
+  marketCap: number; // Market Capitalization
+  previousClose: number; // Last Close Price
   grossProfitMargin: number;
   ebitMargin: number;
   ebitdaMargin: number;
@@ -276,6 +285,7 @@ export interface RatiosItem {
   priceToEarningsGrowthRatio: number;
   forwardPriceToEarningsGrowthRatio: number;
   priceToBookRatio: number;
+  priceToBookValueRatio: number; // P/TBV Ratio
   priceToSalesRatio: number;
   priceToFreeCashFlowRatio: number;
   priceToOperatingCashFlowRatio: number;
@@ -396,19 +406,13 @@ export interface FinancialRatiosItem {
   effectiveTaxRate: number;
   enterpriseValueMultiple: number;
   dividendPerShare: number;
-  // Enterprise Value ratios (TTM - Trailing Twelve Months)
+  // Enterprise Value ratios (Trailing Twelve Months)
   // These fields may be numbers or strings (e.g., "-" if not available)
-  evToSalesTTM?: number | string;
-  evToEBITDATTM?: number | string;
-  evToOperatingCashFlowTTM?: number | string;
-  evToFreeCashFlowTTM?: number | string;
-  // Enterprise Value ratios (direct from backend)
-  evToSales?: number | string;
-  evToEBITDA?: number | string;
-  evToEBIT?: number | string;
-  evToOperatingCashFlow?: number | string;
-  evToFreeCashFlow?: number | string;
-  evToInvestedCapital?: number | string;
+  enterpriseValueToRevenue?: number | string;
+  enterpriseValueToEBITDA?: number | string;
+  enterpriseValueToOperatingCashFlow?: number | string;
+  enterpriseValueToFreeCashFlow?: number | string;
+  enterpriseValueToInvestedCapital?: number | string;
 }
 
 // Financial Ratios query parameters
