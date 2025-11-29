@@ -36,7 +36,6 @@ export default function StockAnalyses() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
-  console.log(userRole);
 
   const showDataMonipulationButtons = showDataMonipulationButtonsByRole(
     userRole || ""
@@ -249,7 +248,11 @@ export default function StockAnalyses() {
         scroll={{ x: 800 }}
         columns={columns}
         dataSource={tableData}
-        title={() => <StockAnalysesTableTitle />}
+        title={() => (
+          <StockAnalysesTableTitle
+            updated={stockAnalysesResponse?.last_updated}
+          />
+        )}
         loading={isLoading}
         pagination={{
           current: currentPage,

@@ -73,6 +73,7 @@ export interface GetStockAnalysesResponse {
   message: string;
   pagination: Pagination;
   success: boolean;
+  last_updated: string;
 }
 
 export interface GetStockAnalysisResponse {

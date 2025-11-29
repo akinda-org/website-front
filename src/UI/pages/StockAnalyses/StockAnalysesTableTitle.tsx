@@ -11,7 +11,11 @@ import { Button } from "../../components/CustomAntdComponents/Button";
 import Tabs from "../../components/CustomAntdComponents/Tabs";
 import CustomSelect from "../../components/CustomSelect/CustomSelect";
 
-export const StockAnalysesTableTitle = () => {
+export const StockAnalysesTableTitle = ({
+  last_updated,
+}: {
+  last_updated: string;
+}) => {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = userRole === "super-admin";
@@ -71,7 +75,7 @@ export const StockAnalysesTableTitle = () => {
             }}
             color="purple"
           >
-            Updated: {dayjs(new Date()).format("MMM DD, YYYY")}
+            Updated: {dayjs(last_updated).format("MMM DD, YYYY")}
           </Tag>
         </Flex>
         <Flex align="start" gap={16} wrap>
