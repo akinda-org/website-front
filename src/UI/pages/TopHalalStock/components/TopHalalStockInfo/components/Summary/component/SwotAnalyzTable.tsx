@@ -4,6 +4,8 @@ import { useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
+import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
+import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
 
 const { Text } = Typography;
 
@@ -147,6 +149,7 @@ const useStyles = createUseStyles({
 type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
 
 export const SwotAnalyzTable = () => {
+  const { user } = useAuth();
   const classes = useStyles();
   const { symbol } = useParams();
   const [selectedCategory, setSelectedCategory] =
@@ -209,6 +212,8 @@ export const SwotAnalyzTable = () => {
   };
 
   const descriptions = getCategoryDescriptions(selectedCategory);
+
+  if (!user) return <LockDisplay height="100%" />;
 
   if (isLoading) {
     return (

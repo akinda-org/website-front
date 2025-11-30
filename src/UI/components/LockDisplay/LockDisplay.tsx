@@ -8,11 +8,13 @@ import styles from "./LockDisplay.module.css";
 interface LockDisplayProps {
   text?: string;
   buttonText?: string;
+  height?: string;
 }
 
 export const LockDisplay: React.FC<LockDisplayProps> = ({
   text = "Please login to access this content",
   buttonText = "Login",
+  height = "calc(100vh - 150px)",
 }) => {
   const navigate = useNavigate();
 
@@ -21,7 +23,7 @@ export const LockDisplay: React.FC<LockDisplayProps> = ({
   };
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} style={{ height }}>
       <div className={styles.content}>
         <div className={styles.iconWrapper}>
           <LockOutlined className={styles.icon} />

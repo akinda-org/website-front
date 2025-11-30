@@ -61,6 +61,8 @@ import type {
   GetQuotesResponse,
   GetHistoricalDividendsQuery,
   GetHistoricalDividendsResponse,
+  GetHistoricalSectorPerformanceQuery,
+  GetHistoricalSectorPerformanceResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -452,6 +454,23 @@ export const getHistoricalDividends = async (
       params: {
         symbol: query.symbol,
         limit: query.limit,
+      },
+    }
+  );
+  return response.data;
+};
+
+// Get historical sector performance
+export const getHistoricalSectorPerformance = async (
+  query: GetHistoricalSectorPerformanceQuery
+): Promise<GetHistoricalSectorPerformanceResponse> => {
+  const response = await api.get<GetHistoricalSectorPerformanceResponse>(
+    "/financial-integration/historical-sector-performance",
+    {
+      params: {
+        sector: query.sector,
+        from: query.from,
+        to: query.to,
       },
     }
   );

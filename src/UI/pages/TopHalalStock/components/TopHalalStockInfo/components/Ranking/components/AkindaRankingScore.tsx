@@ -7,6 +7,8 @@ import { Color } from "../../../../../../../../assets/colors";
 import { ProgressBar } from "../../Summary/component";
 import { useOverallRank } from "../../../../../../../../api/services/overall-rank.hooks";
 import type { OverallRankItem } from "../../../../../../../../api/services/overall-rank.type";
+import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
+import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
 
 const useStyles = createUseStyles({
   container: {
@@ -148,6 +150,7 @@ interface RankingDataItem {
 export const AkindaRankingScore = () => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
+  const { user } = useAuth();
 
   const {
     data: overallRankData,
@@ -226,6 +229,8 @@ export const AkindaRankingScore = () => {
       ),
     },
   ];
+
+  if (!user) return <LockDisplay />;
 
   if (isLoading) {
     return (

@@ -1156,6 +1156,37 @@ export interface GetQuotesResponse {
   data: QuoteItem[];
 }
 
+// Historical Sector Performance types
+export interface SectorPerformanceDataItem {
+  averageChange: number;
+  date: string;
+  exchange: string;
+  sector: string;
+}
+
+export interface SectorPerformanceSector {
+  averageChange: number;
+  data: SectorPerformanceDataItem[];
+  from: string;
+  sector: string;
+  to: string;
+}
+
+export interface GetHistoricalSectorPerformanceQuery {
+  sector?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface GetHistoricalSectorPerformanceResponse {
+  success: boolean;
+  data: {
+    sectors: SectorPerformanceSector[];
+  };
+  error: string;
+  message: string;
+}
+
 // Historical Dividends types
 export interface HistoricalDividendItem {
   date: string;

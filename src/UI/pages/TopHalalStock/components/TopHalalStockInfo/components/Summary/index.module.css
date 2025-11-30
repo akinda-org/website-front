@@ -16,7 +16,7 @@
   width: 100%;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1400px) {
   .rankingContainer {
     display: grid;
     gap: 24px;
