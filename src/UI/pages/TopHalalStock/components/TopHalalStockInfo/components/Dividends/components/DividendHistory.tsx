@@ -1,27 +1,12 @@
-import { useState } from "react";
+import React, { useMemo } from "react";
+import { useParams } from "react-router-dom";
 import {
   ChartBlock,
   BarChart,
   type BarChartData,
   type BarChartSeries,
 } from "../../../../../../../components/Charts";
-
-const dividendData: BarChartData[] = [
-  { month: "Jan", dividend: 0.45 },
-  { month: "Feb", dividend: 0.78 },
-  { month: "Mar", dividend: 0.32 },
-  { month: "Apr", dividend: 0.48 },
-  { month: "May", dividend: 0.15 },
-  { month: "Jun", dividend: 0.65 },
-  { month: "Jul", dividend: 0.42 },
-  { month: "Aug", dividend: 0.51 },
-  { month: "Sep", dividend: 0.44 },
-  { month: "Oct", dividend: 0.56 },
-  { month: "Nov", dividend: 0.72 },
-  { month: "Dec", dividend: 0.38 },
-];
-
-const timeRanges = ["12 months", "30 days", "7 days", "24 hours"];
+import { useHistoricalDividends } from "../../../../../../../../api/services/financial-integration.hooks";
 
 const series: BarChartSeries[] = [
   {
@@ -33,8 +18,89 @@ const series: BarChartSeries[] = [
   },
 ];
 
-export const DividendHistory = () => {
-  const [selectedTimeRange, setSelectedTimeRange] = useState("12 months");
+interface DividendHistoryProps {
+  symbol?: string;
+}
+
+export const DividendHistory: React.FC<DividendHistoryProps> = ({
+  symbol: propSymbol,
+}) => {
+  const params = useParams();
+  const symbol = propSymbol || params.symbol || "";
+
+  const { data, isLoading, error } = useHistoricalDividends(
+    { symbol, limit: 12 },
+    {
+      enabled: Boolean(symbol),
+      refetchOnWindowFocus: false,
+    }
+  );
+
+  // Transform API data to chart format (quarterly data)
+  const chartData = useMemo<BarChartData[]>(() => {
+    if (!data?.data?.historical || data.data.historical.length === 0) {
+      return [];
+    }
+
+    const historical = data.data.historical;
+
+    // Group by quarter
+    const quarterlyData: Array<{
+      quarter: string;
+      date: Date;
+      dividend: number;
+    }> = [];
+
+    historical.forEach((item) => {
+      const date = new Date(item.date);
+      const year = date.getFullYear();
+      const month = date.getMonth(); // 0-11
+      const quarter = Math.floor(month / 3) + 1; // 1-4
+      const quarterKey = `Q${quarter} ${year}`;
+
+      // Use dividend field if available, otherwise use change or calculate from price
+      const dividendValue =
+        (item as any).dividend !== undefined
+          ? (item as any).dividend
+          : item.change !== undefined
+          ? Math.abs(item.change)
+          : item.changePercent !== undefined
+          ? Math.abs(item.changePercent) * item.close * 0.01
+          : 0;
+
+      quarterlyData.push({
+        quarter: quarterKey,
+        date: new Date(date),
+        dividend: dividendValue,
+      });
+    });
+
+    // Group by quarter and calculate average if multiple entries per quarter
+    const quarterMap: Record<string, number[]> = {};
+    quarterlyData.forEach((item) => {
+      if (!quarterMap[item.quarter]) {
+        quarterMap[item.quarter] = [];
+      }
+      quarterMap[item.quarter].push(item.dividend);
+    });
+
+    // Calculate average dividend per quarter and sort by date
+    return Object.entries(quarterMap)
+      .map(([quarter, values]) => {
+        // Extract date from first item in this quarter for sorting
+        const quarterItem = quarterlyData.find(
+          (item) => item.quarter === quarter
+        );
+        return {
+          month: quarter,
+          dividend:
+            values.reduce((sum, val) => sum + val, 0) / values.length || 0,
+          sortDate: quarterItem?.date || new Date(0),
+        };
+      })
+      .sort((a, b) => a.sortDate.getTime() - b.sortDate.getTime())
+      .map(({ sortDate, ...rest }) => rest); // Remove sortDate from final result
+  }, [data]);
 
   const formatTooltipValue = (value: number) => {
     return `$${value.toFixed(2)}`;
@@ -44,15 +110,87 @@ export const DividendHistory = () => {
     return `$${value.toFixed(2)}`;
   };
 
+  if (error) {
+    return (
+      <ChartBlock
+        title="Dividend History"
+        timeRanges={[]}
+        selectedTimeRange=""
+        onTimeRangeChange={() => {}}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            height: "280px",
+            color: "#999",
+            fontSize: "14px",
+          }}
+        >
+          Error loading dividend history: {error.message}
+        </div>
+      </ChartBlock>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <ChartBlock
+        title="Dividend History"
+        timeRanges={[]}
+        selectedTimeRange=""
+        onTimeRangeChange={() => {}}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            height: "280px",
+            color: "#999",
+            fontSize: "14px",
+          }}
+        >
+          Loading dividend history...
+        </div>
+      </ChartBlock>
+    );
+  }
+
+  if (!chartData || chartData.length === 0) {
+    return (
+      <ChartBlock
+        title="Dividend History"
+        timeRanges={[]}
+        selectedTimeRange=""
+        onTimeRangeChange={() => {}}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            height: "280px",
+            color: "#999",
+            fontSize: "14px",
+          }}
+        >
+          No dividend history available
+        </div>
+      </ChartBlock>
+    );
+  }
+
   return (
     <ChartBlock
       title="Dividend History"
-      timeRanges={timeRanges}
-      selectedTimeRange={selectedTimeRange}
-      onTimeRangeChange={setSelectedTimeRange}
+      timeRanges={[]}
+      selectedTimeRange=""
+      onTimeRangeChange={() => {}}
     >
       <BarChart
-        data={dividendData}
+        data={chartData}
         series={series}
         xAxisKey="month"
         height={280}

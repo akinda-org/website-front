@@ -239,7 +239,7 @@ export const AmazonCharts = () => {
                 fontSize: "14px",
               }}
             >
-              Нет данных для отображения
+              No data available for display
             </div>
           )}
         </div>

@@ -12,8 +12,8 @@ export default function Dividends() {
       <DividendSummary symbol={symbol} />
       {/* <ConsensusDividendEstimates symbol={symbol} /> */}
       {/* <DividendChart symbol={symbol} /> */}
-      <DividendHistory />
-      <PriceDividendHistory />
+      <DividendHistory symbol={symbol} />
+      <PriceDividendHistory symbol={symbol} />
       <DividendPayoutHistory symbol={symbol} />
     </div>
   );

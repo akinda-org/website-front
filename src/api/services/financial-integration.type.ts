@@ -1155,3 +1155,33 @@ export interface GetQuotesResponse {
   success: boolean;
   data: QuoteItem[];
 }
+
+// Historical Dividends types
+export interface HistoricalDividendItem {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  adjClose: number;
+  volume: number;
+  unadjustedVolume: number;
+  change: number;
+  changePercent: number;
+  vwap: number;
+  label: string;
+  changeOverTime: number;
+}
+
+export interface GetHistoricalDividendsQuery {
+  symbol: string;
+  limit?: number;
+}
+
+export interface GetHistoricalDividendsResponse {
+  success: boolean;
+  data: {
+    symbol: string;
+    historical: HistoricalDividendItem[];
+  };
+}

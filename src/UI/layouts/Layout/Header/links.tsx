@@ -51,10 +51,6 @@ export const MenuItems = {
   },
   user: {
     PersonalInfoMenuItem,
-    MySubscriptionMenuItem,
-    NotificationSettingsMenuItem,
-    MyTicketsMenuItem,
-    MyCoursesMenuItem,
     MyPortfolioMenuItem,
   },
   unauthorized: {},

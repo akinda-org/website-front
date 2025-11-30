@@ -59,6 +59,8 @@ import type {
   GetCompanyProfileQuery,
   GetCompanyProfileResponse,
   GetQuotesResponse,
+  GetHistoricalDividendsQuery,
+  GetHistoricalDividendsResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -436,6 +438,22 @@ export const getCompanyProfile = async (
 export const getQuotes = async (): Promise<GetQuotesResponse> => {
   const response = await api.get<GetQuotesResponse>(
     "/financial-integration/quotes"
+  );
+  return response.data;
+};
+
+// Get historical dividends
+export const getHistoricalDividends = async (
+  query: GetHistoricalDividendsQuery
+): Promise<GetHistoricalDividendsResponse> => {
+  const response = await api.get<GetHistoricalDividendsResponse>(
+    "/financial-integration/historical-dividends",
+    {
+      params: {
+        symbol: query.symbol,
+        limit: query.limit,
+      },
+    }
   );
   return response.data;
 };

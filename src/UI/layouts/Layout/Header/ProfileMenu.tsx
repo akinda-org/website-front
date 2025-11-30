@@ -16,6 +16,9 @@ import type {
   MyPortfolioMenuItem,
 } from "./links";
 import { MenuItems } from "./links";
+import { Link } from "react-router-dom";
+import { Button } from "../../../components/CustomAntdComponents/Button";
+import { Paths } from "../../../../router/paths";
 
 type MenuItem =
   | typeof PersonalInfoMenuItem
@@ -64,49 +67,66 @@ const ProgileMenuContent = () => {
 
   return (
     <div>
-      {links.slice(0, 4).map((link) => {
-        return (
-          <NavLink
-            key={link.path}
-            to={link.path}
-            className={({ isActive }) =>
-              classNames(classes["menuItem"], {
-                [classes.activeMenuItem]: isActive,
-              })
-            }
-          >
-            <Flex align="center" gap={8}>
-              {link.icon}
-              <div className={classes.label}>{link.label}</div>
-            </Flex>
-          </NavLink>
-        );
-      })}
-      <Divider className={classes.divider} />
-      {links.slice(4).map((link) => {
-        return (
-          <NavLink
-            key={link.path}
-            to={link.path}
-            className={({ isActive }) =>
-              classNames(classes["menuItem"], {
-                [classes.activeMenuItem]: isActive,
-              })
-            }
-          >
-            <Flex align="center" gap={8}>
-              {link.icon}
-              <div className={classes.label}>{link.label}</div>
-            </Flex>
-          </NavLink>
-        );
-      })}
-      <a onClick={logout}>
-        <Flex align="center" gap={8}>
-          <LogoutIcon />
-          <div className={classes.label}>Sign out</div>
+      {user && (
+        <>
+          {links.slice(0, 4).map((link) => {
+            return (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                className={({ isActive }) =>
+                  classNames(classes["menuItem"], {
+                    [classes.activeMenuItem]: isActive,
+                  })
+                }
+              >
+                <Flex align="center" gap={8}>
+                  {link.icon}
+                  <div className={classes.label}>{link.label}</div>
+                </Flex>
+              </NavLink>
+            );
+          })}
+          <Divider className={classes.divider} />
+          {links.slice(4).map((link) => {
+            return (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                className={({ isActive }) =>
+                  classNames(classes["menuItem"], {
+                    [classes.activeMenuItem]: isActive,
+                  })
+                }
+              >
+                <Flex align="center" gap={8}>
+                  {link.icon}
+                  <div className={classes.label}>{link.label}</div>
+                </Flex>
+              </NavLink>
+            );
+          })}
+        </>
+      )}
+      {user ? (
+        <a className={classes.menuItem} onClick={logout}>
+          <Flex align="center" gap={8}>
+            <LogoutIcon />
+            <div className={classes.label}>Sign out</div>
+          </Flex>
+        </a>
+      ) : (
+        <Flex gap={"8px"}>
+          <Link to={Paths.LOGIN}>
+            <Button style={{ width: "100%" }} type="default">
+              Login
+            </Button>
+          </Link>
+          <Link to={Paths.SIGN_UP}>
+            <Button type="primary">Sign up</Button>
+          </Link>
         </Flex>
-      </a>
+      )}
     </div>
   );
 };

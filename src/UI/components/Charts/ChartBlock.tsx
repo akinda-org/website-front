@@ -68,14 +68,16 @@ export const ChartBlock: React.FC<ChartBlockProps> = ({
     <div className={`${classes.container} ${className || ""}`}>
       <h3 className={classes.title}>{title}</h3>
 
-      <div className={classes.segmentedContainer}>
-        <Segmented
-          options={timeRanges}
-          value={selectedTimeRange}
-          onChange={onTimeRangeChange}
-          size="large"
-        />
-      </div>
+      {timeRanges.length > 0 && (
+        <div className={classes.segmentedContainer}>
+          <Segmented
+            options={timeRanges}
+            value={selectedTimeRange}
+            onChange={onTimeRangeChange}
+            size="large"
+          />
+        </div>
+      )}
 
       <div className={classes.chartContainer}>{children}</div>
     </div>

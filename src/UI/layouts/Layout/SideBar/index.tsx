@@ -1,4 +1,4 @@
-import { Layout as AntLayout, Button, Drawer, Flex, Image } from "antd";
+import { Layout as AntLayout, Drawer, Flex, Image } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link, useNavigate } from "react-router-dom";
@@ -15,6 +15,7 @@ import { useAuth } from "../../../../api/auth/AuthProvider";
 import { useSidebar } from "./SidebarContext";
 import { ProfileMenu } from "../Header/ProfileMenu";
 import { StockSearch } from "../../../components/StockSearch";
+import { Button } from "../../../components/CustomAntdComponents/Button";
 
 const useStyle = createUseStyles(() => ({
   header: {
@@ -141,6 +142,16 @@ export const Sidebar = () => {
         ]?.map((item) => (
           <Menu items={item} />
         ))}
+        {!user && (
+          <Flex gap={"8px"}>
+            <Link to={Paths.LOGIN}>
+              <Button type="default">Login</Button>
+            </Link>
+            <Link to={Paths.SIGN_UP}>
+              <Button type="primary">Sign up</Button>
+            </Link>
+          </Flex>
+        )}
       </Drawer>
     </>
   ) : (

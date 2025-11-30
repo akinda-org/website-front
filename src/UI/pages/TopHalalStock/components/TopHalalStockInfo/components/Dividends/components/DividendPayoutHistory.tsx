@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import type { ColumnsType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
 
@@ -99,6 +99,8 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
   symbol = "AMZN",
 }) => {
   const classes = useStyles();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(16);
 
   const { data, isLoading, error } = useDividendHistory(
     { symbol },
@@ -107,7 +109,7 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
 
   const dividends = data?.data ?? [];
 
-  const tableData = useMemo<DividendPayoutHistoryRow[]>(() => {
+  const allTableData = useMemo<DividendPayoutHistoryRow[]>(() => {
     if (!dividends.length) {
       return [];
     }
@@ -140,6 +142,12 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
       };
     });
   }, [dividends]);
+
+  const tableData = useMemo<DividendPayoutHistoryRow[]>(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return allTableData.slice(startIndex, endIndex);
+  }, [allTableData, currentPage, pageSize]);
 
   const columns = useMemo<ColumnsType<DividendPayoutHistoryRow>>(
     () => [
@@ -210,7 +218,23 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
         columns={columns}
         dataSource={tableData}
         loading={isLoading}
-        pagination={false}
+        pagination={{
+          current: currentPage,
+          pageSize: pageSize,
+          total: allTableData.length,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          showTotal: (total, range) =>
+            `${range[0]}-${range[1]} of ${total} dividend records`,
+          onChange: (page, size) => {
+            setCurrentPage(page);
+            setPageSize(size || 16);
+          },
+          onShowSizeChange: (_, size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+        }}
         bordered
         scroll={{ x: 900 }}
         size="middle"

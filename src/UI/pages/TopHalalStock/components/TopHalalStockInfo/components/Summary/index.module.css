@@ -15,3 +15,12 @@
   gap: 24px;
   width: 100%;
 }
+
+@media (max-width: 768px) {
+  .rankingContainer {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+}

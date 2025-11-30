@@ -30,6 +30,7 @@ import {
   getStockNews,
   getCompanyProfile,
   getQuotes,
+  getHistoricalDividends,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -90,6 +91,8 @@ import type {
   GetCompanyProfileQuery,
   GetCompanyProfileResponse,
   GetQuotesResponse,
+  GetHistoricalDividendsQuery,
+  GetHistoricalDividendsResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -691,6 +694,27 @@ export const useQuotes = (
   return useQuery({
     queryKey: quotesKeys.list(),
     queryFn: () => getQuotes(),
+    ...options,
+  });
+};
+
+const historicalDividendsKeys = {
+  all: ["historical-dividends"] as const,
+  detail: (query: GetHistoricalDividendsQuery) =>
+    [...historicalDividendsKeys.all, query] as const,
+};
+
+export const useHistoricalDividends = (
+  query: GetHistoricalDividendsQuery,
+  options?: Omit<
+    UseQueryOptions<GetHistoricalDividendsResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: historicalDividendsKeys.detail(query),
+    queryFn: () => getHistoricalDividends(query),
+    enabled: (options?.enabled ?? true) && Boolean(query.symbol),
     ...options,
   });
 };
