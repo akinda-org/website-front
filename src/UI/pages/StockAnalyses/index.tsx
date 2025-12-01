@@ -94,7 +94,25 @@ export default function StockAnalyses() {
       dataIndex: "company",
       key: "company",
       width: 200,
-      render: (company: string) => <div title={company}>{company}</div>,
+      // Прикрепи url как линк на company колонку
+      render: (_company: string, record: StockAnalysis) => {
+        // record.url -- предполагается, что поле называется url
+        const companyTitle = record.company;
+        if (record.url) {
+          return (
+            <a
+              href={record.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={companyTitle}
+              style={{ color: Color.brand.secondary, fontWeight: 500 }}
+            >
+              {companyTitle}
+            </a>
+          );
+        }
+        return <div title={companyTitle}>{companyTitle}</div>;
+      },
     },
     {
       title: "Sector",

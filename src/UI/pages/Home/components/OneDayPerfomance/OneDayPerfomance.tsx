@@ -144,15 +144,6 @@ export const OneDayPerfomance: React.FC = () => {
     }
   );
 
-  // Allowed sectors to display
-  const allowedSectors = [
-    "Utilities",
-    "Basic Materials",
-    "Energy",
-    "Financial",
-    "Real Estate",
-  ];
-
   // Transform API data to chart format
   const chartData = useMemo(() => {
     if (!data?.data?.sectors || data.data.sectors.length === 0) {
@@ -160,7 +151,6 @@ export const OneDayPerfomance: React.FC = () => {
     }
 
     return data.data.sectors
-      .filter((sector) => allowedSectors.includes(sector.sector))
       .map((sector) => ({
         sector: sector.sector,
         value: sector.averageChange,
