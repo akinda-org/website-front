@@ -18,7 +18,7 @@ type FinancialData =
   | GetCashFlowStatementResponse
   | GetRatiosResponse;
 
-// Helper function to format numbers in millions
+// Helper function to format numbers in millions (for most metrics)
 const formatNumber = (value: number | null | undefined): string => {
   if (value === null || value === undefined) return "-";
   // Convert to millions and format
@@ -27,6 +27,29 @@ const formatNumber = (value: number | null | undefined): string => {
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,
   });
+};
+
+// Helper function to format numbers like CashFlowTable (B, M, K format)
+const formatNumberWithSuffix = (value: number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  if (value === 0) return "0";
+
+  const absValue = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+
+  if (absValue >= 1e12) {
+    return `${sign}${(absValue / 1e12).toFixed(2)}T`;
+  }
+  if (absValue >= 1e9) {
+    return `${sign}${(absValue / 1e9).toFixed(2)}B`;
+  }
+  if (absValue >= 1e6) {
+    return `${sign}${(absValue / 1e6).toFixed(2)}M`;
+  }
+  if (absValue >= 1e3) {
+    return `${sign}${(absValue / 1e3).toFixed(2)}K`;
+  }
+  return `${sign}${absValue.toFixed(2)}`;
 };
 
 // Helper function to format date
@@ -67,54 +90,96 @@ const calculatePercentageChange = (
   return ((current - previous) / previous) * 100;
 };
 
-// Helper function to group data by fiscal year
+// Helper function to group data by fiscal year or quarter
 const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string }>(
-  items: T[]
+  items: T[],
+  isQuarterly?: boolean
 ): Record<string, T> => {
   return items.reduce((acc, item) => {
-    const fiscalYear = item.fiscalYear || item.period || "Unknown";
-    if (!acc[fiscalYear]) {
-      acc[fiscalYear] = item;
+    let key: string;
+    if (isQuarterly && item.period && item.fiscalYear) {
+      // For quarterly, use "fiscalYear period" as key (e.g., "2025 Q3")
+      key = `${item.fiscalYear} ${item.period}`;
+    } else {
+      // For annual, use fiscalYear
+      key = item.fiscalYear || item.period || "Unknown";
+    }
+    
+    // For quarterly, we want all quarters, so don't skip duplicates
+    // For annual, keep only the latest item per fiscal year
+    if (!isQuarterly && acc[key]) {
+      // For annual, compare dates and keep the latest
+      const existingDate = (acc[key] as any).date 
+        ? new Date((acc[key] as any).date).getTime() 
+        : 0;
+      const newDate = (item as any).date 
+        ? new Date((item as any).date).getTime() 
+        : 0;
+      if (newDate > existingDate) {
+        acc[key] = item;
+      }
+    } else {
+      acc[key] = item;
     }
     return acc;
   }, {} as Record<string, T>);
 };
 
-// Helper function to get sorted fiscal years
+// Helper function to get sorted fiscal years or quarters
 const getSortedFiscalYears = (
-  groupedData: Record<string, unknown>
+  groupedData: Record<string, unknown>,
+  isQuarterly?: boolean
 ): string[] => {
-  return Object.keys(groupedData)
-    .filter(Boolean)
-    .sort((a, b) => {
-      if (a === "TTM") return -1;
-      if (b === "TTM") return 1;
-      const aNum = parseInt(a) || 0;
-      const bNum = parseInt(b) || 0;
-      return bNum - aNum;
-    })
-    .slice(0, 6);
+  const keys = Object.keys(groupedData).filter(Boolean);
+  
+  if (isQuarterly) {
+    // Sort quarters: by year first, then by quarter (Q4, Q3, Q2, Q1)
+    return keys.sort((a, b) => {
+      const [aYear, aQ] = a.split(" ");
+      const [bYear, bQ] = b.split(" ");
+      const aYearNum = parseInt(aYear) || 0;
+      const bYearNum = parseInt(bYear) || 0;
+      if (aYearNum !== bYearNum) return bYearNum - aYearNum;
+      const qOrder: Record<string, number> = { Q4: 4, Q3: 3, Q2: 2, Q1: 1 };
+      return (qOrder[bQ] || 0) - (qOrder[aQ] || 0);
+    });
+  } else {
+    // Sort annual years
+    return keys
+      .sort((a, b) => {
+        if (a === "TTM") return -1;
+        if (b === "TTM") return 1;
+        const aNum = parseInt(a) || 0;
+        const bNum = parseInt(b) || 0;
+        return bNum - aNum;
+      })
+      .slice(0, 6);
+  }
 };
 
 interface UseFinancialsTableDataParams {
   data: FinancialData | undefined;
   selectedReportType: ReportType;
+  selectedPeriod?: string;
 }
 
 export const useFinancialsTableData = ({
   data,
   selectedReportType,
+  selectedPeriod,
 }: UseFinancialsTableDataParams) => {
   const tableData = useMemo(() => {
     if (!data?.data || !Array.isArray(data.data) || data.data.length === 0) {
       return [];
     }
 
+    const isQuarterly = selectedPeriod === "Quarterly";
+
     switch (selectedReportType) {
       case "Balance Sheet": {
         const balanceSheetData = data.data as unknown as BalanceSheetItem[];
-        const groupedData = groupByFiscalYear(balanceSheetData);
-        const fiscalYears = getSortedFiscalYears(groupedData);
+        const groupedData = groupByFiscalYear(balanceSheetData, isQuarterly);
+        const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
           {
@@ -224,8 +289,8 @@ export const useFinancialsTableData = ({
 
       case "Cash Flow": {
         const cashFlowData = data.data as unknown as CashFlowStatementItem[];
-        const groupedData = groupByFiscalYear(cashFlowData);
-        const fiscalYears = getSortedFiscalYears(groupedData);
+        const groupedData = groupByFiscalYear(cashFlowData, isQuarterly);
+        const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
           {
@@ -319,8 +384,8 @@ export const useFinancialsTableData = ({
 
       case "Ratios": {
         const ratiosData = data.data as unknown as RatiosItem[];
-        const groupedData = groupByFiscalYear(ratiosData);
-        const fiscalYears = getSortedFiscalYears(groupedData);
+        const groupedData = groupByFiscalYear(ratiosData, isQuarterly);
+        const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
           {
@@ -442,23 +507,8 @@ export const useFinancialsTableData = ({
       case "Income":
       default: {
         const incomeData = data.data as IncomeStatementItem[];
-        const groupedData = incomeData.reduce((acc, item) => {
-          const fiscalYear = item.fiscalYear || item.period || "Unknown";
-          if (!acc[fiscalYear]) {
-            acc[fiscalYear] = item;
-          } else {
-            const existingDate = acc[fiscalYear].date
-              ? new Date(acc[fiscalYear].date).getTime()
-              : 0;
-            const newDate = item.date ? new Date(item.date).getTime() : 0;
-            if (newDate > existingDate) {
-              acc[fiscalYear] = item;
-            }
-          }
-          return acc;
-        }, {} as Record<string, IncomeStatementItem>);
-
-        const fiscalYears = getSortedFiscalYears(groupedData);
+        const groupedData = groupByFiscalYear(incomeData, isQuarterly);
+        const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
           {
@@ -510,7 +560,7 @@ export const useFinancialsTableData = ({
             key: "otherExpenses",
             label: "Other Operating Expenses",
             getValue: (item: IncomeStatementItem) =>
-              item?.otherExpenses?.toFixed(2),
+              formatNumberWithSuffix(item?.otherExpenses),
           },
           {
             key: "operatingExpenses",
@@ -549,7 +599,7 @@ export const useFinancialsTableData = ({
         }));
       }
     }
-  }, [data, selectedReportType]);
+  }, [data, selectedReportType, selectedPeriod]);
 
   return tableData;
 };

@@ -169,6 +169,7 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
   const tableData = useFinancialsTableData({
     data,
     selectedReportType,
+    selectedPeriod,
   });
 
   // Create columns
@@ -176,9 +177,10 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
     return getFinancialsTableColumns({
       data,
       selectedReportType,
+      selectedPeriod,
       metricCellClassName: classes.metricCell,
     });
-  }, [data, selectedReportType, classes.metricCell]);
+  }, [data, selectedReportType, selectedPeriod, classes.metricCell]);
 
   // Handle error - show empty table for 400 errors (no data), otherwise show error message
   if (error) {

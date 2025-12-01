@@ -18,73 +18,158 @@ interface GetColumnsParams {
     | null
     | undefined;
   selectedReportType: ReportType;
+  selectedPeriod?: string;
   metricCellClassName: string;
 }
 
-// Helper function to extract fiscal years from data
+// Helper function to extract fiscal years or quarters from data
 const extractFiscalYears = (
   data: unknown,
-  reportType: ReportType
+  reportType: ReportType,
+  selectedPeriod?: string
 ): string[] => {
   if (!data || !Array.isArray(data) || data.length === 0) {
     return [];
   }
 
-  let fiscalYears: string[] = [];
+  let periods: string[] = [];
+  const isQuarterly = selectedPeriod === "Quarterly";
 
   if (reportType === "Income") {
     const incomeData = data as IncomeStatementItem[];
-    fiscalYears = Array.from(
-      new Set(incomeData.map((item) => item.fiscalYear || item.period))
-    )
-      .filter(Boolean)
-      .sort((a, b) => {
-        if (a === "TTM") return -1;
-        if (b === "TTM") return 1;
-        const aNum = parseInt(a as string) || 0;
-        const bNum = parseInt(b as string) || 0;
-        return bNum - aNum;
-      })
-      .slice(0, 6);
+    if (isQuarterly) {
+      // For quarterly, use fiscalYear + period combination
+      periods = Array.from(
+        new Set(
+          incomeData
+            .filter((item) => item.period && item.fiscalYear)
+            .map((item) => `${item.fiscalYear} ${item.period}`)
+        )
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          // Sort by year first, then by quarter (Q4, Q3, Q2, Q1)
+          const [aYear, aQ] = a.split(" ");
+          const [bYear, bQ] = b.split(" ");
+          const aYearNum = parseInt(aYear) || 0;
+          const bYearNum = parseInt(bYear) || 0;
+          if (aYearNum !== bYearNum) return bYearNum - aYearNum;
+          const qOrder: Record<string, number> = { Q4: 4, Q3: 3, Q2: 2, Q1: 1 };
+          return (qOrder[bQ] || 0) - (qOrder[aQ] || 0);
+        });
+    } else {
+      periods = Array.from(
+        new Set(incomeData.map((item) => item.fiscalYear || item.period))
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          if (a === "TTM") return -1;
+          if (b === "TTM") return 1;
+          const aNum = parseInt(a as string) || 0;
+          const bNum = parseInt(b as string) || 0;
+          return bNum - aNum;
+        })
+        .slice(0, 6);
+    }
   } else if (reportType === "Balance Sheet") {
     const balanceSheetData = data as unknown as BalanceSheetItem[];
-    fiscalYears = Array.from(
-      new Set(balanceSheetData.map((item) => item.fiscalYear || item.period))
-    )
-      .filter(Boolean)
-      .sort((a, b) => {
-        const aNum = parseInt(a as string) || 0;
-        const bNum = parseInt(b as string) || 0;
-        return bNum - aNum;
-      })
-      .slice(0, 6);
+    if (isQuarterly) {
+      periods = Array.from(
+        new Set(
+          balanceSheetData
+            .filter((item) => item.period && item.fiscalYear)
+            .map((item) => `${item.fiscalYear} ${item.period}`)
+        )
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          const [aYear, aQ] = a.split(" ");
+          const [bYear, bQ] = b.split(" ");
+          const aYearNum = parseInt(aYear) || 0;
+          const bYearNum = parseInt(bYear) || 0;
+          if (aYearNum !== bYearNum) return bYearNum - aYearNum;
+          const qOrder: Record<string, number> = { Q4: 4, Q3: 3, Q2: 2, Q1: 1 };
+          return (qOrder[bQ] || 0) - (qOrder[aQ] || 0);
+        });
+    } else {
+      periods = Array.from(
+        new Set(balanceSheetData.map((item) => item.fiscalYear || item.period))
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          const aNum = parseInt(a as string) || 0;
+          const bNum = parseInt(b as string) || 0;
+          return bNum - aNum;
+        })
+        .slice(0, 6);
+    }
   } else if (reportType === "Cash Flow") {
     const cashFlowData = data as unknown as CashFlowStatementItem[];
-    fiscalYears = Array.from(
-      new Set(cashFlowData.map((item) => item.fiscalYear || item.period))
-    )
-      .filter(Boolean)
-      .sort((a, b) => {
-        const aNum = parseInt(a as string) || 0;
-        const bNum = parseInt(b as string) || 0;
-        return bNum - aNum;
-      })
-      .slice(0, 6);
+    if (isQuarterly) {
+      periods = Array.from(
+        new Set(
+          cashFlowData
+            .filter((item) => item.period && item.fiscalYear)
+            .map((item) => `${item.fiscalYear} ${item.period}`)
+        )
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          const [aYear, aQ] = a.split(" ");
+          const [bYear, bQ] = b.split(" ");
+          const aYearNum = parseInt(aYear) || 0;
+          const bYearNum = parseInt(bYear) || 0;
+          if (aYearNum !== bYearNum) return bYearNum - aYearNum;
+          const qOrder: Record<string, number> = { Q4: 4, Q3: 3, Q2: 2, Q1: 1 };
+          return (qOrder[bQ] || 0) - (qOrder[aQ] || 0);
+        });
+    } else {
+      periods = Array.from(
+        new Set(cashFlowData.map((item) => item.fiscalYear || item.period))
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          const aNum = parseInt(a as string) || 0;
+          const bNum = parseInt(b as string) || 0;
+          return bNum - aNum;
+        })
+        .slice(0, 6);
+    }
   } else if (reportType === "Ratios") {
     const ratiosData = data as unknown as RatiosItem[];
-    fiscalYears = Array.from(
-      new Set(ratiosData.map((item) => item.fiscalYear || item.period))
-    )
-      .filter(Boolean)
-      .sort((a, b) => {
-        const aNum = parseInt(a as string) || 0;
-        const bNum = parseInt(b as string) || 0;
-        return bNum - aNum;
-      })
-      .slice(0, 6);
+    if (isQuarterly) {
+      periods = Array.from(
+        new Set(
+          ratiosData
+            .filter((item) => item.period && item.fiscalYear)
+            .map((item) => `${item.fiscalYear} ${item.period}`)
+        )
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          const [aYear, aQ] = a.split(" ");
+          const [bYear, bQ] = b.split(" ");
+          const aYearNum = parseInt(aYear) || 0;
+          const bYearNum = parseInt(bYear) || 0;
+          if (aYearNum !== bYearNum) return bYearNum - aYearNum;
+          const qOrder: Record<string, number> = { Q4: 4, Q3: 3, Q2: 2, Q1: 1 };
+          return (qOrder[bQ] || 0) - (qOrder[aQ] || 0);
+        });
+    } else {
+      periods = Array.from(
+        new Set(ratiosData.map((item) => item.fiscalYear || item.period))
+      )
+        .filter(Boolean)
+        .sort((a, b) => {
+          const aNum = parseInt(a as string) || 0;
+          const bNum = parseInt(b as string) || 0;
+          return bNum - aNum;
+        })
+        .slice(0, 6);
+    }
   }
 
-  return fiscalYears;
+  return periods;
 };
 
 // Render function for table cells
@@ -104,6 +189,7 @@ const renderTableCell = (value: string, record: any) => {
 export const getFinancialsTableColumns = ({
   data,
   selectedReportType,
+  selectedPeriod,
   metricCellClassName,
 }: GetColumnsParams): ColumnsType<any> => {
   const baseColumns: ColumnsType<any> = [
@@ -120,13 +206,15 @@ export const getFinancialsTableColumns = ({
   ];
 
   if (data?.data && Array.isArray(data.data) && data.data.length > 0) {
-    const fiscalYears = extractFiscalYears(data.data, selectedReportType);
+    const periods = extractFiscalYears(data.data, selectedReportType, selectedPeriod);
 
-    fiscalYears.forEach((year) => {
+    periods.forEach((period) => {
+      const isQuarterly = selectedPeriod === "Quarterly";
+      const title = isQuarterly ? period : `FY ${period}`;
       baseColumns.push({
-        title: `FY ${year}`,
-        dataIndex: year as string,
-        key: year as string,
+        title,
+        dataIndex: period as string,
+        key: period as string,
         width: 180,
         render: renderTableCell,
       });
