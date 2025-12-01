@@ -84,8 +84,8 @@ const formatNumber = (value: number | null | undefined): string => {
 
 // Format percentage (e.g., 2.15 -> "2.15%")
 const formatPercentage = (value: number | null | undefined): string => {
-  if (value === null || value === undefined) return "—";
-  if (isNaN(value)) return "—";
+  if (value === null || value === undefined) return "";
+  if (isNaN(value)) return "";
   return `${value.toFixed(2)}%`;
 };
 
@@ -182,7 +182,7 @@ export const DividendsTable = () => {
           key: `placeholder_${i}`,
           width: 150,
           align: "right" as const,
-          render: () => <div className={classes.valueCell}>—</div>,
+          render: () => <div className={classes.valueCell}></div>,
         });
       }
     }
