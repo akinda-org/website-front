@@ -170,7 +170,24 @@ export const DividendsTable = () => {
       })
     );
 
-    return [baseColumn, ...symbolColumns];
+    // Add empty placeholder columns if we have less than 3 symbol columns
+    // to keep columns in their original positions
+    const placeholderColumns: ColumnType<DividendsRow>[] = [];
+    const missingColumns = 4 - symbolColumns.length;
+    if (missingColumns > 0) {
+      for (let i = 0; i < missingColumns; i++) {
+        placeholderColumns.push({
+          title: "",
+          dataIndex: `placeholder_${i}`,
+          key: `placeholder_${i}`,
+          width: 150,
+          align: "right" as const,
+          render: () => <div className={classes.valueCell}>—</div>,
+        });
+      }
+    }
+
+    return [baseColumn, ...symbolColumns, ...placeholderColumns];
   }, [dividendsData, classes.valueCell]);
 
   const renderContent = () => {
@@ -196,13 +213,16 @@ export const DividendsTable = () => {
       );
     }
 
+    // Calculate table width: always use width for 3 columns minimum
+    const tableWidth = 250 + 150 * 4; // Base column + 3 symbol columns (or placeholders)
+
     return (
       <Table
         columns={columns}
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 * dividendsData.length + 250 }}
+        scroll={{ x: tableWidth }}
         size="middle"
         className={classes.financialTable}
       />

@@ -202,8 +202,8 @@ export const OneDayPerfomance: React.FC = () => {
   }
 
   // Calculate domain for X-axis (from -10% to 50% or based on data)
-  const minValue = Math.min(-10, ...chartData.map((d) => d.value));
-  const maxValue = Math.max(50, ...chartData.map((d) => d.value));
+  const minValue = Math.min(-2, ...chartData.map((d) => d.value));
+  const maxValue = Math.max(2, ...chartData.map((d) => d.value));
 
   return (
     <div className={classes.container}>

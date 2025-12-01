@@ -277,7 +277,7 @@ export const BalanceSheetTable = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Balance Sheet (MRQ)</h3>
+        <h3 className={classes.title}>Balance Sheet</h3>
       </div>
 
       {renderContent()}

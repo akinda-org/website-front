@@ -1,58 +1,112 @@
 .modal-content-wrapper {
-  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
-.stock-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.add-watchlist-form {
+  width: 100%;
 }
 
-.stock-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #181d27;
+.add-watchlist-form :global(.ant-form-item-label) {
+  padding-bottom: 8px;
 }
 
-.stock-subtitle {
+.add-watchlist-form :global(.ant-form-item-label > label) {
   font-size: 14px;
-  color: #535862;
-}
-
-.stock-details {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 12px;
-  background: #f9fafb;
-  border: 1px solid #eceef2;
-}
-
-.detail-item {
-  display: flex;
-  justify-content: space-between;
-  font-size: 14px;
-}
-
-.detail-label {
-  color: #717680;
-}
-
-.detail-value {
-  color: #181d27;
   font-weight: 500;
+  color: #181d27;
+}
+
+.add-watchlist-form :global(.ant-input),
+.add-watchlist-form :global(.ant-select-selector),
+.add-watchlist-form :global(.ant-input-number) {
+  border-radius: 8px;
+  border: 1px solid #d5d7da;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.add-watchlist-form :global(.ant-input:hover),
+.add-watchlist-form :global(.ant-select-selector:hover),
+.add-watchlist-form :global(.ant-input-number:hover) {
+  border-color: #7f56d9;
+}
+
+.add-watchlist-form :global(.ant-input:focus),
+.add-watchlist-form :global(.ant-input-focused),
+.add-watchlist-form :global(.ant-select-focused .ant-select-selector),
+.add-watchlist-form :global(.ant-input-number-focused) {
+  border-color: #7f56d9;
+  box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1);
+}
+
+.add-watchlist-form :global(.ant-input:disabled) {
+  background-color: #f6f8fa;
+  color: #6c757d;
+  cursor: not-allowed;
 }
 
 .cancel-button {
-  border-radius: 8px;
+  height: 40px;
   padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  background: #ffffff;
+  color: #24292f;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
-.primary-button {
-  border-radius: 8px;
+.cancel-button:hover {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #24292f;
+}
+
+.done-button {
+  height: 40px;
   padding: 0 20px;
+  border-radius: 8px;
+  background: #7f56d9;
+  border: 1px solid #7f56d9;
+  color: #ffffff;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.done-button:hover:not(:disabled) {
+  background: #6941c6;
+  border-color: #6941c6;
+  color: #ffffff;
+}
+
+.done-button:disabled {
+  background: #d5d7da;
+  border-color: #d5d7da;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.done-button:focus {
+  background: #6941c6;
+  border-color: #6941c6;
+  color: #ffffff;
+}
+
+.no-portfolios-message {
+  padding: 20px 0;
+  text-align: center;
+}
+
+.no-portfolios-message p {
+  margin: 8px 0;
+  color: #6c757d;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.no-portfolios-message p:first-child {
+  font-weight: 500;
+  color: #181d27;
 }

@@ -230,7 +230,7 @@ export const CashFlowTable = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Cash Flow Statement (TTM)</h3>
+        <h3 className={classes.title}>Cash Flow Statement </h3>
       </div>
 
       {renderContent()}

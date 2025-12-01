@@ -233,9 +233,8 @@ export const IncomeStatementTable = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Income Statement (TTM)</h3>
+        <h3 className={classes.title}>Income Statement</h3>
       </div>
-
       {renderContent()}
     </div>
   );

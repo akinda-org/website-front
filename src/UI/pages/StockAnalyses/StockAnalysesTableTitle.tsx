@@ -10,6 +10,7 @@ import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import Tabs from "../../components/CustomAntdComponents/Tabs";
 import CustomSelect from "../../components/CustomSelect/CustomSelect";
+import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 
 export const StockAnalysesTableTitle = ({
   last_updated,
@@ -18,7 +19,9 @@ export const StockAnalysesTableTitle = ({
 }) => {
   const { user } = useAuth();
   const userRole = user?.role?.name;
-  const showDataManipulationButtons = userRole === "super-admin";
+  const showDataManipulationButtons = showDataMonipulationButtonsByRole(
+    userRole || ""
+  );
   const navigate = useNavigate();
   const isMobile = useIsMobile();
 

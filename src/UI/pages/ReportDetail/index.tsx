@@ -8,11 +8,16 @@ import { CopyIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { PathGenerators } from "../../../router/paths";
 import styles from "./index.module.css";
+import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+import { useAuth } from "../../../api/auth/AuthProvider";
 
 function ReportDetail() {
+  const { user } = useAuth();
+  const userRole = user?.role?.name;
   const { message } = App.useApp();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const showEditBtn = showDataMonipulationButtonsByRole(userRole || "");
 
   const { data: reportsResponse, isLoading, error } = useReport(id || "");
 
@@ -86,9 +91,11 @@ function ReportDetail() {
             <Button icon={<CopyIcon />} onClick={handleCopyLink}>
               Copy link
             </Button>
-            <Button icon={<EditOutlined />} onClick={handleEdit}>
-              Edit
-            </Button>
+            {showEditBtn && (
+              <Button icon={<EditOutlined />} onClick={handleEdit}>
+                Edit
+              </Button>
+            )}
           </div>
         </footer>
       </article>

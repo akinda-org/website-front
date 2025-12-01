@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
-import { App, Form, Select } from "antd";
+import { useMemo, useState, useEffect } from "react";
+import { App, Form, InputNumber } from "antd";
+import { useNavigate } from "react-router-dom";
 import { PlusOutlined } from "@ant-design/icons";
+import { BriefCaseIcon } from "../../../../../assets/icons";
 import { useStockAnalyses } from "../../../../../api/services/stock-analysis.hooks";
 import type {
   GetStockAnalysesResponse,
@@ -13,15 +15,22 @@ import { baseColumns } from "./columns";
 import type { ExtendedStockAnalysis } from "./utils";
 import styles from "./TopHalalStockTable.module.css";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
+import { Input } from "../../../../components/CustomAntdComponents/Input";
+import { Select } from "../../../../components/CustomAntdComponents/Select";
+import {
+  useCreatePortfolioStock,
+  usePortfolioFolders,
+} from "../../../../../api/services/portfolio.hooks";
+import { Paths } from "../../../../../router/paths";
 
-const MOCK_PROFILES = [
-  { value: "profile1", label: "Profile 1" },
-  { value: "profile2", label: "Profile 2" },
-  { value: "profile3", label: "Profile 3" },
-];
+interface AddToPortfolioFormFields {
+  portfolioId: string;
+  quantity: number;
+}
 
 export default function TopHalalStockTable() {
   const { message } = App.useApp();
+  const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedSector, setSelectedSector] = useState<string | undefined>(
@@ -31,7 +40,21 @@ export default function TopHalalStockTable() {
     useState<ExtendedStockAnalysis | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [form] = Form.useForm();
+  const [form] = Form.useForm<AddToPortfolioFormFields>();
+
+  const { data: portfoliosData, isLoading: isPortfoliosLoading } =
+    usePortfolioFolders({
+      page: 1,
+      limit: 50,
+    });
+
+  const {
+    mutateAsync: createPortfolioStockMutation,
+    isPending: isAddingStock,
+  } = useCreatePortfolioStock();
+
+  const portfolios = portfoliosData?.data ?? [];
+  const hasPortfolios = portfolios.length > 0;
 
   const {
     data: stockAnalysesResponse,
@@ -42,6 +65,12 @@ export default function TopHalalStockTable() {
     limit: pageSize,
     sector: selectedSector,
   });
+
+  useEffect(() => {
+    if (isModalOpen) {
+      form.resetFields();
+    }
+  }, [isModalOpen, form]);
 
   const handleOpenModal = (record: ExtendedStockAnalysis) => {
     setSelectedStock(record);
@@ -56,14 +85,52 @@ export default function TopHalalStockTable() {
   };
 
   const handleAddStock = async () => {
+    if (!selectedStock) return;
+
     try {
-      await form.validateFields();
-      // Here, you might want to use the selected profile to do an API call
-      message.success("Stock added successfully");
+      const values = await form.validateFields();
+      const { portfolioId, quantity } = values;
+
+      const symbol = selectedStock.symbol || selectedStock.ticket || "";
+
+      await createPortfolioStockMutation({
+        folder_id: portfolioId,
+        ticker: symbol.toUpperCase(),
+        quantity,
+      });
+
+      const portfolio = portfolios.find((p) => p.id === portfolioId);
+      const portfolioName = portfolio?.name || "portfolio";
+
+      message.success({
+        content: (
+          <span
+            onClick={() => navigate(`/portfolios?portfolioId=${portfolioId}`)}
+            style={{ cursor: "pointer", textDecoration: "underline" }}
+          >
+            Stock added to {portfolioName} successfully. Click to view.
+          </span>
+        ),
+        duration: 5,
+      });
+
       handleCloseModal();
-    } catch (e) {
-      // form error, don't close modal
+    } catch (error) {
+      if (error && typeof error === "object" && "errorFields" in error) {
+        // Form validation errors are handled by Ant Design
+        return;
+      }
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to add stock to portfolio.";
+      message.error(errorMessage);
     }
+  };
+
+  const handleCreatePortfolio = () => {
+    handleCloseModal();
+    navigate(Paths.PORTFOLIOS);
   };
 
   const actionColumn = useMemo(() => {
@@ -79,7 +146,7 @@ export default function TopHalalStockTable() {
         />
       ),
     };
-  }, [form]);
+  }, []);
 
   const columns = useMemo(() => [...baseColumns, actionColumn], [actionColumn]);
 
@@ -136,10 +203,18 @@ export default function TopHalalStockTable() {
       <BaseModal
         open={isModalOpen}
         onCancel={handleCloseModal}
-        width={440}
-        title="Add stocks to followChoose Portfolio"
-        subtitle="Please choose portfolio to add stock"
-        icon={<PlusOutlined />}
+        width={400}
+        title="Add to Portfolio"
+        subtitle={
+          selectedStock
+            ? `Add ${(
+                selectedStock.symbol ||
+                selectedStock.ticket ||
+                ""
+              ).toUpperCase()} to your portfolio`
+            : "Add stock to your portfolio"
+        }
+        icon={<BriefCaseIcon />}
         footer={
           <>
             <Button
@@ -148,37 +223,118 @@ export default function TopHalalStockTable() {
             >
               Cancel
             </Button>
-            <Button
-              type="primary"
-              className={styles["done-button"]}
-              onClick={handleAddStock}
-            >
-              Done
-            </Button>
+            {hasPortfolios ? (
+              <Button
+                type="primary"
+                className={styles["done-button"]}
+                onClick={handleAddStock}
+                disabled={isAddingStock}
+                loading={isAddingStock}
+              >
+                Done
+              </Button>
+            ) : (
+              <Button
+                type="primary"
+                onClick={handleCreatePortfolio}
+                className={styles["done-button"]}
+                icon={<PlusOutlined />}
+                disabled={isPortfoliosLoading}
+              >
+                Create Portfolio
+              </Button>
+            )}
           </>
         }
       >
-        {selectedStock && (
-          <Form
-            form={form}
-            layout="vertical"
-            initialValues={{ profile: undefined }}
-            className={styles["add-profile-form"]}
-          >
-            <Form.Item
-              label="Profile"
-              name="profile"
-              rules={[{ required: true, message: "Profile is required" }]}
+        <div className={styles["modal-content-wrapper"]}>
+          {selectedStock && (
+            <Form
+              form={form}
+              layout="vertical"
+              className={styles["add-watchlist-form"]}
+              initialValues={{ portfolioId: undefined, quantity: undefined }}
             >
-              <Select
-                placeholder="Select a profile"
-                options={MOCK_PROFILES}
-                showSearch
-                optionFilterProp="label"
-              />
-            </Form.Item>
-          </Form>
-        )}
+              <Form.Item
+                label="Symbol"
+                name="symbol"
+                initialValue={(
+                  selectedStock.symbol ||
+                  selectedStock.ticket ||
+                  ""
+                ).toUpperCase()}
+              >
+                <Input
+                  value={(
+                    selectedStock.symbol ||
+                    selectedStock.ticket ||
+                    ""
+                  ).toUpperCase()}
+                  disabled
+                />
+              </Form.Item>
+
+              {hasPortfolios ? (
+                <>
+                  <Form.Item
+                    label="Portfolio"
+                    name="portfolioId"
+                    rules={[
+                      { required: true, message: "Portfolio is required" },
+                    ]}
+                  >
+                    <Select
+                      placeholder="Select portfolio"
+                      loading={isPortfoliosLoading}
+                      notFoundContent={
+                        isPortfoliosLoading
+                          ? "Loading portfolios..."
+                          : "No portfolios found"
+                      }
+                      getPopupContainer={(triggerNode) =>
+                        triggerNode.parentElement || document.body
+                      }
+                    >
+                      {portfolios.map((portfolio) => (
+                        <Select.Option key={portfolio.id} value={portfolio.id}>
+                          {portfolio.name}
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+
+                  <Form.Item
+                    label="Quantity"
+                    name="quantity"
+                    rules={[
+                      { required: true, message: "Quantity is required" },
+                      {
+                        type: "number",
+                        min: 1,
+                        message: "Quantity must be greater than 0",
+                        transform: (value) =>
+                          value === "" ? undefined : value,
+                      },
+                    ]}
+                  >
+                    <InputNumber
+                      placeholder="Enter quantity"
+                      style={{ width: "100%" }}
+                      min={1}
+                      size="large"
+                      controls
+                    />
+                  </Form.Item>
+                </>
+              ) : (
+                <div className={styles["no-portfolios-message"]}>
+                  <p>You don't have any portfolios yet.</p>
+                  <p>Create a portfolio to add stocks to your watchlist.</p>
+                </div>
+              )}
+            </Form>
+          )}
+        </div>
       </BaseModal>
     </>
   );

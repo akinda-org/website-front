@@ -1,5 +1,5 @@
 import { AkindaRankingScore } from "../Ranking/components/AkindaRankingScore";
-import { AmazonCharts, AmznAnalisys, AmznNews } from "./component";
+import { AmazonCharts } from "./component";
 import { CompanyProfile } from "./component/CompanyProfile";
 import { KeyStatsTable } from "./component/KeyStatsTable";
 import { SwotAnalyzTable } from "./component/SwotAnalyzTable";
@@ -16,10 +16,10 @@ export default function Summary() {
         <KeyStatsTable />
         <SwotAnalyzTable />
       </div>
-      <div className={styles.separateTwoContainer}>
+      {/* <div className={styles.separateTwoContainer}>
         <AmznAnalisys />
         <AmznNews />
-      </div>
+      </div> */}
       {/* <div className={styles.separateTwoContainer}> */}
       <CompanyProfile />
       {/* <Fillings /> */}
