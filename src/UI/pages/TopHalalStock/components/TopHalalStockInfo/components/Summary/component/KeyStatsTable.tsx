@@ -57,14 +57,14 @@ const RangeDisplay = ({ min, max, current }: RangeData) => {
 
   return (
     <div className={classes.rangeContainer}>
-      <Text className={classes.rangeValue}>${min.toFixed(2)}</Text>
+      <Text className={classes.rangeValue}>${min?.toFixed(2)}</Text>
       <div className={classes.rangeBar}>
         <div
           className={classes.rangeFill}
           style={{ width: `${Math.max(0, Math.min(100, percentage))}%` }}
         />
       </div>
-      <Text className={classes.rangeValue}>${max.toFixed(2)}</Text>
+      <Text className={classes.rangeValue}>${max?.toFixed(2)}</Text>
     </div>
   );
 };
@@ -162,32 +162,32 @@ const useCustomStyles = createUseStyles({
 // Функция для форматирования больших чисел
 const formatNumber = (num: number): string => {
   if (num >= 1e12) {
-    return `$${(num / 1e12).toFixed(2)} trillion`;
+    return `$${(num / 1e12)?.toFixed(2)} trillion`;
   }
   if (num >= 1e9) {
-    return `$${(num / 1e9).toFixed(2)} billion`;
+    return `$${(num / 1e9)?.toFixed(2)} billion`;
   }
   if (num >= 1e6) {
-    return `$${(num / 1e6).toFixed(2)} million`;
+    return `$${(num / 1e6)?.toFixed(2)} million`;
   }
   if (num >= 1e3) {
-    return `$${(num / 1e3).toFixed(2)} thousand`;
+    return `$${(num / 1e3)?.toFixed(2)} thousand`;
   }
-  return `$${num.toFixed(2)}`;
+  return `$${num?.toFixed(2)}`;
 };
 
 // Функция для форматирования объема
 const formatVolume = (volume: number): string => {
   if (volume >= 1e9) {
-    return `${(volume / 1e9).toFixed(2)} billion shs`;
+    return `${(volume / 1e9)?.toFixed(2)} billion shs`;
   }
   if (volume >= 1e6) {
-    return `${(volume / 1e6).toFixed(2)} million shs`;
+    return `${(volume / 1e6)?.toFixed(2)} million shs`;
   }
   if (volume >= 1e3) {
-    return `${(volume / 1e3).toFixed(2)} thousand shs`;
+    return `${(volume / 1e3)?.toFixed(2)} thousand shs`;
   }
-  return `${volume.toFixed(2)} shs`;
+  return `${volume?.toFixed(2)} shs`;
 };
 
 export const KeyStatsTable = () => {
@@ -287,7 +287,7 @@ export const KeyStatsTable = () => {
             <TextValue
               value={
                 keyStatsData.dividendYield && keyStatsData.dividendYield > 0
-                  ? `${(keyStatsData.dividendYield * 100).toFixed(2)}%`
+                  ? `${(keyStatsData.dividendYield * 100)?.toFixed(2)}%`
                   : "N/A"
               }
             />
@@ -300,7 +300,7 @@ export const KeyStatsTable = () => {
             <TextValue
               value={
                 keyStatsData.priceTarget
-                  ? `$${keyStatsData.priceTarget.toFixed(2)}`
+                  ? `$${keyStatsData.priceTarget?.toFixed(2)}`
                   : "N/A"
               }
             />

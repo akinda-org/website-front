@@ -132,8 +132,8 @@ export const StockCard: React.FC<StockCardProps> = ({
 
   // Format percentage with sign
   const formattedPercentage = isPositive
-    ? `${percentage.toFixed(2)}%`
-    : `-${percentage.toFixed(2)}%`;
+    ? `${percentage?.toFixed(2)}%`
+    : `-${percentage?.toFixed(2)}%`;
 
   return (
     <div className={classes.stockCard}>

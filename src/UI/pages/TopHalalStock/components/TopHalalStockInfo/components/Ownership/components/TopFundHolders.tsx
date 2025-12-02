@@ -141,7 +141,7 @@ const formatPercentageValue = (value?: string | null) => {
     return "—";
   }
   const numValue = parseFloat(value);
-  return numValue.toFixed(2);
+  return numValue?.toFixed(2);
 };
 
 /**
@@ -157,7 +157,7 @@ const formatCurrency = (value?: string | null) => {
     return "—";
   }
   const numValue = parseFloat(value);
-  return numValue.toFixed(2);
+  return numValue?.toFixed(2);
 };
 
 const parseNumber = (value?: string | null) => {

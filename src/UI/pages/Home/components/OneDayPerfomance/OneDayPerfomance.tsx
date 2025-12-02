@@ -98,7 +98,7 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({
   if (active && payload && payload.length) {
     const value = payload[0].value as number;
     const isPositive = value >= 0;
-    const formattedValue = `${isPositive ? "+" : ""}${value.toFixed(2)}%`;
+    const formattedValue = `${isPositive ? "+" : ""}${value?.toFixed(2)}%`;
 
     return (
       <div className={classes.customTooltip}>

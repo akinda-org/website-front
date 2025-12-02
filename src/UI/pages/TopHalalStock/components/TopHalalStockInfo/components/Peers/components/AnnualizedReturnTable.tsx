@@ -107,7 +107,7 @@ const PERIODS: Array<{
 // Format percentage value
 const formatPercentage = (value: number | null | undefined): string => {
   if (value === null || value === undefined || isNaN(value)) return "—";
-  return `${value.toFixed(2)}%`;
+  return `${value?.toFixed(2)}%`;
 };
 
 export const AnnualizedReturnTable = () => {

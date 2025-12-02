@@ -94,18 +94,18 @@ const formatNumber = (value: number | null | undefined): string => {
   const sign = value < 0 ? "-" : "";
 
   if (absValue >= 1e12) {
-    return `${sign}${(absValue / 1e12).toFixed(2)}T`;
+    return `${sign}${(absValue / 1e12)?.toFixed(2)}T`;
   }
   if (absValue >= 1e9) {
-    return `${sign}${(absValue / 1e9).toFixed(2)}B`;
+    return `${sign}${(absValue / 1e9)?.toFixed(2)}B`;
   }
   if (absValue >= 1e6) {
-    return `${sign}${(absValue / 1e6).toFixed(2)}M`;
+    return `${sign}${(absValue / 1e6)?.toFixed(2)}M`;
   }
   if (absValue >= 1e3) {
-    return `${sign}${(absValue / 1e3).toFixed(2)}K`;
+    return `${sign}${(absValue / 1e3)?.toFixed(2)}K`;
   }
-  return `${sign}${absValue.toFixed(2)}`;
+  return `${sign}${absValue?.toFixed(2)}`;
 };
 
 export const CashFlowTable = () => {

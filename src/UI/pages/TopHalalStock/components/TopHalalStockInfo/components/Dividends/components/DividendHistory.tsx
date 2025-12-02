@@ -103,11 +103,11 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
   }, [data]);
 
   const formatTooltipValue = (value: number) => {
-    return `$${value.toFixed(2)}`;
+    return `$${value?.toFixed(2)}`;
   };
 
   const formatYAxisTick = (value: number) => {
-    return `$${value.toFixed(2)}`;
+    return `$${value?.toFixed(2)}`;
   };
 
   if (error) {

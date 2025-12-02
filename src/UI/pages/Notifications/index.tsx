@@ -39,7 +39,7 @@ function Notifications() {
       dataIndex: "purchases",
       key: "purchases",
       render: (amount: number) => (
-        <TextTableValue text={`$${amount.toFixed(2)}`} />
+        <TextTableValue text={`$${amount?.toFixed(2)}`} />
       ),
     },
     {

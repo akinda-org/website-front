@@ -38,18 +38,18 @@ const formatNumberWithSuffix = (value: number | null | undefined): string => {
   const sign = value < 0 ? "-" : "";
 
   if (absValue >= 1e12) {
-    return `${sign}${(absValue / 1e12).toFixed(2)}T`;
+    return `${sign}${(absValue / 1e12)?.toFixed(2)}T`;
   }
   if (absValue >= 1e9) {
-    return `${sign}${(absValue / 1e9).toFixed(2)}B`;
+    return `${sign}${(absValue / 1e9)?.toFixed(2)}B`;
   }
   if (absValue >= 1e6) {
-    return `${sign}${(absValue / 1e6).toFixed(2)}M`;
+    return `${sign}${(absValue / 1e6)?.toFixed(2)}M`;
   }
   if (absValue >= 1e3) {
-    return `${sign}${(absValue / 1e3).toFixed(2)}K`;
+    return `${sign}${(absValue / 1e3)?.toFixed(2)}K`;
   }
-  return `${sign}${absValue.toFixed(2)}`;
+  return `${sign}${absValue?.toFixed(2)}`;
 };
 
 // Helper function to format date
@@ -70,7 +70,7 @@ const formatDate = (dateString: string | null | undefined): string => {
 // Helper function to format percentage
 const formatPercentage = (value: number | null | undefined): string => {
   if (value === null || value === undefined || isNaN(value)) return "-";
-  const formatted = `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
+  const formatted = `${value > 0 ? "+" : ""}${value?.toFixed(2)}%`;
   return formatted;
 };
 
@@ -104,16 +104,16 @@ const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string }>(
       // For annual, use fiscalYear
       key = item.fiscalYear || item.period || "Unknown";
     }
-    
+
     // For quarterly, we want all quarters, so don't skip duplicates
     // For annual, keep only the latest item per fiscal year
     if (!isQuarterly && acc[key]) {
       // For annual, compare dates and keep the latest
-      const existingDate = (acc[key] as any).date 
-        ? new Date((acc[key] as any).date).getTime() 
+      const existingDate = (acc[key] as any).date
+        ? new Date((acc[key] as any).date).getTime()
         : 0;
-      const newDate = (item as any).date 
-        ? new Date((item as any).date).getTime() 
+      const newDate = (item as any).date
+        ? new Date((item as any).date).getTime()
         : 0;
       if (newDate > existingDate) {
         acc[key] = item;
@@ -131,7 +131,7 @@ const getSortedFiscalYears = (
   isQuarterly?: boolean
 ): string[] => {
   const keys = Object.keys(groupedData).filter(Boolean);
-  
+
   if (isQuarterly) {
     // Sort quarters: by year first, then by quarter (Q4, Q3, Q2, Q1)
     return keys.sort((a, b) => {
@@ -434,7 +434,7 @@ export const useFinancialsTableData = ({
             getValue: (item: RatiosItem) =>
               item.priceToEarningsRatio !== undefined &&
               item.priceToEarningsRatio !== null
-                ? item.priceToEarningsRatio.toFixed(2)
+                ? item.priceToEarningsRatio?.toFixed(2)
                 : "-",
           },
           {
@@ -443,7 +443,7 @@ export const useFinancialsTableData = ({
             getValue: (item: RatiosItem) =>
               item.forwardPriceToEarningsGrowthRatio !== undefined &&
               item.forwardPriceToEarningsGrowthRatio !== null
-                ? item.forwardPriceToEarningsGrowthRatio.toFixed(2)
+                ? item.forwardPriceToEarningsGrowthRatio?.toFixed(2)
                 : "-",
           },
           {
@@ -452,7 +452,7 @@ export const useFinancialsTableData = ({
             getValue: (item: RatiosItem) =>
               item.priceToSalesRatio !== undefined &&
               item.priceToSalesRatio !== null
-                ? item.priceToSalesRatio.toFixed(2)
+                ? item.priceToSalesRatio?.toFixed(2)
                 : "-",
           },
           {
@@ -461,7 +461,7 @@ export const useFinancialsTableData = ({
             getValue: (item: RatiosItem) =>
               item.priceToBookRatio !== undefined &&
               item.priceToBookRatio !== null
-                ? item.priceToBookRatio.toFixed(2)
+                ? item.priceToBookRatio?.toFixed(2)
                 : "-",
           },
           {
@@ -470,7 +470,7 @@ export const useFinancialsTableData = ({
             getValue: (item: RatiosItem) =>
               item.priceToBookValueRatio !== undefined &&
               item.priceToBookValueRatio !== null
-                ? item.priceToBookValueRatio.toFixed(2)
+                ? item.priceToBookValueRatio?.toFixed(2)
                 : "-",
           },
           {
@@ -479,7 +479,7 @@ export const useFinancialsTableData = ({
             getValue: (item: RatiosItem) =>
               item.priceToFreeCashFlowRatio !== undefined &&
               item.priceToFreeCashFlowRatio !== null
-                ? item.priceToFreeCashFlowRatio.toFixed(2)
+                ? item.priceToFreeCashFlowRatio?.toFixed(2)
                 : "-",
           },
           {
@@ -488,7 +488,7 @@ export const useFinancialsTableData = ({
             getValue: (item: RatiosItem) =>
               item.priceToOperatingCashFlowRatio !== undefined &&
               item.priceToOperatingCashFlowRatio !== null
-                ? item.priceToOperatingCashFlowRatio.toFixed(2)
+                ? item.priceToOperatingCashFlowRatio?.toFixed(2)
                 : "-",
           },
         ];

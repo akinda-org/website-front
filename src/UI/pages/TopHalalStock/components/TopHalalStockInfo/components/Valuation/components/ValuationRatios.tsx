@@ -41,16 +41,16 @@ const formatNumber = (value: number | string | null | undefined): string => {
     // Try to parse string number
     const parsed = parseFloat(value);
     if (isNaN(parsed)) return "-";
-    return parsed.toFixed(2);
+    return parsed?.toFixed(2);
   }
   if (isNaN(value)) return "-";
-  return value.toFixed(2);
+  return value?.toFixed(2);
 };
 
 // Helper function to format percentage
 const formatPercentage = (value: number | null | undefined): string => {
   if (value === null || value === undefined || isNaN(value)) return "-";
-  return `${(value * 100).toFixed(2)}%`;
+  return `${(value * 100)?.toFixed(2)}%`;
 };
 
 // Calculate Earnings Yield: 1 / priceToEarningsRatio

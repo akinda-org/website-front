@@ -26,7 +26,7 @@ const GaugeChart: React.FC = () => {
       <Title level={4}>
         Price Target:{" "}
         <span style={{ color: "green" }}>
-          ${targetPrice.toFixed(2)} ({growth.toFixed(2)}%)
+          ${targetPrice?.toFixed(2)} ({growth?.toFixed(2)}%)
         </span>
       </Title>
 

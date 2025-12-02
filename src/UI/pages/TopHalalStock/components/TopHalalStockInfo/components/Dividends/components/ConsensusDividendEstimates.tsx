@@ -86,7 +86,7 @@ const formatPercentage = (value?: number | null) => {
     return "—";
   }
 
-  return `${value.toFixed(2)}%`;
+  return `${value?.toFixed(2)}%`;
 };
 
 const formatNumber = (value?: number | null) => {

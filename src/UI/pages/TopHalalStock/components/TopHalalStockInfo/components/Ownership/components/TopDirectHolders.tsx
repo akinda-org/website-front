@@ -230,7 +230,7 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
 
     return groupedHolders.map((holder, index) => ({
       name: holder.name,
-      value: Number(((holder.sharesValue / totalShares) * 100).toFixed(2)),
+      value: Number(((holder.sharesValue / totalShares) * 100)?.toFixed(2)),
       color: colors[index % colors.length],
     }));
   }, [tableData]);

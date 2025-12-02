@@ -31,9 +31,9 @@ export const formatPriceWithChange = (
   const safePrice = price ?? 0;
   const safeChangePercent = changePercent ?? 0;
 
-  const formattedPrice = `$${safePrice.toFixed(2)}`;
+  const formattedPrice = `$${safePrice?.toFixed(2)}`;
   const sign = safeChangePercent >= 0 ? "+" : "";
-  const formattedChange = `${sign}${safeChangePercent.toFixed(2)}%`;
+  const formattedChange = `${sign}${safeChangePercent?.toFixed(2)}%`;
   return `${formattedPrice} (${formattedChange})`;
 };
 

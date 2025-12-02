@@ -97,7 +97,7 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
 
   const formatTooltipValue = React.useCallback(
     (value: number, _name: string) => {
-      return `$${value.toFixed(2)}`;
+      return `$${value?.toFixed(2)}`;
     },
     []
   );

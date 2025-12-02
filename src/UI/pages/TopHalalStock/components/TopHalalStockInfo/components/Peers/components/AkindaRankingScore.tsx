@@ -204,7 +204,7 @@ export const AkindaRankingScore = () => {
           return <div className={classes.peerCell}>—</div>;
         }
 
-        return <div className={classes.peerCell}>{score.toFixed(0)}/10</div>;
+        return <div className={classes.peerCell}>{score?.toFixed(0)}/10</div>;
       },
     }));
 

@@ -252,7 +252,7 @@ export const AkindaRankingScore = () => {
 
   const titleText =
     averageScore !== undefined
-      ? `Akinda ranking score: ${averageScore.toFixed(2)}/10`
+      ? `Akinda ranking score: ${averageScore?.toFixed(2)}/10`
       : "Akinda ranking score";
 
   return (

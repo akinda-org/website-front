@@ -79,14 +79,14 @@ const DIVIDENDS_ATTRIBUTES: Array<{
 // Format number to readable format (e.g., 0.4 -> "0.40")
 const formatNumber = (value: number | null | undefined): string => {
   if (value === null || value === undefined) return "—";
-  return value.toFixed(2);
+  return value?.toFixed(2);
 };
 
 // Format percentage (e.g., 2.15 -> "2.15%")
 const formatPercentage = (value: number | null | undefined): string => {
   if (value === null || value === undefined) return "";
   if (isNaN(value)) return "";
-  return `${value.toFixed(2)}%`;
+  return `${value?.toFixed(2)}%`;
 };
 
 export const DividendsTable = () => {

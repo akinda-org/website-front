@@ -40,12 +40,12 @@ export const BusinessPredictability: React.FC<BusinessPredictabilityProps> = ({
       : calculatePriceTargetChange();
 
   const formatPrice = (price: number): string => {
-    return `$${price.toFixed(2)}`;
+    return `$${price?.toFixed(2)}`;
   };
 
   const formatPercentage = (value: number): string => {
     const sign = value >= 0 ? "+" : "";
-    return `${sign}${value.toFixed(2)}%`;
+    return `${sign}${value?.toFixed(2)}%`;
   };
 
   // const parseDescription = (text: string) => {

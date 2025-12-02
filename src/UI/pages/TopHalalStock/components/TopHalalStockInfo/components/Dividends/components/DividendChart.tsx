@@ -28,7 +28,7 @@ const dividendSeries: BarChartSeries[] = [
 ];
 
 const formatTooltipValue = (value: number, _name: string) =>
-  `$${value.toFixed(2)}`;
+  `$${value?.toFixed(2)}`;
 
 const formatDateParam = (date: Date) => date.toISOString().split("T")[0];
 
