@@ -28,7 +28,11 @@ function AdminRolesCreate() {
     formType === FormType.edit ? "Admin Details" : "Create New Admin";
 
   // Fetch user data for editing
-  const { data: userResponse, isLoading: isLoadingUser } = useUser(id || "");
+  const {
+    data: userResponse,
+    isLoading: isLoadingUser,
+    refetch: refetchUser,
+  } = useUser(id || "");
 
   // Mutations
   const createUserMutation = useCreateUser();
@@ -66,6 +70,8 @@ function AdminRolesCreate() {
         };
 
         await updateUserMutation.mutateAsync({ id, data: updateData });
+        // Refetch user data to ensure cache is updated
+        await refetchUser();
         message.success("Admin updated successfully");
         navigate(Paths.ADMIN_ROLES);
       } else {

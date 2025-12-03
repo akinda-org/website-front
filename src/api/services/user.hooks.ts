@@ -16,6 +16,7 @@ import type {
   ChangePasswordRequest,
   GetStaffQuery,
 } from "./user.type";
+import { useAuth } from "../auth/AuthProvider";
 
 // Query keys
 export const userKeys = {
@@ -51,6 +52,8 @@ export const useUser = (id: string) => {
     queryKey: userKeys.detail(id),
     queryFn: () => getUserById(id),
     enabled: !!id,
+    refetchOnMount: true, // Always refetch when component mounts
+    refetchOnWindowFocus: false, // Don't refetch on window focus
   });
 };
 
@@ -82,6 +85,7 @@ export const useCreateUser = () => {
 // Update user mutation
 export const useUpdateUser = () => {
   const queryClient = useQueryClient();
+  const { user: currentUser, refreshUser } = useAuth();
 
   return useMutation({
     mutationFn: ({
@@ -91,7 +95,7 @@ export const useUpdateUser = () => {
       id: string;
       data: Omit<UpdateUserRequest, "id">;
     }) => updateUser(id, data),
-    onSuccess: (updatedUser, { id }) => {
+    onSuccess: async (updatedUser, { id }) => {
       // Update the specific user in cache
       queryClient.setQueryData(userKeys.detail(id), { data: updatedUser });
 
@@ -112,6 +116,15 @@ export const useUpdateUser = () => {
 
       // Invalidate users list queries
       queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+
+      // Invalidate the specific user detail query to ensure fresh data on next visit
+      queryClient.invalidateQueries({ queryKey: userKeys.detail(id) });
+
+      // If the updated user is the current logged-in user, refresh auth context
+      const currentUserId = currentUser?.id || currentUser?.user?.id;
+      if (currentUserId === id && refreshUser) {
+        await refreshUser();
+      }
     },
     onError: (error) => {
       console.error("Update user failed:", error);

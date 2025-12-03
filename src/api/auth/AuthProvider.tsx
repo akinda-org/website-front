@@ -15,6 +15,7 @@ type AuthContextType = {
   register: (data: RegisterRequest) => Promise<AuthResponseRegister>;
   verifyEmail: (data: VerifyEmailRequest) => Promise<void>;
   logout: () => void;
+  refreshUser: () => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextType | undefined>(
@@ -148,6 +149,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // user будет удалён из localStorage через useEffect
   };
 
+  // Refresh user data from API
+  const refreshUser = async () => {
+    if (!token) return;
+
+    const userId = user?.id || user?.user?.id;
+    if (!userId) return;
+
+    try {
+      const res = await api.get(`/users/${userId}/details`);
+      setUser(res.data.data);
+      localStorage.setItem("user", JSON.stringify(res.data.data));
+    } catch (error) {
+      console.error("Failed to refresh user data:", error);
+      // Don't logout on refresh failure, just log the error
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -157,6 +175,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         register,
         verifyEmail,
         logout: handleLogout,
+        refreshUser,
       }}
     >
       {children}
