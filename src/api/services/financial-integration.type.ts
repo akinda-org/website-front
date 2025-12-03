@@ -867,7 +867,7 @@ export interface GetFinancialAnalyticsListQuery {
 }
 
 export interface GetFinancialAnalyticsListResponse {
-  data: FinancialAnalyticsData[];
+  data: { data: FinancialAnalyticsData[] };
   error: string;
   message: string;
   success: boolean;

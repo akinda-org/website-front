@@ -49,7 +49,7 @@ export const HomeStockAnalysisSection: React.FC = () => {
     error,
   } = useStockAnalyses({
     page: 1,
-    limit: 7,
+    limit: 10,
   });
 
   // Transform API data to table format
