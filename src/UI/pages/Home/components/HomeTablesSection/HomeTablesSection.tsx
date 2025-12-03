@@ -61,27 +61,25 @@ export const HomeTablesSection: React.FC = () => {
   const stocksData: StockTableData[] = useMemo(() => {
     if (!data?.data) return [];
 
-    return data?.data?.data
-      ?.slice(0, 10)
-      .map((item: FinancialAnalyticsData) => {
-        const price = item.companyProfile?.price
-          ? `$${parseFloat(item.companyProfile.price).toFixed(2)}`
-          : "—";
-        const changePercentage = item.changePercentage ?? 0;
-        const change = `${
-          changePercentage >= 0 ? "+" : ""
-        }${changePercentage.toFixed(2)}%`;
-        const name = item.companyProfile?.companyName || "—";
+    return data?.data?.slice(0, 10).map((item: FinancialAnalyticsData) => {
+      const price = item.companyProfile?.price
+        ? `$${parseFloat(item.companyProfile.price).toFixed(2)}`
+        : "—";
+      const changePercentage = item.changePercentage ?? 0;
+      const change = `${
+        changePercentage >= 0 ? "+" : ""
+      }${changePercentage.toFixed(2)}%`;
+      const name = item.companyProfile?.companyName || "—";
 
-        return {
-          key: item.symbol,
-          symbol: item.symbol,
-          name,
-          price,
-          change,
-          changeValue: changePercentage,
-        };
-      });
+      return {
+        key: item.symbol,
+        symbol: item.symbol,
+        name,
+        price,
+        change,
+        changeValue: changePercentage,
+      };
+    });
   }, [data?.data]);
 
   const columns: ColumnsType<StockTableData> = useMemo(
