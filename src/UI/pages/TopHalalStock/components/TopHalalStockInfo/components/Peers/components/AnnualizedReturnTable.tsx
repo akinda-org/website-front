@@ -166,6 +166,7 @@ export const AnnualizedReturnTable = () => {
       dataIndex: "symbol",
       key: "symbol",
       width: 150,
+      fixed: "left",
       render: (text: string) => (
         <div className={classes.symbolCell}>{text}</div>
       ),
@@ -233,7 +234,7 @@ export const AnnualizedReturnTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 + 120 * PERIODS.length }}
+        scroll={{ x: 150 + 120 * PERIODS.length, y: 400 }}
         size="middle"
         className={classes.financialTable}
       />

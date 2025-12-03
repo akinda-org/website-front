@@ -101,6 +101,7 @@ export const ProfileTable = () => {
       dataIndex: "attribute",
       key: "attribute",
       width: 200,
+      fixed: "left",
       render: (text: string) => (
         <div
           style={{
@@ -151,7 +152,7 @@ export const ProfileTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 200 * uniqueProfiles.length }}
+        scroll={{ x: 200 * uniqueProfiles.length, y: 400 }}
         size="middle"
         className={classes.profileTable}
       />

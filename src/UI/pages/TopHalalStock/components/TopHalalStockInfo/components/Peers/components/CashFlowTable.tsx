@@ -161,7 +161,8 @@ export const CashFlowTable = () => {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 250,
+      width: 150,
+      fixed: "left",
       render: (text: string) => (
         <div
           style={{
@@ -220,7 +221,7 @@ export const CashFlowTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 * cashFlowData.length + 250 }}
+        scroll={{ x: 150 * cashFlowData.length + 250, y: 400 }}
         size="middle"
         className={classes.financialTable}
       />

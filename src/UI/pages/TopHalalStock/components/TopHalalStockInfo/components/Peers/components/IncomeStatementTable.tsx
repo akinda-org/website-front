@@ -163,7 +163,8 @@ export const IncomeStatementTable = () => {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 250,
+      width: 150,
+      fixed: "left",
       render: (text: string) => (
         <div
           style={{
@@ -223,7 +224,7 @@ export const IncomeStatementTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 * incomeStatementData.length + 250 }}
+        scroll={{ x: 150 * incomeStatementData.length + 250, y: 400 }}
         size="middle"
         className={classes.financialTable}
       />

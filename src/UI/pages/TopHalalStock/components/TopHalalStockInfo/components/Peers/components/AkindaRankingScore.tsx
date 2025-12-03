@@ -172,6 +172,7 @@ export const AkindaRankingScore = () => {
         dataIndex: "criterion",
         key: "criterion",
         width: 200,
+        fixed: "left",
         render: (text: string) => (
           <div className={classes.criterionCell}>{text}</div>
         ),
@@ -242,7 +243,7 @@ export const AkindaRankingScore = () => {
         dataSource={rankingRows}
         pagination={false}
         bordered
-        scroll={{ x: 220 * rankingItems.length }}
+        scroll={{ x: 220 * rankingItems.length, y: 400 }}
         size="middle"
         className={classes.rankingTable}
       />

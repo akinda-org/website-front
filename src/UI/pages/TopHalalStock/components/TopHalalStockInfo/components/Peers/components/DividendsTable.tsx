@@ -143,7 +143,8 @@ export const DividendsTable = () => {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 250,
+      width: 150,
+      fixed: "left",
       render: (text: string) => (
         <div
           style={{
@@ -222,7 +223,7 @@ export const DividendsTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: tableWidth }}
+        scroll={{ x: tableWidth, y: 400 }}
         size="middle"
         className={classes.financialTable}
       />
