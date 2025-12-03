@@ -252,7 +252,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
           loading={rolesLoading}
           placeholder={rolesError ? "Error loading roles" : "Select a role"}
           disabled={
-            !!rolesError || showDataMonipulationButtonsByRole(userRole || "")
+            !!rolesError || !showDataMonipulationButtonsByRole(userRole || "")
           }
           onChange={handleRoleChange}
         >
