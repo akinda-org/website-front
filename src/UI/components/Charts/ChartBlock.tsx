@@ -2,6 +2,8 @@ import React from "react";
 import { createUseStyles } from "react-jss";
 import { Segmented } from "antd";
 import { Color } from "../../../assets/colors";
+import CustomSelect, { type OptionType } from "../CustomSelect/CustomSelect";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -40,6 +42,9 @@ const useStyles = createUseStyles({
       padding: "8px 16px",
     },
   },
+  selectContainer: {
+    marginBottom: "20px",
+  },
   chartContainer: {
     width: "100%",
   },
@@ -63,20 +68,49 @@ export const ChartBlock: React.FC<ChartBlockProps> = ({
   className,
 }) => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
+
+  const timeRangeOptions: OptionType[] = React.useMemo(
+    () =>
+      timeRanges.map((range) => ({
+        label: range,
+        value: range,
+      })),
+    [timeRanges]
+  );
+
+  const handleSelectChange = (value: string | undefined) => {
+    if (value) {
+      onTimeRangeChange(value);
+    }
+  };
 
   return (
     <div className={`${classes.container} ${className || ""}`}>
       <h3 className={classes.title}>{title}</h3>
 
       {timeRanges.length > 0 && (
-        <div className={classes.segmentedContainer}>
-          <Segmented
-            options={timeRanges}
-            value={selectedTimeRange}
-            onChange={onTimeRangeChange}
-            size="large"
-          />
-        </div>
+        <>
+          {isMobile ? (
+            <div className={classes.selectContainer}>
+              <CustomSelect
+                value={selectedTimeRange}
+                onChange={handleSelectChange}
+                placeholder="Select time range"
+                options={timeRangeOptions}
+              />
+            </div>
+          ) : (
+            <div className={classes.segmentedContainer}>
+              <Segmented
+                options={timeRanges}
+                value={selectedTimeRange}
+                onChange={onTimeRangeChange}
+                size="large"
+              />
+            </div>
+          )}
+        </>
       )}
 
       <div className={classes.chartContainer}>{children}</div>

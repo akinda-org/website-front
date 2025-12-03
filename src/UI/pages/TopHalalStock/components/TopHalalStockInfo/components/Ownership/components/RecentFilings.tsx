@@ -4,6 +4,7 @@ import { Table } from "../../../../../../../components/CustomAntdComponents/Tabl
 import { createUseStyles } from "react-jss";
 import type { SecFilingItem } from "../../../../../../../../api/services/financial-integration.type";
 import { transformSecFilingData, type FilingData } from "../utils";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   documentLink: {
@@ -35,6 +36,7 @@ export const RecentFilings: React.FC<RecentFilingsProps> = ({
   loading = false,
 }) => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
 
   const filingsData: FilingData[] = useMemo(() => {
     return transformSecFilingData(data);
@@ -117,6 +119,7 @@ export const RecentFilings: React.FC<RecentFilingsProps> = ({
       showHeader={true}
       bordered
       loading={loading}
+      scroll={{ x: 600, ...(isMobile ? { y: 400 } : {}) }}
     />
   );
 };

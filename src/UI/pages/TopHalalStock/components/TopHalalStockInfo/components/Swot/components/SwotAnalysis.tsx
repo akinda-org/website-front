@@ -6,6 +6,10 @@ import { useSwotScore } from "../../../../../../../../api/services/financial-int
 import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
+import CustomSelect, {
+  type OptionType,
+} from "../../../../../../../components/CustomSelect/CustomSelect";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -81,6 +85,13 @@ const useStyles = createUseStyles({
     padding: "16px 24px",
     borderTop: `1px solid ${Color.border.secondary}`,
   },
+  selectContainer: {
+    padding: "16px 24px",
+    borderTop: `1px solid ${Color.border.secondary}`,
+    "@media (max-width: 991px)": {
+      padding: "12px 16px",
+    },
+  },
   contentList: {
     border: `1px solid ${Color.border.secondary}`,
     borderTop: "none",
@@ -133,6 +144,7 @@ type SwotCategory = "Strength" | "Weakness" | "Opportunity" | "Threats";
 
 export const SwotAnalysis = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol } = useParams();
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("Strength");
@@ -140,6 +152,22 @@ export const SwotAnalysis = () => {
   const { data: swotData, isLoading } = useSwotScore({
     symbol: symbol || "",
   });
+
+  const categoryOptions: OptionType[] = useMemo(
+    () => [
+      { label: "Strength", value: "Strength" },
+      { label: "Weakness", value: "Weakness" },
+      { label: "Opportunity", value: "Opportunity" },
+      { label: "Threats", value: "Threats" },
+    ],
+    []
+  );
+
+  const handleCategoryChange = (value: string | undefined) => {
+    if (value) {
+      setSelectedCategory(value as SwotCategory);
+    }
+  };
 
   const chartData = useMemo(() => {
     if (!swotData?.data) {
@@ -267,13 +295,24 @@ export const SwotAnalysis = () => {
         </div>
       </div>
 
-      <div className={classes.tabsContainer}>
-        <Tabs
-          items={tabItems}
-          activeKey={selectedCategory}
-          onChange={handleTabChange}
-        />
-      </div>
+      {isMobile ? (
+        <div className={classes.selectContainer}>
+          <CustomSelect
+            value={selectedCategory}
+            onChange={handleCategoryChange}
+            placeholder="Select category"
+            options={categoryOptions}
+          />
+        </div>
+      ) : (
+        <div className={classes.tabsContainer}>
+          <Tabs
+            items={tabItems}
+            activeKey={selectedCategory}
+            onChange={handleTabChange}
+          />
+        </div>
+      )}
 
       <div className={classes.contentList}>
         {descriptions.length > 0 ? (

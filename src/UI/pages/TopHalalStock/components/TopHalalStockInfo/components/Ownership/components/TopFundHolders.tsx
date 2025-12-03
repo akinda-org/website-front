@@ -4,6 +4,7 @@ import { createUseStyles } from "react-jss";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
 import { useBeneficialOwnership } from "../../../../../../../../api/services/financial-integration.hooks";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -194,6 +195,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
   symbol = "AAPL",
 }) => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
 
   const pageSize = 10;
 
@@ -315,7 +317,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
           defaultCurrent: 1,
         }}
         bordered
-        scroll={{ x: 1300 }}
+        scroll={{ x: 1300, ...(isMobile ? { y: 400 } : {}) }}
         size="middle"
         loading={isLoading}
         locale={{

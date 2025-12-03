@@ -4,6 +4,10 @@ import { useParams } from "react-router-dom";
 import type { TabsProps } from "antd";
 import { useSecFilingsBySector } from "../../../../../../../api/services/financial-integration.hooks";
 import Tabs from "../../../../../../components/CustomAntdComponents/Tabs";
+import CustomSelect, {
+  type OptionType,
+} from "../../../../../../components/CustomSelect/CustomSelect";
+import { useIsMobile } from "../../../../../../../hooks/useIsMobile";
 import { Financials } from "./components/Financials";
 import { MaterialNewsReleases } from "./components/MaterialNewsReleases";
 import { Others } from "./components/Others";
@@ -16,6 +20,7 @@ import styles from "./index.module.css";
 
 export default function Ownership() {
   const { symbol } = useParams();
+  const isMobile = useIsMobile();
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
@@ -44,19 +49,45 @@ export default function Ownership() {
     [years]
   );
 
+  // Create options for CustomSelect
+  const yearOptions: OptionType[] = useMemo(
+    () =>
+      years.map((year) => ({
+        label: year.toString(),
+        value: year.toString(),
+      })),
+    [years]
+  );
+
   const handleYearChange = (activeKey: string) => {
     setSelectedYear(Number(activeKey));
+  };
+
+  const handleYearSelectChange = (value: string | undefined) => {
+    if (value) {
+      setSelectedYear(Number(value));
+    }
   };
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.tabs}>
-        <Tabs
-          items={yearTabs}
-          activeKey={selectedYear.toString()}
-          onChange={handleYearChange}
-          loading={isLoading}
-        />
+        {isMobile ? (
+          <CustomSelect
+            value={selectedYear.toString()}
+            onChange={handleYearSelectChange}
+            placeholder="Select year"
+            options={yearOptions}
+            disabled={isLoading}
+          />
+        ) : (
+          <Tabs
+            items={yearTabs}
+            activeKey={selectedYear.toString()}
+            onChange={handleYearChange}
+            loading={isLoading}
+          />
+        )}
       </div>
       <div className={styles.separateTwoContainer}>
         <div className={styles.tableColumn}>

@@ -1,4 +1,3 @@
-import { Flex } from "antd";
 import { ProfitabilityTable } from "./components/ProfitabilityTable";
 import { LiquidityTable } from "./components/LiquidityTable";
 import { GFValueTable } from "./components/GFValueTable";
@@ -21,19 +20,19 @@ export default function Ranking() {
   return (
     <div className={styles.wrapper}>
       <AkindaRankingScore />
-      <Flex justify="stretch" gap={24}>
-        <Flex flex={"1 1 50%"} style={{ flexDirection: "column" }} gap={24}>
+      <div className={styles.separateTwoContainer}>
+        <div>
           <ProfitabilityTable />
           <GFValueTable />
           <GrowthTable />
-        </Flex>
-        <Flex flex={"1 1 50%"} style={{ flexDirection: "column" }} gap={24}>
+        </div>
+        <div>
           <LiquidityTable />
           <FinancialStrengthTable />
           <MomentumTable />
           <DividendTable />
-        </Flex>
-      </Flex>
+        </div>
+      </div>
     </div>
   );
 }

@@ -5,6 +5,12 @@
   width: 100%;
 }
 
+@media (max-width: 600px) {
+  .separateTwoContainer {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+
 .wrapper {
   display: grid;
   gap: 32px;

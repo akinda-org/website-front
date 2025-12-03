@@ -17,6 +17,7 @@ import {
 } from "../../../../../../../../components/Charts";
 import type { AnalystRatingItem } from "../../../../../../../../../api/services/financial-integration.type";
 import { useAnalystRating } from "../../../../../../../../../api/services/financial-integration.hooks";
+import { useIsMobile } from "../../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -25,18 +26,30 @@ const useStyles = createUseStyles({
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
     display: "grid",
-    gridTemplateColumns: "1fr 1fr",
+    gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))",
     gap: "32px",
     alignItems: "flex-start",
+    "@media (max-width: 991px)": {
+      gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+    },
   },
   leftSection: {
     padding: "24px",
+    "@media (max-width: 991px)": {
+      padding: "16px",
+      width: "100%",
+    },
   },
   rightSection: {
     padding: "24px",
     display: "flex",
     flexDirection: "column",
     gap: "16px",
+    "@media (max-width: 991px)": {
+      padding: "16px",
+      width: "100%",
+      borderTop: `1px solid ${Color.border.secondary}`,
+    },
   },
   title: {
     fontSize: "18px",
@@ -44,12 +57,22 @@ const useStyles = createUseStyles({
     lineHeight: "28px",
     color: "#181d27",
     margin: "0 0 16px 0",
+    "@media (max-width: 991px)": {
+      fontSize: "16px",
+      margin: "0 0 12px 0",
+    },
   },
   controlsContainer: {
     display: "flex",
     justifyContent: "flex-end",
     gap: "12px",
     marginBottom: "16px",
+    "@media (max-width: 991px)": {
+      flexDirection: "column",
+      justifyContent: "stretch",
+      gap: "8px",
+      marginBottom: "12px",
+    },
   },
   select: {
     minWidth: "120px",
@@ -57,14 +80,25 @@ const useStyles = createUseStyles({
       borderRadius: "8px",
       border: `1px solid ${Color.border.secondary}`,
     },
+    "@media (max-width: 991px)": {
+      minWidth: "100%",
+      width: "100%",
+    },
   },
   chartContainer: {
     marginBottom: "24px",
+    "@media (max-width: 991px)": {
+      marginBottom: "16px",
+      overflowX: "auto",
+    },
   },
   tableContainer: {
     "& .ant-table": {
       border: `1px solid ${Color.border.secondary}`,
       borderRadius: "8px",
+    },
+    "@media (max-width: 991px)": {
+      overflowX: "auto",
     },
   },
   ratingValue: {
@@ -77,12 +111,20 @@ const useStyles = createUseStyles({
     fontWeight: 600,
     color: "#181d27",
     margin: "0 0 16px 0",
+    "@media (max-width: 991px)": {
+      fontSize: "14px",
+      margin: "0 0 12px 0",
+    },
   },
   analystRatingsText: {
     fontSize: "14px",
     color: "#6B7280",
     lineHeight: "20px",
     margin: "0",
+    "@media (max-width: 991px)": {
+      fontSize: "12px",
+      lineHeight: "18px",
+    },
   },
 });
 
@@ -224,6 +266,7 @@ const buildTableData = (
 
 export const RecommendetTrends = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const [chartType, setChartType] = React.useState("Bar Chart");
   const [timeRange, setTimeRange] = React.useState("1 year");
   const { symbol } = useParams<{ symbol: string }>();
@@ -370,7 +413,7 @@ export const RecommendetTrends = () => {
             dataSource={tableData}
             pagination={false}
             bordered
-            scroll={{ x: 600 }}
+            scroll={{ x: isMobile ? 200 : 600 }}
             size="middle"
           />
         </div>

@@ -5,6 +5,7 @@ import { useFinancialRatios } from "../../../../../../../../api/services/financi
 import type { FinancialRatiosItem } from "../../../../../../../../api/services/financial-integration.type";
 import { createUseStyles } from "react-jss";
 import { Color } from "../../../../../../../../assets/colors";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 interface ValuationRatiosProps {
   symbol: string;
@@ -22,12 +23,28 @@ const useStyles = createUseStyles({
     height: "72px",
     boxSizing: "border-box",
     margin: "0 auto",
+    "@media (max-width: 991px)": {
+      padding: "8px 12px",
+      width: "48px",
+      height: "48px",
+    },
   },
 
   chartBar: {
     backgroundColor: Color.brand[500],
     borderRadius: "20px",
     minWidth: "12px",
+    "@media (max-width: 991px)": {
+      minWidth: "8px",
+      borderRadius: "12px",
+    },
+  },
+  tableTitle: {
+    padding: "12px 20px 8px",
+    "@media (max-width: 991px)": {
+      padding: "8px 12px 4px",
+      fontSize: "14px",
+    },
   },
 });
 
@@ -68,10 +85,11 @@ const calculateEarningsYield = (
 };
 
 // Chart component for visualization (placeholder - can be enhanced later)
-const ChartCell: React.FC<{ values: number[]; classes: any }> = ({
-  values,
-  classes,
-}) => {
+const ChartCell: React.FC<{
+  values: number[];
+  classes: any;
+  isMobile?: boolean;
+}> = ({ values, classes, isMobile = false }) => {
   const validValues = values.filter((v) => !isNaN(v) && v !== null);
   const maxValue = validValues.length > 0 ? Math.max(...validValues) : 1;
 
@@ -79,13 +97,21 @@ const ChartCell: React.FC<{ values: number[]; classes: any }> = ({
     <div className={classes.chartCell}>
       {values.map((value, index) => {
         if (value === null || value === undefined || isNaN(value)) {
-          return <div key={index} style={{ width: "12px", height: "12px" }} />;
+          return (
+            <div
+              key={index}
+              style={{
+                width: isMobile ? "8px" : "12px",
+                height: isMobile ? "8px" : "12px",
+              }}
+            />
+          );
         }
         const heightPercent = maxValue > 0 ? (value / maxValue) * 100 : 0;
         // Calculate actual height (max 72px - padding considerations)
         // Since chartCell has padding, we need to account for that
-        // Available height is approximately 40px (72px - 32px padding)
-        const availableHeight = 40;
+        // Available height is approximately 40px (72px - 32px padding) on desktop, 24px on mobile (48px - 16px padding)
+        const availableHeight = isMobile ? 24 : 40;
         const height = Math.max((heightPercent / 100) * availableHeight, 3);
         return (
           <div
@@ -93,7 +119,7 @@ const ChartCell: React.FC<{ values: number[]; classes: any }> = ({
             className={classes.chartBar}
             style={{
               height: `${height}px`,
-              width: "12px",
+              width: isMobile ? "8px" : "12px",
             }}
           />
         );
@@ -107,6 +133,7 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
   period = "annual",
 }) => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
 
   const { data, isLoading, error } = useFinancialRatios({
     symbol,
@@ -328,16 +355,38 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
         dataIndex: "metric",
         key: "metric",
         fixed: "left",
-        width: 280,
-        render: (text: string) => <div>{text}</div>,
+        width: isMobile ? 180 : 280,
+        render: (text: string) => (
+          <div
+            style={{
+              fontSize: isMobile ? "12px" : "14px",
+            }}
+          >
+            {text}
+          </div>
+        ),
+        onHeaderCell: () => ({
+          style: {
+            whiteSpace: "normal",
+          },
+        }),
       },
       {
         title: "",
         key: "chart",
-        width: 72,
+        width: isMobile ? 48 : 72,
         render: (_: any, record: any) => (
-          <ChartCell values={record.chart || []} classes={classes} />
+          <ChartCell
+            values={record.chart || []}
+            classes={classes}
+            isMobile={isMobile}
+          />
         ),
+        onHeaderCell: () => ({
+          style: {
+            whiteSpace: "nowrap",
+          },
+        }),
       },
     ];
 
@@ -357,14 +406,28 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
           title: `FY ${item.fiscalYear}`,
           dataIndex: `year${index + 1}`,
           key: `year${index + 1}`,
-          width: 87,
-          render: (value: string) => <div>{value}</div>,
+          width: isMobile ? 60 : 87,
+          render: (value: string) => (
+            <div
+              style={{
+                fontSize: isMobile ? "12px" : "14px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {value}
+            </div>
+          ),
+          onHeaderCell: () => ({
+            style: {
+              whiteSpace: "nowrap",
+            },
+          }),
         });
       });
     }
 
     return baseColumns;
-  }, [data]);
+  }, [data, isMobile, classes]);
 
   // Handle error - show empty table for 400 errors (no data)
   if (error) {
@@ -381,15 +444,14 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
 
   return (
     <Table
-      title={() => (
-        <div style={{ padding: "12px 20px 8px" }}>Valuation Ratios</div>
-      )}
+      title={() => <div className={classes.tableTitle}>Valuation Ratios</div>}
       bordered
       columns={columns}
       dataSource={tableData}
       loading={isLoading}
       pagination={false}
-      scroll={{ x: "max-content" }}
+      scroll={{ x: isMobile ? 200 : "max-content" }}
+      size={isMobile ? "small" : "middle"}
     />
   );
 };

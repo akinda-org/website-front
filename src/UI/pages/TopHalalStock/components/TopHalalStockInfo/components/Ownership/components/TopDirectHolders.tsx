@@ -5,6 +5,7 @@ import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import { useInsiderTrading } from "../../../../../../../../api/services/financial-integration.hooks";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -13,12 +14,18 @@ const useStyles = createUseStyles({
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
     display: "grid",
-    gridTemplateColumns: "1fr auto",
+    gridTemplateColumns: "minmax(200px, 2fr) minmax(200px, 1fr)",
     gap: "32px",
     alignItems: "flex-start",
+    "@media (max-width: 1250px)": {
+      gridTemplateColumns: "1fr",
+    },
   },
   tableContainer: {
     padding: "20px 24px 16px 24px",
+    "@media (max-width: 991px)": {
+      padding: "16px",
+    },
   },
   title: {
     fontSize: "18px",
@@ -26,6 +33,11 @@ const useStyles = createUseStyles({
     lineHeight: "28px",
     color: "#181d27",
     margin: "0 0 16px 0",
+    "@media (max-width: 991px)": {
+      fontSize: "16px",
+      lineHeight: "24px",
+      margin: "0 0 12px 0",
+    },
   },
   chartContainer: {
     padding: "20px 24px 16px 24px",
@@ -34,22 +46,40 @@ const useStyles = createUseStyles({
     alignItems: "center",
     gap: "24px",
     alignSelf: "center",
+    "@media (max-width: 991px)": {
+      padding: "16px",
+      gap: "16px",
+      borderTop: `1px solid ${Color.border.secondary}`,
+      justifySelf: "start",
+    },
   },
   holderName: {
     color: "#6B7280",
     fontWeight: "500",
+    "@media (max-width: 991px)": {
+      fontSize: "12px",
+    },
   },
   position: {
     color: "#6B7280",
     fontWeight: "500",
+    "@media (max-width: 991px)": {
+      fontSize: "12px",
+    },
   },
   shares: {
     color: "#6B7280",
     fontWeight: "500",
+    "@media (max-width: 991px)": {
+      fontSize: "12px",
+    },
   },
   reportDate: {
     color: "#6B7280",
     fontWeight: "500",
+    "@media (max-width: 991px)": {
+      fontSize: "12px",
+    },
   },
   disclaimer: {
     gridColumn: "1 / -1",
@@ -58,6 +88,11 @@ const useStyles = createUseStyles({
     fontSize: "12px",
     color: "#6B7280",
     lineHeight: "18px",
+    "@media (max-width: 991px)": {
+      padding: "12px 16px",
+      fontSize: "11px",
+      lineHeight: "16px",
+    },
   },
   disclaimerLink: {
     color: "#2563EB",
@@ -109,6 +144,7 @@ const formatDate = (value?: string | null) => {
 
 export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
 
   const { data, isLoading, error } = useInsiderTrading(
     { symbol, page: 0, limit: 10 },
@@ -134,50 +170,55 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
     }));
   }, [data?.data]);
 
-  const columns: ColumnType<TopDirectHolderRow>[] = [
-    {
-      title: "Holder",
-      dataIndex: "holder",
-      key: "holder",
-      width: 200,
-      // sorter: (a, b) => a.holder.localeCompare(b.holder),
-      render: (text: string) => (
-        <span className={classes.holderName}>{text}</span>
-      ),
-    },
-    {
-      title: "Position",
-      dataIndex: "position",
-      key: "position",
-      width: 120,
-      // sorter: (a, b) => a.position.localeCompare(b.position),
-      render: (text: string) => (
-        <span className={classes.position}>{text}</span>
-      ),
-    },
-    {
-      title: "Shares",
-      dataIndex: "shares",
-      key: "shares",
-      width: 150,
-      // sorter: (a, b) => (a.sharesValue ?? 0) - (b.sharesValue ?? 0),
-      render: (text: string) => <span className={classes.shares}>{text}</span>,
-    },
-    {
-      title: "Report date",
-      dataIndex: "reportDate",
-      key: "reportDate",
-      width: 140,
-      // sorter: (a, b) => {
-      //   const dateA = a.reportDateRaw ? new Date(a.reportDateRaw).getTime() : 0;
-      //   const dateB = b.reportDateRaw ? new Date(b.reportDateRaw).getTime() : 0;
-      //   return dateA - dateB;
-      // },
-      render: (text: string) => (
-        <span className={classes.reportDate}>{text}</span>
-      ),
-    },
-  ];
+  const columns: ColumnType<TopDirectHolderRow>[] = useMemo(
+    () => [
+      {
+        title: "Holder",
+        dataIndex: "holder",
+        key: "holder",
+        width: isMobile ? 150 : 200,
+        // sorter: (a, b) => a.holder.localeCompare(b.holder),
+        render: (text: string) => (
+          <span className={classes.holderName}>{text}</span>
+        ),
+      },
+      {
+        title: "Position",
+        dataIndex: "position",
+        key: "position",
+        width: isMobile ? 100 : 120,
+        // sorter: (a, b) => a.position.localeCompare(b.position),
+        render: (text: string) => (
+          <span className={classes.position}>{text}</span>
+        ),
+      },
+      {
+        title: "Shares",
+        dataIndex: "shares",
+        key: "shares",
+        width: isMobile ? 100 : 150,
+        // sorter: (a, b) => (a.sharesValue ?? 0) - (b.sharesValue ?? 0),
+        render: (text: string) => (
+          <span className={classes.shares}>{text}</span>
+        ),
+      },
+      {
+        title: "Report date",
+        dataIndex: "reportDate",
+        key: "reportDate",
+        width: isMobile ? 110 : 140,
+        // sorter: (a, b) => {
+        //   const dateA = a.reportDateRaw ? new Date(a.reportDateRaw).getTime() : 0;
+        //   const dateB = b.reportDateRaw ? new Date(b.reportDateRaw).getTime() : 0;
+        //   return dateA - dateB;
+        // },
+        render: (text: string) => (
+          <span className={classes.reportDate}>{text}</span>
+        ),
+      },
+    ],
+    [isMobile, classes]
+  );
 
   const ownershipData = useMemo(() => {
     if (!tableData.length) {
@@ -244,8 +285,11 @@ export const TopDirectHolders = ({ symbol = "AAPL" }: { symbol?: string }) => {
           dataSource={tableData}
           pagination={{ pageSize: 10, hideOnSinglePage: true }}
           bordered
-          scroll={{ x: 600 }}
-          size="middle"
+          scroll={{
+            x: isMobile ? 460 : 600,
+            ...(isMobile ? { y: 400 } : {}),
+          }}
+          size={isMobile ? "small" : "middle"}
           loading={isLoading}
           locale={{
             emptyText: error

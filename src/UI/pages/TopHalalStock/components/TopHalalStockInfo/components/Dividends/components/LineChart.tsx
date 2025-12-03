@@ -14,7 +14,6 @@ const useStyles = createUseStyles({
   chartContainer: {
     width: "100%",
     height: "300px",
-    padding: "20px",
   },
   customTooltip: {
     backgroundColor: "white",
@@ -43,7 +42,7 @@ export const DividendLineChart: React.FC<DividendLineChartProps> = ({
     if (active && payload && payload.length) {
       return (
         <div className={classes.customTooltip}>
-          <p style={{ margin: "0 0 8px 0", fontWeight: "600" }}>{label}</p>
+          <p style={{ fontWeight: "600" }}>{label}</p>
           {payload.map((entry: any, index: number) => (
             <p key={index} style={{ margin: "0", color: entry.color }}>
               {entry.name}: {entry.value ? `$${entry.value}` : "N/A"}
