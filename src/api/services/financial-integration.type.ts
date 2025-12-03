@@ -846,15 +846,28 @@ export interface FinancialAnalyticsData {
   changePercentage: number;
   companyProfile: FinancialAnalyticsCompanyProfile;
   gradeConsensus: FinancialAnalyticsGradeConsensus;
+  halal_status: string;
   logoURL: string;
   overallRank: RankingScoreOverall;
+  priceChange: number;
   priceTargetConsensus: FinancialAnalyticsPriceTargetConsensus;
   symbol: string;
-  halal_status: string;
 }
 
 export interface GetFinancialAnalyticsResponse {
   data: FinancialAnalyticsData;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface GetFinancialAnalyticsListQuery {
+  limit?: number;
+  offset?: number;
+}
+
+export interface GetFinancialAnalyticsListResponse {
+  data: FinancialAnalyticsData[];
   error: string;
   message: string;
   success: boolean;

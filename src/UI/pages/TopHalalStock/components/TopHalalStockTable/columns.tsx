@@ -10,7 +10,10 @@ import {
   sortByRanking,
 } from "./utils";
 import { Tag } from "../../../../components/Tag/Tag";
-import { getSignalTagColor } from "../TopHalalStockInfo/components/Ownership/utils";
+import {
+  formatNumberWithSuffix,
+  getSignalTagColor,
+} from "../TopHalalStockInfo/components/Ownership/utils";
 
 export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
   {
@@ -58,10 +61,23 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     dataIndex: "marketCap",
     key: "marketCap",
     sorter: sortByMarketCap,
-    width: 90,
-    render: (marketCap: string, record: StockAnalysis) => (
-      <TextTableValue text={marketCap || record.market_cap || "-"} />
-    ),
+    width: 120,
+    render: (marketCap: string, record: StockAnalysis) => {
+      // Convert string to number for formatNumberWithSuffix
+      const marketCapNum =
+        marketCap && !isNaN(Number(marketCap)) ? Number(marketCap) : null;
+      const marketCapAltNum =
+        record.market_cap && !isNaN(Number(record.market_cap))
+          ? Number(record.market_cap)
+          : null;
+
+      const formatted =
+        formatNumberWithSuffix(marketCapNum) ||
+        formatNumberWithSuffix(marketCapAltNum) ||
+        "-";
+
+      return <TextTableValue text={formatted} />;
+    },
   },
   {
     title: "P/E",

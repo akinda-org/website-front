@@ -46,6 +46,8 @@ import type {
   BulkAnnualizedReturnResponse,
   GetFinancialAnalyticsQuery,
   GetFinancialAnalyticsResponse,
+  GetFinancialAnalyticsListQuery,
+  GetFinancialAnalyticsListResponse,
   GetMarginOfSafetyQuery,
   GetMarginOfSafetyResponse,
   GetSecFilingsBySectorQuery,
@@ -165,6 +167,22 @@ export const getFinancialAnalytics = async (
 ): Promise<GetFinancialAnalyticsResponse> => {
   const response = await api.get<GetFinancialAnalyticsResponse>(
     `/financial-analytics/${encodeURIComponent(query.symbol)}`
+  );
+  return response.data;
+};
+
+// Get financial analytics list
+export const getFinancialAnalyticsList = async (
+  query: GetFinancialAnalyticsListQuery = {}
+): Promise<GetFinancialAnalyticsListResponse> => {
+  const response = await api.get<GetFinancialAnalyticsListResponse>(
+    "/financial-analytics",
+    {
+      params: {
+        limit: query.limit ?? 0,
+        offset: query.offset,
+      },
+    }
   );
   return response.data;
 };

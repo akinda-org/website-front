@@ -1,11 +1,14 @@
 import type { ColumnsType } from "antd/es/table";
-import { useMemo } from "react";
+import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Avatar } from "antd";
 import { Table } from "../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../assets/colors";
 import { createUseStyles } from "react-jss";
 import styles from "./HomeStockAnalysisSection.module.css";
+import { useStockAnalyses } from "../../../../../api/services/stock-analysis.hooks";
+import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
+import { UserIcon } from "../../../../../assets/icons";
 
 const useStyles = createUseStyles({
   viewAllLink: {
@@ -32,51 +35,37 @@ const useStyles = createUseStyles({
 
 interface StockAnalysisData {
   key: string;
-  icon: string;
+  icon: React.ReactNode;
   text: string;
 }
-
-const stockAnalysisData: StockAnalysisData[] = [
-  {
-    key: "1",
-    icon: "https://api.dicebear.com/7.x/avataaars/svg?seed=eBay",
-    text: "eBay: Unmissable Offers This Week",
-  },
-  {
-    key: "2",
-    icon: "https://api.dicebear.com/7.x/avataaars/svg?seed=Walmart",
-    text: "Walmart: Deals You Can't Ignore",
-  },
-  {
-    key: "3",
-    icon: "https://api.dicebear.com/7.x/avataaars/svg?seed=Target",
-    text: "Target: Special Discounts Just Launched",
-  },
-  {
-    key: "4",
-    icon: "https://api.dicebear.com/7.x/avataaars/svg?seed=Amazon",
-    text: "Amazon: The Whole Package, Long-Term Buy For This...",
-  },
-  {
-    key: "5",
-    icon: "https://api.dicebear.com/7.x/avataaars/svg?seed=Alibaba",
-    text: "Alibaba: Exclusive Shopping Events",
-  },
-  {
-    key: "6",
-    icon: "https://api.dicebear.com/7.x/avataaars/svg?seed=Newegg",
-    text: "Newegg: Hot Tech Deals This Month",
-  },
-  {
-    key: "7",
-    icon: "https://api.dicebear.com/7.x/avataaars/svg?seed=Target2",
-    text: "Target: Special Discounts Just Launched",
-  },
-];
 
 export const HomeStockAnalysisSection: React.FC = () => {
   const navigate = useNavigate();
   const classes = useStyles();
+
+  const {
+    data: stockAnalysesResponse,
+    isLoading,
+    error,
+  } = useStockAnalyses({
+    page: 1,
+    limit: 7,
+  });
+
+  // Transform API data to table format
+  const stockAnalysisData: StockAnalysisData[] = useMemo(() => {
+    if (!stockAnalysesResponse?.data) return [];
+
+    return stockAnalysesResponse.data.map((analysis: StockAnalysis) => {
+      // Generate avatar icon based on company or given_by
+
+      return {
+        key: analysis.id,
+        icon: <UserIcon />,
+        text: analysis.given_by || "-",
+      };
+    });
+  }, [stockAnalysesResponse?.data]);
 
   const columns: ColumnsType<StockAnalysisData> = useMemo(
     () => [
@@ -118,6 +107,12 @@ export const HomeStockAnalysisSection: React.FC = () => {
         dataSource={stockAnalysisData}
         showHeader={false}
         pagination={false}
+        loading={isLoading}
+        locale={{
+          emptyText: error
+            ? `Error loading data: ${error.message}`
+            : "No stock analyses available",
+        }}
         footer={() => (
           <div style={{ padding: "16px 24px", textAlign: "right" }}>
             <a
@@ -139,4 +134,3 @@ export const HomeStockAnalysisSection: React.FC = () => {
     </div>
   );
 };
-

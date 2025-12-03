@@ -8,6 +8,8 @@ import { Color } from "../../../../../assets/colors";
 import { PathGenerators } from "../../../../../router/paths";
 import { createUseStyles } from "react-jss";
 import { HomeStockAnalysisSection } from "../HomeStockAnalysisSection";
+import { useFinancialAnalyticsList } from "../../../../../api/services/financial-integration.hooks";
+import type { FinancialAnalyticsData } from "../../../../../api/services/financial-integration.type";
 import styles from "./HomeTablesSection.module.css";
 
 const useStyles = createUseStyles({
@@ -47,76 +49,38 @@ interface StockTableData {
   changeValue: number; // для определения положительного/отрицательного
 }
 
-const stocksData: StockTableData[] = [
-  {
-    key: "1",
-    symbol: "HTO",
-    name: "SJW Group",
-    price: "$6.27",
-    change: "203.41%",
-    changeValue: 203.41,
-  },
-  {
-    key: "2",
-    symbol: "HTO",
-    name: "SJW Group",
-    price: "$6.27",
-    change: "-23.41%",
-    changeValue: -23.41,
-  },
-  {
-    key: "3",
-    symbol: "HTO",
-    name: "ABC Corporation",
-    price: "$4.50",
-    change: "15.00%",
-    changeValue: 15.0,
-  },
-  {
-    key: "4",
-    symbol: "HTO",
-    name: "XYZ Industries",
-    price: "$8.75",
-    change: "32.50%",
-    changeValue: 32.5,
-  },
-  {
-    key: "5",
-    symbol: "HTO",
-    name: "Tech Innovations",
-    price: "$12.30",
-    change: "-10.20%",
-    changeValue: -10.2,
-  },
-  {
-    key: "6",
-    symbol: "HTO",
-    name: "Future Solutions",
-    price: "$5.90",
-    change: "28.00%",
-    changeValue: 28.0,
-  },
-  {
-    key: "7",
-    symbol: "HTO",
-    name: "Global Dynamics",
-    price: "$7.45",
-    change: "5.75%",
-    changeValue: 5.75,
-  },
-  {
-    key: "8",
-    symbol: "HTO",
-    name: "NextGen Tech",
-    price: "$9.99",
-    change: "-1.50%",
-    changeValue: -1.5,
-  },
-];
-
 export const HomeTablesSection: React.FC = () => {
   const navigate = useNavigate();
   const classes = useStyles();
+
+  const { data, isLoading, error } = useFinancialAnalyticsList({
+    limit: 10,
+    offset: 0,
+  });
+
+  const stocksData: StockTableData[] = useMemo(() => {
+    if (!data?.data) return [];
+
+    return data.data.map((item: FinancialAnalyticsData) => {
+      const price = item.companyProfile?.price
+        ? `$${parseFloat(item.companyProfile.price).toFixed(2)}`
+        : "—";
+      const changePercentage = item.changePercentage ?? 0;
+      const change = `${
+        changePercentage >= 0 ? "+" : ""
+      }${changePercentage.toFixed(2)}%`;
+      const name = item.companyProfile?.companyName || "—";
+
+      return {
+        key: item.symbol,
+        symbol: item.symbol,
+        name,
+        price,
+        change,
+        changeValue: changePercentage,
+      };
+    });
+  }, [data?.data]);
 
   const columns: ColumnsType<StockTableData> = useMemo(
     () => [
@@ -139,18 +103,21 @@ export const HomeTablesSection: React.FC = () => {
         dataIndex: "name",
         key: "name",
         ellipsis: true,
+        width: "80",
         render: (name: string) => <div title={name || "-"}>{name || "-"}</div>,
       },
       {
         title: "Price",
         dataIndex: "price",
         key: "price",
+        width: "80",
         render: (price: string) => <TextTableValue text={price || "-"} />,
       },
       {
         title: "Change",
         dataIndex: "change",
         key: "change",
+        width: "80",
         render: (change: string, record: StockTableData) => {
           const isPositive = record.changeValue >= 0;
           const changeClass = isPositive
@@ -194,11 +161,17 @@ export const HomeTablesSection: React.FC = () => {
                 </div>
               )}
               bordered
-              scroll={{ x: 800 }}
+              scroll={{ x: 300 }}
               columns={columns}
               dataSource={stocksData}
               showHeader={true}
               pagination={false}
+              loading={isLoading}
+              locale={{
+                emptyText: error
+                  ? `Error loading stocks: ${error.message}`
+                  : "No stocks data available",
+              }}
               footer={() => (
                 <div style={{ padding: "16px 24px", textAlign: "right" }}>
                   <a
