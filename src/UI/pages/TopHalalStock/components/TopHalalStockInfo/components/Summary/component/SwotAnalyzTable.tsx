@@ -6,6 +6,10 @@ import { useSwotScore } from "../../../../../../../../api/services/financial-int
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
 import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
+import CustomSelect, {
+  type OptionType,
+} from "../../../../../../../components/CustomSelect/CustomSelect";
 
 const { Text } = Typography;
 
@@ -46,6 +50,7 @@ const useStyles = createUseStyles({
     display: "flex",
     gap: "16px",
     alignItems: "center",
+    flexWrap: "wrap",
   },
   pieChart: {
     flexShrink: 0,
@@ -54,6 +59,7 @@ const useStyles = createUseStyles({
     display: "flex",
     flexDirection: "column",
     gap: "4px",
+    flexWrap: "wrap",
   },
   legendItem: {
     display: "flex",
@@ -91,6 +97,7 @@ const useStyles = createUseStyles({
     border: "1px solid #e9eaeb",
     borderRadius: "8px",
     padding: "2px",
+    flexWrap: "wrap",
     "& .ant-segmented-item": {
       borderRadius: "6px",
       "&.ant-segmented-item-selected": {
@@ -98,6 +105,9 @@ const useStyles = createUseStyles({
         border: "1px solid #d5d7da",
       },
     },
+  },
+  selectContainer: {
+    width: "100%",
   },
   tableSection: {
     background: "#ffffff",
@@ -151,6 +161,7 @@ type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
 export const SwotAnalyzTable = () => {
   const { user } = useAuth();
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol } = useParams();
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("strengths");
@@ -158,6 +169,22 @@ export const SwotAnalyzTable = () => {
   const { data: swotData, isLoading } = useSwotScore({
     symbol: symbol || "",
   });
+
+  const categoryOptions: OptionType[] = useMemo(
+    () => [
+      { label: "Strength", value: "strengths" },
+      { label: "Weakness", value: "weaknesses" },
+      { label: "Opportunity", value: "opportunities" },
+      { label: "Threats", value: "threats" },
+    ],
+    []
+  );
+
+  const handleCategoryChange = (value: string | undefined) => {
+    if (value) {
+      setSelectedCategory(value as SwotCategory);
+    }
+  };
 
   const chartData = useMemo(() => {
     if (!swotData?.data) {
@@ -262,17 +289,28 @@ export const SwotAnalyzTable = () => {
       </div>
 
       <div className={classes.segmentSection}>
-        <Segmented
-          className={classes.segment}
-          options={[
-            { label: "Strength", value: "strengths" },
-            { label: "Weakness", value: "weaknesses" },
-            { label: "Opportunity", value: "opportunities" },
-            { label: "Threats", value: "threats" },
-          ]}
-          value={selectedCategory}
-          onChange={(value) => setSelectedCategory(value as SwotCategory)}
-        />
+        {isMobile ? (
+          <div className={classes.selectContainer}>
+            <CustomSelect
+              value={selectedCategory}
+              onChange={handleCategoryChange}
+              placeholder="Select category"
+              options={categoryOptions}
+            />
+          </div>
+        ) : (
+          <Segmented
+            className={classes.segment}
+            options={[
+              { label: "Strength", value: "strengths" },
+              { label: "Weakness", value: "weaknesses" },
+              { label: "Opportunity", value: "opportunities" },
+              { label: "Threats", value: "threats" },
+            ]}
+            value={selectedCategory}
+            onChange={(value) => setSelectedCategory(value as SwotCategory)}
+          />
+        )}
       </div>
 
       <div className={classes.tableSection}>

@@ -1,6 +1,7 @@
 .card {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   background: #fff;
   border-radius: 16px;
   padding: 24px;

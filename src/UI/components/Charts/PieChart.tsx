@@ -7,10 +7,11 @@ import {
   Legend,
   Tooltip,
 } from "recharts";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   chartContainer: {
-    width: 400,
+    width: (props: { isMobile: boolean }) => (props.isMobile ? 200 : 400),
     height: 300,
     display: "flex",
     flexDirection: "column",
@@ -36,11 +37,18 @@ interface PieChartComponentProps {
   }>;
 }
 
+/**
+ * PieChartComponent for displaying pie chart with adaptive width for mobile.
+ *
+ * @param data - Chart data with name, value, and color.
+ * @param legen - Show legend or not.
+ */
 export const PieChartComponent: React.FC<PieChartComponentProps> = ({
   data,
   legen = true,
 }) => {
-  const classes = useStyles();
+  const isMobile = useIsMobile();
+  const classes = useStyles({ isMobile });
 
   return (
     <div className={classes.chartContainer}>

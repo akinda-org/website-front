@@ -1,5 +1,4 @@
 import { AkindaRankingScore } from "../Ranking/components/AkindaRankingScore";
-import { AmazonCharts } from "./component";
 import { CompanyProfile } from "./component/CompanyProfile";
 import { KeyStatsTable } from "./component/KeyStatsTable";
 import { SwotAnalyzTable } from "./component/SwotAnalyzTable";
@@ -8,10 +7,8 @@ import styles from "./index.module.css";
 export default function Summary() {
   return (
     <div className={styles.contentWrapper}>
-      <div className={styles.rankingContainer}>
-        <AmazonCharts />
-        <AkindaRankingScore />
-      </div>
+      <AkindaRankingScore />
+      <div className={styles.rankingContainer}>{/* <AmazonCharts /> */}</div>
       <div className={styles.separateTwoContainer}>
         <KeyStatsTable />
         <SwotAnalyzTable />

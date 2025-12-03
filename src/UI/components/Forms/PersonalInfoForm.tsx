@@ -11,6 +11,8 @@ import Select from "../CustomAntdComponents/Select";
 import { useRoles } from "../../../api/services/role.hooks";
 import { ImageUpload } from "../form/ImageUpload";
 import uploadFile from "../../../tools/uploadFile";
+import { showDataMonipulationButtonsByRole } from "../../pages/TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+import { useAuth } from "../../../api/auth/AuthProvider";
 
 const { TextArea } = Input;
 
@@ -82,6 +84,8 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
   onSubmit,
   initialValues,
 }) => {
+  const { user } = useAuth();
+  const userRole = user?.role?.name;
   const classes = useStyles();
   const [form] = Form.useForm();
   const [selectedRoleId, setSelectedRoleId] = React.useState<string>("");
@@ -247,7 +251,9 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         <Select
           loading={rolesLoading}
           placeholder={rolesError ? "Error loading roles" : "Select a role"}
-          disabled={!!rolesError}
+          disabled={
+            !!rolesError || showDataMonipulationButtonsByRole(userRole || "")
+          }
           onChange={handleRoleChange}
         >
           {rolesResponse?.data?.map((role) => (
