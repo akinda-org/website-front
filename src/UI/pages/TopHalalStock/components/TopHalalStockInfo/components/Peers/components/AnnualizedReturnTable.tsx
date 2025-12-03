@@ -7,6 +7,7 @@ import Table from "../../../../../../../../../src/UI/components/CustomAntdCompon
 import { Color } from "../../../../../../../../../src/assets/colors";
 import { useBulkAnnualizedReturn } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { AnnualizedReturnData } from "../../../../../../../../api/services/financial-integration.type";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -112,6 +113,7 @@ const formatPercentage = (value: number | null | undefined): string => {
 
 export const AnnualizedReturnTable = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
@@ -166,6 +168,7 @@ export const AnnualizedReturnTable = () => {
       dataIndex: "symbol",
       key: "symbol",
       width: 150,
+      fixed: "left",
       render: (text: string) => (
         <div className={classes.symbolCell}>{text}</div>
       ),
@@ -233,7 +236,10 @@ export const AnnualizedReturnTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 + 120 * PERIODS.length }}
+        scroll={{
+          x: 150 + 120 * PERIODS.length,
+          ...(isMobile ? { y: 400 } : {}),
+        }}
         size="middle"
         className={classes.financialTable}
       />

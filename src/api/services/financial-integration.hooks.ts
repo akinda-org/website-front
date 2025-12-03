@@ -23,6 +23,7 @@ import {
   getBulkCashFlowStatement,
   getBulkAnnualizedReturn,
   getFinancialAnalytics,
+  getFinancialAnalyticsList,
   getMarginOfSafety,
   getSecFilingsBySector,
   getSwotScore,
@@ -80,6 +81,8 @@ import type {
   BulkAnnualizedReturnResponse,
   GetFinancialAnalyticsQuery,
   GetFinancialAnalyticsResponse,
+  GetFinancialAnalyticsListQuery,
+  GetFinancialAnalyticsListResponse,
   GetMarginOfSafetyQuery,
   GetSecFilingsBySectorQuery,
   GetSecFilingsBySectorResponse,
@@ -155,6 +158,12 @@ export const financialIntegrationKeys = {
     ] as const,
   financialAnalytics: (query: GetFinancialAnalyticsQuery) =>
     [...financialIntegrationKeys.all, "financial-analytics", query] as const,
+  financialAnalyticsList: (query: GetFinancialAnalyticsListQuery) =>
+    [
+      ...financialIntegrationKeys.all,
+      "financial-analytics-list",
+      query,
+    ] as const,
 };
 
 // Get income statement query
@@ -550,6 +559,20 @@ export const useFinancialAnalytics = (
     queryKey: financialIntegrationKeys.financialAnalytics(query),
     queryFn: () => getFinancialAnalytics(query),
     enabled: (options?.enabled ?? true) && !!query.symbol,
+    ...options,
+  });
+};
+
+export const useFinancialAnalyticsList = (
+  query: GetFinancialAnalyticsListQuery = {},
+  options?: Omit<
+    UseQueryOptions<GetFinancialAnalyticsListResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.financialAnalyticsList(query),
+    queryFn: () => getFinancialAnalyticsList(query),
     ...options,
   });
 };

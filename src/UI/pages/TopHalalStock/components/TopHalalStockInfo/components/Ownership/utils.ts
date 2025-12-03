@@ -72,3 +72,28 @@ export const showDataMonipulationButtonsByRole = (role: string) => {
       return false;
   }
 };
+
+// Helper function to format numbers like CashFlowTable (B, M, K format)
+export const formatNumberWithSuffix = (
+  value: number | null | undefined
+): string => {
+  if (value === null || value === undefined) return "—";
+  if (value === 0) return "0";
+
+  const absValue = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+
+  if (absValue >= 1e12) {
+    return `${sign}${(absValue / 1e12)?.toFixed(2)}T`;
+  }
+  if (absValue >= 1e9) {
+    return `${sign}${(absValue / 1e9)?.toFixed(2)}B`;
+  }
+  if (absValue >= 1e6) {
+    return `${sign}${(absValue / 1e6)?.toFixed(2)}M`;
+  }
+  if (absValue >= 1e3) {
+    return `${sign}${(absValue / 1e3)?.toFixed(2)}K`;
+  }
+  return `${sign}${absValue?.toFixed(2)}`;
+};

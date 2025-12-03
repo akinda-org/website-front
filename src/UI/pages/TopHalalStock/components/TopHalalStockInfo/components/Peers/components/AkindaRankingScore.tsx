@@ -11,6 +11,7 @@ import type {
   RankingScoreItem,
   RankingScoreOverall,
 } from "../../../../../../../../api/services/financial-integration.type";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -130,6 +131,7 @@ type RankingRow = {
 
 export const AkindaRankingScore = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
@@ -172,6 +174,7 @@ export const AkindaRankingScore = () => {
         dataIndex: "criterion",
         key: "criterion",
         width: 200,
+        fixed: "left",
         render: (text: string) => (
           <div className={classes.criterionCell}>{text}</div>
         ),
@@ -242,7 +245,10 @@ export const AkindaRankingScore = () => {
         dataSource={rankingRows}
         pagination={false}
         bordered
-        scroll={{ x: 220 * rankingItems.length }}
+        scroll={{
+          x: 220 * rankingItems.length,
+          ...(isMobile ? { y: 400 } : {}),
+        }}
         size="middle"
         className={classes.rankingTable}
       />

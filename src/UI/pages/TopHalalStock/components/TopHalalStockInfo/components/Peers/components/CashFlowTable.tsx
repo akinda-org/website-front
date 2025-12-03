@@ -7,6 +7,7 @@ import Table from "../../../../../../../../../src/UI/components/CustomAntdCompon
 import { Color } from "../../../../../../../../../src/assets/colors";
 import { useBulkCashFlowStatement } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { CashFlowStatementItem } from "../../../../../../../../api/services/financial-integration.type";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -110,6 +111,7 @@ const formatNumber = (value: number | null | undefined): string => {
 
 export const CashFlowTable = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
@@ -161,7 +163,8 @@ export const CashFlowTable = () => {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 250,
+      width: 150,
+      fixed: "left",
       render: (text: string) => (
         <div
           style={{
@@ -220,7 +223,10 @@ export const CashFlowTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 * cashFlowData.length + 250 }}
+        scroll={{
+          x: 150 * cashFlowData.length + 250,
+          ...(isMobile ? { y: 400 } : {}),
+        }}
         size="middle"
         className={classes.financialTable}
       />

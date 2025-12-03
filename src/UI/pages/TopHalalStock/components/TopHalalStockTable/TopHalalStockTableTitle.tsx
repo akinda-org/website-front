@@ -1,6 +1,7 @@
 import { Flex } from "antd";
+import { useMemo } from "react";
 import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
-import { useStockSectors } from "../../../../../api/services/stock-analysis.hooks";
+import { useFinancialAnalyticsList } from "../../../../../api/services/financial-integration.hooks";
 
 export const TopHalalStockTableTitle = ({
   selectedSector,
@@ -10,17 +11,34 @@ export const TopHalalStockTableTitle = ({
   selectedSector?: string;
   onSectorChange?: (sector: string | undefined) => void;
 }) => {
-  const { data: sectorsResponse, isLoading: sectorsLoading } =
-    useStockSectors();
+  const { data: financialAnalyticsResponse, isLoading: sectorsLoading } =
+    useFinancialAnalyticsList({
+      limit: 0,
+      offset: 0,
+    });
 
-  // Extract unique sectors from response and add "All Sectors" option
-  const sectorOptions = [
-    { value: "all", label: "All Sectors" },
-    ...(sectorsResponse?.data?.map((item) => ({
-      value: item.sector,
-      label: item.sector,
-    })) || []),
-  ];
+  // Extract unique sectors from financial analytics data
+  const sectorOptions = useMemo(() => {
+    if (!financialAnalyticsResponse?.data) {
+      return [{ value: "all", label: "All Sectors" }];
+    }
+
+    const uniqueSectors = Array.from(
+      new Set(
+        financialAnalyticsResponse.data
+          .map((item) => item.companyProfile?.sector)
+          .filter((sector): sector is string => Boolean(sector))
+      )
+    ).sort();
+
+    return [
+      { value: "all", label: "All Sectors" },
+      ...uniqueSectors.map((sector) => ({
+        value: sector,
+        label: sector,
+      })),
+    ];
+  }, [financialAnalyticsResponse?.data]);
 
   const handleSectorChange = (value: string | undefined) => {
     if (onSectorChange) {

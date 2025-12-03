@@ -59,17 +59,17 @@ const extractFiscalYears = (
         });
     } else {
       periods = Array.from(
-        new Set(incomeData.map((item) => item.fiscalYear || item.period))
-      )
-        .filter(Boolean)
-        .sort((a, b) => {
-          if (a === "TTM") return -1;
-          if (b === "TTM") return 1;
-          const aNum = parseInt(a as string) || 0;
-          const bNum = parseInt(b as string) || 0;
-          return bNum - aNum;
-        })
-        .slice(0, 6);
+      new Set(incomeData.map((item) => item.fiscalYear || item.period))
+    )
+      .filter(Boolean)
+      .sort((a, b) => {
+        if (a === "TTM") return -1;
+        if (b === "TTM") return 1;
+        const aNum = parseInt(a as string) || 0;
+        const bNum = parseInt(b as string) || 0;
+        return bNum - aNum;
+      })
+      .slice(0, 6);
     }
   } else if (reportType === "Balance Sheet") {
     const balanceSheetData = data as unknown as BalanceSheetItem[];
@@ -93,15 +93,15 @@ const extractFiscalYears = (
         });
     } else {
       periods = Array.from(
-        new Set(balanceSheetData.map((item) => item.fiscalYear || item.period))
-      )
-        .filter(Boolean)
-        .sort((a, b) => {
-          const aNum = parseInt(a as string) || 0;
-          const bNum = parseInt(b as string) || 0;
-          return bNum - aNum;
-        })
-        .slice(0, 6);
+      new Set(balanceSheetData.map((item) => item.fiscalYear || item.period))
+    )
+      .filter(Boolean)
+      .sort((a, b) => {
+        const aNum = parseInt(a as string) || 0;
+        const bNum = parseInt(b as string) || 0;
+        return bNum - aNum;
+      })
+      .slice(0, 6);
     }
   } else if (reportType === "Cash Flow") {
     const cashFlowData = data as unknown as CashFlowStatementItem[];
@@ -125,15 +125,15 @@ const extractFiscalYears = (
         });
     } else {
       periods = Array.from(
-        new Set(cashFlowData.map((item) => item.fiscalYear || item.period))
-      )
-        .filter(Boolean)
-        .sort((a, b) => {
-          const aNum = parseInt(a as string) || 0;
-          const bNum = parseInt(b as string) || 0;
-          return bNum - aNum;
-        })
-        .slice(0, 6);
+      new Set(cashFlowData.map((item) => item.fiscalYear || item.period))
+    )
+      .filter(Boolean)
+      .sort((a, b) => {
+        const aNum = parseInt(a as string) || 0;
+        const bNum = parseInt(b as string) || 0;
+        return bNum - aNum;
+      })
+      .slice(0, 6);
     }
   } else if (reportType === "Ratios") {
     const ratiosData = data as unknown as RatiosItem[];
@@ -157,15 +157,15 @@ const extractFiscalYears = (
         });
     } else {
       periods = Array.from(
-        new Set(ratiosData.map((item) => item.fiscalYear || item.period))
-      )
-        .filter(Boolean)
-        .sort((a, b) => {
-          const aNum = parseInt(a as string) || 0;
-          const bNum = parseInt(b as string) || 0;
-          return bNum - aNum;
-        })
-        .slice(0, 6);
+      new Set(ratiosData.map((item) => item.fiscalYear || item.period))
+    )
+      .filter(Boolean)
+      .sort((a, b) => {
+        const aNum = parseInt(a as string) || 0;
+        const bNum = parseInt(b as string) || 0;
+        return bNum - aNum;
+      })
+      .slice(0, 6);
     }
   }
 

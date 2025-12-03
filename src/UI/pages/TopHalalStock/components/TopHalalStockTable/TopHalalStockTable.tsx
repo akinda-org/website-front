@@ -3,11 +3,8 @@ import { App, Form, InputNumber } from "antd";
 import { useNavigate } from "react-router-dom";
 import { PlusOutlined } from "@ant-design/icons";
 import { BriefCaseIcon } from "../../../../../assets/icons";
-import { useStockAnalyses } from "../../../../../api/services/stock-analysis.hooks";
-import type {
-  GetStockAnalysesResponse,
-  StockAnalysis,
-} from "../../../../../api/services/stock-analysis.type";
+import { useFinancialAnalyticsList } from "../../../../../api/services/financial-integration.hooks";
+import type { FinancialAnalyticsData } from "../../../../../api/services/financial-integration.type";
 import Table from "../../../../components/CustomAntdComponents/Table";
 import { BaseModal } from "../../../../components/CustomAntdComponents/BaseModal";
 import { TopHalalStockTableTitle } from "./TopHalalStockTableTitle";
@@ -57,13 +54,12 @@ export default function TopHalalStockTable() {
   const hasPortfolios = portfolios.length > 0;
 
   const {
-    data: stockAnalysesResponse,
+    data: financialAnalyticsResponse,
     isLoading,
     error,
-  } = useStockAnalyses({
-    page: currentPage,
-    limit: pageSize,
-    sector: selectedSector,
+  } = useFinancialAnalyticsList({
+    limit: 0, // Get all data for client-side pagination and filtering
+    offset: 0,
   });
 
   useEffect(() => {
@@ -150,17 +146,86 @@ export default function TopHalalStockTable() {
 
   const columns = useMemo(() => [...baseColumns, actionColumn], [actionColumn]);
 
+  // Transform and filter data
+  const allTableData: ExtendedStockAnalysis[] = useMemo(() => {
+    if (!financialAnalyticsResponse?.data) return [];
+
+    let filteredData = financialAnalyticsResponse.data;
+
+    // Filter by sector if selected
+    if (selectedSector) {
+      filteredData = filteredData.filter(
+        (item) => item.companyProfile?.sector === selectedSector
+      );
+    }
+
+    return filteredData.map((item: FinancialAnalyticsData) => {
+      const companyProfile = item.companyProfile || {};
+      const gradeConsensus = item.gradeConsensus || {};
+      const priceTargetConsensus = item.priceTargetConsensus || {};
+      const overallRank = item.overallRank || {};
+      const averageScore = overallRank.average_score || {};
+
+      // Format change percentage
+      const changePercentage =
+        item.changePercentage !== undefined && item.changePercentage !== null
+          ? item.changePercentage
+          : 0;
+      const formattedChange =
+        companyProfile.change ||
+        `${changePercentage >= 0 ? "+" : ""}${changePercentage.toFixed(2)}%`;
+
+      // Format target consensus
+      const targetConsensusValue =
+        priceTargetConsensus?.targetConsensus ??
+        priceTargetConsensus?.targetMedian;
+      const formattedTargetConsensus =
+        targetConsensusValue !== undefined && targetConsensusValue !== null
+          ? `$${targetConsensusValue.toFixed(2)}`
+          : "";
+
+      // Format ranking
+      const rankingValue = averageScore?.total_score;
+      const formattedRanking =
+        rankingValue !== undefined && rankingValue !== null
+          ? `${rankingValue.toFixed(0)}/10`
+          : "";
+
+      return {
+        key: item.symbol || "",
+        symbol: item.symbol || "",
+        ticket: item.symbol || "",
+        companyName: companyProfile.companyName || "",
+        company: companyProfile.companyName || "",
+        sector: companyProfile.sector || "",
+        country: companyProfile.country || "",
+        marketCap: companyProfile.marketCap || "",
+        market_cap: companyProfile.marketCap || "",
+        pe: companyProfile.pe || "",
+        price: companyProfile.price || "",
+        change: formattedChange,
+        targetConsensus: formattedTargetConsensus,
+        consensus: gradeConsensus.consensus || "",
+        grade: gradeConsensus.consensus || "",
+        ranking: formattedRanking,
+        signal: gradeConsensus.consensus || "",
+      } as ExtendedStockAnalysis;
+    });
+  }, [financialAnalyticsResponse?.data, selectedSector]);
+
+  // Paginate data on client side
+  const tableData = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return allTableData.slice(startIndex, endIndex);
+  }, [allTableData, currentPage, pageSize]);
+
+  // Calculate total count for pagination
+  const totalCount = allTableData.length;
+
   if (error) {
     return <div>Error loading stock analyses: {error.message}</div>;
   }
-
-  const tableData =
-    ((stockAnalysesResponse as GetStockAnalysesResponse)?.data?.map(
-      (analysis: StockAnalysis) => ({
-        ...(analysis as ExtendedStockAnalysis),
-        key: analysis.id,
-      })
-    ) as ExtendedStockAnalysis[]) || [];
 
   return (
     <>
@@ -182,9 +247,7 @@ export default function TopHalalStockTable() {
         pagination={{
           current: currentPage,
           pageSize: pageSize,
-          total:
-            (stockAnalysesResponse as GetStockAnalysesResponse)?.pagination
-              ?.total || 0,
+          total: totalCount,
           showSizeChanger: true,
           showQuickJumper: true,
           showTotal: (total, range) =>

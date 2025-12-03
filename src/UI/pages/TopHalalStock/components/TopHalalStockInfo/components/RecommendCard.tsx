@@ -1,4 +1,4 @@
-import { Tag, Spin } from "antd";
+import { Spin } from "antd";
 import { useState } from "react";
 import styles from "./RecommendCard.module.css";
 import {
@@ -12,6 +12,7 @@ import { Button } from "../../../../../components/CustomAntdComponents/Button";
 import { useFinancialAnalytics } from "../../../../../../api/services/financial-integration.hooks";
 import { AddToWatchlistModal } from "./AddToWatchlistModal";
 import { useAuth } from "../../../../../../api/auth/AuthProvider";
+import { Tag } from "../../../../../components/Tag/Tag";
 
 const DEFAULT_LOGO = "/amazon.png";
 
@@ -146,7 +147,7 @@ export const RecommendCard = () => {
       ? styles.statsPositive
       : styles.statsNegative;
 
-  const consensus = analytics?.gradeConsensus?.consensus;
+  const halalStatus = analytics?.halal_status;
   const overtitleParts = [
     companyProfile?.exchange,
     analytics?.symbol ?? symbol?.toUpperCase(),
@@ -207,7 +208,7 @@ export const RecommendCard = () => {
             <div className={styles.overtitle}>{overtitle ?? "—"}</div>
             <div className={styles.title}>
               {companyProfile?.companyName ?? analytics.symbol}
-              {consensus ? <Tag color="green">{consensus}</Tag> : null}
+              {halalStatus ? <Tag color="green">{halalStatus}</Tag> : null}
             </div>
             <div className={styles.subtitle}>
               <div className={styles.price}>{priceDisplay}</div>
