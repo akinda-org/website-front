@@ -6,6 +6,7 @@ import { Color } from "../../../../../../../../../src/assets/colors";
 import { useParams } from "react-router-dom";
 import { useBulkProfile } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { BulkProfileItem } from "../../../../../../../../api/services/financial-integration.type";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -69,6 +70,7 @@ const ATTRIBUTE_MAP: Array<{ key: keyof BulkProfileItem; label: string }> = [
 
 export const ProfileTable = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = [symbol.toUpperCase()];
 
@@ -152,7 +154,10 @@ export const ProfileTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 200 * uniqueProfiles.length, y: 400 }}
+        scroll={{
+          x: 200 * uniqueProfiles.length,
+          ...(isMobile ? { y: 400 } : {}),
+        }}
         size="middle"
         className={classes.profileTable}
       />

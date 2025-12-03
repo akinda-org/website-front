@@ -7,6 +7,7 @@ import Table from "../../../../../../../../../src/UI/components/CustomAntdCompon
 import { Color } from "../../../../../../../../../src/assets/colors";
 import { useBulkBalanceSheet } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { BalanceSheetItem } from "../../../../../../../../api/services/financial-integration.type";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -134,6 +135,7 @@ const calculatePercentageChange = (
 
 export const BalanceSheetTable = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
@@ -268,7 +270,10 @@ export const BalanceSheetTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 * balanceSheetData.length + 250, y: 400 }}
+        scroll={{
+          x: 150 * balanceSheetData.length + 250,
+          ...(isMobile ? { y: 400 } : {}),
+        }}
         size="middle"
         className={classes.financialTable}
       />

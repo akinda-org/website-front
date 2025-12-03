@@ -7,6 +7,7 @@ import Table from "../../../../../../../../../src/UI/components/CustomAntdCompon
 import { Color } from "../../../../../../../../../src/assets/colors";
 import { useBulkIncomeStatement } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { IncomeStatementItem } from "../../../../../../../../api/services/financial-integration.type";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -111,6 +112,7 @@ const formatNumber = (value: number | null | undefined): string => {
 
 export const IncomeStatementTable = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
@@ -224,7 +226,10 @@ export const IncomeStatementTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: 150 * incomeStatementData.length + 250, y: 400 }}
+        scroll={{
+          x: 150 * incomeStatementData.length + 250,
+          ...(isMobile ? { y: 400 } : {}),
+        }}
         size="middle"
         className={classes.financialTable}
       />

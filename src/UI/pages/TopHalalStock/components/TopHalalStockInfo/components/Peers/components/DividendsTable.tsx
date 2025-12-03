@@ -7,6 +7,7 @@ import Table from "../../../../../../../../../src/UI/components/CustomAntdCompon
 import { Color } from "../../../../../../../../../src/assets/colors";
 import { useDividendsBulk } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { DividendHistoryItem } from "../../../../../../../../api/services/financial-integration.type";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
@@ -91,6 +92,7 @@ const formatPercentage = (value: number | null | undefined): string => {
 
 export const DividendsTable = () => {
   const classes = useStyles();
+  const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
 
@@ -223,7 +225,10 @@ export const DividendsTable = () => {
         dataSource={tableData}
         pagination={false}
         bordered
-        scroll={{ x: tableWidth, y: 400 }}
+        scroll={{
+          x: tableWidth,
+          ...(isMobile ? { y: 400 } : {}),
+        }}
         size="middle"
         className={classes.financialTable}
       />

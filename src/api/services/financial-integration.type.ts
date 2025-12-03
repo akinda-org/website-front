@@ -850,6 +850,7 @@ export interface FinancialAnalyticsData {
   overallRank: RankingScoreOverall;
   priceTargetConsensus: FinancialAnalyticsPriceTargetConsensus;
   symbol: string;
+  halal_status: string;
 }
 
 export interface GetFinancialAnalyticsResponse {
