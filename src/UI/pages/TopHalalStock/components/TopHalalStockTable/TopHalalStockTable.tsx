@@ -53,13 +53,16 @@ export default function TopHalalStockTable() {
   const portfolios = portfoliosData?.data ?? [];
   const hasPortfolios = portfolios.length > 0;
 
+  // Calculate offset for API request
+  const offset = (currentPage - 1) * pageSize;
+
   const {
     data: topHalalStocksResponse,
     isLoading,
     error,
   } = useTopHalalStocks({
-    limit: 0, // Get all data for client-side pagination and filtering
-    offset: 0,
+    limit: pageSize,
+    offset: offset,
   });
 
   useEffect(() => {
@@ -67,6 +70,11 @@ export default function TopHalalStockTable() {
       form.resetFields();
     }
   }, [isModalOpen, form]);
+
+  // Reset to first page when sector changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedSector]);
 
   const handleOpenModal = (record: ExtendedStockAnalysis) => {
     setSelectedStock(record);
@@ -146,35 +154,37 @@ export default function TopHalalStockTable() {
 
   const columns = useMemo(() => [...baseColumns, actionColumn], [actionColumn]);
 
-  // Transform and filter data
-  const allTableData: ExtendedStockAnalysis[] = useMemo(() => {
+  // Transform data
+  const tableData: ExtendedStockAnalysis[] = useMemo(() => {
     if (!topHalalStocksResponse?.data) return [];
 
+    // Filter by sector on client side (if API doesn't support server-side filtering)
     let filteredData = topHalalStocksResponse.data;
-
-    // Filter by sector if selected
     if (selectedSector) {
-      filteredData = filteredData.filter(
-        (item) => item.financialData?.companyProfile?.sector === selectedSector
-      );
+      filteredData = filteredData.filter((item) => {
+        const sector =
+          item.companyProfile?.sector ||
+          item.financialData?.companyProfile?.sector;
+        return sector === selectedSector;
+      });
     }
 
     return filteredData.map((item: TopHalalStockData) => {
-      const financialData = item.financialData || {};
-      const companyProfile = financialData.companyProfile || {};
-      const gradeConsensus = financialData.gradeConsensus || {};
-      const priceTargetConsensus = financialData.priceTargetConsensus || {};
-      const overallRank = item.overallRank || financialData.overallRank || {};
-      const averageScore = overallRank.average_score || {};
+      // Use top-level data first, fallback to financialData if available
+      const companyProfile =
+        item.companyProfile || item.financialData?.companyProfile;
+      const gradeConsensus =
+        item.gradeConsensus || item.financialData?.gradeConsensus;
+      const priceTargetConsensus =
+        item.priceTargetConsensus || item.financialData?.priceTargetConsensus;
 
-      // Format change percentage
+      // Format change percentage - use top-level changePercentage
       const changePercentage =
-        financialData.changePercentage !== undefined &&
-        financialData.changePercentage !== null
-          ? financialData.changePercentage
+        item.changePercentage !== undefined && item.changePercentage !== null
+          ? item.changePercentage
           : 0;
       const formattedChange =
-        companyProfile.change ||
+        companyProfile?.change ||
         `${changePercentage >= 0 ? "+" : ""}${changePercentage.toFixed(2)}%`;
 
       // Format target consensus
@@ -186,44 +196,41 @@ export default function TopHalalStockTable() {
           ? `$${targetConsensusValue.toFixed(2)}`
           : "";
 
-      // Format ranking
-      const rankingValue = averageScore?.total_score;
-      const formattedRanking =
-        rankingValue !== undefined && rankingValue !== null
-          ? `${rankingValue.toFixed(0)}/10`
-          : "";
+      // Format ranking - use akinda_score
+      const formattedRanking = `${item.akinda_score}/10`;
 
       return {
         key: item.symbol || "",
         symbol: item.symbol || "",
         ticket: item.symbol || "",
-        companyName: companyProfile.companyName || "",
-        company: companyProfile.companyName || "",
-        sector: companyProfile.sector || "",
-        country: companyProfile.country || "",
-        marketCap: companyProfile.marketCap || "",
-        market_cap: companyProfile.marketCap || "",
-        pe: companyProfile.pe || "",
-        price: companyProfile.price || "",
+        companyName: companyProfile?.companyName || "",
+        company: companyProfile?.companyName || "",
+        sector: companyProfile?.sector || "",
+        country: companyProfile?.country || "",
+        marketCap: companyProfile?.marketCap || "",
+        market_cap: companyProfile?.marketCap || "",
+        pe: companyProfile?.pe || "",
+        price: companyProfile?.price || "",
         change: formattedChange,
         targetConsensus: formattedTargetConsensus,
-        consensus: gradeConsensus.consensus || "",
-        grade: gradeConsensus.consensus || "",
+        consensus: gradeConsensus?.consensus || "",
+        grade: gradeConsensus?.consensus || "",
         ranking: formattedRanking,
-        signal: gradeConsensus.consensus || "",
+        signal: gradeConsensus?.consensus || "",
+        halal_status: item.halal_status || "",
       } as ExtendedStockAnalysis;
     });
   }, [topHalalStocksResponse?.data, selectedSector]);
 
-  // Paginate data on client side
-  const tableData = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return allTableData.slice(startIndex, endIndex);
-  }, [allTableData, currentPage, pageSize]);
-
   // Calculate total count for pagination
-  const totalCount = allTableData.length;
+  // Since API doesn't return total count, we estimate:
+  // - If we got a full page, assume there's more data
+  // - If we got less than a full page, that's the total
+  const receivedCount = topHalalStocksResponse?.data?.length || 0;
+  const hasMoreData = receivedCount === pageSize;
+  const totalCount = hasMoreData
+    ? currentPage * pageSize + pageSize // Estimate: at least one more full page
+    : (currentPage - 1) * pageSize + receivedCount;
 
   if (error) {
     return <div>Error loading stock analyses: {error.message}</div>;
@@ -233,7 +240,7 @@ export default function TopHalalStockTable() {
     <>
       <Table
         bordered
-        scroll={{ x: 1600 }}
+        scroll={{ x: 800 }}
         columns={columns}
         dataSource={tableData}
         title={() => (

@@ -9,6 +9,7 @@ import styles from "./HomeStockAnalysisSection.module.css";
 import { useStockAnalyses } from "../../../../../api/services/stock-analysis.hooks";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 import { UserIcon } from "../../../../../assets/icons";
+import { Link } from "react-router-dom";
 
 const useStyles = createUseStyles({
   viewAllLink: {
@@ -78,9 +79,9 @@ export const HomeStockAnalysisSection: React.FC = () => {
         render: (text: string, record: StockAnalysisData) => (
           <div className={classes.avatarCell}>
             <Avatar size={40} src={record.icon} />
-            <a href={record.link}>
+            <Link to={record.link}>
               <span className={classes.analysisText}>{text}</span>
-            </a>
+            </Link>
           </div>
         ),
       },

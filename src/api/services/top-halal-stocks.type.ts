@@ -6,23 +6,25 @@ import type {
 } from "./financial-integration.type";
 
 export interface TopHalalStockFinancialData {
-  changePercentage: number;
-  companyProfile: FinancialAnalyticsCompanyProfile;
-  gradeConsensus: FinancialAnalyticsGradeConsensus;
-  halal_status: string;
-  logoURL: string;
-  overallRank: RankingScoreOverall;
-  priceChange: number;
-  priceTargetConsensus: FinancialAnalyticsPriceTargetConsensus;
-  symbol: string;
+  companyProfile?: FinancialAnalyticsCompanyProfile;
+  gradeConsensus?: FinancialAnalyticsGradeConsensus;
+  halal_status?: string;
+  overallRank?: RankingScoreOverall;
+  priceTargetConsensus?: FinancialAnalyticsPriceTargetConsensus;
+  symbol?: string;
 }
 
 export interface TopHalalStockData {
   akinda_score: number;
-  financialData: TopHalalStockFinancialData;
+  changePercentage: number;
+  companyProfile: FinancialAnalyticsCompanyProfile;
+  financialData?: TopHalalStockFinancialData;
+  gradeConsensus?: FinancialAnalyticsGradeConsensus;
   halal_status: string;
-  logoURL: string;
+  logoURL?: string;
   overallRank: RankingScoreOverall;
+  priceChange: number;
+  priceTargetConsensus?: FinancialAnalyticsPriceTargetConsensus;
   symbol: string;
 }
 

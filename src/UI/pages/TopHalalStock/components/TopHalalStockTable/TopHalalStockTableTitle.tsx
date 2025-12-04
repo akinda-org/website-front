@@ -26,7 +26,11 @@ export const TopHalalStockTableTitle = ({
     const uniqueSectors = Array.from(
       new Set(
         topHalalStocksResponse.data
-          .map((item) => item.financialData?.companyProfile?.sector)
+          .map(
+            (item) =>
+              item.companyProfile?.sector ||
+              item.financialData?.companyProfile?.sector
+          )
           .filter((sector): sector is string => Boolean(sector))
       )
     ).sort();

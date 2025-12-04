@@ -14,19 +14,48 @@ import {
   formatNumberWithSuffix,
   getSignalTagColor,
 } from "../TopHalalStockInfo/components/Ownership/utils";
+import { Link } from "react-router-dom";
+
+// Helper function to determine if value is positive or negative and return color
+const getValueColor = (value: string | number | undefined): string | null => {
+  if (!value || value === "-") return null;
+
+  const valueStr = String(value);
+
+  // For formatted change values (like "+1.23%" or "-1.23%")
+  // Check if string contains "+" (positive change)
+  if (valueStr.includes("+")) {
+    return "#10B981"; // positive (green)
+  }
+  // Check if string starts with "-" or contains "-" without "+" (negative change)
+  if (
+    valueStr.startsWith("-") ||
+    (valueStr.includes("-") && !valueStr.includes("+"))
+  ) {
+    return "#EF4444"; // negative (red)
+  }
+
+  // Parse numeric value for Price and P/E
+  const numValue = typeof value === "number" ? value : parseFloat(valueStr);
+  if (isNaN(numValue)) return null;
+
+  return numValue >= 0 ? "#10B981" : "#EF4444";
+};
 
 export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
   {
     title: "Ticker",
     dataIndex: "symbol",
     key: "symbol",
-    width: "85px",
+    width: "50px",
     ellipsis: true,
     render: (symbol: string, record: StockAnalysis) => (
-      <TextTableValue
-        color={Color.brand.solid}
-        text={symbol || record.ticket || "-"}
-      />
+      <Link to={`/symbol/${symbol}`}>
+        <TextTableValue
+          color={Color.brand.solid}
+          text={symbol || record.ticket || "-"}
+        />
+      </Link>
     ),
   },
   {
@@ -45,10 +74,27 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Sector",
     dataIndex: "sector",
     key: "sector",
-    width: 90,
+    width: 100,
     render: (sector: string) => <TextTableValue text={sector || "-"} />,
   },
-
+  {
+    title: "Halal Status",
+    dataIndex: "halal_status",
+    key: "halal_status",
+    width: 100,
+    render: (halal_status: string) => {
+      if (!halal_status || halal_status === "-") {
+        return <TextTableValue text="-" />;
+      }
+      const statusLower = halal_status.toLowerCase();
+      const isHalal = statusLower === "halal";
+      return (
+        <Tag color={isHalal ? "#10B981" : "#EF4444"}>
+          {halal_status.charAt(0).toUpperCase() + halal_status.slice(1)}
+        </Tag>
+      );
+    },
+  },
   {
     title: "Country",
     dataIndex: "country",
@@ -84,9 +130,15 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     dataIndex: "pe",
     key: "pe",
     width: 90,
-    render: (pe: string | number) => (
-      <TextTableValue text={pe ? String(pe) : "-"} />
-    ),
+    render: (pe: string | number) => {
+      const displayText = pe ? String(pe) : "-";
+      const color = getValueColor(pe);
+      return color ? (
+        <span style={{ color, fontWeight: "500" }}>{displayText}</span>
+      ) : (
+        <TextTableValue text={displayText} />
+      );
+    },
   },
   {
     title: "Price",
@@ -94,18 +146,30 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     key: "price",
     width: 90,
     sorter: sortByPrice,
-    render: (price: string | number) => (
-      <TextTableValue text={price ? String(price) : "-"} />
-    ),
+    render: (price: string | number) => {
+      const displayText = price ? String(price) : "-";
+      const color = getValueColor(price);
+      return color ? (
+        <span style={{ color, fontWeight: "500" }}>{displayText}</span>
+      ) : (
+        <TextTableValue text={displayText} />
+      );
+    },
   },
   {
     title: "Change",
     dataIndex: "change",
     key: "change",
     width: 90,
-    render: (change: string | number) => (
-      <TextTableValue text={change ? String(change) : "-"} />
-    ),
+    render: (change: string | number) => {
+      const displayText = change ? String(change) : "-";
+      const color = getValueColor(change);
+      return color ? (
+        <span style={{ color, fontWeight: "500" }}>{displayText}</span>
+      ) : (
+        <TextTableValue text={displayText} />
+      );
+    },
   },
   {
     title: "Target price",
