@@ -11,6 +11,7 @@ export default function Home() {
       <HomeHero />
       <HomeTablesSection />
       <OneDayPerfomance />
+      {/*  */}
     </div>
   );
 }
