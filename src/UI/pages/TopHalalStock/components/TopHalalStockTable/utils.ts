@@ -32,6 +32,7 @@ export type ExtendedStockAnalysis = StockAnalysis & {
   consensus?: string;
   grade?: string;
   ranking?: string | number;
+  halal_status?: string;
 };
 
 // Sorters
@@ -57,10 +58,8 @@ export const sortByRating = (
   a: ExtendedStockAnalysis,
   b: ExtendedStockAnalysis
 ): number => {
-  const aRating =
-    a.consensus || a.grade || a.signal || "";
-  const bRating =
-    b.consensus || b.grade || b.signal || "";
+  const aRating = a.consensus || a.grade || a.signal || "";
+  const bRating = b.consensus || b.grade || b.signal || "";
   return aRating.localeCompare(bRating);
 };
 
@@ -72,4 +71,3 @@ export const sortByRanking = (
   const bValue = parseNumericValue(b.ranking);
   return aValue - bValue;
 };
-

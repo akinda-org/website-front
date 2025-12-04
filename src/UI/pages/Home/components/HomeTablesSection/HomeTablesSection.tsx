@@ -62,12 +62,14 @@ export const HomeTablesSection: React.FC = () => {
     if (!data?.data) return [];
 
     return data?.data?.slice(0, 10).map((item: TopHalalStockData) => {
-      const financialData = item.financialData || {};
-      const companyProfile = financialData.companyProfile || {};
+      // Use top-level companyProfile first, fallback to financialData
+      const companyProfile =
+        item.companyProfile || item.financialData?.companyProfile || {};
       const price = companyProfile?.price
         ? `$${parseFloat(companyProfile.price).toFixed(2)}`
         : "—";
-      const changePercentage = financialData.changePercentage ?? 0;
+      // Use top-level changePercentage
+      const changePercentage = item.changePercentage ?? 0;
       const change = `${
         changePercentage >= 0 ? "+" : ""
       }${changePercentage.toFixed(2)}%`;
