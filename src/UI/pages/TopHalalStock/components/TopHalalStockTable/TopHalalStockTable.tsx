@@ -3,8 +3,8 @@ import { App, Form, InputNumber } from "antd";
 import { useNavigate } from "react-router-dom";
 import { PlusOutlined } from "@ant-design/icons";
 import { BriefCaseIcon } from "../../../../../assets/icons";
-import { useFinancialAnalyticsList } from "../../../../../api/services/financial-integration.hooks";
-import type { FinancialAnalyticsData } from "../../../../../api/services/financial-integration.type";
+import { useTopHalalStocks } from "../../../../../api/services/top-halal-stocks.hooks";
+import type { TopHalalStockData } from "../../../../../api/services/top-halal-stocks.type";
 import Table from "../../../../components/CustomAntdComponents/Table";
 import { BaseModal } from "../../../../components/CustomAntdComponents/BaseModal";
 import { TopHalalStockTableTitle } from "./TopHalalStockTableTitle";
@@ -54,10 +54,10 @@ export default function TopHalalStockTable() {
   const hasPortfolios = portfolios.length > 0;
 
   const {
-    data: financialAnalyticsResponse,
+    data: topHalalStocksResponse,
     isLoading,
     error,
-  } = useFinancialAnalyticsList({
+  } = useTopHalalStocks({
     limit: 0, // Get all data for client-side pagination and filtering
     offset: 0,
   });
@@ -148,28 +148,30 @@ export default function TopHalalStockTable() {
 
   // Transform and filter data
   const allTableData: ExtendedStockAnalysis[] = useMemo(() => {
-    if (!financialAnalyticsResponse?.data) return [];
+    if (!topHalalStocksResponse?.data) return [];
 
-    let filteredData = financialAnalyticsResponse.data;
+    let filteredData = topHalalStocksResponse.data;
 
     // Filter by sector if selected
     if (selectedSector) {
       filteredData = filteredData.filter(
-        (item) => item.companyProfile?.sector === selectedSector
+        (item) => item.financialData?.companyProfile?.sector === selectedSector
       );
     }
 
-    return filteredData.map((item: FinancialAnalyticsData) => {
-      const companyProfile = item.companyProfile || {};
-      const gradeConsensus = item.gradeConsensus || {};
-      const priceTargetConsensus = item.priceTargetConsensus || {};
-      const overallRank = item.overallRank || {};
+    return filteredData.map((item: TopHalalStockData) => {
+      const financialData = item.financialData || {};
+      const companyProfile = financialData.companyProfile || {};
+      const gradeConsensus = financialData.gradeConsensus || {};
+      const priceTargetConsensus = financialData.priceTargetConsensus || {};
+      const overallRank = item.overallRank || financialData.overallRank || {};
       const averageScore = overallRank.average_score || {};
 
       // Format change percentage
       const changePercentage =
-        item.changePercentage !== undefined && item.changePercentage !== null
-          ? item.changePercentage
+        financialData.changePercentage !== undefined &&
+        financialData.changePercentage !== null
+          ? financialData.changePercentage
           : 0;
       const formattedChange =
         companyProfile.change ||
@@ -211,7 +213,7 @@ export default function TopHalalStockTable() {
         signal: gradeConsensus.consensus || "",
       } as ExtendedStockAnalysis;
     });
-  }, [financialAnalyticsResponse?.data, selectedSector]);
+  }, [topHalalStocksResponse?.data, selectedSector]);
 
   // Paginate data on client side
   const tableData = useMemo(() => {

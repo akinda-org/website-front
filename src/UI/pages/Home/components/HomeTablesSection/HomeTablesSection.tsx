@@ -8,8 +8,8 @@ import { Color } from "../../../../../assets/colors";
 import { PathGenerators } from "../../../../../router/paths";
 import { createUseStyles } from "react-jss";
 import { HomeStockAnalysisSection } from "../HomeStockAnalysisSection";
-import { useFinancialAnalyticsList } from "../../../../../api/services/financial-integration.hooks";
-import type { FinancialAnalyticsData } from "../../../../../api/services/financial-integration.type";
+import { useTopHalalStocks } from "../../../../../api/services/top-halal-stocks.hooks";
+import type { TopHalalStockData } from "../../../../../api/services/top-halal-stocks.type";
 import styles from "./HomeTablesSection.module.css";
 
 const useStyles = createUseStyles({
@@ -53,7 +53,7 @@ export const HomeTablesSection: React.FC = () => {
   const navigate = useNavigate();
   const classes = useStyles();
 
-  const { data, isLoading, error } = useFinancialAnalyticsList({
+  const { data, isLoading, error } = useTopHalalStocks({
     limit: 10,
     offset: 0,
   });
@@ -61,15 +61,17 @@ export const HomeTablesSection: React.FC = () => {
   const stocksData: StockTableData[] = useMemo(() => {
     if (!data?.data) return [];
 
-    return data?.data?.slice(0, 10).map((item: FinancialAnalyticsData) => {
-      const price = item.companyProfile?.price
-        ? `$${parseFloat(item.companyProfile.price).toFixed(2)}`
+    return data?.data?.slice(0, 10).map((item: TopHalalStockData) => {
+      const financialData = item.financialData || {};
+      const companyProfile = financialData.companyProfile || {};
+      const price = companyProfile?.price
+        ? `$${parseFloat(companyProfile.price).toFixed(2)}`
         : "—";
-      const changePercentage = item.changePercentage ?? 0;
+      const changePercentage = financialData.changePercentage ?? 0;
       const change = `${
         changePercentage >= 0 ? "+" : ""
       }${changePercentage.toFixed(2)}%`;
-      const name = item.companyProfile?.companyName || "—";
+      const name = companyProfile?.companyName || "—";
 
       return {
         key: item.symbol,
