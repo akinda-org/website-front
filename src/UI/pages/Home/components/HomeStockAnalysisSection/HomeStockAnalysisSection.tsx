@@ -22,7 +22,7 @@ const useStyles = createUseStyles({
     },
   },
   analysisText: {
-    color: "#181d27",
+    color: "rgb(127, 86, 217)",
     fontSize: "14px",
     lineHeight: "20px",
   },
@@ -37,6 +37,7 @@ interface StockAnalysisData {
   key: string;
   icon: React.ReactNode;
   text: string;
+  link: string;
 }
 
 export const HomeStockAnalysisSection: React.FC = () => {
@@ -62,7 +63,8 @@ export const HomeStockAnalysisSection: React.FC = () => {
       return {
         key: analysis.id,
         icon: <UserIcon />,
-        text: analysis.given_by || "-",
+        text: analysis.title || "-",
+        link: `/report-detail/${analysis?.report_id}`,
       };
     });
   }, [stockAnalysesResponse?.data]);
@@ -71,12 +73,14 @@ export const HomeStockAnalysisSection: React.FC = () => {
     () => [
       {
         title: "",
-        key: "analysis",
+        key: "text",
         dataIndex: "text",
         render: (text: string, record: StockAnalysisData) => (
           <div className={classes.avatarCell}>
             <Avatar size={40} src={record.icon} />
-            <span className={classes.analysisText}>{text}</span>
+            <a href={record.link}>
+              <span className={classes.analysisText}>{text}</span>
+            </a>
           </div>
         ),
       },

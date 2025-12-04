@@ -1,7 +1,7 @@
 import { Flex } from "antd";
 import { useMemo } from "react";
 import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
-import { useFinancialAnalyticsList } from "../../../../../api/services/financial-integration.hooks";
+import { useTopHalalStocks } from "../../../../../api/services/top-halal-stocks.hooks";
 
 export const TopHalalStockTableTitle = ({
   selectedSector,
@@ -11,22 +11,22 @@ export const TopHalalStockTableTitle = ({
   selectedSector?: string;
   onSectorChange?: (sector: string | undefined) => void;
 }) => {
-  const { data: financialAnalyticsResponse, isLoading: sectorsLoading } =
-    useFinancialAnalyticsList({
+  const { data: topHalalStocksResponse, isLoading: sectorsLoading } =
+    useTopHalalStocks({
       limit: 0,
       offset: 0,
     });
 
-  // Extract unique sectors from financial analytics data
+  // Extract unique sectors from top halal stocks data
   const sectorOptions = useMemo(() => {
-    if (!financialAnalyticsResponse?.data) {
+    if (!topHalalStocksResponse?.data) {
       return [{ value: "all", label: "All Sectors" }];
     }
 
     const uniqueSectors = Array.from(
       new Set(
-        financialAnalyticsResponse.data
-          .map((item) => item.companyProfile?.sector)
+        topHalalStocksResponse.data
+          .map((item) => item.financialData?.companyProfile?.sector)
           .filter((sector): sector is string => Boolean(sector))
       )
     ).sort();
@@ -38,7 +38,7 @@ export const TopHalalStockTableTitle = ({
         label: sector,
       })),
     ];
-  }, [financialAnalyticsResponse?.data]);
+  }, [topHalalStocksResponse?.data]);
 
   const handleSectorChange = (value: string | undefined) => {
     if (onSectorChange) {
