@@ -47,7 +47,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Ticker",
     dataIndex: "symbol",
     key: "symbol",
-    width: "50px",
+    width: "80px",
     ellipsis: true,
     render: (symbol: string, record: StockAnalysis) => (
       <Link to={`/symbol/${symbol}`}>

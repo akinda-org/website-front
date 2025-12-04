@@ -14,6 +14,7 @@ import { LoadingSpinner } from "../../../router/router";
 import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
 import { useAuth } from "../../../api/auth/hooks";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
+import { Link } from "react-router-dom";
 
 const PortfoliosContent: React.FC = () => {
   const { user } = useAuth();
@@ -37,6 +38,11 @@ const PortfoliosContent: React.FC = () => {
       title: "Ticker",
       dataIndex: "ticker",
       key: "ticker",
+      render: (ticker) => (
+        <Link to={`/symbol/${ticker}`}>
+          <div style={{ color: "#7F56D9" }}>{ticker || "-"}</div>
+        </Link>
+      ),
     },
     {
       title: "Company",

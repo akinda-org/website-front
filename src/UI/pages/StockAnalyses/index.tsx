@@ -98,19 +98,7 @@ export default function StockAnalyses() {
       render: (_company: string, record: StockAnalysis) => {
         // record.url -- предполагается, что поле называется url
         const companyTitle = record.company;
-        if (record.url) {
-          return (
-            <a
-              href={record.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={companyTitle}
-              style={{ color: Color.brand.secondary, fontWeight: 500 }}
-            >
-              {companyTitle}
-            </a>
-          );
-        }
+
         return <div title={companyTitle}>{companyTitle}</div>;
       },
     },
@@ -126,7 +114,11 @@ export default function StockAnalyses() {
       dataIndex: "ticket",
       key: "ticket",
       width: 100,
-      render: (ticket: string) => <TextTableValue text={ticket || "-"} />,
+      render: (ticket: string) => (
+        <Link to={`/symbol/${ticket}`}>
+          <div style={{ color: "#7F56D9" }}>{ticket || "-"}</div>
+        </Link>
+      ),
     },
     {
       title: "Given By",

@@ -29,12 +29,15 @@ export const TopBlockPortfolios = ({
   const currentPortfolioName = currentPortfolio?.name ?? "Portfolio Overview";
   const sumWallet = analyticsResponse?.data.sum_wallet ?? 0;
   const isNegative = sumWallet < 0;
-  const trendDescription =
-    String(analyticsResponse?.data.total_portfolio_value?.toFixed(2)) +
-    " + " +
-    String(sumWallet?.toFixed(2)) +
-    " " +
-    `(${String(analyticsResponse?.data.change_percentage?.toFixed(2))}%)`;
+  const totalPortfolioValue =
+    analyticsResponse?.data.total_portfolio_value?.toFixed(2);
+  const absSumWallet = Math.abs(sumWallet).toFixed(2);
+  const changePercentage =
+    analyticsResponse?.data.change_percentage?.toFixed(2);
+
+  const trendDescription = isNegative
+    ? `${totalPortfolioValue} - ${absSumWallet} (${changePercentage}%)`
+    : `${totalPortfolioValue} + ${absSumWallet} (${changePercentage}%)`;
 
   return (
     <div className={styles.container}>
