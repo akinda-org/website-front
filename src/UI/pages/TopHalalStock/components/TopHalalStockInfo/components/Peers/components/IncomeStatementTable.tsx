@@ -87,6 +87,12 @@ const INCOME_STATEMENT_ATTRIBUTES: Array<{
   { key: "interestIncome", label: "Interest Invest Income" },
 ];
 
+// Truncate number to two decimals without rounding
+const truncateToTwoDecimals = (value: number): string => {
+  const truncated = Math.trunc(value * 100) / 100;
+  return truncated.toFixed(2);
+};
+
 // Format number to readable format (e.g., 3698000000 -> "3.70B")
 const formatNumber = (value: number | null | undefined): string => {
   if (value === null || value === undefined) return "—";
@@ -96,18 +102,18 @@ const formatNumber = (value: number | null | undefined): string => {
   const sign = value < 0 ? "-" : "";
 
   if (absValue >= 1e12) {
-    return `${sign}${(absValue / 1e12)?.toFixed(2)}T`;
+    return `${sign}${truncateToTwoDecimals(absValue / 1e12)}T`;
   }
   if (absValue >= 1e9) {
-    return `${sign}${(absValue / 1e9)?.toFixed(2)}B`;
+    return `${sign}${truncateToTwoDecimals(absValue / 1e9)}B`;
   }
   if (absValue >= 1e6) {
-    return `${sign}${(absValue / 1e6)?.toFixed(2)}M`;
+    return `${sign}${truncateToTwoDecimals(absValue / 1e6)}M`;
   }
   if (absValue >= 1e3) {
-    return `${sign}${(absValue / 1e3)?.toFixed(2)}K`;
+    return `${sign}${truncateToTwoDecimals(absValue / 1e3)}K`;
   }
-  return `${sign}${absValue?.toFixed(2)}`;
+  return `${sign}${truncateToTwoDecimals(absValue)}`;
 };
 
 export const IncomeStatementTable = () => {
@@ -139,25 +145,42 @@ export const IncomeStatementTable = () => {
       });
   }, [data]);
 
+  // Get all symbols from request, including those without data
+  const allSymbols = useMemo<string[]>(() => {
+    const symbolsFromData = incomeStatementData.map((item) => item.symbol);
+    const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
+
+    // Combine and deduplicate, prioritizing requested symbols order
+    const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
+    return Array.from(allSymbolsSet);
+  }, [incomeStatementData, requestSymbols]);
+
   // Create table rows from income statement attributes
   const tableData: IncomeStatementRow[] = useMemo(() => {
-    if (!incomeStatementData.length) return [];
-
     return INCOME_STATEMENT_ATTRIBUTES.map(({ key, label }, index) => {
       const row: IncomeStatementRow = {
         key: `${key}-${index}`, // Use index to make unique keys for duplicate grossProfit
         attribute: label,
       };
 
-      incomeStatementData.forEach(({ symbol, statement }) => {
-        const fieldValue = statement[key as keyof IncomeStatementItem];
-        const value = formatNumber(fieldValue as number);
-        row[symbol] = value;
+      allSymbols.forEach((symbol) => {
+        const statementItem = incomeStatementData.find(
+          (item) => item.symbol === symbol
+        );
+
+        if (statementItem?.statement) {
+          const fieldValue =
+            statementItem.statement[key as keyof IncomeStatementItem];
+          const value = formatNumber(fieldValue as number);
+          row[symbol] = value;
+        } else {
+          row[symbol] = "—";
+        }
       });
 
       return row;
     });
-  }, [incomeStatementData]);
+  }, [incomeStatementData, allSymbols]);
 
   // Create dynamic columns based on available symbols
   const columns: ColumnType<IncomeStatementRow>[] = useMemo(() => {
@@ -180,8 +203,8 @@ export const IncomeStatementTable = () => {
       ),
     };
 
-    const symbolColumns: ColumnType<IncomeStatementRow>[] =
-      incomeStatementData.map(({ symbol }) => ({
+    const symbolColumns: ColumnType<IncomeStatementRow>[] = allSymbols.map(
+      (symbol) => ({
         title: symbol,
         dataIndex: symbol,
         key: symbol,
@@ -190,10 +213,11 @@ export const IncomeStatementTable = () => {
         render: (value: string | number) => (
           <div className={classes.valueCell}>{String(value)}</div>
         ),
-      }));
+      })
+    );
 
     return [baseColumn, ...symbolColumns];
-  }, [incomeStatementData, classes.valueCell]);
+  }, [allSymbols, classes.valueCell]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -212,7 +236,7 @@ export const IncomeStatementTable = () => {
       );
     }
 
-    if (!incomeStatementData.length || !tableData.length) {
+    if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>
           No income statement data available.
@@ -227,7 +251,7 @@ export const IncomeStatementTable = () => {
         pagination={false}
         bordered
         scroll={{
-          x: 150 * incomeStatementData.length + 250,
+          x: 150 * allSymbols.length + 250,
           ...(isMobile ? { y: 400 } : {}),
         }}
         size="middle"

@@ -148,24 +148,33 @@ export const AkindaRankingScore = () => {
     );
   }, [data?.data]);
 
-  const rankingRows = useMemo<RankingRow[]>(() => {
-    if (!rankingItems.length) {
-      return [];
-    }
+  // Get all symbols from request, including those without data
+  const allSymbols = useMemo<string[]>(() => {
+    const symbolsFromData = rankingItems.map((item) => item.symbol);
+    const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
 
+    // Combine and deduplicate, prioritizing requested symbols order
+    const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
+    return Array.from(allSymbolsSet);
+  }, [rankingItems, requestSymbols]);
+
+  const rankingRows = useMemo<RankingRow[]>(() => {
     return METRIC_CONFIG.map(({ key, label }) => {
       const row: RankingRow = { key, criterion: label };
 
-      rankingItems.forEach((item) => {
-        const detail = item.overallRank?.[key];
+      allSymbols.forEach((symbol) => {
+        const item = rankingItems.find((item) => item.symbol === symbol);
+        const detail = item?.overallRank?.[key];
         if (detail) {
-          row[item.symbol] = detail;
+          row[symbol] = detail;
+        } else {
+          row[symbol] = "—";
         }
       });
 
       return row;
-    }).filter((row) => rankingItems.some((item) => row[item.symbol]));
-  }, [rankingItems]);
+    });
+  }, [rankingItems, allSymbols]);
 
   const columns: ColumnType<RankingRow>[] = useMemo(() => {
     const baseColumns: ColumnType<RankingRow>[] = [
@@ -182,14 +191,14 @@ export const AkindaRankingScore = () => {
     ];
 
     // Other columns show symbol in header and simple text in cells
-    const peerColumns = rankingItems.map((item) => ({
+    const peerColumns = allSymbols.map((symbol) => ({
       title: (
         <div className={classes.headerCell}>
-          <span className={classes.headerText}>{item.symbol}</span>
+          <span className={classes.headerText}>{symbol}</span>
         </div>
       ),
-      dataIndex: item.symbol,
-      key: item.symbol,
+      dataIndex: symbol,
+      key: symbol,
       width: 220,
       align: "left" as const,
       render: (value: RankingScoreDetail | string | undefined) => {
@@ -207,12 +216,12 @@ export const AkindaRankingScore = () => {
           return <div className={classes.peerCell}>—</div>;
         }
 
-        return <div className={classes.peerCell}>{score?.toFixed(0)}/10</div>;
+        return <div className={classes.peerCell}>{score}/10</div>;
       },
     }));
 
     return [...baseColumns, ...peerColumns];
-  }, [classes, rankingItems]);
+  }, [classes, allSymbols]);
 
   const renderContent = () => {
     if (isLoading || isFetching) {
@@ -231,7 +240,7 @@ export const AkindaRankingScore = () => {
       );
     }
 
-    if (!rankingItems.length || !rankingRows.length) {
+    if (!rankingRows.length) {
       return (
         <div className={classes.stateMessage}>
           No ranking score data available.
@@ -246,7 +255,7 @@ export const AkindaRankingScore = () => {
         pagination={false}
         bordered
         scroll={{
-          x: 220 * rankingItems.length,
+          x: 220 * allSymbols.length,
           ...(isMobile ? { y: 400 } : {}),
         }}
         size="middle"

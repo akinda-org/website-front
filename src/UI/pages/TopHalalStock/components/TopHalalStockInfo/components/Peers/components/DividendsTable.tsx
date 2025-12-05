@@ -117,27 +117,44 @@ export const DividendsTable = () => {
       });
   }, [data]);
 
+  // Get all symbols from request, including those without data
+  const allSymbols = useMemo<string[]>(() => {
+    const symbolsFromData = dividendsData.map((item) => item.symbol);
+    const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
+
+    // Combine and deduplicate, prioritizing requested symbols order
+    const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
+    return Array.from(allSymbolsSet);
+  }, [dividendsData, requestSymbols]);
+
   // Create table rows from dividends attributes
   const tableData: DividendsRow[] = useMemo(() => {
-    if (!dividendsData.length) return [];
-
     return DIVIDENDS_ATTRIBUTES.map(({ key, label, formatAsPercentage }) => {
       const row: DividendsRow = {
         key: key as string,
         attribute: label,
       };
 
-      dividendsData.forEach(({ symbol, dividend }) => {
-        const fieldValue = dividend[key as keyof DividendHistoryItem];
-        const value = formatAsPercentage
-          ? formatPercentage(fieldValue as number)
-          : formatNumber(fieldValue as number);
-        row[symbol] = value;
+      allSymbols.forEach((symbol) => {
+        const dividendItem = dividendsData.find(
+          (item) => item.symbol === symbol
+        );
+
+        if (dividendItem?.dividend) {
+          const fieldValue =
+            dividendItem.dividend[key as keyof DividendHistoryItem];
+          const value = formatAsPercentage
+            ? formatPercentage(fieldValue as number)
+            : formatNumber(fieldValue as number);
+          row[symbol] = value;
+        } else {
+          row[symbol] = "—";
+        }
       });
 
       return row;
     });
-  }, [dividendsData]);
+  }, [dividendsData, allSymbols]);
 
   // Create dynamic columns based on available symbols
   const columns: ColumnType<DividendsRow>[] = useMemo(() => {
@@ -160,8 +177,8 @@ export const DividendsTable = () => {
       ),
     };
 
-    const symbolColumns: ColumnType<DividendsRow>[] = dividendsData.map(
-      ({ symbol }) => ({
+    const symbolColumns: ColumnType<DividendsRow>[] = allSymbols.map(
+      (symbol) => ({
         title: symbol,
         dataIndex: symbol,
         key: symbol,
@@ -173,25 +190,8 @@ export const DividendsTable = () => {
       })
     );
 
-    // Add empty placeholder columns if we have less than 3 symbol columns
-    // to keep columns in their original positions
-    const placeholderColumns: ColumnType<DividendsRow>[] = [];
-    const missingColumns = 4 - symbolColumns.length;
-    if (missingColumns > 0) {
-      for (let i = 0; i < missingColumns; i++) {
-        placeholderColumns.push({
-          title: "",
-          dataIndex: `placeholder_${i}`,
-          key: `placeholder_${i}`,
-          width: 150,
-          align: "right" as const,
-          render: () => <div className={classes.valueCell}></div>,
-        });
-      }
-    }
-
-    return [baseColumn, ...symbolColumns, ...placeholderColumns];
-  }, [dividendsData, classes.valueCell]);
+    return [baseColumn, ...symbolColumns];
+  }, [allSymbols, classes.valueCell]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -210,14 +210,14 @@ export const DividendsTable = () => {
       );
     }
 
-    if (!dividendsData.length || !tableData.length) {
+    if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>No dividends data available.</div>
       );
     }
 
-    // Calculate table width: always use width for 3 columns minimum
-    const tableWidth = 250 + 150 * 4; // Base column + 3 symbol columns (or placeholders)
+    // Calculate table width based on actual number of symbol columns
+    const tableWidth = 150 + 150 * allSymbols.length; // Base column + symbol columns
 
     return (
       <Table

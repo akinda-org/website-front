@@ -134,18 +134,31 @@ export const AnnualizedReturnTable = () => {
       }));
   }, [data]);
 
+  // Get all symbols from request, including those without data
+  const allSymbols = useMemo<string[]>(() => {
+    const symbolsFromData = annualizedReturnData.map((item) => item.symbol);
+    const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
+
+    // Combine and deduplicate, prioritizing requested symbols order
+    const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
+    return Array.from(allSymbolsSet);
+  }, [annualizedReturnData, requestSymbols]);
+
   // Create table rows from annualized return data
   const tableData: AnnualizedReturnRow[] = useMemo(() => {
-    if (!annualizedReturnData.length) return [];
+    return allSymbols.map((symbol) => {
+      const returnDataItem = annualizedReturnData.find(
+        (item) => item.symbol === symbol
+      );
+      const returnData = returnDataItem?.returnData;
 
-    return annualizedReturnData.map(({ symbol, returnData }) => {
       const row: AnnualizedReturnRow = {
         key: symbol,
         symbol,
       };
 
       PERIODS.forEach(({ key, label }) => {
-        const value = returnData[key];
+        const value = returnData?.[key];
         if (typeof value === "number") {
           row[label] = formatPercentage(value);
         } else {
@@ -155,7 +168,7 @@ export const AnnualizedReturnTable = () => {
 
       return row;
     });
-  }, [annualizedReturnData]);
+  }, [annualizedReturnData, allSymbols]);
 
   // Create columns
   const columns: ColumnType<AnnualizedReturnRow>[] = useMemo(() => {
@@ -222,7 +235,7 @@ export const AnnualizedReturnTable = () => {
       );
     }
 
-    if (!annualizedReturnData.length || !tableData.length) {
+    if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>
           No annualized return data available.

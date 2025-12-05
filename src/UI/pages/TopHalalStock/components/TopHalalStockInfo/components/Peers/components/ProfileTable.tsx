@@ -68,6 +68,46 @@ const ATTRIBUTE_MAP: Array<{ key: keyof BulkProfileItem; label: string }> = [
   { key: "employees", label: "Employees" },
 ];
 
+// Numeric attributes that should be formatted with spaces
+const NUMERIC_ATTRIBUTES = new Set([
+  "marketCap",
+  "enterpriseValue",
+  "employees",
+]);
+
+// Format number with spaces as thousands separator
+const formatNumberWithSpaces = (
+  value: string | number | null | undefined
+): string => {
+  if (value === null || value === undefined || value === "—") {
+    return "—";
+  }
+
+  // Remove any existing formatting (commas, spaces, etc.)
+  const cleanValue = String(value).replace(/[,\s]/g, "");
+
+  // Check if it's a valid number
+  const numValue = parseFloat(cleanValue);
+  if (isNaN(numValue)) {
+    return String(value);
+  }
+
+  // Format integer part with spaces
+  const parts = cleanValue.split(".");
+  const integerPart = parts[0];
+  const decimalPart = parts[1];
+
+  // Add spaces every 3 digits from right to left
+  let formatted = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+  // Add decimal part if exists
+  if (decimalPart) {
+    formatted += "." + decimalPart;
+  }
+
+  return formatted;
+};
+
 export const ProfileTable = () => {
   const classes = useStyles();
   const isMobile = useIsMobile();
@@ -122,6 +162,18 @@ export const ProfileTable = () => {
       key: profile.symbol,
       width: 160,
       align: "left" as const,
+      render: (value: string, record: ProfileRow) => {
+        // Check if this attribute is numeric
+        const attributeKey = ATTRIBUTE_MAP.find(
+          (attr) => attr.label === record.attribute
+        )?.key;
+
+        if (attributeKey && NUMERIC_ATTRIBUTES.has(attributeKey)) {
+          return formatNumberWithSpaces(value);
+        }
+
+        return value;
+      },
     })),
   ];
 

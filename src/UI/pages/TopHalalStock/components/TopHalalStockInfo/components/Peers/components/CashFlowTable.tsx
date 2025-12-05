@@ -138,6 +138,16 @@ export const CashFlowTable = () => {
       });
   }, [data]);
 
+  // Get all symbols from request, including those without data
+  const allSymbols = useMemo<string[]>(() => {
+    const symbolsFromData = cashFlowData.map((item) => item.symbol);
+    const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
+    
+    // Combine and deduplicate, prioritizing requested symbols order
+    const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
+    return Array.from(allSymbolsSet);
+  }, [cashFlowData, requestSymbols]);
+
   // Create table rows from cash flow attributes
   const tableData: CashFlowRow[] = useMemo(() => {
     return CASH_FLOW_ATTRIBUTES.map(({ key, label }) => {
@@ -146,16 +156,22 @@ export const CashFlowTable = () => {
         attribute: label,
       };
 
-      cashFlowData.forEach(({ symbol, statement }) => {
-        const value = statement[key];
-        row[symbol] = formatNumber(value as number);
+      allSymbols.forEach((symbol) => {
+        const cashFlowItem = cashFlowData.find(
+          (item) => item.symbol === symbol
+        );
+        
+        if (cashFlowItem?.statement) {
+          const value = cashFlowItem.statement[key];
+          row[symbol] = formatNumber(value as number);
+        } else {
+          row[symbol] = "—";
+        }
       });
 
       return row;
-    }).filter((row) =>
-      cashFlowData.some(({ symbol }) => row[symbol] !== undefined)
-    );
-  }, [cashFlowData]);
+    });
+  }, [cashFlowData, allSymbols]);
 
   // Create dynamic columns based on available symbols
   const columns: ColumnType<CashFlowRow>[] = useMemo(() => {
@@ -178,8 +194,8 @@ export const CashFlowTable = () => {
       ),
     };
 
-    const symbolColumns: ColumnType<CashFlowRow>[] = cashFlowData.map(
-      ({ symbol }) => ({
+    const symbolColumns: ColumnType<CashFlowRow>[] = allSymbols.map(
+      (symbol) => ({
         title: symbol,
         dataIndex: symbol,
         key: symbol,
@@ -192,7 +208,7 @@ export const CashFlowTable = () => {
     );
 
     return [baseColumn, ...symbolColumns];
-  }, [cashFlowData, classes.valueCell]);
+  }, [allSymbols, classes.valueCell]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -211,7 +227,7 @@ export const CashFlowTable = () => {
       );
     }
 
-    if (!cashFlowData.length || !tableData.length) {
+    if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>No cash flow data available.</div>
       );
@@ -224,7 +240,7 @@ export const CashFlowTable = () => {
         pagination={false}
         bordered
         scroll={{
-          x: 150 * cashFlowData.length + 250,
+          x: 150 * allSymbols.length + 250,
           ...(isMobile ? { y: 400 } : {}),
         }}
         size="middle"

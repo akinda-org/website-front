@@ -164,6 +164,16 @@ export const BalanceSheetTable = () => {
       });
   }, [data]);
 
+  // Get all symbols from request, including those without data
+  const allSymbols = useMemo<string[]>(() => {
+    const symbolsFromData = balanceSheetData.map((item) => item.symbol);
+    const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
+    
+    // Combine and deduplicate, prioritizing requested symbols order
+    const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
+    return Array.from(allSymbolsSet);
+  }, [balanceSheetData, requestSymbols]);
+
   // Create table rows from balance sheet attributes
   const tableData: BalanceSheetRow[] = useMemo(() => {
     return BALANCE_SHEET_ATTRIBUTES.map(({ key, label, isPercentage }) => {
@@ -172,8 +182,13 @@ export const BalanceSheetTable = () => {
         attribute: label,
       };
 
-      balanceSheetData.forEach(
-        ({ symbol, currentStatement, previousStatement }) => {
+      allSymbols.forEach((symbol) => {
+        const balanceSheetItem = balanceSheetData.find(
+          (item) => item.symbol === symbol
+        );
+
+        if (balanceSheetItem) {
+          const { currentStatement, previousStatement } = balanceSheetItem;
           let value: string;
 
           if (key === "cashGrows") {
@@ -193,14 +208,14 @@ export const BalanceSheetTable = () => {
           }
 
           row[symbol] = value;
+        } else {
+          row[symbol] = "—";
         }
-      );
+      });
 
       return row;
-    }).filter((row) =>
-      balanceSheetData.some(({ symbol }) => row[symbol] !== undefined)
-    );
-  }, [balanceSheetData]);
+    });
+  }, [balanceSheetData, allSymbols]);
 
   // Create dynamic columns based on available symbols
   const columns: ColumnType<BalanceSheetRow>[] = useMemo(() => {
@@ -223,8 +238,8 @@ export const BalanceSheetTable = () => {
       ),
     };
 
-    const symbolColumns: ColumnType<BalanceSheetRow>[] = balanceSheetData.map(
-      ({ symbol }) => ({
+    const symbolColumns: ColumnType<BalanceSheetRow>[] = allSymbols.map(
+      (symbol) => ({
         title: symbol,
         dataIndex: symbol,
         key: symbol,
@@ -237,7 +252,7 @@ export const BalanceSheetTable = () => {
     );
 
     return [baseColumn, ...symbolColumns];
-  }, [balanceSheetData, classes.valueCell]);
+  }, [allSymbols, classes.valueCell]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -256,7 +271,7 @@ export const BalanceSheetTable = () => {
       );
     }
 
-    if (!balanceSheetData.length || !tableData.length) {
+    if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>
           No balance sheet data available.
@@ -271,7 +286,7 @@ export const BalanceSheetTable = () => {
         pagination={false}
         bordered
         scroll={{
-          x: 150 * balanceSheetData.length + 250,
+          x: 150 * allSymbols.length + 250,
           ...(isMobile ? { y: 400 } : {}),
         }}
         size="middle"
