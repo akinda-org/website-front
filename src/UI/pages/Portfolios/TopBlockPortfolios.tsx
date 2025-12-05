@@ -29,13 +29,16 @@ export const TopBlockPortfolios = ({
   const currentPortfolioName = currentPortfolio?.name ?? "Portfolio Overview";
   const sumWallet = analyticsResponse?.data.sum_wallet ?? 0;
   const isNegative = sumWallet < 0;
+  const isZero = sumWallet === 0;
   const totalPortfolioValue =
-    analyticsResponse?.data.total_portfolio_value?.toFixed(2);
+    analyticsResponse?.data.total_portfolio_value?.toFixed(2) ?? "0.00";
   const absSumWallet = Math.abs(sumWallet).toFixed(2);
   const changePercentage =
-    analyticsResponse?.data.change_percentage?.toFixed(2);
+    analyticsResponse?.data.change_percentage?.toFixed(2) ?? "0.00";
 
-  const trendDescription = isNegative
+  const trendDescription = isZero
+    ? `${totalPortfolioValue} 0 (${changePercentage}%)`
+    : isNegative
     ? `${totalPortfolioValue} - ${absSumWallet} (${changePercentage}%)`
     : `${totalPortfolioValue} + ${absSumWallet} (${changePercentage}%)`;
 
@@ -51,7 +54,11 @@ export const TopBlockPortfolios = ({
                   className={styles.trendInfo}
                   style={{ color: isNegative ? "#F04438" : undefined }}
                 >
-                  {isNegative ? <TrendDownIcon /> : <TrendUpIcon />}
+                  {isNegative ? (
+                    <TrendDownIcon />
+                  ) : isZero ? null : (
+                    <TrendUpIcon />
+                  )}
                   {trendDescription}
                 </div>
               </div>

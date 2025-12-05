@@ -106,8 +106,10 @@ const PortfoliosContent: React.FC = () => {
       dataIndex: "change",
       key: "change",
       render: (value: number) => {
-        const displayText = `${value?.toFixed(2)}%`;
-        const color = getValueColor(value);
+        // Handle undefined/null values and show 0 for zero values
+        const numValue = value ?? 0;
+        const displayText = `${numValue.toFixed(2)}%`;
+        const color = getValueColor(numValue);
         return color ? (
           <span style={{ color, fontWeight: "500" }}>{displayText}</span>
         ) : (
