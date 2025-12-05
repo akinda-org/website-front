@@ -130,7 +130,16 @@ const formatSharesWithSpaces = (value?: string | null) => {
 };
 
 /**
- * Formats a percentage (string) to 00.00 (no % sign), or "—" if invalid.
+ * Truncates a number to 2 decimal places without rounding.
+ * Example: 0.771052550 -> 0.77
+ */
+const truncateToTwoDecimals = (value: number): string => {
+  return (Math.trunc(value * 100) / 100).toFixed(2);
+};
+
+/**
+ * Formats a percentage (string) to 00.00 (no % sign), truncating without rounding.
+ * Example: "0.771052550" -> "0.77"
  */
 const formatPercentageValue = (value?: string | null) => {
   if (
@@ -142,11 +151,12 @@ const formatPercentageValue = (value?: string | null) => {
     return "—";
   }
   const numValue = parseFloat(value);
-  return numValue?.toFixed(2);
+  return truncateToTwoDecimals(numValue);
 };
 
 /**
- * For currency, just leave as 00.00, no thousands separator or currency sign, per instructions.
+ * For currency, just leave as 00.00, truncating without rounding.
+ * Example: "0.771052550" -> "0.77"
  */
 const formatCurrency = (value?: string | null) => {
   if (
@@ -158,7 +168,7 @@ const formatCurrency = (value?: string | null) => {
     return "—";
   }
   const numValue = parseFloat(value);
-  return numValue?.toFixed(2);
+  return truncateToTwoDecimals(numValue);
 };
 
 const parseNumber = (value?: string | null) => {
