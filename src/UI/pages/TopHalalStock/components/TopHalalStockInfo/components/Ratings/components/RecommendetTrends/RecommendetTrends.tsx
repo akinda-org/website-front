@@ -164,20 +164,30 @@ const LINE_CHART_SERIES: LineChartSeries[] = [
   },
 ];
 
-const formatMonthLabel = (dateString: string): string => {
+const formatMonthLabel = (dateString: string, timeRange?: string): string => {
   const parsed = dayjs(dateString);
   if (!parsed.isValid()) {
     return dateString;
   }
+
+  // For 2-5 years, show month and full year (e.g., "Jan 2025")
+  if (timeRange === "2 years" || timeRange === "5 years") {
+    return parsed.format("MMM YYYY");
+  }
+
+  // For 1 year, show month and short year (e.g., "Jan 25")
   return parsed.format("MMM YY");
 };
 
 const sortByDateAsc = (a: AnalystRatingItem, b: AnalystRatingItem) =>
   dayjs(a.date).valueOf() - dayjs(b.date).valueOf();
 
-const createChartData = (data: AnalystRatingItem[]): StackedBarData[] => {
+const createChartData = (
+  data: AnalystRatingItem[],
+  timeRange: string
+): StackedBarData[] => {
   return data.map((item) => ({
-    month: formatMonthLabel(item.date),
+    month: formatMonthLabel(item.date, timeRange),
     strongBuy:
       item.analystRatingsStrongBuy +
       item.analystRatingsBuy +
@@ -297,8 +307,8 @@ export const RecommendetTrends = () => {
   }, [monthsLimit, sortedData]);
 
   const chartData = React.useMemo(
-    () => createChartData(limitedData),
-    [limitedData]
+    () => createChartData(limitedData, timeRange),
+    [limitedData, timeRange]
   );
 
   const latestSixMonthsData = React.useMemo(() => {
@@ -453,7 +463,7 @@ export const RecommendetTrends = () => {
         {renderContent()}
       </div>
 
-      <div className={classes.rightSection}>
+      {/* <div className={classes.rightSection}>
         <h3 className={classes.analystRatingsTitle}>Analyst Ratings</h3>
 
         <p className={classes.analystRatingsText}>
@@ -461,7 +471,7 @@ export const RecommendetTrends = () => {
           means that analysts believe this stock is likely to perform very well
           in the near future and significantly outperform the market.
         </p>
-      </div>
+      </div> */}
     </div>
   );
 };
