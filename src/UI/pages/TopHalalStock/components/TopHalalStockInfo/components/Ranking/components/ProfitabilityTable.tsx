@@ -203,8 +203,8 @@ export const ProfitabilityTable = () => {
   }
 
   const titleText = finalScore
-    ? `Profitability score: ${finalScore.total_score?.toFixed(2) || 0}/10`
-    : "Profitability score";
+    ? `Profitability Rank: ${finalScore.total_score?.toFixed(2) || 0}/10`
+    : "Profitability Rank";
 
   return (
     <Table

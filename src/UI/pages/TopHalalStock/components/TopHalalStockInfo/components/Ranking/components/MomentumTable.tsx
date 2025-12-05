@@ -242,8 +242,8 @@ export const MomentumTable = () => {
   }
 
   const titleText = finalScore
-    ? `Momentum score: ${finalScore.total_score?.toFixed(2) || 0}/10`
-    : "Momentum score";
+    ? `Momentum Rank: ${finalScore.total_score?.toFixed(2) || 0}/10`
+    : "Momentum Rank";
 
   return (
     <Table

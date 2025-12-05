@@ -214,8 +214,8 @@ export const FinancialStrengthTable = () => {
   }
 
   const titleText = finalScore
-    ? `Financial Strength score: ${finalScore.total_score?.toFixed(2) || 0}/10`
-    : "Financial Strength score";
+    ? `Financial Strength: ${finalScore.total_score?.toFixed(2) || 0}/10`
+    : "Financial Strength";
 
   return (
     <Table

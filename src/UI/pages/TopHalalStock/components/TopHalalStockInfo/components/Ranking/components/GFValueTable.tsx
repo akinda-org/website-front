@@ -209,8 +209,8 @@ export const GFValueTable = () => {
   }
 
   const titleText = finalScore
-    ? `GF Value score: ${finalScore.total_score?.toFixed(2) || 0}/10`
-    : "GF Value score";
+    ? `GF Value Rank: ${finalScore.total_score?.toFixed(2) || 0}/10`
+    : "GF Value Rank";
 
   return (
     <Table

@@ -218,8 +218,8 @@ export const GrowthTable = () => {
   }
 
   const titleText = finalScore
-    ? `Growth score: ${finalScore.total_score?.toFixed(2) || 0}/10`
-    : "Growth score";
+    ? `Growth Rank: ${finalScore.total_score?.toFixed(2) || 0}/10`
+    : "Growth Rank";
 
   return (
     <Table

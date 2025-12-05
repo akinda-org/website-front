@@ -187,8 +187,8 @@ export const LiquidityTable = () => {
   }
 
   const titleText = finalScore
-    ? `Liquidity score: ${finalScore.total_score?.toFixed(2) || 0}/10`
-    : "Liquidity score";
+    ? `Liquidity Ratio: ${finalScore.total_score?.toFixed(2) || 0}/10`
+    : "Liquidity Ratio";
 
   return (
     <Table
