@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import { useBulkProfile } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { BulkProfileItem } from "../../../../../../../../api/services/financial-integration.type";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
+import { Link } from "react-router-dom";
 
 const useStyles = createUseStyles({
   container: {
@@ -157,7 +158,11 @@ export const ProfileTable = () => {
       ),
     },
     ...uniqueProfiles.map((profile) => ({
-      title: profile.symbol,
+      title: (
+        <Link to={`/symbol/${profile.symbol}`} color={"#181d27"}>
+          {profile.symbol}
+        </Link>
+      ),
       dataIndex: profile.symbol,
       key: profile.symbol,
       width: 160,
