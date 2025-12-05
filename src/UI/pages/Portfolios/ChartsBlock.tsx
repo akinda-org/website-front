@@ -1,6 +1,31 @@
+import { useEffect, useState } from "react";
 import { PieChart, Pie, Cell, Legend, Tooltip } from "recharts";
 import styles from "./ChartsBlock.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
+
+/**
+ * Responsive PieChart width for desktop/mobile.
+ */
+const PIE_CHART_WIDTH_DESKTOP = 480;
+const PIE_CHART_WIDTH_MOBILE = 300;
+const PIE_CHART_HEIGHT = 300;
+
+/**
+ * Custom hook to detect mobile screen.
+ * @returns {boolean}
+ */
+const useIsMobile = (): boolean => {
+  const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth <= 600);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 600);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  return isMobile;
+};
 
 const COLORS = [
   "#8b5cf6",
@@ -18,6 +43,12 @@ export default function ChartsBlock({
   analyticsResponse?: PortfolioAnalyticsResponse;
   isLoading: boolean;
 }) {
+  const isMobile = useIsMobile();
+
+  const pieChartWidth = isMobile
+    ? PIE_CHART_WIDTH_MOBILE
+    : PIE_CHART_WIDTH_DESKTOP;
+
   const sectorData =
     analyticsResponse?.data?.sector_analitics?.map((item) => ({
       name: item.name,
@@ -55,7 +86,7 @@ export default function ChartsBlock({
         {sectorData.length > 0 && (
           <div className={styles.block}>
             <h2 className={styles.title}>Stock Sectors</h2>
-            <PieChart width={480} height={300}>
+            <PieChart width={pieChartWidth} height={PIE_CHART_HEIGHT}>
               <Pie
                 data={sectorData}
                 cx="50%"
@@ -71,7 +102,11 @@ export default function ChartsBlock({
                   />
                 ))}
               </Pie>
-              <Legend layout="vertical" align="right" verticalAlign="middle" />
+              <Legend
+                layout="vertical"
+                align={isMobile ? "center" : "right"}
+                verticalAlign={isMobile ? "bottom" : "middle"}
+              />
               <Tooltip />
             </PieChart>
           </div>
@@ -79,10 +114,10 @@ export default function ChartsBlock({
         {industryData.length > 0 && (
           <div className={styles.block}>
             <h2 className={styles.title}>Industries</h2>
-            <PieChart width={480} height={300}>
+            <PieChart width={pieChartWidth} height={PIE_CHART_HEIGHT}>
               <Pie
                 data={industryData}
-                cx="40%"
+                cx="50%"
                 cy="50%"
                 innerRadius={60}
                 outerRadius={90}
@@ -96,7 +131,11 @@ export default function ChartsBlock({
                 ))}
               </Pie>
               <Tooltip />
-              <Legend layout="vertical" align="right" verticalAlign="middle" />
+              <Legend
+                layout="vertical"
+                align={isMobile ? "center" : "right"}
+                verticalAlign={isMobile ? "bottom" : "middle"}
+              />
             </PieChart>
           </div>
         )}

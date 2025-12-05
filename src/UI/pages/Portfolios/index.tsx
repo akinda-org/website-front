@@ -15,6 +15,34 @@ import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
 import { useAuth } from "../../../api/auth/hooks";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { Link } from "react-router-dom";
+import { Tag } from "../../components/Tag/Tag";
+import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+
+// Helper function to determine if value is positive or negative and return color
+const getValueColor = (value: string | number | undefined): string | null => {
+  if (value === undefined || value === null) return null;
+
+  const valueStr = String(value);
+
+  // For formatted change values (like "+1.23%" or "-1.23%")
+  // Check if string contains "+" (positive change)
+  if (valueStr.includes("+")) {
+    return "#10B981"; // positive (green)
+  }
+  // Check if string starts with "-" or contains "-" without "+" (negative change)
+  if (
+    valueStr.startsWith("-") ||
+    (valueStr.includes("-") && !valueStr.includes("+"))
+  ) {
+    return "#EF4444"; // negative (red)
+  }
+
+  // Parse numeric value
+  const numValue = typeof value === "number" ? value : parseFloat(valueStr);
+  if (isNaN(numValue)) return null;
+
+  return numValue >= 0 ? "#10B981" : "#EF4444";
+};
 
 const PortfoliosContent: React.FC = () => {
   const { user } = useAuth();
@@ -77,7 +105,15 @@ const PortfoliosContent: React.FC = () => {
       title: "Change",
       dataIndex: "change",
       key: "change",
-      render: (value: number) => `${value?.toFixed(2)}%`,
+      render: (value: number) => {
+        const displayText = `${value?.toFixed(2)}%`;
+        const color = getValueColor(value);
+        return color ? (
+          <span style={{ color, fontWeight: "500" }}>{displayText}</span>
+        ) : (
+          <span>{displayText}</span>
+        );
+      },
     },
     {
       title: "Value",
@@ -89,6 +125,16 @@ const PortfoliosContent: React.FC = () => {
       title: "Analyst Rating",
       dataIndex: "analyst_rating",
       key: "analyst_rating",
+      render: (rating: string) =>
+        rating ? (
+          <Tag color={getSignalTagColor(rating)}>
+            {rating
+              .replace(/-/g, " ")
+              .replace(/\b\w/g, (char: string) => char.toUpperCase())}
+          </Tag>
+        ) : (
+          <Tag>–</Tag>
+        ),
     },
     {
       title: "Added",
