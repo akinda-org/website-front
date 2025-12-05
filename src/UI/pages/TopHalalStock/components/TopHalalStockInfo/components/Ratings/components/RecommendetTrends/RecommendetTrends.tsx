@@ -335,7 +335,7 @@ export const RecommendetTrends = () => {
       width: 120,
       sorter: (a: TableRow, b: TableRow) => a.rating.localeCompare(b.rating),
       render: (text: string) => (
-        <span className={classes.ratingValue}>{text}</span>
+        <span style={{ color: "#181D27", fontWeight: "500" }}>{text}</span>
       ),
     };
 
@@ -344,15 +344,15 @@ export const RecommendetTrends = () => {
       dataIndex: labelKey,
       key: labelKey,
       width: 80,
-      sorter: (a: TableRow, b: TableRow) => {
-        const first =
-          typeof a[labelKey] === "number" ? (a[labelKey] as number) : 0;
-        const second =
-          typeof b[labelKey] === "number" ? (b[labelKey] as number) : 0;
-        return first - second;
-      },
       render: (value: number | string) => (
-        <span className={classes.ratingValue}>{value}</span>
+        <span
+          style={
+            labelKey === "total" ? { color: "#181D27", fontWeight: "500" } : {}
+          }
+          className={classes.ratingValue}
+        >
+          {value}
+        </span>
       ),
     }));
 

@@ -90,6 +90,18 @@ const calculatePercentageChange = (
   return ((current - previous) / previous) * 100;
 };
 
+// Helper function to get date from item (supports both date and acceptedDate fields)
+const getItemDate = (item: any): number => {
+  // Try acceptedDate first (for Cash Flow Statement), then date, then filingDate
+  const dateStr = item.acceptedDate || item.date || item.filingDate;
+  if (!dateStr) return 0;
+  try {
+    return new Date(dateStr).getTime();
+  } catch {
+    return 0;
+  }
+};
+
 // Helper function to group data by fiscal year or quarter
 const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string }>(
   items: T[],
@@ -109,12 +121,8 @@ const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string }>(
     // For annual, keep only the latest item per fiscal year
     if (!isQuarterly && acc[key]) {
       // For annual, compare dates and keep the latest
-      const existingDate = (acc[key] as any).date
-        ? new Date((acc[key] as any).date).getTime()
-        : 0;
-      const newDate = (item as any).date
-        ? new Date((item as any).date).getTime()
-        : 0;
+      const existingDate = getItemDate(acc[key]);
+      const newDate = getItemDate(item);
       if (newDate > existingDate) {
         acc[key] = item;
       }
