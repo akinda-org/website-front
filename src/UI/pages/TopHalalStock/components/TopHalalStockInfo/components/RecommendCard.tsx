@@ -14,7 +14,7 @@ import { AddToWatchlistModal } from "./AddToWatchlistModal";
 import { useAuth } from "../../../../../../api/auth/AuthProvider";
 import { Tag } from "../../../../../components/Tag/Tag";
 
-const DEFAULT_LOGO = "/amazon.png";
+const DEFAULT_LOGO = "/city.png";
 
 const parseNumericValue = (value?: string | number | null): number | null => {
   if (typeof value === "number") {
