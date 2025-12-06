@@ -46,6 +46,7 @@
     .subtitle {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       .price {
         font-size: 18px;
@@ -57,6 +58,7 @@
         display: flex;
         align-items: center;
         gap: 2px;
+        flex-wrap: wrap;
         svg {
           font-size: 16px;
         }
