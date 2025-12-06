@@ -1,9 +1,39 @@
 import { Form, App } from "antd";
+import { CheckCircleFilled } from "@ant-design/icons";
+import { useState } from "react";
+import classNames from "classnames";
+import { createUseStyles } from "react-jss";
 import { FormIds } from "../../../type";
 import { Input } from "../CustomAntdComponents/Input";
 import { useChangePassword } from "../../../api/services/user.hooks";
 import type { ChangePasswordRequest } from "../../../api/services/user.type";
 import { useAuth } from "../../../api/auth/hooks";
+import { Color } from "../../../assets/colors";
+
+const useStyles = createUseStyles({
+  passwordChecks: {
+    marginTop: "-16px",
+    marginBottom: "8px",
+  },
+  checkItem: {
+    fontSize: "12px",
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    "&:not(:last-child)": {
+      marginBottom: "12px",
+    },
+  },
+  valid: {
+    color: Color.brand.solid,
+  },
+  invalid: {
+    color: "#D0D5DD",
+  },
+  checkCircle: {
+    fontSize: "20px",
+  },
+});
 
 interface ChangePasswordFormValues {
   oldPassword: string;
@@ -20,12 +50,31 @@ export const ChangePasswordForm = ({
   onSubmit,
   onSuccess,
 }: ChangePasswordFormProps) => {
+  const classes = useStyles();
   const { message } = App.useApp();
   const [form] = Form.useForm<ChangePasswordFormValues>();
   const changePasswordMutation = useChangePassword();
   const { token } = useAuth();
+  const [newPassword, setNewPassword] = useState("");
+
+  const hasMinLength = newPassword.length >= 8;
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
+  const hasUpperCase = /[A-Z]/.test(newPassword);
+  const hasNumber = /[0-9]/.test(newPassword);
+
+  const handleNewPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setNewPassword(e.target.value);
+  };
 
   const handleSubmit = async (values: ChangePasswordFormValues) => {
+    // Validate password requirements
+    if (!(hasMinLength && hasSpecialChar && hasUpperCase && hasNumber)) {
+      message.error(
+        "Password must meet all requirements: at least 8 characters, one special character, one uppercase letter, and one number."
+      );
+      return;
+    }
+
     try {
       const passwordData: ChangePasswordRequest = {
         new_password: values.newPassword,
@@ -35,6 +84,7 @@ export const ChangePasswordForm = ({
       await changePasswordMutation.mutateAsync(passwordData);
       message.success("Password changed successfully");
       form.resetFields();
+      setNewPassword("");
 
       // Call optional success callback
       if (onSuccess) {
@@ -71,13 +121,50 @@ export const ChangePasswordForm = ({
       <Form.Item
         name="newPassword"
         label="New Password"
-        rules={[
-          { required: true, message: "Please input your new password!" },
-          { min: 8, message: "Password must be at least 8 characters!" },
-        ]}
+        validateTrigger={[]}
+        rules={[{ required: true, message: "Please input your new password!" }]}
       >
-        <Input.Password />
+        <Input.Password onChange={handleNewPasswordChange} />
       </Form.Item>
+
+      <div className={classNames(classes.passwordChecks)}>
+        <div
+          className={classNames(classes.checkItem, {
+            [classes.valid]: hasMinLength,
+            [classes.invalid]: !hasMinLength,
+          })}
+        >
+          <CheckCircleFilled className={classes.checkCircle} /> Must be at least
+          8 characters
+        </div>
+        <div
+          className={classNames(classes.checkItem, {
+            [classes.valid]: hasSpecialChar,
+            [classes.invalid]: !hasSpecialChar,
+          })}
+        >
+          <CheckCircleFilled className={classes.checkCircle} /> Must contain one
+          special character
+        </div>
+        <div
+          className={classNames(classes.checkItem, {
+            [classes.valid]: hasUpperCase,
+            [classes.invalid]: !hasUpperCase,
+          })}
+        >
+          <CheckCircleFilled className={classes.checkCircle} /> Must contain one
+          uppercase letter
+        </div>
+        <div
+          className={classNames(classes.checkItem, {
+            [classes.valid]: hasNumber,
+            [classes.invalid]: !hasNumber,
+          })}
+        >
+          <CheckCircleFilled className={classes.checkCircle} /> Must contain one
+          number
+        </div>
+      </div>
 
       <Form.Item
         name="confirmPassword"

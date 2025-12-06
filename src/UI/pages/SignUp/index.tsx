@@ -1,6 +1,9 @@
 import { App, Form, Typography } from "antd";
+import { CheckCircleFilled } from "@ant-design/icons";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import classNames from "classnames";
+import { createUseStyles } from "react-jss";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
@@ -8,13 +11,50 @@ import styles from "./index.module.css";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
+import { Color } from "../../../assets/colors";
+
+const useStyles = createUseStyles({
+  passwordChecks: {
+    marginTop: "-16px",
+    marginBottom: "8px",
+  },
+  checkItem: {
+    fontSize: "12px",
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    "&:not(:last-child)": {
+      marginBottom: "12px",
+    },
+  },
+  valid: {
+    color: Color.brand.solid,
+  },
+  invalid: {
+    color: "#D0D5DD",
+  },
+  checkCircle: {
+    fontSize: "20px",
+  },
+});
 
 export const SignUp = () => {
+  const classes = useStyles();
   const { message } = App.useApp();
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [password, setPassword] = useState("");
+
+  const hasMinLength = password.length >= 8;
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  const hasUpperCase = /[A-Z]/.test(password);
+  const hasNumber = /[0-9]/.test(password);
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPassword(e.target.value);
+  };
 
   const handleSubmit = async (values: RegisterRequest) => {
     try {
@@ -34,6 +74,8 @@ export const SignUp = () => {
         );
       }
     } catch (error: any) {
+      console.log("SALOK", error);
+
       message.error(
         error?.response?.data?.error || "Registration failed. Please try again."
       );
@@ -81,15 +123,53 @@ export const SignUp = () => {
             required={false}
             label="Password"
             name="password"
-            validateTrigger="onSubmit"
-            rules={[
-              { required: true, message: "Password is required" },
-              { min: 8, message: "Password must be at least 8 characters!" },
-            ]}
-            extra="Must be at least 8 characters."
+            validateTrigger={[]}
           >
-            <Input.Password placeholder="Create a password" size="large" />
+            <Input.Password
+              placeholder="Create a password"
+              size="large"
+              onChange={handlePasswordChange}
+            />
           </Form.Item>
+
+          <div className={classNames(classes.passwordChecks)}>
+            <div
+              className={classNames(classes.checkItem, {
+                [classes.valid]: hasMinLength,
+                [classes.invalid]: !hasMinLength,
+              })}
+            >
+              <CheckCircleFilled className={classes.checkCircle} /> Must be at
+              least 8 characters
+            </div>
+            <div
+              className={classNames(classes.checkItem, {
+                [classes.valid]: hasSpecialChar,
+                [classes.invalid]: !hasSpecialChar,
+              })}
+            >
+              <CheckCircleFilled className={classes.checkCircle} /> Must contain
+              one special character
+            </div>
+            <div
+              className={classNames(classes.checkItem, {
+                [classes.valid]: hasUpperCase,
+                [classes.invalid]: !hasUpperCase,
+              })}
+            >
+              <CheckCircleFilled className={classes.checkCircle} /> Must contain
+              one uppercase letter
+            </div>
+            <div
+              className={classNames(classes.checkItem, {
+                [classes.valid]: hasNumber,
+                [classes.invalid]: !hasNumber,
+              })}
+            >
+              <CheckCircleFilled className={classes.checkCircle} /> Must contain
+              one number
+            </div>
+          </div>
 
           <Form.Item>
             <Button
@@ -98,7 +178,10 @@ export const SignUp = () => {
               size="large"
               block
               loading={isLoading}
-              disabled={isLoading}
+              disabled={
+                isLoading ||
+                !(hasMinLength && hasSpecialChar && hasUpperCase && hasNumber)
+              }
             >
               {isLoading ? "Creating account..." : "Get started"}
             </Button>

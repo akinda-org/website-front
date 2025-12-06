@@ -49,46 +49,8 @@ api.interceptors.response.use(
 
     // если токен истёк (401)
     if (error.response?.status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        // ждём, пока другой запрос обновит токен
-        return new Promise(function (resolve, reject) {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers.Authorization = "Bearer " + token;
-            return axios(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        // запрос на обновление токена
-        const res = await axios.post(
-          "/auth/refresh",
-          {},
-          { withCredentials: true }
-        );
-
-        const newToken = res.data.accessToken;
-        setAccessToken(newToken);
-
-        api.defaults.headers.common.Authorization = `Bearer ${newToken}`;
-        processQueue({ reject: () => {}, resolve: () => {} }, newToken);
-
-        return api(originalRequest);
-      } catch (err) {
-        processQueue({ reject: () => {}, resolve: () => {} }, null);
-        logout();
-        return Promise.reject(err);
-      } finally {
-        isRefreshing = false;
-      }
+      logout();
     }
-
-    return Promise.reject(error);
   }
 );
 
