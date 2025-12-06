@@ -10,6 +10,7 @@ import { PathGenerators } from "../../../router/paths";
 import styles from "./index.module.css";
 import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import { useAuth } from "../../../api/auth/AuthProvider";
+import { Link } from "react-router-dom";
 
 function ReportDetail() {
   const { user } = useAuth();
@@ -77,7 +78,10 @@ function ReportDetail() {
             </li>
             •<li className={styles.breadItem}>{report.author}</li>•
             <li className={styles.breadItem}>
-              Stock: <span className={styles.light}>{report.ticket}</span>
+              Stock:
+              <Link to={`/symbol/${report.ticket}`}>
+                <span className={styles.light}>{report.ticket}</span>
+              </Link>
             </li>
           </ul>
         </header>
