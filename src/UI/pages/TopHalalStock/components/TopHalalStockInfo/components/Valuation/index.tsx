@@ -9,7 +9,10 @@ export default function Valuation() {
   const { user } = useAuth();
   const { symbol } = useParams();
 
-  const { data: marginOfSafety } = useMarginOfSafety({ symbol: symbol || "" });
+  const { data: marginOfSafety } = useMarginOfSafety(
+    { symbol: symbol || "" },
+    { enabled: !!user }
+  );
 
   if (!user) {
     return <LockDisplay />;

@@ -47,7 +47,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Ticker",
     dataIndex: "symbol",
     key: "symbol",
-    width: "80px",
+    width: 80,
     ellipsis: true,
     render: (symbol: string, record: StockAnalysis) => (
       <Link to={`/symbol/${symbol}`}>
@@ -74,7 +74,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Sector",
     dataIndex: "sector",
     key: "sector",
-    width: 100,
+    width: 110,
     render: (sector: string) => <TextTableValue text={sector || "-"} />,
   },
   {
@@ -160,7 +160,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     title: "Change",
     dataIndex: "change",
     key: "change",
-    width: 90,
+    width: 110,
     render: (change: string | number) => {
       const displayText = change ? String(change) : "-";
       const color = getValueColor(change);

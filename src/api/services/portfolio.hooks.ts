@@ -31,10 +31,14 @@ export const portfolioKeys = {
     [...portfolioKeys.all, "analytics", portfolioId] as const,
 };
 
-export const usePortfolioFolders = (query: GetPortfolioFoldersQuery = {}) => {
+export const usePortfolioFolders = (
+  query: GetPortfolioFoldersQuery = {},
+  options?: { enabled?: boolean }
+) => {
   return useQuery({
     queryKey: portfolioKeys.folderList(query),
     queryFn: () => getPortfolioFolders(query),
+    enabled: options?.enabled !== false,
   });
 };
 

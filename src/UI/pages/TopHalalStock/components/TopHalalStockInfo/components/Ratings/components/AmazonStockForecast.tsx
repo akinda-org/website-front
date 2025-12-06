@@ -16,6 +16,8 @@ import Table from "../../../../../../../components/CustomAntdComponents/Table";
 
 const useStyles = createUseStyles({
   container: {
+    padding: "24px",
+    marginBottom: "32px",
     backgroundColor: "white",
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,

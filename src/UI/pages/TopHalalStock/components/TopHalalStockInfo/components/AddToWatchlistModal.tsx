@@ -13,6 +13,7 @@ import {
 } from "../../../../../../api/services/portfolio.hooks";
 import { Paths } from "../../../../../../router/paths";
 import styles from "./AddToWatchlistModal.module.css";
+import { useAuth } from "../../../../../../api/auth/AuthProvider";
 
 interface AddToWatchlistModalProps {
   open: boolean;
@@ -33,12 +34,18 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
   const { message } = App.useApp();
   const [form] = Form.useForm<AddToWatchlistFormFields>();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const { data: portfoliosData, isLoading: isPortfoliosLoading } =
-    usePortfolioFolders({
-      page: 1,
-      limit: 50,
-    });
+    usePortfolioFolders(
+      {
+        page: 1,
+        limit: 50,
+      },
+      {
+        enabled: !!user,
+      }
+    );
 
   const {
     mutateAsync: createPortfolioStockMutation,

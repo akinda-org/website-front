@@ -585,13 +585,16 @@ const marginOfSafetyKeys = {
   detail: (symbol: string) => [...marginOfSafetyKeys.all, symbol] as const,
 };
 
-export const useMarginOfSafety = (query: GetMarginOfSafetyQuery) => {
+export const useMarginOfSafety = (
+  query: GetMarginOfSafetyQuery,
+  options?: { enabled?: boolean }
+) => {
   const { symbol } = query;
 
   return useQuery({
     queryKey: marginOfSafetyKeys.detail(symbol),
     queryFn: () => getMarginOfSafety(query),
-    enabled: Boolean(symbol),
+    enabled: (options?.enabled !== false) && Boolean(symbol),
   });
 };
 

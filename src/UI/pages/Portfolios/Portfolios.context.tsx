@@ -17,6 +17,7 @@ import type {
   PortfolioStock,
   PortfolioStocksPagination,
 } from "../../../api/services/portfolio.type";
+import { useAuth } from "../../../api/auth/AuthProvider";
 
 type PortfolioModalMode = "create" | "edit";
 
@@ -73,6 +74,7 @@ const PortfoliosContext = React.createContext<
 export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { user } = useAuth();
   const { message, modal } = App.useApp();
   const [portfolioIdParam, setPortfolioIdParam] = useQueryState("portfolioId", {
     history: "replace",
@@ -93,10 +95,15 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const [portfolioToDelete, setPortfolioToDelete] =
     React.useState<PortfolioFolder | null>(null);
 
-  const { data, isLoading, isError } = usePortfolioFolders({
-    page: 1,
-    limit: 50,
-  });
+  const { data, isLoading, isError } = usePortfolioFolders(
+    {
+      page: 1,
+      limit: 50,
+    },
+    {
+      enabled: !!user,
+    }
+  );
   const {
     mutateAsync: createPortfolioMutation,
     isPending: isCreatingPortfolio,
