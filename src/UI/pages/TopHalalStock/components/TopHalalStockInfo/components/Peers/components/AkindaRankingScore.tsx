@@ -121,7 +121,7 @@ const METRIC_CONFIG: Array<{ key: RankingScoreMetricKey; label: string }> = [
   { key: "gf_score", label: "Value" },
   { key: "growth_score", label: "Growth" },
   { key: "momentum_score", label: "Momentum" },
-  { key: "dividend_score", label: "Divident" },
+  { key: "dividend_score", label: "Dividend" },
 ];
 
 type RankingRow = {

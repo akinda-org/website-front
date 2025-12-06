@@ -125,7 +125,7 @@ const scoreNameToMetricMap: Record<string, string> = {
   "gf score": "Value",
   "growth score": "Growth",
   "momentum score": "Momentum",
-  "dividend score": "Divident",
+  "dividend score": "Dividend",
 };
 
 // Metric order for display
@@ -136,7 +136,7 @@ const metricOrder = [
   "Value",
   "Growth",
   "Momentum",
-  "Divident",
+  "Dividend",
 ];
 
 interface RankingDataItem {
