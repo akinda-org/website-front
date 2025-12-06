@@ -1,46 +1,56 @@
-import React from "react";
-import type { ColumnType } from "antd/es/table";
+import { useMemo } from "react";
+import { useParams } from "react-router-dom";
 import { createUseStyles } from "react-jss";
-import { Segmented } from "antd";
-import { LockOutlined } from "@ant-design/icons";
-import Table from "../../../../../../../components/CustomAntdComponents/Table";
+import dayjs from "dayjs";
+import { Spin } from "antd";
+import type { DotProps } from "recharts";
+import type { ColumnsType } from "antd/es/table";
 import { Color } from "../../../../../../../../assets/colors";
-import { ForecastLineChart } from "../../../../../../../components/Charts/LineChart";
-import { GaugeChart } from "../../../../../../../components/Charts/GaugeChart";
+import { useStockAnalysis } from "../../../../../../../../api/services/financial-integration.hooks";
+import {
+  LineChart,
+  type LineChartData,
+} from "../../../../../../../components/Charts";
+import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
+import Table from "../../../../../../../components/CustomAntdComponents/Table";
 
 const useStyles = createUseStyles({
   container: {
     backgroundColor: "white",
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,
-    overflow: "hidden",
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "32px",
-    alignItems: "flex-start",
-    marginBottom: "32px",
-  },
-  leftSection: {
-    padding: "24px",
-  },
-  rightSection: {
-    padding: "24px",
     display: "flex",
     flexDirection: "column",
     gap: "24px",
+    "@media (max-width: 768px)": {
+      padding: "16px",
+      gap: "16px",
+    },
   },
   title: {
-    fontSize: "18px",
+    fontSize: "24px",
     fontWeight: 600,
-    lineHeight: "28px",
+    lineHeight: "32px",
     color: "#181d27",
-    margin: "0 0 16px 0",
-  },
-  filterButtons: {
-    marginBottom: "24px",
+    margin: 0,
+    "@media (max-width: 768px)": {
+      fontSize: "20px",
+      lineHeight: "28px",
+    },
   },
   chartContainer: {
-    marginBottom: "24px",
+    position: "relative",
+    width: "100%",
+    minHeight: "300px",
+    border: "none",
+    padding: "0",
+    "& .container": {
+      padding: "0 !important",
+    },
+    "@media (max-width: 768px)": {
+      minHeight: "350px",
+      overflowX: "auto",
+    },
   },
   tableContainer: {
     "& .ant-table": {
@@ -48,259 +58,462 @@ const useStyles = createUseStyles({
       borderRadius: "8px",
     },
   },
-  priceValue: {
-    color: "#6B7280",
-    fontWeight: "500",
+  changeCell: {
+    fontWeight: 400,
+    "&.positive": {
+      color: Color.success[600],
+    },
+    "&.negative": {
+      color: Color.error[600],
+    },
   },
-  changePositive: {
-    color: "#10B981",
-    fontWeight: "500",
+  stateMessage: {
+    padding: "40px 24px",
+    textAlign: "center",
+    color: Color.text.quaternary["500"],
+    "@media (max-width: 768px)": {
+      padding: "30px 16px",
+    },
   },
-  changeNegative: {
-    color: "#EF4444",
-    fontWeight: "500",
-  },
-  summaryTitle: {
-    fontSize: "16px",
-    fontWeight: 600,
-    color: "#181d27",
-    margin: "0 0 16px 0",
-  },
-  summaryText: {
-    fontSize: "14px",
-    color: "#6B7280",
-    lineHeight: "20px",
-    margin: "0 0 16px 0",
-  },
-  priceTarget: {
-    fontSize: "16px",
-    fontWeight: 600,
-    color: "#181d27",
-    margin: "0 0 16px 0",
-  },
-  priceTargetValue: {
-    color: "#10B981",
-  },
-  gaugeContainer: {
+  loadingContainer: {
     display: "flex",
-    flexDirection: "column",
+    justifyContent: "center",
     alignItems: "center",
-    gap: "16px",
-  },
-  consensusLabel: {
-    fontSize: "14px",
-    fontWeight: 600,
-    color: "#181d27",
-    margin: "0",
-  },
-  consensusValue: {
-    color: "#10B981",
+    minHeight: "300px",
+    "@media (max-width: 768px)": {
+      minHeight: "250px",
+    },
   },
 });
 
-// Mock data for stock forecast
-const forecastData = [
-  { date: "Oct 2024", historical: 280 },
-  { date: "Nov 2024", historical: 285 },
-  { date: "Dec 2024", historical: 290 },
-  { date: "Jan 2025", historical: 295 },
-  { date: "Feb 2025", historical: 300 },
-  { date: "Mar 2025", historical: 305 },
-  { date: "Apr 2025", historical: 310 },
-  { date: "May 2025", historical: 315 },
-  { date: "Jun 2025", historical: 320 },
-  { date: "Jul 2025", historical: 320, high: 320, average: 247, low: 195 },
-  { date: "Aug 2025", high: 315, average: 247, low: 200 },
-  { date: "Sep 2025", high: 310, average: 247, low: 205 },
-  { date: "Oct 2025", high: 305, average: 247, low: 210 },
-  { date: "Nov 2025", high: 300, average: 247, low: 215 },
-  { date: "Dec 2025", high: 295, average: 247, low: 220 },
-  { date: "Jan 2026", high: 290, average: 247, low: 225 },
-  { date: "Feb 2026", high: 285, average: 247, low: 230 },
-  { date: "Mar 2026", high: 280, average: 247, low: 235 },
-  { date: "Apr 2026", high: 275, average: 247, low: 240 },
-  { date: "May 2026", high: 270, average: 247, low: 245 },
-  { date: "Jun 2026", high: 265, average: 247, low: 250 },
-  { date: "Jul 2026", high: 305, average: 247, low: 195 },
-];
+const formatPrice = (price: number): string => {
+  return `$${price.toFixed(2)}`;
+};
 
-// Mock data for forecast table
-const forecastTableData = [
-  {
-    key: "1",
-    target: "Price",
-    low: "$195",
-    average: "$247.59",
-    median: "$248",
-    high: "$305",
-  },
-  {
-    key: "2",
-    target: "Change",
-    low: "-6.23%",
-    average: "+19.06%",
-    median: "+19.26%",
-    high: "+46.67%",
-  },
-];
+const formatChange = (change: number): string => {
+  const sign = change >= 0 ? "+" : "";
+  return `${sign}${change.toFixed(2)}%`;
+};
+
+const formatDate = (date: string): string => {
+  return dayjs(date).format("MMM YYYY");
+};
+
+// Custom dot component with label
+interface CustomDotProps extends DotProps {
+  payload?: LineChartData;
+  value?: number | null;
+  fill?: string;
+  cx?: number;
+  cy?: number;
+  showLabel?: boolean;
+}
+
+const CustomDotWithLabel = (props: CustomDotProps) => {
+  const { cx, cy, value, fill, showLabel = true } = props;
+
+  if (
+    value === null ||
+    value === undefined ||
+    cx === undefined ||
+    cy === undefined
+  ) {
+    return null;
+  }
+
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={4} fill={fill} strokeWidth={2} />
+      {showLabel && (
+        <text
+          x={cx}
+          y={cy - 12}
+          textAnchor="middle"
+          fill="#181d27"
+          fontSize="11px"
+          fontWeight={600}
+          style={{ pointerEvents: "none" }}
+        >
+          ${typeof value === "number" ? value.toFixed(0) : ""}
+        </text>
+      )}
+    </g>
+  );
+};
 
 export const AmazonStockForecast = () => {
   const classes = useStyles();
-  const [selectedFilter, setSelectedFilter] = React.useState("All analysts");
+  const isMobile = useIsMobile();
+  const { symbol = "AMZN" } = useParams<{ symbol: string }>();
 
-  const columns: ColumnType<(typeof forecastTableData)[0]>[] = [
-    {
-      title: "Target",
-      dataIndex: "target",
-      key: "target",
-      width: 120,
-      sorter: (a, b) => a.target.localeCompare(b.target),
-      render: (text: string) => (
-        <span className={classes.priceValue}>{text}</span>
-      ),
-    },
-    {
-      title: "Low",
-      dataIndex: "low",
-      key: "low",
-      width: 100,
-      sorter: (a, b) => {
-        const aVal = parseFloat(a.low.replace(/[$%]/g, ""));
-        const bVal = parseFloat(b.low.replace(/[$%]/g, ""));
-        return aVal - bVal;
+  const { data, isLoading, error } = useStockAnalysis(
+    { symbol: symbol.toUpperCase() },
+    { refetchOnWindowFocus: false }
+  );
+
+  const chartData = useMemo<LineChartData[]>(() => {
+    if (!data?.data?.historicalPrice?.historical) return [];
+
+    const historical = data.data.historicalPrice.historical;
+    const priceTargets = data.data.priceTargetConsensus[0];
+
+    if (!priceTargets) return [];
+
+    // Calculate forecast dates (next 4 periods)
+    const lastDate = dayjs(historical[historical.length - 1]?.date);
+    const forecastDates = [
+      lastDate.add(4, "month").format("YYYY-MM-DD"),
+      lastDate.add(8, "month").format("YYYY-MM-DD"),
+      lastDate.add(12, "month").format("YYYY-MM-DD"),
+      lastDate.add(18, "month").format("YYYY-MM-DD"),
+    ];
+
+    // Combine historical and forecast data
+    const historicalData = historical.slice(-12).map((item) => ({
+      date: formatDate(item.date),
+      historical: item.close,
+      high: undefined,
+      average: undefined,
+      low: undefined,
+    }));
+
+    const forecastData = forecastDates.map((date) => ({
+      date: formatDate(date),
+      historical: undefined,
+      high: priceTargets.targetHigh,
+      average: priceTargets.targetMedian,
+      low: priceTargets.targetLow,
+    }));
+
+    return [...historicalData, ...forecastData];
+  }, [data]);
+
+  interface TableRowData {
+    key: string;
+    metric: string;
+    low: { price: number; change: number };
+    average: { price: number; change: number };
+    median: { price: number; change: number };
+    high: { price: number; change: number };
+  }
+
+  const tableData = useMemo<TableRowData[]>(() => {
+    if (!data?.data?.priceTargetConsensus?.[0]) return [];
+
+    const priceTargets = data.data.priceTargetConsensus[0];
+    const historical = data.data.historicalPrice?.historical || [];
+    const currentPriceValue = historical[historical.length - 1]?.close || 0;
+
+    const calculateChange = (targetPrice: number): number => {
+      if (!currentPriceValue) return 0;
+      return ((targetPrice - currentPriceValue) / currentPriceValue) * 100;
+    };
+
+    const low = {
+      price: priceTargets.targetLow,
+      change: calculateChange(priceTargets.targetLow),
+    };
+    const average = {
+      price: priceTargets.targetMedian,
+      change: calculateChange(priceTargets.targetMedian),
+    };
+    const median = {
+      price: priceTargets.targetMedian,
+      change: calculateChange(priceTargets.targetMedian),
+    };
+    const high = {
+      price: priceTargets.targetHigh,
+      change: calculateChange(priceTargets.targetHigh),
+    };
+
+    return [
+      {
+        key: "price",
+        metric: "Price",
+        low,
+        average,
+        median,
+        high,
       },
-      render: (text: string) => {
-        const isPositive = text.includes("+");
-        const changeClass = isPositive
-          ? classes.changePositive
-          : classes.changeNegative;
-        return <span className={changeClass}>{text}</span>;
+      {
+        key: "change",
+        metric: "Change",
+        low,
+        average,
+        median,
+        high,
       },
-    },
-    {
-      title: "Average",
-      dataIndex: "average",
-      key: "average",
-      width: 120,
-      sorter: (a, b) => {
-        const aVal = parseFloat(a.average.replace(/[$%]/g, ""));
-        const bVal = parseFloat(b.average.replace(/[$%]/g, ""));
-        return aVal - bVal;
+    ];
+  }, [data]);
+
+  const columns: ColumnsType<TableRowData> = useMemo(
+    () => [
+      {
+        title: "Target",
+        dataIndex: "metric",
+        key: "metric",
+        width: 80,
+        fixed: "left" as const,
+        render: (text: string) => (
+          <span style={{ fontWeight: 500, color: "#181d27" }}>{text}</span>
+        ),
       },
-      render: (text: string) => {
-        const isPositive = text.includes("+");
-        const changeClass = isPositive
-          ? classes.changePositive
-          : classes.changeNegative;
-        return <span className={changeClass}>{text}</span>;
+      {
+        title: "Low",
+        key: "low",
+        width: 80,
+        sorter: (a, b) => {
+          const metric = a.metric;
+          if (metric === "Price") {
+            return a.low.price - b.low.price;
+          }
+          return a.low.change - b.low.change;
+        },
+        render: (_: unknown, record: TableRowData) => {
+          if (record.metric === "Price") {
+            return (
+              <span style={{ color: Color.text.tertiary["600"] }}>
+                {formatPrice(record.low.price)}
+              </span>
+            );
+          }
+          return (
+            <span
+              className={`${classes.changeCell} ${
+                record.low.change >= 0 ? "positive" : "negative"
+              }`}
+            >
+              {formatChange(record.low.change)}
+            </span>
+          );
+        },
       },
-    },
-    {
-      title: "Median",
-      dataIndex: "median",
-      key: "median",
-      width: 120,
-      sorter: (a, b) => {
-        const aVal = parseFloat(a.median.replace(/[$%]/g, ""));
-        const bVal = parseFloat(b.median.replace(/[$%]/g, ""));
-        return aVal - bVal;
+      {
+        title: "Average",
+        key: "average",
+        width: 90,
+        sorter: (a, b) => {
+          const metric = a.metric;
+          if (metric === "Price") {
+            return a.average.price - b.average.price;
+          }
+          return a.average.change - b.average.change;
+        },
+        render: (_: unknown, record: TableRowData) => {
+          if (record.metric === "Price") {
+            return (
+              <span style={{ color: Color.text.tertiary["600"] }}>
+                {formatPrice(record.average.price)}
+              </span>
+            );
+          }
+          return (
+            <span
+              className={`${classes.changeCell} ${
+                record.average.change >= 0 ? "positive" : "negative"
+              }`}
+            >
+              {formatChange(record.average.change)}
+            </span>
+          );
+        },
       },
-      render: (text: string) => {
-        const isPositive = text.includes("+");
-        const changeClass = isPositive
-          ? classes.changePositive
-          : classes.changeNegative;
-        return <span className={changeClass}>{text}</span>;
+      {
+        title: "Median",
+        key: "median",
+        width: 90,
+        sorter: (a, b) => {
+          const metric = a.metric;
+          if (metric === "Price") {
+            return a.median.price - b.median.price;
+          }
+          return a.median.change - b.median.change;
+        },
+        render: (_: unknown, record: TableRowData) => {
+          if (record.metric === "Price") {
+            return (
+              <span style={{ color: Color.text.tertiary["600"] }}>
+                {formatPrice(record.median.price)}
+              </span>
+            );
+          }
+          return (
+            <span
+              className={`${classes.changeCell} ${
+                record.median.change >= 0 ? "positive" : "negative"
+              }`}
+            >
+              {formatChange(record.median.change)}
+            </span>
+          );
+        },
       },
-    },
-    {
-      title: "High",
-      dataIndex: "high",
-      key: "high",
-      width: 100,
-      sorter: (a, b) => {
-        const aVal = parseFloat(a.high.replace(/[$%]/g, ""));
-        const bVal = parseFloat(b.high.replace(/[$%]/g, ""));
-        return aVal - bVal;
+      {
+        title: "High",
+        key: "high",
+        width: 90,
+        sorter: (a, b) => {
+          const metric = a.metric;
+          if (metric === "Price") {
+            return a.high.price - b.high.price;
+          }
+          return a.high.change - b.high.change;
+        },
+        render: (_: unknown, record: TableRowData) => {
+          if (record.metric === "Price") {
+            return (
+              <span style={{ color: Color.text.tertiary["600"] }}>
+                {formatPrice(record.high.price)}
+              </span>
+            );
+          }
+          return (
+            <span
+              className={`${classes.changeCell} ${
+                record.high.change >= 0 ? "positive" : "negative"
+              }`}
+            >
+              {formatChange(record.high.change)}
+            </span>
+          );
+        },
       },
-      render: (text: string) => {
-        const isPositive = text.includes("+");
-        const changeClass = isPositive
-          ? classes.changePositive
-          : classes.changeNegative;
-        return <span className={changeClass}>{text}</span>;
-      },
-    },
-  ];
+    ],
+    [classes.changeCell]
+  );
+
+  const displaySymbol = useMemo(() => {
+    return symbol.toUpperCase();
+  }, [symbol]);
+
+  if (isLoading) {
+    return (
+      <div className={classes.container}>
+        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+        <div className={classes.loadingContainer}>
+          <Spin size="large" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={classes.container}>
+        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+        <div className={classes.stateMessage}>
+          Failed to load stock forecast data: {error.message}
+        </div>
+      </div>
+    );
+  }
+
+  if (!data?.data || !tableData.length) {
+    return (
+      <div className={classes.container}>
+        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+        <div className={classes.stateMessage}>
+          No stock forecast data available.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={classes.container}>
-      <div className={classes.leftSection}>
-        <h3 className={classes.title}>Amazon Stock Forecast</h3>
+      <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
 
-        <div className={classes.filterButtons}>
-          <Segmented
-            options={[
-              { label: "All analysts", value: "All analysts" },
-              {
-                label: (
-                  <span>
-                    Top analysts{" "}
-                    <LockOutlined style={{ marginLeft: 4, fontSize: 12 }} />
-                  </span>
-                ),
-                value: "Top analysts",
-              },
-            ]}
-            value={selectedFilter}
-            onChange={(value) => setSelectedFilter(value as string)}
-          />
-        </div>
-
-        <div className={classes.chartContainer}>
-          <ForecastLineChart data={forecastData} height={300} />
-        </div>
-
-        <div className={classes.tableContainer}>
-          <Table
-            columns={columns}
-            dataSource={forecastTableData}
-            pagination={false}
-            bordered
-            scroll={{ x: 600 }}
-            size="middle"
-          />
-        </div>
+      <div className={classes.chartContainer}>
+        <LineChart
+          data={chartData}
+          series={[
+            {
+              dataKey: "historical",
+              name: "Historical",
+              stroke: Color.brand.solid,
+              strokeWidth: 3,
+              dot: (props: CustomDotProps) => (
+                <CustomDotWithLabel
+                  {...props}
+                  value={
+                    (props.payload as LineChartData)?.historical as
+                      | number
+                      | null
+                  }
+                  fill={Color.brand.solid}
+                  showLabel={!isMobile}
+                />
+              ),
+              connectNulls: false,
+            },
+            {
+              dataKey: "high",
+              name: "High",
+              stroke: Color.success[600],
+              strokeWidth: 2,
+              strokeDasharray: "5 5",
+              dot: (props: CustomDotProps) => (
+                <CustomDotWithLabel
+                  {...props}
+                  value={
+                    (props.payload as LineChartData)?.high as number | null
+                  }
+                  fill={Color.success[600]}
+                  showLabel={!isMobile}
+                />
+              ),
+              connectNulls: false,
+            },
+            {
+              dataKey: "average",
+              name: "Average",
+              stroke: "#000000",
+              strokeWidth: 2,
+              strokeDasharray: "5 5",
+              dot: (props: CustomDotProps) => (
+                <CustomDotWithLabel
+                  {...props}
+                  value={
+                    (props.payload as LineChartData)?.average as number | null
+                  }
+                  fill="#000000"
+                  showLabel={!isMobile}
+                />
+              ),
+              connectNulls: false,
+            },
+            {
+              dataKey: "low",
+              name: "Low",
+              stroke: Color.error[500],
+              strokeWidth: 2,
+              strokeDasharray: "5 5",
+              dot: (props: CustomDotProps) => (
+                <CustomDotWithLabel
+                  {...props}
+                  value={(props.payload as LineChartData)?.low as number | null}
+                  fill={Color.error[500]}
+                  showLabel={!isMobile}
+                />
+              ),
+              connectNulls: false,
+            },
+          ]}
+          xAxisKey="date"
+          height={isMobile ? 350 : 300}
+          tooltipFormatter={(value) =>
+            typeof value === "number" ? `$${value.toFixed(2)}` : "N/A"
+          }
+        />
       </div>
 
-      <div className={classes.rightSection}>
-        <h3 className={classes.summaryTitle}>Stock Price Forecast</h3>
-
-        <p className={classes.summaryText}>
-          According to 44 professional analysts, the 12-month price target for
-          Amazon stock ranges from a low of $195 to a high of $305. The average
-          analyst price target of $247.59 forecasts a 19.06% increase in the
-          stock price over the next year.
-        </p>
-
-        <div className={classes.priceTarget}>
-          Price Target:{" "}
-          <span className={classes.priceTargetValue}>$247.59 (+19.06%)</span>
-        </div>
-
-        <div className={classes.gaugeContainer}>
-          <GaugeChart
-            value={75}
-            label="Strong buy"
-            number="21"
-            color="#10B981"
-          />
-
-          <div className={classes.consensusLabel}>
-            Analyst Consensus:{" "}
-            <span className={classes.consensusValue}>Strong Buy</span>
-          </div>
-        </div>
+      <div className={classes.tableContainer}>
+        <Table
+          columns={columns}
+          dataSource={tableData}
+          pagination={false}
+          scroll={isMobile ? { x: 300 } : undefined}
+        />
       </div>
     </div>
   );

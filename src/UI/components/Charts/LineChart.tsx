@@ -184,7 +184,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   margin = {
     top: 20,
     right: 30,
-    left: 20,
+    left: -10,
     bottom: 5,
   },
   xAxisProps,

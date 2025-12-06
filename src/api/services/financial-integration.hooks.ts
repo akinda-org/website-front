@@ -33,6 +33,7 @@ import {
   getQuotes,
   getHistoricalDividends,
   getHistoricalSectorPerformance,
+  getStockAnalysis,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -99,6 +100,8 @@ import type {
   GetHistoricalDividendsResponse,
   GetHistoricalSectorPerformanceQuery,
   GetHistoricalSectorPerformanceResponse,
+  GetStockAnalysisQuery,
+  GetStockAnalysisResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -761,6 +764,27 @@ export const useHistoricalSectorPerformance = (
   return useQuery({
     queryKey: historicalSectorPerformanceKeys.detail(query),
     queryFn: () => getHistoricalSectorPerformance(query),
+    ...options,
+  });
+};
+
+const stockAnalysisKeys = {
+  all: ["stock-analysis"] as const,
+  detail: (query: GetStockAnalysisQuery) =>
+    [...stockAnalysisKeys.all, query] as const,
+};
+
+export const useStockAnalysis = (
+  query: GetStockAnalysisQuery,
+  options?: Omit<
+    UseQueryOptions<GetStockAnalysisResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: stockAnalysisKeys.detail(query),
+    queryFn: () => getStockAnalysis(query),
+    enabled: !!query.symbol,
     ...options,
   });
 };

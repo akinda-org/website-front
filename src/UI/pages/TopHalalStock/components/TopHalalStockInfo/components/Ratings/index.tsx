@@ -4,6 +4,7 @@ import { RecommendetTrends } from "./components/RecommendetTrends/RecommendetTre
 import styles from "./index.module.css";
 import { useAuth } from "../../../../../../../api/auth/hooks";
 import { LockDisplay } from "../../../../../../components/LockDisplay/LockDisplay";
+import { AmazonStockForecast } from "./components/AmazonStockForecast";
 
 export default function Ratings() {
   const { user } = useAuth();
@@ -15,7 +16,7 @@ export default function Ratings() {
 
   return (
     <div className={styles.wrapper}>
-      {/* <AmazonStockForecast /> */}
+      <AmazonStockForecast />
       <RecommendetTrends />
       <RatingHistory symbol={symbol} />
     </div>

@@ -1230,3 +1230,47 @@ export interface GetHistoricalDividendsResponse {
     historical: HistoricalDividendItem[];
   };
 }
+
+// Stock Analysis types
+export interface StockAnalysisHistoricalPriceItem {
+  adjClose: number;
+  change: number;
+  changeOverTime: number;
+  changePercent: number;
+  close: number;
+  date: string;
+  high: number;
+  label: string;
+  low: number;
+  open: number;
+  unadjustedVolume: number;
+  volume: number;
+  vwap: number;
+}
+
+export interface StockAnalysisHistoricalPrice {
+  historical: StockAnalysisHistoricalPriceItem[];
+  symbol: string;
+}
+
+export interface StockAnalysisPriceTargetConsensus {
+  symbol: string;
+  targetConsensus: number;
+  targetHigh: number;
+  targetLow: number;
+  targetMedian: number;
+}
+
+export interface GetStockAnalysisQuery {
+  symbol: string;
+}
+
+export interface GetStockAnalysisResponse {
+  data: {
+    historicalPrice: StockAnalysisHistoricalPrice;
+    priceTargetConsensus: StockAnalysisPriceTargetConsensus[];
+  };
+  error: string;
+  message: string;
+  success: boolean;
+}
