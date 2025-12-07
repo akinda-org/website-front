@@ -14,8 +14,11 @@ const useStyles = createUseStyles({
       gridTemplateColumns: "repeat(2, 1fr)",
     },
     "@media (max-width: 600px)": {
-      gridTemplateColumns: "1fr",
-      gap: "16px",
+      gridTemplateColumns: "repeat(2,1fr)",
+      gap: "8px",
+    },
+    "@media (max-width: 480px)": {
+      gap: "6px",
     },
   },
   cardWrapper: {

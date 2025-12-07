@@ -54,21 +54,62 @@
 
 @media (max-width: 768px) {
   .hero {
-    padding: 80px 16px 48px;
+    padding: 20px 16px;
   }
 
   .subtitle {
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 14px;
+    line-height: 20px;
+    margin-bottom: 12px;
   }
 
   .searchContainer {
     max-width: 100%;
-    margin-top: 20px;
+    margin-top: 16px;
   }
 
   .content {
-    gap: 12px;
+    gap: 8px;
+  }
+
+  .searchInput {
+    height: 44px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .searchInput :global(.ant-input) {
+    font-size: 14px;
+    line-height: 20px;
   }
 }
 
+@media (max-width: 480px) {
+  .hero {
+    padding: 20px 12px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    line-height: 18px;
+    margin-bottom: 10px;
+  }
+
+  .searchContainer {
+    margin-top: 12px;
+  }
+
+  .content {
+    gap: 6px;
+  }
+
+  .searchInput {
+    height: 40px;
+    font-size: 13px;
+  }
+
+  .searchInput :global(.ant-input) {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}

@@ -25,12 +25,28 @@ const useStyles = createUseStyles({
     flexDirection: "column",
     gap: "20px",
     minHeight: 0,
+    "@media (max-width: 600px)": {
+      padding: "12px",
+      gap: "12px",
+      borderRadius: "8px",
+    },
+    "@media (max-width: 480px)": {
+      padding: "8px",
+      gap: "8px",
+      borderRadius: "6px",
+    },
   },
   header: {
     display: "flex",
     gap: "12px",
     alignItems: "center",
     width: "100%",
+    "@media (max-width: 600px)": {
+      gap: "8px",
+    },
+    "@media (max-width: 480px)": {
+      gap: "6px",
+    },
   },
   title: {
     flex: 1,
@@ -40,12 +56,23 @@ const useStyles = createUseStyles({
     color: "#181d27",
     margin: 0,
     fontFamily: "Inter, sans-serif",
+    "@media (max-width: 600px)": {
+      fontSize: "14px",
+      lineHeight: "20px",
+    },
+    "@media (max-width: 480px)": {
+      fontSize: "12px",
+      lineHeight: "16px",
+    },
   },
   changeContainer: {
     display: "flex",
     gap: "4px",
     alignItems: "center",
     justifyContent: "center",
+    "@media (max-width: 480px)": {
+      gap: "2px",
+    },
   },
   icon: {
     width: "16px",
@@ -54,6 +81,22 @@ const useStyles = createUseStyles({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    "@media (max-width: 600px)": {
+      width: "14px",
+      height: "14px",
+      "& svg": {
+        width: "14px",
+        height: "14px",
+      },
+    },
+    "@media (max-width: 480px)": {
+      width: "12px",
+      height: "12px",
+      "& svg": {
+        width: "12px",
+        height: "12px",
+      },
+    },
   },
   positivePercentage: {
     fontSize: "14px",
@@ -62,6 +105,14 @@ const useStyles = createUseStyles({
     color: "#079455",
     fontFamily: "Inter, sans-serif",
     whiteSpace: "nowrap",
+    "@media (max-width: 600px)": {
+      fontSize: "12px",
+      lineHeight: "16px",
+    },
+    "@media (max-width: 480px)": {
+      fontSize: "11px",
+      lineHeight: "14px",
+    },
   },
   negativePercentage: {
     fontSize: "14px",
@@ -70,6 +121,14 @@ const useStyles = createUseStyles({
     color: "#d92d20",
     fontFamily: "Inter, sans-serif",
     whiteSpace: "nowrap",
+    "@media (max-width: 600px)": {
+      fontSize: "12px",
+      lineHeight: "16px",
+    },
+    "@media (max-width: 480px)": {
+      fontSize: "11px",
+      lineHeight: "14px",
+    },
   },
   chartContainer: {
     height: "40px",
@@ -77,6 +136,12 @@ const useStyles = createUseStyles({
     position: "relative",
     flex: 1,
     minHeight: 0,
+    "@media (max-width: 600px)": {
+      height: "30px",
+    },
+    "@media (max-width: 480px)": {
+      height: "24px",
+    },
   },
 });
 
