@@ -1,31 +1,27 @@
 import { Flex } from "antd";
 import { useMemo } from "react";
 import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
-import { useTopHalalStocks } from "../../../../../api/services/top-halal-stocks.hooks";
+import type { TopHalalStockData } from "../../../../../api/services/top-halal-stocks.type";
 
 export const TopHalalStockTableTitle = ({
   selectedSector,
   onSectorChange,
+  stocksData,
 }: {
   onAddClick?: () => void;
   selectedSector?: string;
   onSectorChange?: (sector: string | undefined) => void;
+  stocksData?: TopHalalStockData[];
 }) => {
-  const { data: topHalalStocksResponse, isLoading: sectorsLoading } =
-    useTopHalalStocks({
-      limit: 0,
-      offset: 0,
-    });
-
-  // Extract unique sectors from top halal stocks data
+  // Extract unique sectors from all stocks data
   const sectorOptions = useMemo(() => {
-    if (!topHalalStocksResponse?.data) {
+    if (!stocksData || stocksData.length === 0) {
       return [{ value: "all", label: "All Sectors" }];
     }
 
     const uniqueSectors = Array.from(
       new Set(
-        topHalalStocksResponse.data
+        stocksData
           .map(
             (item) =>
               item.companyProfile?.sector ||
@@ -42,7 +38,7 @@ export const TopHalalStockTableTitle = ({
         label: sector,
       })),
     ];
-  }, [topHalalStocksResponse?.data]);
+  }, [stocksData]);
 
   const handleSectorChange = (value: string | undefined) => {
     if (onSectorChange) {
@@ -100,7 +96,6 @@ export const TopHalalStockTableTitle = ({
             value={selectedSector || "all"}
             onChange={handleSectorChange}
             options={sectorOptions}
-            disabled={sectorsLoading}
           />
         </div>
       </Flex>
