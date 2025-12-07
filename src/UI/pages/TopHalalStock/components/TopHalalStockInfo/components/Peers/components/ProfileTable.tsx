@@ -8,6 +8,7 @@ import { useBulkProfile } from "../../../../../../../../api/services/financial-i
 import type { BulkProfileItem } from "../../../../../../../../api/services/financial-integration.type";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 import { Link } from "react-router-dom";
+import { formatNumberWithSuffix } from "../../Ownership/utils";
 
 const useStyles = createUseStyles({
   container: {
@@ -69,12 +70,11 @@ const ATTRIBUTE_MAP: Array<{ key: keyof BulkProfileItem; label: string }> = [
   { key: "employees", label: "Employees" },
 ];
 
+// Attributes that should be formatted with suffix (B, M, K)
+const SUFFIX_FORMAT_ATTRIBUTES = new Set(["marketCap", "enterpriseValue"]);
+
 // Numeric attributes that should be formatted with spaces
-const NUMERIC_ATTRIBUTES = new Set([
-  "marketCap",
-  "enterpriseValue",
-  "employees",
-]);
+const SPACES_FORMAT_ATTRIBUTES = new Set(["employees"]);
 
 // Format number with spaces as thousands separator
 const formatNumberWithSpaces = (
@@ -173,7 +173,30 @@ export const ProfileTable = () => {
           (attr) => attr.label === record.attribute
         )?.key;
 
-        if (attributeKey && NUMERIC_ATTRIBUTES.has(attributeKey)) {
+        if (!attributeKey) {
+          return value;
+        }
+
+        // Format with suffix (B, M, K) for marketCap and enterpriseValue
+        if (SUFFIX_FORMAT_ATTRIBUTES.has(attributeKey)) {
+          // Convert string to number if needed
+          if (value === null || value === undefined || value === "—") {
+            return "—";
+          }
+
+          // Remove any existing formatting (commas, spaces, etc.)
+          const cleanValue = String(value).replace(/[,\s]/g, "");
+          const numValue = parseFloat(cleanValue);
+
+          if (isNaN(numValue)) {
+            return value;
+          }
+
+          return formatNumberWithSuffix(numValue);
+        }
+
+        // Format with spaces for employees
+        if (SPACES_FORMAT_ATTRIBUTES.has(attributeKey)) {
           return formatNumberWithSpaces(value);
         }
 

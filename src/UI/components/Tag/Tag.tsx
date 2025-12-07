@@ -80,6 +80,54 @@ const useStyles = createUseStyles(() => ({
         border: `1px solid ${Color.blue[200]}`,
       },
     },
+    "&.ant-tag-orange": {
+      color: "#B93815",
+      background: "#FFF4ED",
+      border: `1px solid #FFD6B8`,
+      fontWeight: 500,
+      lineHeight: "20px",
+      padding: "2px 10px",
+      "& .anticon": {
+        color: "#FB6514",
+      },
+      "&:hover": {
+        color: "#B93815",
+        background: "#FFF4ED",
+        border: `1px solid #FFD6B8`,
+      },
+    },
+    "&.ant-tag-gold": {
+      color: "#B93815",
+      background: "#FFF4ED",
+      border: `1px solid #FFD6B8`,
+      fontWeight: 500,
+      lineHeight: "20px",
+      padding: "2px 10px",
+      "& .anticon": {
+        color: "#FB6514",
+      },
+      "&:hover": {
+        color: "#B93815",
+        background: "#FFF4ED",
+        border: `1px solid #FFD6B8`,
+      },
+    },
+    "&.ant-tag-yellow": {
+      color: "#B93815",
+      background: "#FFF4ED",
+      border: `1px solid #FFD6B8`,
+      fontWeight: 500,
+      lineHeight: "20px",
+      padding: "2px 10px",
+      "& .anticon": {
+        color: "#FB6514",
+      },
+      "&:hover": {
+        color: "#B93815",
+        background: "#FFF4ED",
+        border: `1px solid #FFD6B8`,
+      },
+    },
   },
 }));
 

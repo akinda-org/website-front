@@ -94,6 +94,30 @@ const formatPercentage = (value?: string | number | null): string | null => {
 const joinClasses = (...classNames: Array<string | false | undefined>) =>
   classNames.filter(Boolean).join(" ");
 
+const getHalalStatusTagColor = (
+  halalStatus?: string | null
+): string | undefined => {
+  if (!halalStatus) {
+    return undefined;
+  }
+
+  const normalizedStatus = halalStatus.toLowerCase().trim();
+
+  if (normalizedStatus === "halal") {
+    return "green";
+  }
+
+  if (normalizedStatus === "doubtful") {
+    return "yellow";
+  }
+
+  if (normalizedStatus === "not-halal" || normalizedStatus === "not halal") {
+    return "error";
+  }
+
+  return undefined;
+};
+
 export const RecommendCard = () => {
   const { user } = useAuth();
   const { symbol = "" } = useParams<{ symbol: string }>();
@@ -208,7 +232,13 @@ export const RecommendCard = () => {
             <div className={styles.overtitle}>{overtitle ?? "—"}</div>
             <div className={styles.title}>
               {companyProfile?.companyName ?? analytics.symbol}
-              {halalStatus ? <Tag color="green">{halalStatus}</Tag> : null}
+              {halalStatus ? (
+                <Tag color={getHalalStatusTagColor(halalStatus)}>
+                  {halalStatus
+                    .replace(/-/g, " ")
+                    .replace(/\b\w/g, (char) => char.toUpperCase())}
+                </Tag>
+              ) : null}
             </div>
             <div className={styles.subtitle}>
               <div className={styles.price}>{priceDisplay}</div>

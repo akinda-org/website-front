@@ -186,7 +186,32 @@ export default function StockAnalyses() {
       dataIndex: "result",
       key: "result",
       width: 100,
-      render: (result: string) => <TextTableValue text={result || "-"} />,
+      render: (result: string) => {
+        if (!result) {
+          return <Tag>–</Tag>;
+        }
+
+        const normalizedResult = result.toLowerCase().trim();
+        let tagColor: string | undefined;
+
+        if (
+          normalizedResult === "take 1" ||
+          normalizedResult === "take 2" ||
+          normalizedResult === "take 3"
+        ) {
+          tagColor = "green";
+        } else if (normalizedResult === "stoploss") {
+          tagColor = "red";
+        }
+
+        return (
+          <Tag color={tagColor}>
+            {result
+              .replace(/-/g, " ")
+              .replace(/\b\w/g, (char) => char.toUpperCase())}
+          </Tag>
+        );
+      },
     },
     {
       key: "report",

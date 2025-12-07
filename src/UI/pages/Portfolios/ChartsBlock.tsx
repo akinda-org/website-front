@@ -36,6 +36,13 @@ const COLORS = [
   "#9ca3af",
 ];
 
+/**
+ * Format percentage value with 2 decimal places
+ */
+const formatPercentage = (value: number): string => {
+  return `${Number(value).toFixed(2)}%`;
+};
+
 export default function ChartsBlock({
   analyticsResponse,
   isLoading,
@@ -107,7 +114,7 @@ export default function ChartsBlock({
                 align={isMobile ? "center" : "right"}
                 verticalAlign={isMobile ? "bottom" : "middle"}
               />
-              <Tooltip />
+              <Tooltip formatter={(value: number) => formatPercentage(value)} />
             </PieChart>
           </div>
         )}
@@ -130,7 +137,7 @@ export default function ChartsBlock({
                   />
                 ))}
               </Pie>
-              <Tooltip />
+              <Tooltip formatter={(value: number) => formatPercentage(value)} />
               <Legend
                 layout="vertical"
                 align={isMobile ? "center" : "right"}
