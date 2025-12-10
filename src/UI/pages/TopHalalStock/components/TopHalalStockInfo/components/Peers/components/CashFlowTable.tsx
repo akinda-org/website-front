@@ -48,7 +48,7 @@ const useStyles = createUseStyles({
     },
   },
   valueCell: {
-    textAlign: "right",
+    textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
     color: "#181d27",
@@ -142,7 +142,7 @@ export const CashFlowTable = () => {
   const allSymbols = useMemo<string[]>(() => {
     const symbolsFromData = cashFlowData.map((item) => item.symbol);
     const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
-    
+
     // Combine and deduplicate, prioritizing requested symbols order
     const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
     return Array.from(allSymbolsSet);
@@ -160,7 +160,7 @@ export const CashFlowTable = () => {
         const cashFlowItem = cashFlowData.find(
           (item) => item.symbol === symbol
         );
-        
+
         if (cashFlowItem?.statement) {
           const value = cashFlowItem.statement[key];
           row[symbol] = formatNumber(value as number);
@@ -200,7 +200,7 @@ export const CashFlowTable = () => {
         dataIndex: symbol,
         key: symbol,
         width: 150,
-        align: "right" as const,
+        align: "left" as const,
         render: (value: string | number) => (
           <div className={classes.valueCell}>{String(value)}</div>
         ),

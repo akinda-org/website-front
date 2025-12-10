@@ -33,7 +33,7 @@ const useStyles = createUseStyles({
   },
   financialTable: {
     "& .ant-table-thead > tr > th": {
-      textAlign: "center",
+      textAlign: "left",
       fontWeight: 600,
       fontSize: "12px",
       color: Color.text.quaternary["500"],
@@ -48,7 +48,7 @@ const useStyles = createUseStyles({
     },
   },
   valueCell: {
-    textAlign: "right",
+    textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
     color: "#181d27",
@@ -183,7 +183,7 @@ export const DividendsTable = () => {
         dataIndex: symbol,
         key: symbol,
         width: 150,
-        align: "right" as const,
+        align: "left" as const,
         render: (value: string | number) => (
           <div className={classes.valueCell}>{String(value)}</div>
         ),

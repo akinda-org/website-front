@@ -48,7 +48,7 @@ const useStyles = createUseStyles({
     },
   },
   valueCell: {
-    textAlign: "right",
+    textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
     color: "#181d27",
@@ -168,7 +168,7 @@ export const BalanceSheetTable = () => {
   const allSymbols = useMemo<string[]>(() => {
     const symbolsFromData = balanceSheetData.map((item) => item.symbol);
     const requestedSymbols = requestSymbols.map((s) => s.toUpperCase());
-    
+
     // Combine and deduplicate, prioritizing requested symbols order
     const allSymbolsSet = new Set([...requestedSymbols, ...symbolsFromData]);
     return Array.from(allSymbolsSet);
@@ -244,7 +244,7 @@ export const BalanceSheetTable = () => {
         dataIndex: symbol,
         key: symbol,
         width: 150,
-        align: "right" as const,
+        align: "left" as const,
         render: (value: string | number) => (
           <div className={classes.valueCell}>{String(value)}</div>
         ),

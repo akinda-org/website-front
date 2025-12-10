@@ -48,7 +48,7 @@ const useStyles = createUseStyles({
     },
   },
   valueCell: {
-    textAlign: "right",
+    textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
     color: "#181d27",
@@ -209,7 +209,7 @@ export const IncomeStatementTable = () => {
         dataIndex: symbol,
         key: symbol,
         width: 150,
-        align: "right" as const,
+        align: "left" as const,
         render: (value: string | number) => (
           <div className={classes.valueCell}>{String(value)}</div>
         ),
