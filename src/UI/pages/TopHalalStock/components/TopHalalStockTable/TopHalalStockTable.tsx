@@ -250,7 +250,6 @@ export default function TopHalalStockTable() {
               setSelectedSector(sector);
               setCurrentPage(1);
             }}
-            stocksData={topHalalStocksResponse?.data}
           />
         )}
         loading={isLoading}

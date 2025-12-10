@@ -1,45 +1,25 @@
 import { Flex } from "antd";
-import { useMemo } from "react";
 import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
-import type { TopHalalStockData } from "../../../../../api/services/top-halal-stocks.type";
+
+// Static list of sectors based on API response
+const SECTOR_OPTIONS = [
+  { value: "all", label: "All Sectors" },
+  { value: "Technology", label: "Technology" },
+  { value: "Healthcare", label: "Healthcare" },
+  { value: "Basic Materials", label: "Basic Materials" },
+  { value: "Financial Services", label: "Financial Services" },
+  { value: "Industrials", label: "Industrials" },
+];
 
 export const TopHalalStockTableTitle = ({
   selectedSector,
   onSectorChange,
-  stocksData,
 }: {
   onAddClick?: () => void;
   selectedSector?: string;
   onSectorChange?: (sector: string | undefined) => void;
-  stocksData?: TopHalalStockData[];
+  stocksData?: unknown;
 }) => {
-  // Extract unique sectors from all stocks data
-  const sectorOptions = useMemo(() => {
-    if (!stocksData || stocksData.length === 0) {
-      return [{ value: "all", label: "All Sectors" }];
-    }
-
-    const uniqueSectors = Array.from(
-      new Set(
-        stocksData
-          .map(
-            (item) =>
-              item.companyProfile?.sector ||
-              item.financialData?.companyProfile?.sector
-          )
-          .filter((sector): sector is string => Boolean(sector))
-      )
-    ).sort();
-
-    return [
-      { value: "all", label: "All Sectors" },
-      ...uniqueSectors.map((sector) => ({
-        value: sector,
-        label: sector,
-      })),
-    ];
-  }, [stocksData]);
-
   const handleSectorChange = (value: string | undefined) => {
     if (onSectorChange) {
       // If "all" is selected or value is cleared, pass undefined to clear filter
@@ -95,7 +75,7 @@ export const TopHalalStockTableTitle = ({
             placeholder="All Sectors"
             value={selectedSector || "all"}
             onChange={handleSectorChange}
-            options={sectorOptions}
+            options={SECTOR_OPTIONS}
           />
         </div>
       </Flex>
