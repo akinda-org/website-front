@@ -143,7 +143,7 @@ export const ProfileTable = () => {
       title: "",
       dataIndex: "attribute",
       key: "attribute",
-      width: 200,
+      width: 140,
       fixed: "left",
       render: (text: string) => (
         <div

@@ -21,9 +21,9 @@ export function ArticlesTable({ articles }: ArticlesTableProps) {
       title: "Title",
       dataIndex: "title",
       key: "title",
-      width: "40%",
+      width: "100",
       render: (text: string) => (
-        <div style={{ maxWidth: "300px" }}>
+        <div style={{ maxWidth: "80px" }}>
           <div
             style={{
               overflow: "hidden",
@@ -38,17 +38,17 @@ export function ArticlesTable({ articles }: ArticlesTableProps) {
       ),
     },
     {
-      title: "Category",
-      dataIndex: "category",
-      key: "category",
-      width: "15%",
+      title: "Author",
+      dataIndex: "author",
+      key: "author",
+      width: "50",
       render: (category: string) => <Tag color="blue">{category}</Tag>,
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: "12%",
+      width: "50",
       render: (status: string) => (
         <Tag color={status === "Published" ? "green" : "orange"}>{status}</Tag>
       ),
@@ -57,18 +57,18 @@ export function ArticlesTable({ articles }: ArticlesTableProps) {
       title: "Read Time",
       dataIndex: "readTime",
       key: "readTime",
-      width: "10%",
+      width: "50",
     },
     {
       title: "Created At",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: "12%",
+      width: "50",
     },
     {
       title: "Actions",
       key: "actions",
-      width: "11%",
+      width: "50",
       fixed: "right",
       render: () => (
         <Space size="small">
@@ -91,7 +91,7 @@ export function ArticlesTable({ articles }: ArticlesTableProps) {
         dataSource={articles}
         rowKey="id"
         bordered
-        scroll={{ x: 1600 }}
+        scroll={{ x: 1200 }}
         pagination={{
           pageSize: 10,
           showSizeChanger: true,

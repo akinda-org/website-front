@@ -180,7 +180,7 @@ export const AnnualizedReturnTable = () => {
       ),
       dataIndex: "symbol",
       key: "symbol",
-      width: 150,
+      width: 110,
       fixed: "left",
       render: (text: string) => (
         <div className={classes.symbolCell}>{text}</div>
