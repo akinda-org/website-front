@@ -31,6 +31,7 @@ export interface TopHalalStockData {
 export interface GetTopHalalStocksQuery {
   limit?: number;
   offset?: number;
+  sector?: string;
 }
 
 export interface GetTopHalalStocksResponse {
@@ -39,5 +40,3 @@ export interface GetTopHalalStocksResponse {
   message: string;
   success: boolean;
 }
-
-

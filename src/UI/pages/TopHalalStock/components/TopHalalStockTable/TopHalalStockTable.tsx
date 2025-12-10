@@ -70,6 +70,7 @@ export default function TopHalalStockTable() {
   } = useTopHalalStocks({
     limit: pageSize,
     offset: offset,
+    sector: selectedSector,
   });
 
   useEffect(() => {
@@ -168,18 +169,7 @@ export default function TopHalalStockTable() {
   const tableData: ExtendedStockAnalysis[] = useMemo(() => {
     if (!topHalalStocksResponse?.data) return [];
 
-    // Filter by sector on client side (if API doesn't support server-side filtering)
-    let filteredData = topHalalStocksResponse.data;
-    if (selectedSector) {
-      filteredData = filteredData.filter((item) => {
-        const sector =
-          item.companyProfile?.sector ||
-          item.financialData?.companyProfile?.sector;
-        return sector === selectedSector;
-      });
-    }
-
-    return filteredData.map((item: TopHalalStockData) => {
+    return topHalalStocksResponse.data.map((item: TopHalalStockData) => {
       // Use top-level data first, fallback to financialData if available
       const companyProfile =
         item.companyProfile || item.financialData?.companyProfile;
@@ -230,7 +220,7 @@ export default function TopHalalStockTable() {
         halal_status: item.halal_status || "",
       } as ExtendedStockAnalysis;
     });
-  }, [topHalalStocksResponse?.data, selectedSector]);
+  }, [topHalalStocksResponse?.data]);
 
   // Calculate total count for pagination
   // Since API doesn't return total count, we estimate:
