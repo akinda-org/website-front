@@ -196,6 +196,7 @@ export const RecommendCard = () => {
 
   const logoSource =
     analytics?.logoURL || companyProfile?.image || companyProfile?.defaultImage;
+  console.log({ logoSource });
 
   return (
     <div className={styles.card}>

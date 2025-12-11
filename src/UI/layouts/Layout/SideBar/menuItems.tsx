@@ -167,6 +167,12 @@ export const portfolioBacktestingMenuItem = {
   icon: <BeakerIcon />,
 };
 
+export const akindaAiMenuItem = {
+  key: Paths.AKINDA_AI,
+  label: "Akinda AI",
+  icon: <BeakerIcon />,
+};
+
 export const menuItems = {
   "super-admin": [
     [
@@ -185,6 +191,7 @@ export const menuItems = {
     [financeMenuItem],
     [academyMenuItem, articlesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
+    [akindaAiMenuItem],
   ],
   admin: [
     [
@@ -201,6 +208,7 @@ export const menuItems = {
     ],
     [academyMenuItem, articlesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
+    [akindaAiMenuItem],
   ],
   editor: [
     [
@@ -210,6 +218,7 @@ export const menuItems = {
       portfoliosMenuItem,
     ],
     [articlesMenuItem],
+    [akindaAiMenuItem],
   ],
   analitik: [
     [
@@ -219,8 +228,12 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
+    [akindaAiMenuItem],
   ],
-  support: [[academyMenuItem, supportTicketsMenuItem, usersMenuItem]],
+  support: [
+    [academyMenuItem, supportTicketsMenuItem, usersMenuItem],
+    [akindaAiMenuItem],
+  ],
   user: [
     [
       homeMenuItem,
@@ -228,6 +241,7 @@ export const menuItems = {
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
     ],
+    [akindaAiMenuItem],
   ],
   unauthorized: [
     [
@@ -236,5 +250,6 @@ export const menuItems = {
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
     ],
+    [akindaAiMenuItem],
   ],
 };

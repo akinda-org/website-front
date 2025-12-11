@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
 import {
   getStockAnalyses,
   getStockAnalysisById,
@@ -11,6 +16,7 @@ import {
 } from "./stock-analysis.api";
 import type {
   GetStockAnalysesQuery,
+  GetStockAnalysesResponse,
   CreateStockAnalysisRequest,
   UpdateStockAnalysisRequest,
   CreateCombinedStockAnalysisRequest,
@@ -27,10 +33,17 @@ export const stockAnalysisKeys = {
 };
 
 // Get stock analyses list query
-export const useStockAnalyses = (query: GetStockAnalysesQuery = {}) => {
+export const useStockAnalyses = (
+  query: GetStockAnalysesQuery = {},
+  options?: Omit<
+    UseQueryOptions<GetStockAnalysesResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
   return useQuery({
     queryKey: stockAnalysisKeys.list(query),
     queryFn: () => getStockAnalyses(query),
+    ...options,
   });
 };
 

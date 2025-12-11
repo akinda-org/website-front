@@ -55,11 +55,14 @@ export default function StockAnalyses() {
     data: stockAnalysesResponse,
     isLoading,
     error,
-  } = useStockAnalyses({
-    page: currentPage,
-    limit: pageSize,
-    category_id: selectedCategory === "all" ? undefined : selectedCategory,
-  });
+  } = useStockAnalyses(
+    {
+      page: currentPage,
+      limit: pageSize,
+      category_id: selectedCategory === "all" ? undefined : selectedCategory,
+    },
+    { enabled: !!user }
+  );
 
   const deleteStockAnalysisMutation = useDeleteStockAnalysis();
 

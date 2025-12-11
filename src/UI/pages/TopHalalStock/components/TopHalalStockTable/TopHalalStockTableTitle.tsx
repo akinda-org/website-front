@@ -1,25 +1,30 @@
 import { Flex } from "antd";
 import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
 
-// Static list of sectors based on API response
 const SECTOR_OPTIONS = [
   { value: "all", label: "All Sectors" },
-  { value: "Technology", label: "Technology" },
-  { value: "Healthcare", label: "Healthcare" },
-  { value: "Basic Materials", label: "Basic Materials" },
-  { value: "Financial Services", label: "Financial Services" },
+  { value: "Information Technology", label: "Information Technology" },
+  { value: "Communication Services", label: "Communication Services" },
+  { value: "Consumer Discretionary", label: "Consumer Discretionary" },
+  { value: "Consumer Staples", label: "Consumer Staples" },
+  { value: "Energy", label: "Energy" },
+  { value: "Financials", label: "Financials" },
+  { value: "Health Care", label: "Health Care" },
   { value: "Industrials", label: "Industrials" },
+  { value: "Materials", label: "Materials" },
+  { value: "Real Estate", label: "Real Estate" },
+  { value: "Utilities", label: "Utilities" },
 ];
 
-export const TopHalalStockTableTitle = ({
-  selectedSector,
-  onSectorChange,
-}: {
-  onAddClick?: () => void;
+interface TopHalalStockTableTitleProps {
   selectedSector?: string;
   onSectorChange?: (sector: string | undefined) => void;
-  stocksData?: unknown;
-}) => {
+  onAddClick?: () => void;
+}
+
+export const TopHalalStockTableTitle: React.FC<
+  TopHalalStockTableTitleProps
+> = ({ selectedSector, onSectorChange }) => {
   const handleSectorChange = (value: string | undefined) => {
     if (onSectorChange) {
       // If "all" is selected or value is cleared, pass undefined to clear filter

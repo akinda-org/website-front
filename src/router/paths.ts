@@ -59,6 +59,7 @@ export const Paths = {
   COURSES_CREATE: "/courses-create",
   SUMMARY: "/summary",
   SYMBOL: "/symbol/:symbol",
+  AKINDA_AI: "/akinda_ai",
 };
 
 export const PathGenerators = {
