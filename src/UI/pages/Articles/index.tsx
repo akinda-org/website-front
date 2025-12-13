@@ -7,7 +7,10 @@ import {
   useArticles,
   useDeleteArticle,
 } from "../../../api/services/article.hooks";
-import type { GetArticlesResponse } from "../../../api/services/article.type";
+import type {
+  Article,
+  GetArticlesResponse,
+} from "../../../api/services/article.type";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
@@ -15,19 +18,20 @@ import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/T
 import { ArticlesGallery } from "./components/ArticlesGallery";
 import { ArticlesTable } from "./components/ArticlesTable";
 import { DeleteArticleModal } from "./components/DeleteArticleModal";
-import { categories } from "./constants";
 import styles from "./index.module.css";
-import type { Article } from "./types";
 
 export default function Articles() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
-  const [activeCategory, setActiveCategory] = useState(categories[0].name);
   const [currentPage] = useState(1);
   const [pageSize] = useState(10);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [articleToDelete, setArticleToDelete] = useState<Article | null>(null);
+
+  // Initialize activeCategory as "all" to show all articles
+  // activeCategory can be "all" or a category ID string
+  const [activeCategory, setActiveCategory] = useState<string>("all");
 
   // Fetch articles with API
   const {
@@ -37,7 +41,7 @@ export default function Articles() {
   } = useArticles({
     page: currentPage,
     limit: pageSize,
-    category_id: activeCategory === "View all" ? undefined : activeCategory,
+    category_id: activeCategory === "all" ? undefined : activeCategory,
   });
 
   const deleteArticleMutation = useDeleteArticle();
@@ -80,10 +84,20 @@ export default function Articles() {
 
   const articlesData = (articlesResponse as GetArticlesResponse)?.data || [];
 
-  const filteredArticles: Article[] = articlesData.map((article) => ({
+  // Transform articles for ArticlesTable (needs status, readTime, createdAt)
+  // ArticlesTable expects Article from API type but with additional computed fields
+  const articlesForTable = articlesData.map((article) => ({
+    ...article,
+    status: "Published" as const,
+    readTime: `${article.read_time} min read`,
+    createdAt: article.created_at,
+  }));
+
+  // Transform articles for ArticlesGallery/ArticleCard (needs category as string, image, readTime)
+  const articlesForGallery = articlesData.map((article) => ({
     id: article.id,
     title: article.title,
-    category: article.category_id,
+    category: article.category.name,
     image: article.images[0] || "/Image.png",
     readTime: `${article.read_time} min read`,
     author: article.author,
@@ -111,7 +125,7 @@ export default function Articles() {
       ) : showDataMonipulationButtonsByRole(userRole || "") ? (
         <div>
           <ArticlesTable
-            articles={filteredArticles}
+            articles={articlesForTable}
             onEdit={handleEdit}
             onDelete={handleDeleteClick}
             onView={handleView}
@@ -126,8 +140,7 @@ export default function Articles() {
         </div>
       ) : (
         <ArticlesGallery
-          articles={filteredArticles}
-          categories={categories}
+          articles={articlesForGallery}
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
         />

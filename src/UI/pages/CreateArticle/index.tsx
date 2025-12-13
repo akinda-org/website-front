@@ -125,10 +125,6 @@ function CreateArticle() {
     }
   }, [isEdit, articleResponse, isLoadingArticle, form]);
 
-  if (isEdit && isLoadingArticle) {
-    return <div>Loading article data...</div>;
-  }
-
   // Prepare category options for CustomSelect
   const categoryOptions = React.useMemo(() => {
     if (!categoriesResponse?.data) return [];
@@ -150,6 +146,10 @@ function CreateArticle() {
     },
     [message]
   );
+
+  if (isEdit && isLoadingArticle) {
+    return <div>Loading article data...</div>;
+  }
 
   return (
     <div>

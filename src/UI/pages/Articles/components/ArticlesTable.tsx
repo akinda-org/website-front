@@ -6,7 +6,7 @@ import { EditIcon, TrashtIcon } from "../../../../assets/icons";
 import { PathGenerators } from "../../../../router/paths";
 import { Table } from "../../../components/CustomAntdComponents/Table";
 import { TableActionButton } from "../../../components/TableValues/TableActionButton/TableActionButton";
-import type { Article } from "../types";
+import type { Article } from "../../../../api/services/article.type";
 
 interface ArticlesTableProps {
   articles: Article[];
@@ -42,7 +42,7 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
       dataIndex: "author",
       key: "author",
       width: "50",
-      render: (category: string) => <Tag color="blue">{category}</Tag>,
+      render: (author: string) => <Tag color="blue">{author}</Tag>,
     },
     {
       title: "Status",

@@ -71,3 +71,44 @@ export const sortByRanking = (
   const bValue = parseNumericValue(b.ranking);
   return aValue - bValue;
 };
+
+/**
+ * Copies a URL to clipboard with success/error notifications
+ * @param url - The URL to copy (defaults to current page URL)
+ * @param messageApi - Ant Design message API instance
+ * @param successMessage - Custom success message (default: "Link copied to clipboard!")
+ * @param errorMessage - Custom error message (default: "Failed to copy link")
+ */
+export const copyLinkToClipboard = async (
+  messageApi: {
+    success: (content: string) => void;
+    error: (content: string) => void;
+  },
+  url?: string,
+  successMessage: string = "Link copied to clipboard!",
+  errorMessage: string = "Failed to copy link"
+): Promise<void> => {
+  try {
+    const urlToCopy = url || window.location.href;
+
+    // Use modern Clipboard API if available
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(urlToCopy);
+      messageApi.success(successMessage);
+    } else {
+      // Fallback for older browsers
+      const textArea = document.createElement("textarea");
+      textArea.value = urlToCopy;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-999999px";
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+      messageApi.success(successMessage);
+    }
+  } catch (error) {
+    messageApi.error(errorMessage);
+    console.error("Failed to copy link:", error);
+  }
+};

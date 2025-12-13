@@ -1,6 +1,8 @@
 import React from "react";
+import { App } from "antd";
 import { CopyIcon } from "../../../assets/icons";
 import { Button } from "../CustomAntdComponents/Button";
+import { copyLinkToClipboard } from "../../pages/TopHalalStock/components/TopHalalStockTable/utils";
 import styles from "./ArticleContent.module.css";
 
 interface ArticleContentProps {
@@ -22,9 +24,10 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
   categoryName,
   createdAt,
 }) => {
+  const { message } = App.useApp();
+
   const handleCopyLink = () => {
-    const url = window.location.href;
-    navigator.clipboard.writeText(url);
+    copyLinkToClipboard(message);
   };
 
   return (
@@ -39,15 +42,13 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
         <ul className={styles.breadcrumb}>
           {createdAt && (
             <>
-              <li className={styles.breadItem}>{createdAt}</li>
-              •
+              <li className={styles.breadItem}>{createdAt}</li>•
             </>
           )}
           <li className={styles.breadItem}>{author}</li>
           {readTime && (
             <>
-              •
-              <li className={styles.breadItem}>{readTime}</li>
+              •<li className={styles.breadItem}>{readTime}</li>
             </>
           )}
         </ul>
