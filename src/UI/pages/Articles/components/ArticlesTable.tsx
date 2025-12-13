@@ -15,7 +15,7 @@ interface ArticlesTableProps {
   onView: (record: Article) => void;
 }
 
-export function ArticlesTable({ articles }: ArticlesTableProps) {
+export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
   const columns: ColumnsType<Article> = [
     {
       title: "Title",
@@ -70,15 +70,19 @@ export function ArticlesTable({ articles }: ArticlesTableProps) {
       key: "actions",
       width: "50",
       fixed: "right",
-      render: () => (
+      render: (_: unknown, record: Article) => (
         <Space size="small">
-          <Link to={PathGenerators.ARTICLE_DETAIL_ID("1")}>
+          <Link to={PathGenerators.ARTICLE_DETAIL_ID(record.id)}>
             <TableActionButton icon={<EyeOutlined />} title="View" />
           </Link>
-          <Link to={PathGenerators.ARTICLES_CREATE_ID("1")}>
+          <Link to={PathGenerators.ARTICLES_CREATE_ID(record.id)}>
             <TableActionButton icon={<EditIcon />} title="Edit" />
           </Link>
-          <TableActionButton icon={<TrashtIcon />} title="Delete" />
+          <TableActionButton
+            icon={<TrashtIcon />}
+            title="Delete"
+            onClick={() => onDelete(record)}
+          />
         </Space>
       ),
     },

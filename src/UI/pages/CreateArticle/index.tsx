@@ -1,6 +1,6 @@
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
-import { Divider, Flex, Form, Typography, App } from "antd";
+import { Divider, Flex, Form, App } from "antd";
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -8,16 +8,18 @@ import {
   useCreateArticle,
   useUpdateArticle,
 } from "../../../api/services/article.hooks";
+import { useArticleCategories } from "../../../api/services/article-category.hooks";
 import type {
   CreateArticleRequest,
   UpdateArticleRequest,
 } from "../../../api/services/article.type";
-import { UploadCloudIcon } from "../../../assets/icons";
 import { Paths } from "../../../router/paths";
 import { FormType } from "../../../type";
+import { uploadFile } from "../../../tools/uploadFile";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
-import Upload from "../../components/CustomAntdComponents/Upload";
+import { ImageUpload } from "../../components/form/ImageUpload";
+import CustomSelect from "../../components/CustomSelect/CustomSelect";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 function CreateArticle() {
@@ -34,6 +36,10 @@ function CreateArticle() {
   const { data: articleResponse, isLoading: isLoadingArticle } = useArticle(
     id || ""
   );
+
+  // Fetch article categories
+  const { data: categoriesResponse, isLoading: isLoadingCategories } =
+    useArticleCategories();
 
   // Mutations
   const createArticleMutation = useCreateArticle();
@@ -62,6 +68,7 @@ function CreateArticle() {
 
         await updateArticleMutation.mutateAsync({ id, data: updateData });
         message.success("Article updated successfully");
+        navigate(Paths.ARTICLES);
       } else {
         const createData: CreateArticleRequest = {
           title: data.title,
@@ -69,7 +76,7 @@ function CreateArticle() {
           body: data.content,
           category_id: data.category_id,
           images: images,
-          read_time: data.read_time || 5,
+          read_time: Number(data.read_time),
         };
 
         await createArticleMutation.mutateAsync(createData);
@@ -104,12 +111,27 @@ function CreateArticle() {
     return <div>Loading article data...</div>;
   }
 
-  const normFile = () => {
-    // if (Array.isArray(e)) {
-    //   return e;
-    // }
-    // return e?.fileList;
-  };
+  // Prepare category options for CustomSelect
+  const categoryOptions = React.useMemo(() => {
+    if (!categoriesResponse?.data) return [];
+    return categoriesResponse.data.map((category) => ({
+      label: category.name,
+      value: category.id,
+    }));
+  }, [categoriesResponse]);
+
+  // Handle image upload
+  const handleImageUpload = React.useCallback(
+    async (file: File) => {
+      return uploadFile({
+        file,
+        messageApi: message,
+        successMessage: "Image uploaded successfully",
+        errorMessage: "Failed to upload image",
+      });
+    },
+    [message]
+  );
 
   return (
     <div>
@@ -140,7 +162,11 @@ function CreateArticle() {
           label="Category"
           rules={[{ required: true, message: "Please select category!" }]}
         >
-          <Input placeholder="Enter category ID" />
+          <CustomSelect
+            placeholder="Select category"
+            options={categoryOptions}
+            disabled={isLoadingCategories}
+          />
         </Form.Item>
 
         <Form.Item
@@ -154,31 +180,15 @@ function CreateArticle() {
         <Form.Item
           name="coverImage"
           label="Cover Image"
-          valuePropName="fileList"
-          getValueFromEvent={normFile}
+          rules={[{ required: false }]}
         >
-          <Upload>
-            <div
-              style={{
-                display: "grid",
-                justifyItems: "center",
-                gap: "4px",
-              }}
-            >
-              <Button
-                style={{ marginBottom: "8px" }}
-                icon={<UploadCloudIcon />}
-              />
-              <Typography.Text type="secondary">
-                {" "}
-                <span className="linkText">Click to upload</span> or drag and
-                drop
-              </Typography.Text>
-              <Typography.Text type="secondary">
-                SVG, PNG, JPG or GIF (max. 800x400px)
-              </Typography.Text>
-            </div>
-          </Upload>
+          <ImageUpload
+            uploadRequest={handleImageUpload}
+            title="Click to upload"
+            description="or drag and drop"
+            hint="SVG, PNG, JPG or GIF (max. 800×400px)"
+            replaceHint="Click or drag to replace image"
+          />
         </Form.Item>
 
         <Form.Item

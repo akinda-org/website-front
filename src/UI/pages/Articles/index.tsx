@@ -14,6 +14,7 @@ import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import { ArticlesGallery } from "./components/ArticlesGallery";
 import { ArticlesTable } from "./components/ArticlesTable";
+import { DeleteArticleModal } from "./components/DeleteArticleModal";
 import { categories } from "./constants";
 import styles from "./index.module.css";
 import type { Article } from "./types";
@@ -25,6 +26,8 @@ export default function Articles() {
   const [activeCategory, setActiveCategory] = useState(categories[0].name);
   const [currentPage] = useState(1);
   const [pageSize] = useState(10);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [articleToDelete, setArticleToDelete] = useState<Article | null>(null);
 
   // Fetch articles with API
   const {
@@ -44,14 +47,26 @@ export default function Articles() {
     // Navigation handled by ArticlesTable component
   };
 
-  const handleDelete = async (record: Article) => {
+  const handleDeleteClick = (record: Article) => {
+    setArticleToDelete(record);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDeleteConfirm = async (articleId: string) => {
     try {
-      await deleteArticleMutation.mutateAsync(String(record.id));
+      await deleteArticleMutation.mutateAsync(articleId);
       message.success("Article deleted successfully");
+      setIsDeleteModalOpen(false);
+      setArticleToDelete(null);
     } catch (error) {
       message.error("Failed to delete article");
       console.error("Delete article error:", error);
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setIsDeleteModalOpen(false);
+    setArticleToDelete(null);
   };
 
   const handleView = (record: Article) => {
@@ -98,8 +113,15 @@ export default function Articles() {
           <ArticlesTable
             articles={filteredArticles}
             onEdit={handleEdit}
-            onDelete={handleDelete}
+            onDelete={handleDeleteClick}
             onView={handleView}
+          />
+          <DeleteArticleModal
+            open={isDeleteModalOpen}
+            onCancel={handleDeleteCancel}
+            article={articleToDelete}
+            onDelete={handleDeleteConfirm}
+            isDeleting={deleteArticleMutation.isPending}
           />
         </div>
       ) : (
