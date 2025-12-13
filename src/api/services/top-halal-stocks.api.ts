@@ -9,7 +9,7 @@ export const getTopHalalStocks = async (
 ): Promise<GetTopHalalStocksResponse> => {
   const params: Record<string, string | number> = {
     limit: query.limit ?? 10,
-    offset: query.offset ?? 0,
+    page: query.page ?? 1,
   };
 
   if (query.sector) {

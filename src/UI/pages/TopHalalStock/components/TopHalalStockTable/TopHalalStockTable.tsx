@@ -60,16 +60,13 @@ export default function TopHalalStockTable() {
   const portfolios = portfoliosData?.data ?? [];
   const hasPortfolios = portfolios.length > 0;
 
-  // Calculate offset for API request
-  const offset = (currentPage - 1) * pageSize;
-
   const {
     data: topHalalStocksResponse,
     isLoading,
     error,
   } = useTopHalalStocks({
     limit: pageSize,
-    offset: offset,
+    page: currentPage,
     sector: selectedSector,
   });
 
@@ -183,9 +180,9 @@ export default function TopHalalStockTable() {
         item.changePercentage !== undefined && item.changePercentage !== null
           ? item.changePercentage
           : 0;
-      const formattedChange =
-        companyProfile?.change ||
-        `${changePercentage >= 0 ? "+" : ""}${changePercentage.toFixed(2)}%`;
+      const formattedChange = `${
+        changePercentage >= 0 ? "+" : ""
+      }${changePercentage.toFixed(2)}%`;
 
       // Format target consensus
       const targetConsensusValue =
@@ -222,15 +219,9 @@ export default function TopHalalStockTable() {
     });
   }, [topHalalStocksResponse?.data]);
 
-  // Calculate total count for pagination
-  // Since API doesn't return total count, we estimate:
-  // - If we got a full page, assume there's more data
-  // - If we got less than a full page, that's the total
-  const receivedCount = topHalalStocksResponse?.data?.length || 0;
-  const hasMoreData = receivedCount === pageSize;
-  const totalCount = hasMoreData
-    ? currentPage * pageSize + pageSize // Estimate: at least one more full page
-    : (currentPage - 1) * pageSize + receivedCount;
+  // Get pagination data from API response
+  const pagination = topHalalStocksResponse?.pagination;
+  const totalCount = pagination?.total || 0;
 
   if (error) {
     return <div>Error loading stock analyses: {error.message}</div>;
@@ -254,8 +245,8 @@ export default function TopHalalStockTable() {
         )}
         loading={isLoading}
         pagination={{
-          current: currentPage,
-          pageSize: pageSize,
+          current: pagination?.page || currentPage,
+          pageSize: pagination?.limit || pageSize,
           total: totalCount,
           showSizeChanger: true,
           showQuickJumper: true,
