@@ -31,6 +31,7 @@ function CreateArticle() {
   const PageTitleText =
     formType === FormType.edit ? "Edit  Article" : "Create  Article";
   const [form] = Form.useForm();
+  const [editorData, setEditorData] = React.useState<string>("");
 
   // Fetch article data for editing
   const { data: articleResponse, isLoading: isLoadingArticle } = useArticle(
@@ -106,6 +107,23 @@ function CreateArticle() {
     }
     return undefined;
   }, [isEdit, articleResponse]);
+
+  // Set form values when article data is loaded (especially for CKEditor)
+  React.useEffect(() => {
+    if (isEdit && articleResponse?.data && !isLoadingArticle) {
+      const article = articleResponse.data;
+      form.setFieldsValue({
+        title: article.title,
+        author: article.author,
+        category_id: article.category_id,
+        coverImage: article.images[0] || "",
+        content: article.body,
+        read_time: article.read_time,
+      });
+      // Set editor data separately for CKEditor
+      setEditorData(article.body || "");
+    }
+  }, [isEdit, articleResponse, isLoadingArticle, form]);
 
   if (isEdit && isLoadingArticle) {
     return <div>Loading article data...</div>;
@@ -199,6 +217,7 @@ function CreateArticle() {
           <CKEditor
             /* @ts-ignore */
             editor={ClassicEditor}
+            data={editorData}
             config={{
               placeholder: "Напишите текст отчёта...",
               toolbar: [
@@ -231,6 +250,7 @@ function CreateArticle() {
             }}
             onChange={(_, editor) => {
               const data = editor.getData();
+              setEditorData(data);
               form.setFieldsValue({ content: data });
             }}
           />
