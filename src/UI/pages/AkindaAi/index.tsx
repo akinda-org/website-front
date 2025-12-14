@@ -1,4 +1,6 @@
 import { createUseStyles } from "react-jss";
+import { useAuth } from "../../../api/auth/AuthProvider";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 
 const useStyles = createUseStyles(() => ({
   container: {
@@ -21,7 +23,12 @@ const useStyles = createUseStyles(() => ({
 }));
 
 export default function AkindaAi() {
+  const { user } = useAuth();
   const classes = useStyles();
+
+  if (!user) {
+    return <LockDisplay />;
+  }
 
   return (
     <div className={classes.container}>
