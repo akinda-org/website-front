@@ -1,5 +1,5 @@
 // TradingViewWidget.jsx
-import { useEffect, useRef, memo } from "react";
+import { useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 
 function TradingViewWidget() {
@@ -94,4 +94,4 @@ function TradingViewWidget() {
   );
 }
 
-export default memo(TradingViewWidget);
+export default TradingViewWidget;
