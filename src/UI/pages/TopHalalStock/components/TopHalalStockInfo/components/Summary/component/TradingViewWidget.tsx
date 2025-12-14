@@ -1,9 +1,7 @@
 // TradingViewWidget.jsx
-import { useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useRef, memo } from "react";
 
-function TradingViewWidget() {
-  const { symbol = "AAPL" } = useParams<{ symbol: string }>();
+function TradingViewWidget({ symbol }: { symbol: string }) {
   const container = useRef<HTMLDivElement>(null);
 
   // Extract symbol without exchange prefix for display
@@ -66,6 +64,7 @@ function TradingViewWidget() {
 
   return (
     <div
+      key={symbol}
       className="tradingview-widget-container"
       ref={container}
       style={{
@@ -94,4 +93,4 @@ function TradingViewWidget() {
   );
 }
 
-export default TradingViewWidget;
+export default memo(TradingViewWidget);
