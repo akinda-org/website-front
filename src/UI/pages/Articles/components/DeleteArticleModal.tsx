@@ -2,7 +2,7 @@ import React from "react";
 import { TrashtIcon } from "../../../../assets/icons";
 import { BaseModal } from "../../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../../components/CustomAntdComponents/Button";
-import type { Article } from "../types";
+import type { Article } from "../../../../api/services/article.type";
 
 interface DeleteArticleModalProps {
   open: boolean;

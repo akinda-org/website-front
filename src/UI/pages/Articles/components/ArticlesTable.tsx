@@ -21,9 +21,9 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
       title: "Title",
       dataIndex: "title",
       key: "title",
-      width: "100",
+      width: "200",
       render: (text: string) => (
-        <div style={{ maxWidth: "80px" }}>
+        <div>
           <div
             style={{
               overflow: "hidden",

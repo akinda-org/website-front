@@ -39,60 +39,100 @@ const categories = [
 
 const articles = [
   {
+    id: "1",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Strategies",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
   {
+    id: "2",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Fundamentals",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
   {
+    id: "3",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Risk Management",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
   {
+    id: "4",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Instruments",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
   {
+    id: "5",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Strategies",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
   {
+    id: "6",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Fundamentals",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
   {
+    id: "7",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Risk Management",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
   {
+    id: "8",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
     category: "Instruments",
     image: "/Image.png",
     readTime: "5 min read",
+    author: "Author",
+    body: "",
+    status: "Published",
+    createdAt: new Date().toISOString(),
   },
 ];
 

@@ -2,6 +2,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import { App, Divider, Flex } from "antd";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueryState } from "nuqs";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import {
   useArticles,
@@ -29,9 +30,10 @@ export default function Articles() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [articleToDelete, setArticleToDelete] = useState<Article | null>(null);
 
-  // Initialize activeCategory as "all" to show all articles
-  // activeCategory can be "all" or a category ID string
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  // Get active category from URL query params using nuqs
+  const [activeCategory] = useQueryState("category", {
+    defaultValue: "all",
+  });
 
   // Fetch articles with API
   const {
@@ -120,9 +122,7 @@ export default function Articles() {
       </Flex>
       <Divider className={styles.divider} />
 
-      {isLoading ? (
-        <div>Loading articles...</div>
-      ) : showDataMonipulationButtonsByRole(userRole || "") ? (
+      {showDataMonipulationButtonsByRole(userRole || "") ? (
         <div>
           <ArticlesTable
             articles={articlesForTable}
@@ -139,11 +139,7 @@ export default function Articles() {
           />
         </div>
       ) : (
-        <ArticlesGallery
-          articles={articlesForGallery}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-        />
+        <ArticlesGallery articles={articlesForGallery} isLoading={isLoading} />
       )}
     </div>
   );
