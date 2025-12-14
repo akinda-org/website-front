@@ -71,7 +71,7 @@ const TopHalalStockInfo = lazy(
       "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
     )
 );
-const Soon = lazy(() => import("../UI/pages/Soon"));
+const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
@@ -247,7 +247,7 @@ export const router = createBrowserRouter([
         path: Paths.AKINDA_AI,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
-            <Soon />
+            <AkindaAi />
           </Suspense>
         ),
       },
