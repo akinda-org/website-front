@@ -143,11 +143,11 @@ export const ProfileMenu = () => {
       trigger="click"
       placement="bottomLeft"
     >
-      <Avatar
-        src={user?.user?.image}
-        icon={<UserOutlined />}
-        className={classes.avatar}
-      />
+      {user?.user?.image ? (
+        <Avatar src={user?.user?.image} className={classes.avatar} />
+      ) : (
+        <Avatar icon={<UserOutlined />} className={classes.avatar} />
+      )}
     </Popover>
   );
 };
