@@ -1,5 +1,4 @@
-import { App, Form, Typography } from "antd";
-import { CheckCircleFilled } from "@ant-design/icons";
+import { App, Form, Typography, Divider } from "antd";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import classNames from "classnames";
@@ -12,6 +11,7 @@ import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
+import { useGoogleSignIn } from "../../../hooks/useGoogleSignIn";
 
 const useStyles = createUseStyles({
   passwordChecks: {
@@ -20,9 +20,9 @@ const useStyles = createUseStyles({
   },
   checkItem: {
     fontSize: "12px",
-    display: "flex",
     alignItems: "center",
     gap: "8px",
+    marginRight: "8px",
     "&:not(:last-child)": {
       marginBottom: "12px",
     },
@@ -36,6 +36,21 @@ const useStyles = createUseStyles({
   checkCircle: {
     fontSize: "20px",
   },
+  googleButtonContainer: {
+    marginBottom: "24px",
+    display: "flex",
+    justifyContent: "center",
+  },
+  divider: {
+    margin: "24px 0",
+    "&::before, &::after": {
+      borderColor: "#E9EAEB",
+    },
+    "& .ant-divider-inner-text": {
+      color: "#717680",
+      fontSize: "14px",
+    },
+  },
 });
 
 export const SignUp = () => {
@@ -46,6 +61,7 @@ export const SignUp = () => {
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState("");
+  const { googleButtonRef } = useGoogleSignIn();
 
   const hasMinLength = password.length >= 8;
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
@@ -133,42 +149,38 @@ export const SignUp = () => {
           </Form.Item>
 
           <div className={classNames(classes.passwordChecks)}>
-            <div
+            <span
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasMinLength,
                 [classes.invalid]: !hasMinLength,
               })}
             >
-              <CheckCircleFilled className={classes.checkCircle} /> Must be at
-              least 8 characters
-            </div>
-            <div
+              Must be at least 8 characters
+            </span>
+            <span
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasSpecialChar,
                 [classes.invalid]: !hasSpecialChar,
               })}
             >
-              <CheckCircleFilled className={classes.checkCircle} /> Must contain
-              one special character
-            </div>
-            <div
+              Must contain one special character
+            </span>
+            <span
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasUpperCase,
                 [classes.invalid]: !hasUpperCase,
               })}
             >
-              <CheckCircleFilled className={classes.checkCircle} /> Must contain
-              one uppercase letter
-            </div>
-            <div
+              Must contain one uppercase letter
+            </span>
+            <span
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasNumber,
                 [classes.invalid]: !hasNumber,
               })}
             >
-              <CheckCircleFilled className={classes.checkCircle} /> Must contain
-              one number
-            </div>
+              Must contain one number
+            </span>
           </div>
 
           <Form.Item>
@@ -187,6 +199,12 @@ export const SignUp = () => {
             </Button>
           </Form.Item>
         </Form>
+
+        <Divider className={classes.divider}>or</Divider>
+
+        <div className={classes.googleButtonContainer}>
+          <div ref={googleButtonRef} />
+        </div>
         <div className={styles.authFooter}>
           <Typography.Text>Already have an account? </Typography.Text>
           <Link to={Paths.LOGIN}>

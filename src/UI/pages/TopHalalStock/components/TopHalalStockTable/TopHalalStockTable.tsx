@@ -245,7 +245,7 @@ export default function TopHalalStockTable() {
         )}
         loading={isLoading}
         pagination={{
-          current: pagination?.page || currentPage,
+          current: currentPage,
           pageSize: pagination?.limit || pageSize,
           total: totalCount,
           showSizeChanger: true,

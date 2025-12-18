@@ -11,6 +11,8 @@ import type {
   CheckOtpForgotPasswordResponse,
   ResetPasswordOtpRequest,
   ResetPasswordOtpResponse,
+  GoogleAuthRequest,
+  GoogleAuthResponse,
 } from "./auth.type";
 
 // Register user
@@ -68,5 +70,13 @@ export const resetPasswordOtp = async (
     "/auth/reset-password-otp",
     data
   );
+  return response.data;
+};
+
+// Google authentication (sign-in/sign-up)
+export const googleAuth = async (
+  data: GoogleAuthRequest
+): Promise<GoogleAuthResponse> => {
+  const response = await api.post<GoogleAuthResponse>("/auth/google", data);
   return response.data;
 };
