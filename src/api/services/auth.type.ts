@@ -157,7 +157,9 @@ export interface GoogleAuthRequest {
 }
 
 export interface GoogleAuthResponse {
-  message: string;
-  session: Session;
-  user: User;
+  data: {
+    message: string;
+    session: Session;
+    user: User;
+  };
 }
