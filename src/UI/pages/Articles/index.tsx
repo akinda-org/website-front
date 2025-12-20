@@ -96,17 +96,19 @@ export default function Articles() {
   }));
 
   // Transform articles for ArticlesGallery/ArticleCard (needs category as string, image, readTime)
-  const articlesForGallery = articlesData.map((article) => ({
-    id: article.id,
-    title: article.title,
-    category: article.category.name,
-    image: article.images[0] || "/Image.png",
-    readTime: `${article.read_time} min read`,
-    author: article.author,
-    body: article.body,
-    status: "Published",
-    createdAt: article.created_at,
-  }));
+  const articlesForGallery = articlesData
+    .filter((article) => article && article.category) // Filter out articles without category
+    .map((article) => ({
+      id: article.id,
+      title: article.title,
+      category: article.category?.name || "Uncategorized",
+      image: article.images?.[0] || "/Image.png",
+      readTime: `${article.read_time || 0} min read`,
+      author: article.author || "",
+      body: article.body || "",
+      status: "Published",
+      createdAt: article.created_at || "",
+    }));
 
   return (
     <div>
