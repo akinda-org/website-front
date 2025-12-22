@@ -26,6 +26,10 @@ export const LoadingSpinner = () => (
 
 // Lazy load auth-related pages
 const Login = lazy(() => import("../UI/pages/Login"));
+const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
+const InvestingCalculator = lazy(
+  () => import("../UI/pages/InvestingCalculator")
+);
 const Home = lazy(() => import("../UI/pages/Home"));
 const Users = lazy(() => import("../UI/pages/Users"));
 const UsersCreate = lazy(() => import("../UI/pages/UsersCreate"));
@@ -159,7 +163,7 @@ export const router = createBrowserRouter([
         path: Paths.INVESTING_CALCULATOR,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
-            <StockAnalyses />
+            <InvestingCalculator />
           </Suspense>
         ),
       },
@@ -191,7 +195,7 @@ export const router = createBrowserRouter([
         path: Paths.INVESTING_CALCULATOR,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
-            <StockAnalyses />
+            <InvestingCalculator />
           </Suspense>
         ),
       },
@@ -247,7 +251,7 @@ export const router = createBrowserRouter([
         path: Paths.AKINDA_AI,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
-            <Soon />
+            <AkindaAi />
           </Suspense>
         ),
       },
