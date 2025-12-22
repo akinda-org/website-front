@@ -13,7 +13,7 @@ export interface Article {
 
 // Category type for CategoryFilter
 export interface Category {
-  id: number;
+  id: string;
   name: string;
 }
 

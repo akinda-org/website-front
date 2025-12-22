@@ -35,19 +35,19 @@ export function ArticlesGallery({
   const categories = React.useMemo(() => {
     const apiCategories = categoriesResponse?.data || [];
     const transformedCategories = apiCategories.map((category) => ({
-      id: parseInt(category.id, 10) || 0,
+      id: category.id, // Keep as string (UUID)
       name: category.name,
     }));
 
-    // Add "View all" option at the beginning
-    return [{ id: 0, name: "View all" }, ...transformedCategories];
+    // Add "View all" option at the beginning (use "all" as id)
+    return [{ id: "all", name: "View all" }, ...transformedCategories];
   }, [categoriesResponse]);
 
   // Transform categories for CustomSelect (mobile)
   const selectOptions = React.useMemo(() => {
     return categories.map((category) => ({
       label: category.name,
-      value: category.id === 0 ? "all" : category.id.toString(),
+      value: category.id, // Already a string
     }));
   }, [categories]);
 
@@ -60,7 +60,7 @@ export function ArticlesGallery({
         // Find category ID by name
         const category = categories.find((cat) => cat.name === categoryName);
         if (category) {
-          setActiveCategory(category.id.toString());
+          setActiveCategory(category.id); // Already a string
         }
       }
     },
@@ -80,9 +80,7 @@ export function ArticlesGallery({
     if (activeCategory === "all") {
       return "View all";
     }
-    const category = categories.find(
-      (cat) => cat.id.toString() === activeCategory
-    );
+    const category = categories.find((cat) => cat.id === activeCategory);
     return category?.name || "View all";
   }, [activeCategory, categories]);
 
@@ -92,8 +90,8 @@ export function ArticlesGallery({
   }, [activeCategory]);
 
   return (
-    <div className={styles.body}>
-      {isMobile ? (
+    <>
+      {isMobile && (
         <div className={styles.categoriesSelect}>
           {isLoadingCategories ? (
             <CategoriesListSkeleton />
@@ -106,31 +104,40 @@ export function ArticlesGallery({
             />
           )}
         </div>
-      ) : (
-        <aside className={styles.left}>
-          {isLoadingCategories ? (
-            <CategoriesListSkeleton />
-          ) : (
-            <CategoriesList
-              categories={categories}
-              activeCategory={activeCategoryName}
-              setActiveCategory={handleCategoryChange}
-            />
-          )}
-        </aside>
       )}
+      <div className={styles.body}>
+        {!isMobile && (
+          <aside className={styles.left}>
+            {isLoadingCategories ? (
+              <CategoriesListSkeleton />
+            ) : (
+              <CategoriesList
+                categories={categories}
+                activeCategory={activeCategoryName}
+                setActiveCategory={handleCategoryChange}
+              />
+            )}
+          </aside>
+        )}
 
-      <aside className={styles.right}>
-        <div className={styles.cards}>
-          {isLoading
-            ? Array.from({ length: 5 }).map((_, index) => (
+        <aside className={styles.right}>
+          <div className={styles.cards}>
+            {isLoading ? (
+              Array.from({ length: 5 }).map((_, index) => (
                 <ArticleCardSkeleton key={index} />
               ))
-            : articles.map((article) => (
+            ) : articles.length === 0 ? (
+              <div className={styles.emptyState}>
+                <p className={styles.emptyText}>No articles found</p>
+              </div>
+            ) : (
+              articles.map((article) => (
                 <ArticleCard key={article.id} article={article} />
-              ))}
-        </div>
-      </aside>
-    </div>
+              ))
+            )}
+          </div>
+        </aside>
+      </div>
+    </>
   );
 }
