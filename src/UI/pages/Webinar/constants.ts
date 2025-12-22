@@ -2,31 +2,31 @@ import { type Category, type Webinar } from "./types";
 
 export const categories: Category[] = [
   {
-    id: 1,
+    id: "all",
     name: "View all",
   },
   {
-    id: 2,
+    id: "2",
     name: "Finance Fundamentals",
   },
   {
-    id: 3,
+    id: "3",
     name: "Stock Screening",
   },
   {
-    id: 4,
+    id: "4",
     name: "Strategies",
   },
   {
-    id: 5,
+    id: "5",
     name: "Instruments",
   },
   {
-    id: 6,
+    id: "6",
     name: "Risk Management",
   },
   {
-    id: 7,
+    id: "7",
     name: "Case Studies",
   },
 ];
