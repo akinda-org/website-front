@@ -4,7 +4,7 @@ import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 
 const useStyles = createUseStyles(() => ({
   container: {
-    width: "110%",
+    width: "105%",
     height: "calc(100vh - 72px - 20px)", // 72px header + 64px padding (32px top + 32px bottom)
     display: "flex",
     flexDirection: "column",
