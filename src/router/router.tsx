@@ -75,7 +75,6 @@ const TopHalalStockInfo = lazy(
       "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
     )
 );
-const Soon = lazy(() => import("../UI/pages/Soon"));
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
