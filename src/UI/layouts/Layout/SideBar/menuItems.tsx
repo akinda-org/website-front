@@ -191,7 +191,7 @@ export const menuItems = {
     [financeMenuItem],
     [academyMenuItem, articlesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem],
+    [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   admin: [
     [
@@ -208,7 +208,7 @@ export const menuItems = {
     ],
     [academyMenuItem, articlesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem],
+    [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   editor: [
     [
@@ -219,7 +219,7 @@ export const menuItems = {
       articlesMenuItem,
     ],
     [articlesMenuItem],
-    [akindaAiMenuItem],
+    [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   analitik: [
     [
@@ -231,11 +231,11 @@ export const menuItems = {
       articlesMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem],
+    [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   support: [
-    [academyMenuItem, supportTicketsMenuItem, usersMenuItem, articlesMenuItem],
-    [akindaAiMenuItem],
+    [academyMenuItem, supportTicketsMenuItem, usersMenuItem],
+    [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   user: [
     [
@@ -245,7 +245,7 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem],
+    [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   unauthorized: [
     [
@@ -255,6 +255,6 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem],
+    [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
 };
