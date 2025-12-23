@@ -612,7 +612,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.REPORT_DETAIL_ID,
             element: (
-              <RoleRoute roles={["admin", "super-admin", "user"]}>
+              <RoleRoute roles={["admin", "super-admin", "user", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <ReportDetail />
                 </Suspense>

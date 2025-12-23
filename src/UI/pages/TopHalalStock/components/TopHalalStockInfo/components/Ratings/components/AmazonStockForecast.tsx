@@ -128,8 +128,8 @@ const CustomDotWithLabel = (props: CustomDotProps) => {
       <circle cx={cx} cy={cy} r={4} fill={fill} strokeWidth={2} />
       {showLabel && (
         <text
-          x={cx}
-          y={cy - 12}
+          x={cx - 25}
+          y={cy + 5}
           textAnchor="middle"
           fill="#181d27"
           fontSize="11px"
@@ -162,7 +162,7 @@ export const AmazonStockForecast = () => {
     if (!priceTargets) return [];
 
     // Show first 100 elements to display history
-    const historicalSlice = historical.slice(0, 15);
+    const historicalSlice = historical.slice(0, 4);
 
     // Calculate forecast date (single point) based on last historical date
     const lastHistoricalItem = historicalSlice[historicalSlice.length - 1];
@@ -396,6 +396,35 @@ export const AmazonStockForecast = () => {
     return symbol.toUpperCase();
   }, [symbol]);
 
+  // Calculate Y-axis domain starting from minimum value - 20
+  const yAxisDomain = useMemo(() => {
+    if (!chartData.length) return undefined;
+
+    const allValues: number[] = [];
+    chartData.forEach((item) => {
+      if (typeof item.historical === "number") {
+        allValues.push(item.historical);
+      }
+      if (typeof item.high === "number") {
+        allValues.push(item.high);
+      }
+      if (typeof item.average === "number") {
+        allValues.push(item.average);
+      }
+      if (typeof item.low === "number") {
+        allValues.push(item.low);
+      }
+    });
+
+    if (allValues.length === 0) return undefined;
+
+    const minValue = Math.min(...allValues);
+    const maxValue = Math.max(...allValues);
+
+    // Start from min - 20, end at max + some padding
+    return [minValue - 40, maxValue + (maxValue - minValue) * 0.1];
+  }, [chartData]);
+
   if (isLoading) {
     return (
       <div className={classes.container}>
@@ -514,6 +543,10 @@ export const AmazonStockForecast = () => {
           tooltipFormatter={(value) =>
             typeof value === "number" ? `$${value.toFixed(2)}` : "N/A"
           }
+          yAxisProps={{
+            domain: yAxisDomain,
+            tickFormatter: (value: number) => Math.round(value).toString(),
+          }}
         />
       </div>
 
