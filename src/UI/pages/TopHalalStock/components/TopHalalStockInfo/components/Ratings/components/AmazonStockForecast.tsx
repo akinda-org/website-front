@@ -161,17 +161,16 @@ export const AmazonStockForecast = () => {
 
     if (!priceTargets) return [];
 
-    // Calculate forecast dates (next 4 periods)
-    const lastDate = dayjs(historical[historical.length - 1]?.date);
-    const forecastDates = [
-      lastDate.add(4, "month").format("YYYY-MM-DD"),
-      lastDate.add(8, "month").format("YYYY-MM-DD"),
-      lastDate.add(12, "month").format("YYYY-MM-DD"),
-      lastDate.add(18, "month").format("YYYY-MM-DD"),
-    ];
+    // Show first 100 elements to display history
+    const historicalSlice = historical.slice(0, 15);
+
+    // Calculate forecast date (single point) based on last historical date
+    const lastHistoricalItem = historicalSlice[historicalSlice.length - 1];
+    const lastDate = dayjs(lastHistoricalItem?.date);
+    const forecastDate = lastDate.add(12, "month").format("YYYY-MM-DD");
 
     // Combine historical and forecast data
-    const historicalData = historical.slice(-12).map((item) => ({
+    const historicalData = historicalSlice.map((item) => ({
       date: formatDate(item.date),
       historical: item.close,
       high: undefined,
@@ -179,13 +178,16 @@ export const AmazonStockForecast = () => {
       low: undefined,
     }));
 
-    const forecastData = forecastDates.map((date) => ({
-      date: formatDate(date),
-      historical: undefined,
-      high: priceTargets.targetHigh,
-      average: priceTargets.targetMedian,
-      low: priceTargets.targetLow,
-    }));
+    // Single forecast point for all targets
+    const forecastData = [
+      {
+        date: formatDate(forecastDate),
+        historical: undefined,
+        high: priceTargets.targetHigh,
+        average: priceTargets.targetMedian,
+        low: priceTargets.targetLow,
+      },
+    ];
 
     return [...historicalData, ...forecastData];
   }, [data]);
@@ -227,6 +229,10 @@ export const AmazonStockForecast = () => {
       price: priceTargets.targetHigh,
       change: calculateChange(priceTargets.targetHigh),
     };
+    const predict = {
+      price: priceTargets.targetConsensus,
+      change: calculateChange(priceTargets.targetConsensus),
+    };
 
     return [
       {
@@ -236,6 +242,7 @@ export const AmazonStockForecast = () => {
         average,
         median,
         high,
+        predict,
       },
       {
         key: "change",
@@ -244,6 +251,7 @@ export const AmazonStockForecast = () => {
         average,
         median,
         high,
+        predict,
       },
     ];
   }, [data]);
@@ -443,7 +451,7 @@ export const AmazonStockForecast = () => {
                       | null
                   }
                   fill={Color.brand.solid}
-                  showLabel={!isMobile}
+                  showLabel={false}
                 />
               ),
               connectNulls: false,
