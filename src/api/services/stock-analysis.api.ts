@@ -11,6 +11,7 @@ import type {
   CreateCombinedStockAnalysisRequest,
   CreateCombinedStockAnalysisResponse,
   GetStockSectorsResponse,
+  GetLatestStockAnalysesResponse,
 } from "./stock-analysis.type";
 
 // Get stock analyses list with pagination and filters
@@ -95,3 +96,12 @@ export const getStockSectors = async (): Promise<GetStockSectorsResponse> => {
   );
   return response.data;
 };
+
+// Get latest stock analyses (public endpoint)
+export const getLatestStockAnalyses =
+  async (): Promise<GetLatestStockAnalysesResponse> => {
+    const response = await api.get<GetLatestStockAnalysesResponse>(
+      "/public/stock-analyses/latest"
+    );
+    return response.data;
+  };

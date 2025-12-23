@@ -6,7 +6,7 @@ import { Table } from "../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../assets/colors";
 import { createUseStyles } from "react-jss";
 import styles from "./HomeStockAnalysisSection.module.css";
-import { useStockAnalyses } from "../../../../../api/services/stock-analysis.hooks";
+import { useLatestStockAnalyses } from "../../../../../api/services/stock-analysis.hooks";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 import { UserIcon } from "../../../../../assets/icons";
 import { Link } from "react-router-dom";
@@ -49,18 +49,13 @@ export const HomeStockAnalysisSection: React.FC = () => {
     data: stockAnalysesResponse,
     isLoading,
     error,
-  } = useStockAnalyses({
-    page: 1,
-    limit: 10,
-  });
+  } = useLatestStockAnalyses();
 
   // Transform API data to table format
   const stockAnalysisData: StockAnalysisData[] = useMemo(() => {
     if (!stockAnalysesResponse?.data) return [];
 
     return stockAnalysesResponse.data.map((analysis: StockAnalysis) => {
-      // Generate avatar icon based on company or given_by
-
       return {
         key: analysis.id,
         icon: <UserIcon />,
