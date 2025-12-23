@@ -1,4 +1,4 @@
-import { Checkbox, Form, Row, Typography, App } from "antd";
+import { Checkbox, Form, Row, Typography, App, Divider } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link } from "react-router-dom";
@@ -8,11 +8,27 @@ import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
+import { useGoogleSignIn } from "../../../hooks/useGoogleSignIn";
 import styles from "./index.module.css";
 
 const useStyles = createUseStyles({
   secondaryText: {
     color: Color.text.tertiary[600],
+  },
+  googleButtonContainer: {
+    marginBottom: "24px",
+    display: "flex",
+    justifyContent: "center",
+  },
+  divider: {
+    margin: "24px 0",
+    "&::before, &::after": {
+      borderColor: "#E9EAEB",
+    },
+    "& .ant-divider-inner-text": {
+      color: "#717680",
+      fontSize: "14px",
+    },
   },
 });
 
@@ -21,6 +37,11 @@ function Login() {
   const { message } = App.useApp();
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
+  const { googleButtonRef } = useGoogleSignIn({
+    buttonConfig: {
+      text: "signin_with",
+    },
+  });
 
   const onFinish = async (values: { email: string; password: string }) => {
     try {
@@ -103,6 +124,13 @@ function Login() {
             </Button>
           </Form.Item>
         </Form>
+
+        <Divider className={classes.divider}>or</Divider>
+
+        <div className={classes.googleButtonContainer}>
+          <div ref={googleButtonRef} />
+        </div>
+
         <div className={styles.authFooter}>
           <Typography.Text className={classes.secondaryText}>
             Don't have an account?{" "}

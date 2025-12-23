@@ -55,7 +55,7 @@ export const HomeTablesSection: React.FC = () => {
 
   const { data, isLoading, error } = useTopHalalStocks({
     limit: 10,
-    offset: 0,
+    page: 1,
   });
 
   const stocksData: StockTableData[] = useMemo(() => {

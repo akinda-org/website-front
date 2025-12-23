@@ -30,13 +30,21 @@ export interface TopHalalStockData {
 
 export interface GetTopHalalStocksQuery {
   limit?: number;
-  offset?: number;
+  page?: number;
   sector?: string;
+}
+
+export interface Pagination {
+  limit: number;
+  page: number;
+  total: number;
+  total_pages: number;
 }
 
 export interface GetTopHalalStocksResponse {
   data: TopHalalStockData[];
   error: string;
   message: string;
+  pagination: Pagination;
   success: boolean;
 }

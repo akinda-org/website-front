@@ -365,9 +365,9 @@ export const getDividendHistory = async (
   return response.data;
 };
 
-export const getMarginOfSafety = async (
-  { symbol }: GetMarginOfSafetyQuery
-): Promise<GetMarginOfSafetyResponse> => {
+export const getMarginOfSafety = async ({
+  symbol,
+}: GetMarginOfSafetyQuery): Promise<GetMarginOfSafetyResponse> => {
   const response = await api.get<GetMarginOfSafetyResponse>(
     "/financial-integration/margin-of-safety",
     {

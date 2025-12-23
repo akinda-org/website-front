@@ -1,34 +1,18 @@
-import { Layout as AntLayout, Drawer, Flex, Image } from "antd";
-import { useState } from "react";
+import { Layout as AntLayout } from "antd";
 import { createUseStyles } from "react-jss";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import classNames from "classnames";
 import { motion } from "framer-motion";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
-import { Color } from "../../../../assets/colors";
-import { MenuIcon } from "../../../../assets/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
-import { Paths, PathGenerators } from "../../../../router/paths";
+import { Paths } from "../../../../router/paths";
 import { Menu } from "./Menu";
 import { menuItems } from "./menuItems";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { useSidebar } from "./SidebarContext";
-import { ProfileMenu } from "../Header/ProfileMenu";
-import { StockSearch } from "../../../components/StockSearch";
-import { Button } from "../../../components/CustomAntdComponents/Button";
+import { MobileSidebar } from "./MobileSidebar";
 
 const useStyle = createUseStyles(() => ({
-  header: {
-    padding: "16px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    gap: "12px",
-  },
-  searchContainer: {
-    flex: 1,
-    maxWidth: "300px",
-    position: "relative",
-    top: -2,
-  },
   contentBlock: {
     border: "1px solid #e8e8e8",
     borderRadius: "20px",
@@ -92,69 +76,14 @@ export const Sidebar = () => {
   const { isCollapsed, toggleSidebar } = useSidebar();
   const classes = useStyle();
   const isMobile = useIsMobile();
-  const navigate = useNavigate();
-
-  const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const handleStockSelect = (symbol: string) => {
-    navigate(PathGenerators.SYMBOL(symbol));
-  };
 
   const { Sider } = AntLayout;
 
-  return isMobile ? (
-    <>
-      <Flex justify="space-between" align="center" className={classes.header}>
-        <Link to={Paths.HOME}>
-          <Image
-            preview={false}
-            src="/Logomark.png"
-            alt="logo"
-            width={48}
-            height={48}
-          />
-        </Link>
-        <div className={classes.searchContainer}>
-          <StockSearch
-            width="100%"
-            placeholder="Search stocks..."
-            onSelect={handleStockSelect}
-          />
-        </div>
-        <Flex gap={8} align="center">
-          <Button
-            style={{ width: 38, height: 38 }}
-            onClick={() => setDrawerOpen(true)}
-          >
-            <MenuIcon />
-          </Button>
-          <ProfileMenu />
-        </Flex>
-      </Flex>
-      <Drawer
-        placement="right"
-        onClose={() => setDrawerOpen(false)}
-        open={drawerOpen}
-        width={300}
-      >
-        {menuItems[
-          (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-        ]?.map((item) => (
-          <Menu items={item} />
-        ))}
-        {!user && (
-          <Flex gap={"8px"}>
-            <Link to={Paths.LOGIN}>
-              <Button type="default">Login</Button>
-            </Link>
-            <Link to={Paths.SIGN_UP}>
-              <Button type="primary">Sign up</Button>
-            </Link>
-          </Flex>
-        )}
-      </Drawer>
-    </>
-  ) : (
+  if (isMobile) {
+    return <MobileSidebar />;
+  }
+
+  return (
     <Sider
       width={isCollapsed ? 80 : 300}
       theme="light"

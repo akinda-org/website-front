@@ -64,6 +64,91 @@
     line-height:  28px;
 }
 
+.content{
+    color:  #535862;
+    font-size:  18px;
+    line-height:  28px;
+    margin-bottom: 40px;
+}
+
+.content h1,
+.content h2,
+.content h3,
+.content h4,
+.content h5,
+.content h6 {
+    color:  #181D27;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 16px;
+}
+
+.content h1 {
+    font-size: 30px;
+    line-height: 38px;
+}
+
+.content h2 {
+    font-size: 24px;
+    line-height: 32px;
+}
+
+.content h3 {
+    font-size: 20px;
+    line-height: 28px;
+}
+
+.content p {
+    margin-bottom: 16px;
+}
+
+.content img {
+    max-width: 100%;
+    height: auto;
+    margin: 24px 0;
+}
+
+.content ul,
+.content ol {
+    margin: 16px 0;
+    padding-left: 24px;
+}
+
+.content li {
+    margin-bottom: 8px;
+}
+
+.content a {
+    color: #7F56D9;
+    text-decoration: underline;
+}
+
+.content blockquote {
+    border-left: 4px solid #E9EAEB;
+    padding-left: 16px;
+    margin: 24px 0;
+    font-style: italic;
+    color: #717680;
+}
+
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+}
+
+.content table th,
+.content table td {
+    border: 1px solid #E9EAEB;
+    padding: 12px;
+    text-align: left;
+}
+
+.content table th {
+    background-color: #F5F5F7;
+    font-weight: 600;
+}
+
 .buttons{
     display: flex;
     gap: 12px;

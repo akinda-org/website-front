@@ -35,6 +35,7 @@ interface PieChartComponentProps {
     value: number;
     color: string;
   }>;
+  tooltipFormatter?: (value: number, name: string) => [string, string];
 }
 
 /**
@@ -42,10 +43,12 @@ interface PieChartComponentProps {
  *
  * @param data - Chart data with name, value, and color.
  * @param legen - Show legend or not.
+ * @param tooltipFormatter - Custom formatter for tooltip values. Default: (value: number) => [`${value}%`, "Percentage"]
  */
 export const PieChartComponent: React.FC<PieChartComponentProps> = ({
   data,
   legen = true,
+  tooltipFormatter = (value: number, name: string) => [`${value}`, name],
 }) => {
   const isMobile = useIsMobile();
   const classes = useStyles({ isMobile });
@@ -56,7 +59,7 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Tooltip
-              formatter={(value: number) => [`${value}%`, "Percentage"]}
+              formatter={tooltipFormatter}
               labelFormatter={(label: string) => label}
               contentStyle={{
                 backgroundColor: "#fff",

@@ -1,4 +1,10 @@
 // Article types
+export interface ArticleCategory {
+  id: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
 export interface Article {
   id: string;
   title: string;
@@ -9,6 +15,7 @@ export interface Article {
   read_time: number;
   created_at: string;
   updated_at: string;
+  category: ArticleCategory;
 }
 
 export interface Pagination {

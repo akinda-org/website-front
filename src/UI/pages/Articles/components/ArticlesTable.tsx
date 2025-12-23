@@ -6,7 +6,7 @@ import { EditIcon, TrashtIcon } from "../../../../assets/icons";
 import { PathGenerators } from "../../../../router/paths";
 import { Table } from "../../../components/CustomAntdComponents/Table";
 import { TableActionButton } from "../../../components/TableValues/TableActionButton/TableActionButton";
-import type { Article } from "../types";
+import type { Article } from "../../../../api/services/article.type";
 
 interface ArticlesTableProps {
   articles: Article[];
@@ -15,15 +15,15 @@ interface ArticlesTableProps {
   onView: (record: Article) => void;
 }
 
-export function ArticlesTable({ articles }: ArticlesTableProps) {
+export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
   const columns: ColumnsType<Article> = [
     {
       title: "Title",
       dataIndex: "title",
       key: "title",
-      width: "100",
+      width: "200",
       render: (text: string) => (
-        <div style={{ maxWidth: "80px" }}>
+        <div>
           <div
             style={{
               overflow: "hidden",
@@ -42,7 +42,7 @@ export function ArticlesTable({ articles }: ArticlesTableProps) {
       dataIndex: "author",
       key: "author",
       width: "50",
-      render: (category: string) => <Tag color="blue">{category}</Tag>,
+      render: (author: string) => <Tag color="blue">{author}</Tag>,
     },
     {
       title: "Status",
@@ -70,15 +70,19 @@ export function ArticlesTable({ articles }: ArticlesTableProps) {
       key: "actions",
       width: "50",
       fixed: "right",
-      render: () => (
+      render: (_: unknown, record: Article) => (
         <Space size="small">
-          <Link to={PathGenerators.ARTICLE_DETAIL_ID("1")}>
+          <Link to={PathGenerators.ARTICLE_DETAIL_ID(record.id)}>
             <TableActionButton icon={<EyeOutlined />} title="View" />
           </Link>
-          <Link to={PathGenerators.ARTICLES_CREATE_ID("1")}>
+          <Link to={PathGenerators.ARTICLES_CREATE_ID(record.id)}>
             <TableActionButton icon={<EditIcon />} title="Edit" />
           </Link>
-          <TableActionButton icon={<TrashtIcon />} title="Delete" />
+          <TableActionButton
+            icon={<TrashtIcon />}
+            title="Delete"
+            onClick={() => onDelete(record)}
+          />
         </Space>
       ),
     },

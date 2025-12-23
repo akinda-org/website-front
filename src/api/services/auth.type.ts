@@ -150,3 +150,16 @@ export interface ResetPasswordOtpResponse {
   message: string;
   success: boolean;
 }
+
+// Google Auth types
+export interface GoogleAuthRequest {
+  id_token: string;
+}
+
+export interface GoogleAuthResponse {
+  data: {
+    message: string;
+    session: Session;
+    user: User;
+  };
+}

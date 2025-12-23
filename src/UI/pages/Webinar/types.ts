@@ -10,6 +10,6 @@ export type Webinar = {
 };
 
 export type Category = {
-  id: number;
+  id: string;
   name: string;
 };

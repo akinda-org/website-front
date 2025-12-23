@@ -3,16 +3,16 @@ import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
 
 const SECTOR_OPTIONS = [
   { value: "all", label: "All Sectors" },
-  { value: "Information Technology", label: "Information Technology" },
+  { value: "Basic Materials", label: "Basic Materials" },
   { value: "Communication Services", label: "Communication Services" },
-  { value: "Consumer Discretionary", label: "Consumer Discretionary" },
-  { value: "Consumer Staples", label: "Consumer Staples" },
+  { value: "Consumer Cyclical", label: "Consumer Cyclical" },
+  { value: "Consumer Defensive", label: "Consumer Defensive" },
   { value: "Energy", label: "Energy" },
-  { value: "Financials", label: "Financials" },
-  { value: "Health Care", label: "Health Care" },
+  { value: "Financial Services", label: "Financial Services" },
+  { value: "Healthcare", label: "Healthcare" },
   { value: "Industrials", label: "Industrials" },
-  { value: "Materials", label: "Materials" },
   { value: "Real Estate", label: "Real Estate" },
+  { value: "Technology", label: "Technology" },
   { value: "Utilities", label: "Utilities" },
 ];
 

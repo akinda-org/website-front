@@ -269,17 +269,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         </Select>
       </Form.Item>
 
-      <Form.Item
-        name="phone"
-        label="Phone"
-        rules={[
-          { required: true, message: "Please input your phone number!" },
-          {
-            pattern: /^[+]?[0-9\s\-\(\)]+$/,
-            message: "Please enter a valid phone number!",
-          },
-        ]}
-      >
+      <Form.Item name="phone" label="Phone">
         <Input placeholder="Enter phone number" />
       </Form.Item>
 

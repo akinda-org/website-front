@@ -13,6 +13,7 @@ import {
   searchStocks,
   createCombinedStockAnalysis,
   getStockSectors,
+  getLatestStockAnalyses,
 } from "./stock-analysis.api";
 import type {
   GetStockAnalysesQuery,
@@ -20,6 +21,7 @@ import type {
   CreateStockAnalysisRequest,
   UpdateStockAnalysisRequest,
   CreateCombinedStockAnalysisRequest,
+  GetLatestStockAnalysesResponse,
 } from "./stock-analysis.type";
 
 // Query keys
@@ -147,5 +149,20 @@ export const useStockSectors = () => {
     queryKey: ["stock-analyses", "sectors"],
     queryFn: () => getStockSectors(),
     staleTime: 10 * 60 * 1000, // Cache for 10 minutes
+  });
+};
+
+// Get latest stock analyses query (public endpoint)
+export const useLatestStockAnalyses = (
+  options?: Omit<
+    UseQueryOptions<GetLatestStockAnalysesResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: ["stock-analyses", "latest", "public"],
+    queryFn: () => getLatestStockAnalyses(),
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    ...options,
   });
 };

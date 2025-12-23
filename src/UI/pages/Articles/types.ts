@@ -1,4 +1,5 @@
-export type Article = {
+// Transformed Article type for UI components (ArticleCard, ArticlesGallery)
+export interface Article {
   id: string;
   title: string;
   category: string;
@@ -8,9 +9,11 @@ export type Article = {
   body: string;
   status: string;
   createdAt: string;
-};
+}
 
-export type Category = {
-  id: number;
+// Category type for CategoryFilter
+export interface Category {
+  id: string;
   name: string;
-};
+}
+

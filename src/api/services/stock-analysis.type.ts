@@ -161,3 +161,11 @@ export interface GetStockSectorsResponse {
   pagination: Pagination;
   success: boolean;
 }
+
+// Latest stock analyses response (public endpoint)
+export interface GetLatestStockAnalysesResponse {
+  data: StockAnalysis[];
+  error: string;
+  message: string;
+  success: boolean;
+}
