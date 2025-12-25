@@ -12,12 +12,12 @@ function TradingViewWidget({ symbol }: { symbol: string }) {
   // Format symbol for TradingView (default to NASDAQ if no exchange specified)
   const tradingViewSymbol = symbol.includes(":")
     ? symbol.toUpperCase()
-    : `NASDAQ:${symbol.toUpperCase()}`;
+    : `${symbol.toUpperCase()}`;
 
   // Format symbol for TradingView URL (exchange-symbol format)
   const tradingViewUrlSymbol = symbol.includes(":")
     ? symbol.replace(":", "-").toUpperCase()
-    : `NASDAQ-${symbol.toUpperCase()}`;
+    : `${symbol.toUpperCase()}`;
 
   useEffect(() => {
     if (!container.current) return;

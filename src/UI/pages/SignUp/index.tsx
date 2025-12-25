@@ -22,10 +22,6 @@ const useStyles = createUseStyles({
     fontSize: "12px",
     alignItems: "center",
     gap: "8px",
-    marginRight: "8px",
-    "&:not(:last-child)": {
-      marginBottom: "12px",
-    },
   },
   valid: {
     color: Color.brand.solid,
@@ -149,38 +145,38 @@ export const SignUp = () => {
           </Form.Item>
 
           <div className={classNames(classes.passwordChecks)}>
-            <span
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasMinLength,
                 [classes.invalid]: !hasMinLength,
               })}
             >
               Must be at least 8 characters
-            </span>
-            <span
+            </div>
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasSpecialChar,
                 [classes.invalid]: !hasSpecialChar,
               })}
             >
-              Must contain one special character
-            </span>
-            <span
+              Must contain one special character (!@#$%^&*?/)
+            </div>
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasUpperCase,
                 [classes.invalid]: !hasUpperCase,
               })}
             >
               Must contain one uppercase letter
-            </span>
-            <span
+            </div>
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasNumber,
                 [classes.invalid]: !hasNumber,
               })}
             >
               Must contain one number
-            </span>
+            </div>
           </div>
 
           <Form.Item>
