@@ -113,19 +113,19 @@ const useStyles = createUseStyles(() => ({
       },
     },
     "&.ant-tag-yellow": {
-      color: "#B93815",
-      background: "#FFF4ED",
-      border: `1px solid #FFD6B8`,
+      color: "#735400", // deeper golden yellow for text
+      background: "#FFFBE6", // soft pastel yellow background (from Ant Design gold palette)
+      border: `1px solid #FFE58F`, // delicate gold border
       fontWeight: 500,
       lineHeight: "20px",
       padding: "2px 10px",
       "& .anticon": {
-        color: "#FB6514",
+        color: "#FFD700", // bright gold icon
       },
       "&:hover": {
-        color: "#B93815",
-        background: "#FFF4ED",
-        border: `1px solid #FFD6B8`,
+        color: "#927500",
+        background: "#FFF2C4",
+        border: `1px solid #FFD666`,
       },
     },
   },
