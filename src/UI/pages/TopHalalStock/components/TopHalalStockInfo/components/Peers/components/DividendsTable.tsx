@@ -105,16 +105,14 @@ export const DividendsTable = () => {
   const dividendsData = useMemo(() => {
     if (!data?.data) return [];
 
-    return data.data
-      .filter((item) => Boolean(item.symbol) && item.dividends?.length > 0)
-      .map((item) => {
-        // Get the most recent dividend (first item in array, or latest by date)
-        const latestDividend = item.dividends[0];
-        return {
-          symbol: item.symbol,
-          dividend: latestDividend,
-        };
-      });
+    return data.data.map((item) => {
+      // Get the most recent dividend (first item in array, or latest by date)
+      const latestDividend = item.dividends[0];
+      return {
+        symbol: item.symbol,
+        dividend: latestDividend,
+      };
+    });
   }, [data]);
 
   // Get all symbols from request, including those without data

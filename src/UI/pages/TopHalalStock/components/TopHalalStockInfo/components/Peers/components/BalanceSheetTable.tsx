@@ -149,19 +149,17 @@ export const BalanceSheetTable = () => {
   const balanceSheetData = useMemo(() => {
     if (!data?.data) return [];
 
-    return data.data
-      .filter((item) => Boolean(item.symbol) && item.balanceSheet?.length > 0)
-      .map((item) => {
-        // Get the most recent balance sheet (first item) and previous one (second item)
-        const currentStatement = item.balanceSheet[0];
-        const previousStatement = item.balanceSheet[1] || null;
+    return data.data.map((item) => {
+      // Get the most recent balance sheet (first item) and previous one (second item)
+      const currentStatement = item.balanceSheet[0];
+      const previousStatement = item.balanceSheet[1] || null;
 
-        return {
-          symbol: item.symbol,
-          currentStatement,
-          previousStatement,
-        };
-      });
+      return {
+        symbol: item.symbol,
+        currentStatement,
+        previousStatement,
+      };
+    });
   }, [data]);
 
   // Get all symbols from request, including those without data

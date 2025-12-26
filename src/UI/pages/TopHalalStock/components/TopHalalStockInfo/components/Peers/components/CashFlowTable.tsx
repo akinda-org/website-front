@@ -124,18 +124,14 @@ export const CashFlowTable = () => {
   const cashFlowData = useMemo(() => {
     if (!data?.data) return [];
 
-    return data.data
-      .filter(
-        (item) => Boolean(item.symbol) && item.cashFlowStatement?.length > 0
-      )
-      .map((item) => {
-        // Get the most recent cash flow statement (first item in array, or latest by date)
-        const latestStatement = item.cashFlowStatement[0];
-        return {
-          symbol: item.symbol,
-          statement: latestStatement,
-        };
-      });
+    return data.data.map((item) => {
+      // Get the most recent cash flow statement (first item in array, or latest by date)
+      const latestStatement = item.cashFlowStatement[0];
+      return {
+        symbol: item.symbol,
+        statement: latestStatement,
+      };
+    });
   }, [data]);
 
   // Get all symbols from request, including those without data

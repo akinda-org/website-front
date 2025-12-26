@@ -126,12 +126,10 @@ export const AnnualizedReturnTable = () => {
   const annualizedReturnData = useMemo(() => {
     if (!data?.data) return [];
 
-    return data.data
-      .filter((item) => Boolean(item.symbol) && Boolean(item.annualizedReturn))
-      .map((item) => ({
-        symbol: item.symbol,
-        returnData: item.annualizedReturn,
-      }));
+    return data.data.map((item) => ({
+      symbol: item.symbol,
+      returnData: item.annualizedReturn,
+    }));
   }, [data]);
 
   // Get all symbols from request, including those without data
