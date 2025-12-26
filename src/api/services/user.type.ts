@@ -178,3 +178,14 @@ export interface ChangePasswordResponse {
   message: string;
   success: boolean;
 }
+
+// Update user password types (admin function)
+export interface UpdateUserPasswordRequest {
+  new_password: string;
+  user_id: string;
+}
+
+export interface UpdateUserPasswordResponse {
+  message: string;
+  success: boolean;
+}

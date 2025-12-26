@@ -9,6 +9,8 @@ import type {
   GetUserDetailsResponse,
   ChangePasswordRequest,
   ChangePasswordResponse,
+  UpdateUserPasswordRequest,
+  UpdateUserPasswordResponse,
   GetStaffQuery,
   GetStaffResponse,
 } from "./user.type";
@@ -63,6 +65,17 @@ export const changePassword = async (
 ): Promise<ChangePasswordResponse> => {
   const response = await api.post<ChangePasswordResponse>(
     "/auth/reset-password",
+    data
+  );
+  return response.data;
+};
+
+// Update user password (admin function)
+export const updateUserPassword = async (
+  data: UpdateUserPasswordRequest
+): Promise<UpdateUserPasswordResponse> => {
+  const response = await api.post<UpdateUserPasswordResponse>(
+    "/auth/update-user-password",
     data
   );
   return response.data;
