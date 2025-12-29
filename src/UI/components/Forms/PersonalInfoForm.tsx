@@ -267,10 +267,6 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         </Select>
       </Form.Item>
 
-      <Form.Item name="phone" label="Phone">
-        <Input placeholder="Enter phone number" />
-      </Form.Item>
-
       <Form.Item name="company" label="Company">
         <Input placeholder="Enter company name" />
       </Form.Item>
