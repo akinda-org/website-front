@@ -10,6 +10,7 @@ import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import { useGoogleSignIn } from "../../../hooks/useGoogleSignIn";
 import styles from "./index.module.css";
+import { GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   secondaryText: {
@@ -132,10 +133,10 @@ function Login() {
             alignItems: "center",
             justifyContent: "center",
             gap: 12,
+            marginBottom: 12,
           }}
         >
-          {/* <img src={GoogleIcon} alt="Google" width={20} /> */}
-          Continue with Google
+          <GoogleIcon /> Continue with Google
         </Button>
 
         <div className={styles.authFooter}>

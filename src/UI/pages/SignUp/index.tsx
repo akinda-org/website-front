@@ -12,6 +12,7 @@ import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
 import { useGoogleSignIn } from "../../../hooks/useGoogleSignIn";
+import { GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   passwordChecks: {
@@ -207,10 +208,10 @@ export const SignUp = () => {
             alignItems: "center",
             justifyContent: "center",
             gap: 12,
+            marginBottom: 12,
           }}
         >
-          {/* <img src={GoogleIcon} alt="Google" width={20} /> */}
-          Continue with Google
+          <GoogleIcon /> Continue with Google
         </Button>
         <div className={styles.authFooter}>
           <Typography.Text>Already have an account? </Typography.Text>
