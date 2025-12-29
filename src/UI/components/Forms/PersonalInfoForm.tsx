@@ -11,7 +11,6 @@ import Select from "../CustomAntdComponents/Select";
 import { useRoles } from "../../../api/services/role.hooks";
 import { ImageUpload } from "../form/ImageUpload";
 import uploadFile from "../../../tools/uploadFile";
-import { showDataMonipulationButtonsByRole } from "../../pages/TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import { useAuth } from "../../../api/auth/AuthProvider";
 
 const { TextArea } = Input;
