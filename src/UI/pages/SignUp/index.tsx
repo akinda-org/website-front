@@ -58,7 +58,7 @@ export const SignUp = () => {
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState("");
-  const { signInWithGoogle } = useGoogleSignIn();
+  const { googleButtonRef } = useGoogleSignIn();
 
   const hasMinLength = password.length >= 8;
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
@@ -199,20 +199,8 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <Button
-          block
-          size="large"
-          onClick={signInWithGoogle}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 12,
-            marginBottom: 12,
-          }}
-        >
-          <GoogleIcon /> Continue with Google
-        </Button>
+        <div ref={googleButtonRef} />
+
         <div className={styles.authFooter}>
           <Typography.Text>Already have an account? </Typography.Text>
           <Link to={Paths.LOGIN}>

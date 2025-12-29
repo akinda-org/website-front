@@ -38,7 +38,7 @@ function Login() {
   const { message } = App.useApp();
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
-  const { signInWithGoogle } = useGoogleSignIn();
+  const { googleButtonRef } = useGoogleSignIn();
 
   const onFinish = async (values: { email: string; password: string }) => {
     try {
@@ -124,20 +124,7 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <Button
-          block
-          size="large"
-          onClick={signInWithGoogle}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 12,
-            marginBottom: 12,
-          }}
-        >
-          <GoogleIcon /> Continue with Google
-        </Button>
+        <div ref={googleButtonRef} />
 
         <div className={styles.authFooter}>
           <Typography.Text className={classes.secondaryText}>

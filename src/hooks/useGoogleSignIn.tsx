@@ -56,8 +56,8 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
     () => ({
       theme: "outline",
       size: "large",
-      text: "salom",
-      width: 400,
+      text: "signup_with",
+      width: "100%",
       ...options.buttonConfig,
     }),
     [options.buttonConfig]
