@@ -5,7 +5,7 @@ import type { RcFile } from "antd/es/upload";
 import React from "react";
 import { createUseStyles } from "react-jss";
 import { Color } from "../../../assets/colors";
-import { FormIds, type FormTypeType } from "../../../type";
+import { FormIds, Roles, type FormTypeType } from "../../../type";
 import { Input } from "../CustomAntdComponents/Input";
 import Select from "../CustomAntdComponents/Select";
 import { useRoles } from "../../../api/services/role.hooks";
@@ -256,9 +256,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         <Select
           loading={rolesLoading}
           placeholder={rolesError ? "Error loading roles" : "Select a role"}
-          disabled={
-            !!rolesError || !showDataMonipulationButtonsByRole(userRole || "")
-          }
+          disabled={!!rolesError || Roles.SUPER_ADMIN !== (userRole || "")}
           onChange={handleRoleChange}
         >
           {rolesResponse?.data?.map((role) => (
