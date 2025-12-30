@@ -34,12 +34,12 @@ export default function ArticleDetails() {
   return (
     <div className={styles.container}>
       <ArticleContent
-        categoryName={article.category.name}
-        title={article.title}
-        author={article.author}
-        body={article.body}
-        readTime={`${article.read_time} min read`}
-        image={article.images[0] || "/Image.png"}
+        categoryName={article.article.category.name}
+        title={article.article.title}
+        author={article.article.author}
+        body={article.article.body}
+        readTime={`${article.article.read_time} min read`}
+        image={article.article.images[0] || "/Image.png"}
         createdAt={formattedDate}
       />
     </div>
