@@ -7,6 +7,7 @@ import {
   updateUser,
   deleteUser,
   changePassword,
+  updateUserPassword,
   getStaff,
 } from "./user.api";
 import type {
@@ -14,6 +15,7 @@ import type {
   CreateUserRequest,
   UpdateUserRequest,
   ChangePasswordRequest,
+  UpdateUserPasswordRequest,
   GetStaffQuery,
 } from "./user.type";
 import { useAuth } from "../auth/AuthProvider";
@@ -174,6 +176,16 @@ export const useChangePassword = () => {
     mutationFn: (data: ChangePasswordRequest) => changePassword(data),
     onError: (error) => {
       console.error("Change password failed:", error);
+    },
+  });
+};
+
+// Update user password mutation (admin function)
+export const useUpdateUserPassword = () => {
+  return useMutation({
+    mutationFn: (data: UpdateUserPasswordRequest) => updateUserPassword(data),
+    onError: (error) => {
+      console.error("Update user password failed:", error);
     },
   });
 };

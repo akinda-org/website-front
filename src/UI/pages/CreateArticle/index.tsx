@@ -95,12 +95,14 @@ function CreateArticle() {
   // Prepare initial values for edit mode
   const initialValues = React.useMemo(() => {
     if (isEdit && articleResponse?.data) {
-      const article = articleResponse.data;
+      const article = articleResponse.data?.article;
+      console.log(article);
+
       return {
         title: article.title,
         author: article.author,
         category_id: article.category_id,
-        coverImage: article.images[0] || "",
+        coverImage: article?.images?.[0] || "",
         content: article.body,
         read_time: article.read_time,
       };
@@ -111,12 +113,12 @@ function CreateArticle() {
   // Set form values when article data is loaded (especially for CKEditor)
   React.useEffect(() => {
     if (isEdit && articleResponse?.data && !isLoadingArticle) {
-      const article = articleResponse.data;
+      const article = articleResponse.data.article;
       form.setFieldsValue({
         title: article.title,
         author: article.author,
         category_id: article.category_id,
-        coverImage: article.images[0] || "",
+        coverImage: article?.images?.[0] || "",
         content: article.body,
         read_time: article.read_time,
       });

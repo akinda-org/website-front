@@ -10,7 +10,7 @@ import {
   useCreateUser,
   useUpdateUser,
   useUser,
-  useChangePassword,
+  useUpdateUserPassword,
 } from "../../../api/services/user.hooks";
 import type {
   CreateUserRequest,
@@ -33,7 +33,7 @@ function UsersCreate() {
   // Mutations
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
-  const changePasswordMutation = useChangePassword();
+  const updateUserPasswordMutation = useUpdateUserPassword();
 
   const onSubmit = async (values: {
     firstName: string;
@@ -99,9 +99,21 @@ function UsersCreate() {
     newPassword: string;
     confirmPassword: string;
   }) => {
-    // This function is now handled by ChangePasswordForm itself
-    // We keep it for backward compatibility but it's no longer needed
-    console.log("Password change callback:", values);
+    if (!id) {
+      message.error("User ID is required");
+      return;
+    }
+
+    try {
+      await updateUserPasswordMutation.mutateAsync({
+        new_password: values.newPassword,
+        user_id: id,
+      });
+      message.success("Password updated successfully");
+    } catch (error) {
+      message.error("Failed to update password");
+      console.error("Update password error:", error);
+    }
   };
 
   // Prepare initial values
@@ -156,8 +168,13 @@ function UsersCreate() {
           title="Change Password"
           subtitle="Update your protection."
           submitButtonText="Change Password"
-          form={<ChangePasswordForm onSubmit={onSubmitChangePassword} />}
-          loading={changePasswordMutation.isPending}
+          form={
+            <ChangePasswordForm
+              onSubmit={onSubmitChangePassword}
+              requireOldPassword={false}
+            />
+          }
+          loading={updateUserPasswordMutation.isPending}
         />
       )}
     </div>

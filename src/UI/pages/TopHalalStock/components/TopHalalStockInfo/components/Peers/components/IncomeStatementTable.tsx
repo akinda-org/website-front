@@ -131,18 +131,14 @@ export const IncomeStatementTable = () => {
   const incomeStatementData = useMemo(() => {
     if (!data?.data) return [];
 
-    return data.data
-      .filter(
-        (item) => Boolean(item.symbol) && item.incomeStatement?.length > 0
-      )
-      .map((item) => {
-        // Get the most recent income statement (first item in array, or latest by date)
-        const latestStatement = item.incomeStatement[0];
-        return {
-          symbol: item.symbol,
-          statement: latestStatement,
-        };
-      });
+    return data.data.map((item) => {
+      // Get the most recent income statement (first item in array, or latest by date)
+      const latestStatement = item.incomeStatement[0];
+      return {
+        symbol: item.symbol,
+        statement: latestStatement,
+      };
+    });
   }, [data]);
 
   // Get all symbols from request, including those without data

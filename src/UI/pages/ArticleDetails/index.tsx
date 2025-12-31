@@ -11,7 +11,7 @@ export default function ArticleDetails() {
   // Fetch article data
   const { data: articleResponse, isLoading, error } = useArticle(id || "");
 
-  const article = articleResponse?.data;
+  const article = articleResponse?.data.article;
 
   // Format date
   const formattedDate = React.useMemo(() => {

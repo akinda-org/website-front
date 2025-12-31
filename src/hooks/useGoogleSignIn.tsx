@@ -57,11 +57,43 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
       theme: "outline",
       size: "large",
       text: "signup_with",
-      width: 400,
       ...options.buttonConfig,
     }),
     [options.buttonConfig]
   );
+
+  // Handle custom button click - programmatically click the hidden Google button
+  const handleGoogleClick = useCallback(() => {
+    if (isLoading || !googleButtonRef.current) return;
+
+    // Find the Google button inside the ref and click it
+    const googleButton = googleButtonRef.current.querySelector<HTMLElement>(
+      'div[role="button"], iframe'
+    );
+
+    if (googleButton) {
+      // Try to click the button directly
+      if (googleButton.tagName === "DIV") {
+        googleButton.click();
+      } else if (googleButton.tagName === "IFRAME") {
+        // For iframe, try to trigger click via postMessage or find the button inside
+        try {
+          const iframe = googleButton as HTMLIFrameElement;
+          // Try to access iframe content (might fail due to CORS)
+          iframe.contentWindow?.postMessage({ type: "click" }, "*");
+        } catch (e) {
+          // If postMessage fails, try to find and click the button element
+          const buttonElement =
+            googleButtonRef.current.querySelector<HTMLElement>(
+              'div[role="button"]'
+            );
+          if (buttonElement) {
+            buttonElement.click();
+          }
+        }
+      }
+    }
+  }, [isLoading]);
 
   const handleGoogleSignIn = useCallback(
     async (response: CredentialResponse) => {
@@ -126,6 +158,10 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
       });
 
       googleButtonRef.current.innerHTML = ""; // важно!
+      // Hide the Google button - we'll use custom button instead
+      if (googleButtonRef.current) {
+        googleButtonRef.current.style.display = "none";
+      }
       window.google.accounts.id.renderButton(
         googleButtonRef.current,
         buttonConfig
@@ -150,6 +186,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
 
   return {
     googleButtonRef,
+    handleGoogleClick,
     isGoogleLoading: isLoading,
   };
 };

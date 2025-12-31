@@ -1,4 +1,5 @@
 import { Flex, Tag, App, Popconfirm } from "antd";
+import { useState, useEffect } from "react";
 import Table from "../../components/CustomAntdComponents/Table";
 import { NameTableValue } from "../../components/TableValues/NameTableValue/NameTableValue";
 import { AdminRolesTableTitle } from "./AdminRolesTableTitle";
@@ -13,13 +14,29 @@ import type { ColumnsType } from "antd/es/table";
 
 function AdminRoles() {
   const { message } = App.useApp();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [filterValue, setFilterValue] = useState("");
+  const [debouncedFilter, setDebouncedFilter] = useState("");
+
+  // Debounce filter value
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedFilter(filterValue);
+      setCurrentPage(1); // Reset to first page when filter changes
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [filterValue]);
+
   const {
     data: staffData,
     isLoading,
     error,
   } = useStaff({
-    page: 1,
-    limit: 10,
+    page: currentPage,
+    limit: pageSize,
+    filter: debouncedFilter || undefined,
   });
 
   const deleteUserMutation = useDeleteUser();
@@ -113,15 +130,32 @@ function AdminRoles() {
       columns={columns}
       dataSource={staffData?.data || []}
       loading={isLoading}
-      title={() => <AdminRolesTableTitle />}
+      title={() => (
+        <AdminRolesTableTitle
+          filterValue={filterValue}
+          onFilterChange={setFilterValue}
+          onFilterSearch={(value) => {
+            setDebouncedFilter(value);
+            setCurrentPage(1);
+          }}
+        />
+      )}
       pagination={{
-        current: staffData?.pagination?.page || 1,
-        pageSize: staffData?.pagination?.limit || 10,
+        current: currentPage,
+        pageSize: pageSize,
         total: staffData?.pagination?.total || 0,
         showSizeChanger: true,
         showQuickJumper: true,
         showTotal: (total, range) =>
           `${range[0]}-${range[1]} of ${total} items`,
+        onChange: (page, size) => {
+          setCurrentPage(page);
+          setPageSize(size || 10);
+        },
+        onShowSizeChange: (_, size) => {
+          setPageSize(size);
+          setCurrentPage(1);
+        },
       }}
     />
   );

@@ -46,6 +46,12 @@ const useStyles = createUseStyles({
       background: "#f9fafb",
     },
   },
+  optionActive: {
+    background: "#f2f4f7",
+    "&:hover": {
+      background: "#f2f4f7",
+    },
+  },
   optionLabel: {
     flex: 1,
     fontFamily: '"Inter", sans-serif',
@@ -124,7 +130,10 @@ export const StockSearch: React.FC<StockSearchProps> = ({
 }) => {
   const classes = useStyles();
   const [isSelectOpen, setIsSelectOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const { searchValue, searchOptions, isLoading, handleSearch, clearSearch } =
     useStockSearch({
       debounceMs,
@@ -151,12 +160,14 @@ export const StockSearch: React.FC<StockSearchProps> = ({
     };
   }, []);
 
-  // Open select when there are search results
+  // Open select when there are search results and focus first option
   useEffect(() => {
     if (searchOptions.length > 0 && searchValue.length > 0) {
       setIsSelectOpen(true);
+      setHighlightedIndex(0); // Focus first option by default
     } else if (searchValue.length === 0) {
       setIsSelectOpen(false);
+      setHighlightedIndex(-1);
     }
   }, [searchOptions.length, searchValue.length]);
 
@@ -183,6 +194,72 @@ export const StockSearch: React.FC<StockSearchProps> = ({
     }
   };
 
+  // Scroll to highlighted option
+  useEffect(() => {
+    if (
+      highlightedIndex >= 0 &&
+      optionRefs.current[highlightedIndex] &&
+      dropdownRef.current
+    ) {
+      const optionElement = optionRefs.current[highlightedIndex];
+      const dropdownElement = dropdownRef.current;
+      const optionTop = optionElement.offsetTop;
+      const optionHeight = optionElement.offsetHeight;
+      const dropdownScrollTop = dropdownElement.scrollTop;
+      const dropdownHeight = dropdownElement.clientHeight;
+
+      // Scroll if option is above visible area
+      if (optionTop < dropdownScrollTop) {
+        dropdownElement.scrollTo({
+          top: optionTop,
+          behavior: "smooth",
+        });
+      }
+      // Scroll if option is below visible area
+      else if (optionTop + optionHeight > dropdownScrollTop + dropdownHeight) {
+        dropdownElement.scrollTo({
+          top: optionTop + optionHeight - dropdownHeight,
+          behavior: "smooth",
+        });
+      }
+    }
+  }, [highlightedIndex]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isSelectOpen || searchOptions.length === 0) {
+      if (e.key === "ArrowDown" && searchOptions.length > 0) {
+        setIsSelectOpen(true);
+        setHighlightedIndex(0);
+        e.preventDefault();
+      }
+      return;
+    }
+
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        setHighlightedIndex((prev) =>
+          prev < searchOptions.length - 1 ? prev + 1 : prev
+        );
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+        break;
+      case "Enter":
+        e.preventDefault();
+        if (highlightedIndex >= 0 && highlightedIndex < searchOptions.length) {
+          handleOptionClick(searchOptions[highlightedIndex].value);
+        }
+        break;
+      case "Escape":
+        e.preventDefault();
+        setIsSelectOpen(false);
+        setHighlightedIndex(-1);
+        break;
+    }
+  };
+
   return (
     <div
       ref={containerRef}
@@ -197,21 +274,29 @@ export const StockSearch: React.FC<StockSearchProps> = ({
         value={searchValue}
         onChange={handleInputChange}
         onFocus={handleInputFocus}
+        onKeyDown={handleKeyDown}
       />
       {isSelectOpen && searchValue.length > 0 && (
-        <div className={classes.dropdown}>
+        <div ref={dropdownRef} className={classes.dropdown}>
           {isLoading ? (
             <div className={classes.loading}>Searching...</div>
           ) : searchOptions.length === 0 ? (
             <div className={classes.empty}>No stocks found</div>
           ) : (
-            searchOptions.map((option) => (
+            searchOptions.map((option, index) => (
               <div
                 key={option.value}
+                ref={(el) => {
+                  optionRefs.current[index] = el;
+                }}
                 className={classes.optionWrapper}
                 onClick={() => handleOptionClick(option.value)}
               >
-                <div className={classes.option}>
+                <div
+                  className={`${classes.option} ${
+                    index === highlightedIndex ? classes.optionActive : ""
+                  }`}
+                >
                   <span className={classes.optionLabel}>{option.label}</span>
                 </div>
               </div>

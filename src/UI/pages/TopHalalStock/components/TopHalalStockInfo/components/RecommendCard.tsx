@@ -111,7 +111,7 @@ const getHalalStatusTagColor = (
     return "yellow";
   }
 
-  if (normalizedStatus === "not-halal" || normalizedStatus === "not halal") {
+  if (normalizedStatus === "not-halal" || normalizedStatus === "not_halal") {
     return "error";
   }
 

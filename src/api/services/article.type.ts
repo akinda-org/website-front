@@ -62,7 +62,7 @@ export interface GetArticlesResponse {
 }
 
 export interface GetArticleResponse {
-  data: Article;
+  data: { article: Article };
   error: string;
   message: string;
   success: boolean;

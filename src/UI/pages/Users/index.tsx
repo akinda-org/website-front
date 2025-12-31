@@ -1,6 +1,6 @@
 import { Flex, App, Popconfirm } from "antd";
 import dayjs from "dayjs";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Table from "../../components/CustomAntdComponents/Table";
 import { NameTableValue } from "../../components/TableValues/NameTableValue/NameTableValue";
 import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
@@ -18,6 +18,18 @@ export default function Users() {
   const { message } = App.useApp();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [filterValue, setFilterValue] = useState("");
+  const [debouncedFilter, setDebouncedFilter] = useState("");
+
+  // Debounce filter value
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedFilter(filterValue);
+      setCurrentPage(1); // Reset to first page when filter changes
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [filterValue]);
 
   // Fetch users data
   const {
@@ -27,6 +39,7 @@ export default function Users() {
   } = useUsers({
     page: currentPage,
     limit: pageSize,
+    filter: debouncedFilter || undefined,
   });
 
   const deleteUserMutation = useDeleteUser();
@@ -157,7 +170,16 @@ export default function Users() {
       scroll={{ x: 1600 }}
       columns={columns}
       dataSource={tableData}
-      title={() => <UserTableTitle />}
+      title={() => (
+        <UserTableTitle
+          filterValue={filterValue}
+          onFilterChange={setFilterValue}
+          onFilterSearch={(value) => {
+            setDebouncedFilter(value);
+            setCurrentPage(1);
+          }}
+        />
+      )}
       loading={isLoading}
       pagination={{
         current: currentPage,

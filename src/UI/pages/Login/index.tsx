@@ -10,6 +10,7 @@ import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import { useGoogleSignIn } from "../../../hooks/useGoogleSignIn";
 import styles from "./index.module.css";
+import { GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   secondaryText: {
@@ -37,11 +38,8 @@ function Login() {
   const { message } = App.useApp();
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
-  const { googleButtonRef } = useGoogleSignIn({
-    buttonConfig: {
-      text: "signin_with",
-    },
-  });
+  const { googleButtonRef, handleGoogleClick, isGoogleLoading } =
+    useGoogleSignIn();
 
   const onFinish = async (values: { email: string; password: string }) => {
     try {
@@ -127,8 +125,26 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
+        <div ref={googleButtonRef} />
+
         <div className={classes.googleButtonContainer}>
-          <div ref={googleButtonRef} />
+          <Button
+            type="default"
+            size="large"
+            block
+            onClick={handleGoogleClick}
+            loading={isGoogleLoading}
+            disabled={isGoogleLoading || isLoading}
+            icon={<GoogleIcon />}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+            }}
+          >
+            Sign in with Google
+          </Button>
         </div>
 
         <div className={styles.authFooter}>

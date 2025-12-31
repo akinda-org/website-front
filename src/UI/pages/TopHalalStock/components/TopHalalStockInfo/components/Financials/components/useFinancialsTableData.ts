@@ -103,9 +103,10 @@ const getItemDate = (item: any): number => {
 };
 
 // Helper function to group data by fiscal year or quarter
-const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string }>(
+const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string; date?: string }>(
   items: T[],
-  isQuarterly?: boolean
+  isQuarterly?: boolean,
+  reportType?: string
 ): Record<string, T> => {
   return items.reduce((acc, item) => {
     let key: string;
@@ -113,8 +114,20 @@ const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string }>(
       // For quarterly, use "fiscalYear period" as key (e.g., "2025 Q3")
       key = `${item.fiscalYear} ${item.period}`;
     } else {
-      // For annual, use fiscalYear
-      key = item.fiscalYear || item.period || "Unknown";
+      // For annual, use fiscalYear or extract from date for Ratios
+      if (item.fiscalYear) {
+        key = item.fiscalYear;
+      } else if (reportType === "Ratios" && item.date) {
+        // Extract year from date for Ratios
+        try {
+          const year = new Date(item.date).getFullYear();
+          key = year.toString();
+        } catch {
+          key = item.period || "Unknown";
+        }
+      } else {
+        key = item.period || "Unknown";
+      }
     }
 
     // For quarterly, we want all quarters, so don't skip duplicates
@@ -186,7 +199,7 @@ export const useFinancialsTableData = ({
     switch (selectedReportType) {
       case "Balance Sheet": {
         const balanceSheetData = data.data as unknown as BalanceSheetItem[];
-        const groupedData = groupByFiscalYear(balanceSheetData, isQuarterly);
+        const groupedData = groupByFiscalYear(balanceSheetData, isQuarterly, "Balance Sheet");
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
@@ -297,7 +310,7 @@ export const useFinancialsTableData = ({
 
       case "Cash Flow": {
         const cashFlowData = data.data as unknown as CashFlowStatementItem[];
-        const groupedData = groupByFiscalYear(cashFlowData, isQuarterly);
+        const groupedData = groupByFiscalYear(cashFlowData, isQuarterly, "Cash Flow");
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
@@ -392,7 +405,7 @@ export const useFinancialsTableData = ({
 
       case "Ratios": {
         const ratiosData = data.data as unknown as RatiosItem[];
-        const groupedData = groupByFiscalYear(ratiosData, isQuarterly);
+        const groupedData = groupByFiscalYear(ratiosData, isQuarterly, "Ratios");
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
@@ -515,7 +528,7 @@ export const useFinancialsTableData = ({
       case "Income":
       default: {
         const incomeData = data.data as IncomeStatementItem[];
-        const groupedData = groupByFiscalYear(incomeData, isQuarterly);
+        const groupedData = groupByFiscalYear(incomeData, isQuarterly, "Income");
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [

@@ -12,6 +12,7 @@ import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
 import { useGoogleSignIn } from "../../../hooks/useGoogleSignIn";
+import { GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   passwordChecks: {
@@ -22,10 +23,6 @@ const useStyles = createUseStyles({
     fontSize: "12px",
     alignItems: "center",
     gap: "8px",
-    marginRight: "8px",
-    "&:not(:last-child)": {
-      marginBottom: "12px",
-    },
   },
   valid: {
     color: Color.brand.solid,
@@ -61,7 +58,8 @@ export const SignUp = () => {
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState("");
-  const { googleButtonRef } = useGoogleSignIn();
+  const { googleButtonRef, handleGoogleClick, isGoogleLoading } =
+    useGoogleSignIn();
 
   const hasMinLength = password.length >= 8;
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
@@ -149,38 +147,38 @@ export const SignUp = () => {
           </Form.Item>
 
           <div className={classNames(classes.passwordChecks)}>
-            <span
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasMinLength,
                 [classes.invalid]: !hasMinLength,
               })}
             >
               Must be at least 8 characters
-            </span>
-            <span
+            </div>
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasSpecialChar,
                 [classes.invalid]: !hasSpecialChar,
               })}
             >
-              Must contain one special character
-            </span>
-            <span
+              Must contain one special character (!@#$%^&*?/)
+            </div>
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasUpperCase,
                 [classes.invalid]: !hasUpperCase,
               })}
             >
               Must contain one uppercase letter
-            </span>
-            <span
+            </div>
+            <div
               className={classNames(classes.checkItem, {
                 [classes.valid]: hasNumber,
                 [classes.invalid]: !hasNumber,
               })}
             >
               Must contain one number
-            </span>
+            </div>
           </div>
 
           <Form.Item>
@@ -202,9 +200,28 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
+        <div ref={googleButtonRef} />
+
         <div className={classes.googleButtonContainer}>
-          <div ref={googleButtonRef} />
+          <Button
+            type="default"
+            size="large"
+            block
+            onClick={handleGoogleClick}
+            loading={isGoogleLoading}
+            disabled={isGoogleLoading || isLoading}
+            icon={<GoogleIcon />}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+            }}
+          >
+            Sign up with Google
+          </Button>
         </div>
+
         <div className={styles.authFooter}>
           <Typography.Text>Already have an account? </Typography.Text>
           <Link to={Paths.LOGIN}>

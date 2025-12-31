@@ -44,11 +44,13 @@ interface ChangePasswordFormValues {
 interface ChangePasswordFormProps {
   onSubmit?: (values: ChangePasswordFormValues) => void;
   onSuccess?: () => void;
+  requireOldPassword?: boolean; // If false, old password field is not required (admin mode)
 }
 
 export const ChangePasswordForm = ({
   onSubmit,
   onSuccess,
+  requireOldPassword = true,
 }: ChangePasswordFormProps) => {
   const classes = useStyles();
   const { message } = App.useApp();
@@ -75,6 +77,15 @@ export const ChangePasswordForm = ({
       return;
     }
 
+    // If requireOldPassword is false (admin mode), call onSubmit directly
+    if (!requireOldPassword) {
+      if (onSubmit) {
+        onSubmit(values);
+      }
+      return;
+    }
+
+    // Original flow for user changing their own password
     try {
       const passwordData: ChangePasswordRequest = {
         new_password: values.newPassword,
@@ -110,13 +121,15 @@ export const ChangePasswordForm = ({
       onFinish={handleSubmit}
       id={FormIds.ChangePassword}
     >
-      <Form.Item
-        name="oldPassword"
-        label="Old Password"
-        rules={[{ required: true, message: "Please input your old password!" }]}
-      >
-        <Input.Password />
-      </Form.Item>
+      {requireOldPassword && (
+        <Form.Item
+          name="oldPassword"
+          label="Old Password"
+          rules={[{ required: true, message: "Please input your old password!" }]}
+        >
+          <Input.Password />
+        </Form.Item>
+      )}
 
       <Form.Item
         name="newPassword"

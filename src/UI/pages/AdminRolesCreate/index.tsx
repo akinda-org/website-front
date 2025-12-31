@@ -10,7 +10,7 @@ import {
   useCreateUser,
   useUpdateUser,
   useUser,
-  useChangePassword,
+  useUpdateUserPassword,
 } from "../../../api/services/user.hooks";
 import type {
   CreateUserRequest,
@@ -37,7 +37,7 @@ function AdminRolesCreate() {
   // Mutations
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
-  const changePasswordMutation = useChangePassword();
+  const updateUserPasswordMutation = useUpdateUserPassword();
 
   const onSubmit = async (values: {
     firstName: string;
@@ -102,8 +102,26 @@ function AdminRolesCreate() {
     }
   };
 
-  const onSubmitChangePassword = () => {
-    console.log("Change password functionality");
+  const onSubmitChangePassword = async (values: {
+    oldPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }) => {
+    if (!id) {
+      message.error("Admin ID is required");
+      return;
+    }
+
+    try {
+      await updateUserPasswordMutation.mutateAsync({
+        new_password: values.newPassword,
+        user_id: id,
+      });
+      message.success("Password updated successfully");
+    } catch (error) {
+      message.error("Failed to update password");
+      console.error("Update password error:", error);
+    }
   };
 
   // Prepare initial values
@@ -158,8 +176,13 @@ function AdminRolesCreate() {
           title="Change Password"
           subtitle="Update your protection."
           submitButtonText="Change Password"
-          form={<ChangePasswordForm onSubmit={onSubmitChangePassword} />}
-          loading={changePasswordMutation.isPending}
+          form={
+            <ChangePasswordForm
+              onSubmit={onSubmitChangePassword}
+              requireOldPassword={false}
+            />
+          }
+          loading={updateUserPasswordMutation.isPending}
         />
       )}
     </div>

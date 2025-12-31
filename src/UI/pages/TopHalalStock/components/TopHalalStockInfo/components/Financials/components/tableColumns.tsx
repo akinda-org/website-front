@@ -156,16 +156,34 @@ const extractFiscalYears = (
           return (qOrder[bQ] || 0) - (qOrder[aQ] || 0);
         });
     } else {
+      // Extract year from date field for Ratios when fiscalYear is not available
       periods = Array.from(
-      new Set(ratiosData.map((item) => item.fiscalYear || item.period))
-    )
-      .filter(Boolean)
-      .sort((a, b) => {
-        const aNum = parseInt(a as string) || 0;
-        const bNum = parseInt(b as string) || 0;
-        return bNum - aNum;
-      })
-      .slice(0, 6);
+        new Set(
+          ratiosData.map((item) => {
+            // Try fiscalYear first, then extract year from date
+            if (item.fiscalYear) {
+              return item.fiscalYear;
+            }
+            if (item.date) {
+              try {
+                const year = new Date(item.date).getFullYear();
+                return year.toString();
+              } catch {
+                return item.period || "Unknown";
+              }
+            }
+            return item.period || "Unknown";
+          })
+        )
+      )
+        .filter(Boolean)
+        .filter((p) => p !== "Unknown" && p !== "FY")
+        .sort((a, b) => {
+          const aNum = parseInt(a as string) || 0;
+          const bNum = parseInt(b as string) || 0;
+          return bNum - aNum;
+        })
+        .slice(0, 6);
     }
   }
 

@@ -7,6 +7,7 @@ import "antd/dist/reset.css";
 import { AuthProvider } from "./api/auth/AuthProvider.tsx";
 import { App as AntApp } from "antd";
 import { NuqsAdapter } from "nuqs/adapters/react-router";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,16 +18,26 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+  throw new Error("Root element not found");
+}
+
+const root = createRoot(rootElement);
+
+root.render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <AntApp>
-          <NuqsAdapter>
-            <App />
-          </NuqsAdapter>
-        </AntApp>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <AntApp>
+            <NuqsAdapter>
+              <App />
+            </NuqsAdapter>
+          </AntApp>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   </StrictMode>
 );
