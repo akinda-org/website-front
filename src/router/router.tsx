@@ -81,6 +81,7 @@ const ArticleCategories = lazy(
 const CreateArticleCategory = lazy(
   () => import("../UI/pages/CreateArticleCategory")
 );
+const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
@@ -770,6 +771,14 @@ export const router = createBrowserRouter([
         ],
       },
     ],
+  },
+  {
+    path: Paths.PUBLIC_PORTFOLIO,
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <PublicPortfolio />
+      </Suspense>
+    ),
   },
   {
     path: Paths.NOT_FOUND,

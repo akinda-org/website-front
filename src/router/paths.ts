@@ -63,6 +63,7 @@ export const Paths = {
   ARTICLE_CATEGORIES: "/article-categories",
   ARTICLE_CATEGORIES_CREATE: "/article-categories/create",
   ARTICLE_CATEGORIES_CREATE_ID: "/article-categories/create/:id",
+  PUBLIC_PORTFOLIO: "/public/portfolio-folders/:hash/portfolios",
 };
 
 export const PathGenerators = {
@@ -88,4 +89,6 @@ export const PathGenerators = {
   CREATE_REPORT_ID: (id: string) => Paths.CREATE_REPORT_ID.replace(":id", id),
   ARTICLE_CATEGORIES_CREATE_ID: (id: string) =>
     Paths.ARTICLE_CATEGORIES_CREATE_ID.replace(":id", id),
+  PUBLIC_PORTFOLIO: (hash: string) =>
+    Paths.PUBLIC_PORTFOLIO.replace(":hash", hash),
 };

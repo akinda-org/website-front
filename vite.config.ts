@@ -24,7 +24,7 @@ export default defineConfig({
   },
   server: {
     host: true,
-    port: 5150,
+    port: 5050,
   },
   preview: {
     host: true,

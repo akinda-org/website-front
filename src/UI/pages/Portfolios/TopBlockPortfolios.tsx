@@ -9,6 +9,7 @@ import { AddSymbolModal } from "./AddSymbolModal";
 import { PortfolioSelect } from "./components/PortfolioSelect";
 import { CreateModal } from "./CreateModal";
 import { DeletePortfolioModal } from "./DeletePortfolioModal";
+import { SharePortfolioModal } from "./SharePortfolioModal";
 import { Flex } from "antd";
 import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
 
@@ -18,6 +19,7 @@ export const TopBlockPortfolios = ({
   analyticsResponse?: PortfolioAnalyticsResponse;
 }) => {
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const {
     openCreateModal,
     openUpdateModal,
@@ -93,7 +95,11 @@ export const TopBlockPortfolios = ({
           Create Portfolio
         </Button>
 
-        <Button icon={<LinkIcon />} size="large">
+        <Button
+          icon={<LinkIcon />}
+          size="large"
+          onClick={() => setIsShareModalOpen(true)}
+        >
           Share portfolio
         </Button>
         <Button
@@ -109,6 +115,10 @@ export const TopBlockPortfolios = ({
       <AddSymbolModal
         isAddSymbolModalOpen={isAddSymbolModalOpen}
         setIsAddSymbolModalOpen={setIsAddSymbolModalOpen}
+      />
+      <SharePortfolioModal
+        open={isShareModalOpen}
+        onCancel={() => setIsShareModalOpen(false)}
       />
     </div>
   );
