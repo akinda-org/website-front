@@ -4,6 +4,7 @@ import { CopyIcon } from "../../../assets/icons";
 import { Button } from "../CustomAntdComponents/Button";
 import { copyLinkToClipboard } from "../../pages/TopHalalStock/components/TopHalalStockTable/utils";
 import styles from "./ArticleContent.module.css";
+import { useNavigate } from "react-router-dom";
 
 interface ArticleContentProps {
   title: string;
@@ -25,13 +26,24 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
   createdAt,
 }) => {
   const { message } = App.useApp();
+  const navigate = useNavigate();
 
   const handleCopyLink = () => {
     copyLinkToClipboard(message);
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   return (
     <article>
+      {/* Back Button */}
+      <div className={styles.header} style={{ marginBottom: 16 }}>
+        <Button onClick={handleBack} type="default" style={{ marginBottom: 8 }}>
+          ← Back
+        </Button>
+      </div>
       <header className={styles.header}>
         {categoryName && (
           <ul className={styles.categories}>

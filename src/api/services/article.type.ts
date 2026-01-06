@@ -37,7 +37,7 @@ export interface CreateArticleRequest {
   title: string;
   author: string;
   body: string;
-  category_id: string;
+  category_ids: string[];
   images: string[];
   read_time: number;
 }
@@ -47,7 +47,7 @@ export interface UpdateArticleRequest {
   title: string;
   author: string;
   body: string;
-  category_id: string;
+  category_ids: string[];
   images: string[];
   read_time: number;
 }

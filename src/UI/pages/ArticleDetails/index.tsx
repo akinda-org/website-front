@@ -39,7 +39,7 @@ export default function ArticleDetails() {
         author={article.author}
         body={article.body}
         readTime={`${article.read_time} min read`}
-        image={article.images[0] || "/Image.png"}
+        image={article.images?.[0]}
         createdAt={formattedDate}
       />
     </div>

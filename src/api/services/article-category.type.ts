@@ -19,3 +19,39 @@ export interface GetArticleCategoriesResponse {
   };
 }
 
+export interface GetArticleCategoryResponse {
+  success: boolean;
+  data: ArticleCategory;
+  error: string;
+  message: string;
+}
+
+export interface CreateArticleCategoryRequest {
+  name: string;
+}
+
+export interface CreateArticleCategoryResponse {
+  success: boolean;
+  data: ArticleCategory;
+  error: string;
+  message: string;
+}
+
+export interface UpdateArticleCategoryRequest {
+  id: string;
+  name: string;
+}
+
+export interface UpdateArticleCategoryResponse {
+  success: boolean;
+  data: ArticleCategory;
+  error: string;
+  message: string;
+}
+
+export interface DeleteArticleCategoryResponse {
+  success: boolean;
+  error: string;
+  message: string;
+}
+

@@ -143,7 +143,7 @@ const PortfoliosContent: React.FC = () => {
       dataIndex: "added_at",
       key: "added_at",
       render: (value: string) =>
-        value ? dayjs(value).format("YYYY-MM-DD") : "—",
+        value ? dayjs(value).format("DD-MM-YYYY") : "—",
     },
     {
       key: "actions",

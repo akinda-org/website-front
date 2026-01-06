@@ -75,6 +75,12 @@ const TopHalalStockInfo = lazy(
       "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
     )
 );
+const ArticleCategories = lazy(
+  () => import("../UI/pages/ArticleCategories")
+);
+const CreateArticleCategory = lazy(
+  () => import("../UI/pages/CreateArticleCategory")
+);
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
@@ -635,6 +641,36 @@ export const router = createBrowserRouter([
               <RoleRoute roles={["super-admin", "admin", "editor"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <ArticleDetail />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.ARTICLE_CATEGORIES,
+            element: (
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <ArticleCategories />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.ARTICLE_CATEGORIES_CREATE,
+            element: (
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateArticleCategory />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.ARTICLE_CATEGORIES_CREATE_ID,
+            element: (
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateArticleCategory />
                 </Suspense>
               </RoleRoute>
             ),
