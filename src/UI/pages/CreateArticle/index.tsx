@@ -102,7 +102,7 @@ function CreateArticle() {
       return {
         title: article.title,
         author: article.author,
-        category_ids: article.category_id ? [article.category_id] : [],
+        category_ids: article.category_ids || [],
         coverImage: article?.images?.[0] || "",
         content: article.body,
         read_time: article.read_time,
@@ -118,7 +118,7 @@ function CreateArticle() {
       form.setFieldsValue({
         title: article.title,
         author: article.author,
-        category_ids: article.category_id ? [article.category_id] : [],
+        category_ids: article.category_ids || [],
         coverImage: article?.images?.[0] || "",
         content: article.body,
         read_time: article.read_time,

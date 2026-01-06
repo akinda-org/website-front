@@ -31,10 +31,18 @@ export default function ArticleDetails() {
     return <div>Article not found</div>;
   }
 
+  // Get category names (first category or all categories joined)
+  const categoryName = React.useMemo(() => {
+    if (!article.categories || article.categories.length === 0) {
+      return undefined;
+    }
+    return article.categories.map((cat) => cat.name).join(", ");
+  }, [article.categories]);
+
   return (
     <div className={styles.container}>
       <ArticleContent
-        categoryName={article.category.name}
+        categoryName={categoryName}
         title={article.title}
         author={article.author}
         body={article.body}

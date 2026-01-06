@@ -10,12 +10,12 @@ export interface Article {
   title: string;
   author: string;
   body: string;
-  category_id: string;
+  category_ids: string[];
   images: string[];
   read_time: number;
   created_at: string;
   updated_at: string;
-  category: ArticleCategory;
+  categories: ArticleCategory[];
 }
 
 export interface Pagination {
