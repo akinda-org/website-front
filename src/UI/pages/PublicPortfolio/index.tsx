@@ -169,31 +169,26 @@ export default function PublicPortfolio() {
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.content}>
-        <PageTitle>{data.folder.name}</PageTitle>
-
-        {data.portfolios && data.portfolios.length > 0 ? (
-          <>
-            <Divider />
-            <Table
-              bordered
-              scroll={{ x: 1000 }}
-              columns={columns}
-              dataSource={data.portfolios.map((stock) => ({
-                ...stock,
-                key: stock.id,
-              }))}
-              pagination={false}
-            />
-          </>
-        ) : (
-          <div className={styles.empty}>
-            <Text type="secondary">This portfolio is empty.</Text>
-          </div>
-        )}
-      </div>
-    </div>
+    <>
+      {data.portfolios && data.portfolios.length > 0 ? (
+        <Table
+          title={() => (
+            <div className={styles.tableTitle}>{data.folder.name}</div>
+          )}
+          bordered
+          scroll={{ x: 1000 }}
+          columns={columns}
+          dataSource={data.portfolios.map((stock) => ({
+            ...stock,
+            key: stock.id,
+          }))}
+          pagination={false}
+        />
+      ) : (
+        <div className={styles.empty}>
+          <Text type="secondary">This portfolio is empty.</Text>
+        </div>
+      )}
+    </>
   );
 }
-
