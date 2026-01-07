@@ -102,7 +102,7 @@ export default function Articles() {
       id: article.id,
       title: article.title,
       category: article.category?.name || "Uncategorized",
-      image: article.images?.[0] || "/Image.png",
+      image: article.images?.[0],
       readTime: `${article.read_time || 0} min read`,
       author: article.author || "",
       body: article.body || "",
