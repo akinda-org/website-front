@@ -13,6 +13,7 @@ import {
 } from "../../../../../../../components/Charts";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
+import { ForecastDescription } from "./ForecastDescription";
 
 const useStyles = createUseStyles({
   container: {
@@ -460,104 +461,109 @@ export const AmazonStockForecast = () => {
 
   return (
     <div className={classes.container}>
-      <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+      <div>
+        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
 
-      <div className={classes.chartContainer}>
-        <LineChart
-          data={chartData}
-          series={[
-            {
-              dataKey: "historical",
-              name: "Historical",
-              stroke: Color.brand.solid,
-              strokeWidth: 3,
-              dot: (props: CustomDotProps) => (
-                <CustomDotWithLabel
-                  {...props}
-                  value={
-                    (props.payload as LineChartData)?.historical as
-                      | number
-                      | null
-                  }
-                  fill={Color.brand.solid}
-                  showLabel={false}
-                />
-              ),
-              connectNulls: false,
-            },
-            {
-              dataKey: "high",
-              name: "High",
-              stroke: Color.success[600],
-              strokeWidth: 2,
-              strokeDasharray: "5 5",
-              dot: (props: CustomDotProps) => (
-                <CustomDotWithLabel
-                  {...props}
-                  value={
-                    (props.payload as LineChartData)?.high as number | null
-                  }
-                  fill={Color.success[600]}
-                  showLabel={!isMobile}
-                />
-              ),
-              connectNulls: false,
-            },
-            {
-              dataKey: "average",
-              name: "Average",
-              stroke: "#000000",
-              strokeWidth: 2,
-              strokeDasharray: "5 5",
-              dot: (props: CustomDotProps) => (
-                <CustomDotWithLabel
-                  {...props}
-                  value={
-                    (props.payload as LineChartData)?.average as number | null
-                  }
-                  fill="#000000"
-                  showLabel={!isMobile}
-                />
-              ),
-              connectNulls: false,
-            },
-            {
-              dataKey: "low",
-              name: "Low",
-              stroke: Color.error[500],
-              strokeWidth: 2,
-              strokeDasharray: "5 5",
-              dot: (props: CustomDotProps) => (
-                <CustomDotWithLabel
-                  {...props}
-                  value={(props.payload as LineChartData)?.low as number | null}
-                  fill={Color.error[500]}
-                  showLabel={!isMobile}
-                />
-              ),
-              connectNulls: false,
-            },
-          ]}
-          xAxisKey="date"
-          height={isMobile ? 350 : 300}
-          tooltipFormatter={(value) =>
-            typeof value === "number" ? `$${value.toFixed(2)}` : "N/A"
-          }
-          yAxisProps={{
-            domain: yAxisDomain,
-            tickFormatter: (value: number) => Math.round(value).toString(),
-          }}
-        />
-      </div>
+        <div className={classes.chartContainer}>
+          <LineChart
+            data={chartData}
+            series={[
+              {
+                dataKey: "historical",
+                name: "Historical",
+                stroke: Color.brand.solid,
+                strokeWidth: 3,
+                dot: (props: CustomDotProps) => (
+                  <CustomDotWithLabel
+                    {...props}
+                    value={
+                      (props.payload as LineChartData)?.historical as
+                        | number
+                        | null
+                    }
+                    fill={Color.brand.solid}
+                    showLabel={false}
+                  />
+                ),
+                connectNulls: false,
+              },
+              {
+                dataKey: "high",
+                name: "High",
+                stroke: Color.success[600],
+                strokeWidth: 2,
+                strokeDasharray: "5 5",
+                dot: (props: CustomDotProps) => (
+                  <CustomDotWithLabel
+                    {...props}
+                    value={
+                      (props.payload as LineChartData)?.high as number | null
+                    }
+                    fill={Color.success[600]}
+                    showLabel={!isMobile}
+                  />
+                ),
+                connectNulls: false,
+              },
+              {
+                dataKey: "average",
+                name: "Average",
+                stroke: "#000000",
+                strokeWidth: 2,
+                strokeDasharray: "5 5",
+                dot: (props: CustomDotProps) => (
+                  <CustomDotWithLabel
+                    {...props}
+                    value={
+                      (props.payload as LineChartData)?.average as number | null
+                    }
+                    fill="#000000"
+                    showLabel={!isMobile}
+                  />
+                ),
+                connectNulls: false,
+              },
+              {
+                dataKey: "low",
+                name: "Low",
+                stroke: Color.error[500],
+                strokeWidth: 2,
+                strokeDasharray: "5 5",
+                dot: (props: CustomDotProps) => (
+                  <CustomDotWithLabel
+                    {...props}
+                    value={
+                      (props.payload as LineChartData)?.low as number | null
+                    }
+                    fill={Color.error[500]}
+                    showLabel={!isMobile}
+                  />
+                ),
+                connectNulls: false,
+              },
+            ]}
+            xAxisKey="date"
+            height={isMobile ? 350 : 300}
+            tooltipFormatter={(value) =>
+              typeof value === "number" ? `$${value.toFixed(2)}` : "N/A"
+            }
+            yAxisProps={{
+              domain: yAxisDomain,
+              tickFormatter: (value: number) => Math.round(value).toString(),
+            }}
+          />
+        </div>
 
-      <div className={classes.tableContainer}>
-        <Table
-          columns={columns}
-          dataSource={tableData}
-          pagination={false}
-          scroll={isMobile ? { x: 300 } : undefined}
-        />
+        <div className={classes.tableContainer}>
+          <Table
+            columns={columns}
+            dataSource={tableData}
+            pagination={false}
+            scroll={isMobile ? { x: 300 } : undefined}
+          />
+        </div>
       </div>
+      <ForecastDescription />
     </div>
   );
 };

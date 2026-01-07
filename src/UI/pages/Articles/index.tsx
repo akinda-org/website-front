@@ -97,12 +97,26 @@ export default function Articles() {
 
   // Transform articles for ArticlesGallery/ArticleCard (needs category as string, image, readTime)
   const articlesForGallery = articlesData
+<<<<<<< Updated upstream
     .filter((article) => article && article.category) // Filter out articles without category
     .map((article) => ({
       id: article.id,
       title: article.title,
       category: article.category?.name || "Uncategorized",
       image: article.images?.[0] || "/Image.png",
+=======
+    .filter(
+      (article) =>
+        article && article.categories && article.categories.length > 0
+    ) // Filter out articles without categories
+    .map((article) => ({
+      id: article.id,
+      title: article.title,
+      category:
+        article.categories?.map((cat) => cat.name).join(", ") ||
+        "Uncategorized",
+      image: article.images?.[0],
+>>>>>>> Stashed changes
       readTime: `${article.read_time || 0} min read`,
       author: article.author || "",
       body: article.body || "",

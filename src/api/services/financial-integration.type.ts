@@ -1274,3 +1274,31 @@ export interface GetStockAnalysisResponse {
   message: string;
   success: boolean;
 }
+
+// Analyst Description types
+export interface AnalystDescriptionData {
+  allTimeAvgPriceTarget: number;
+  consensus: string;
+  currentPrice: number;
+  description: string;
+  directionWord: string;
+  percentage: number;
+  symbol: string;
+  targetConsensus: number;
+  targetHigh: number;
+  targetLow: number;
+  targetMedian: number;
+  tickerName: string;
+  totalAnalysts: number;
+}
+
+export interface GetAnalystDescriptionQuery {
+  symbol: string;
+}
+
+export interface GetAnalystDescriptionResponse {
+  success: boolean;
+  data: AnalystDescriptionData;
+  error: string;
+  message: string;
+}
