@@ -38,6 +38,13 @@ const useStyles = createUseStyles({
     display: "flex",
     justifyContent: "center",
   },
+  googleButtonHidden: {
+    position: "absolute",
+    left: "-9999px",
+    width: "1px",
+    height: "1px",
+    overflow: "hidden",
+  },
   divider: {
     margin: "24px 0",
     "&::before, &::after": {
@@ -200,7 +207,7 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div ref={googleButtonRef} />
+        <div ref={googleButtonRef} className={classes.googleButtonHidden} />
 
         <div className={classes.googleButtonContainer}>
           <Button
