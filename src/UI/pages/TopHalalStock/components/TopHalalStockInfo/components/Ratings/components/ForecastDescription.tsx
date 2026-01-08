@@ -70,7 +70,7 @@ export const ForecastDescription = () => {
       <div className={styles.about}>
         <div className={styles.tableCell}>
           <div className={styles.labelContainer}>
-            <span className={styles.label}>Stock Forecast</span>
+            <span className={styles.label}>Stock Price Forecast</span>
           </div>
         </div>
 

@@ -22,10 +22,11 @@ const useStyles = createUseStyles({
     backgroundColor: "white",
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,
-    display: "flex",
-    flexDirection: "column",
+    display: "grid",
+    gridTemplateColumns: "1fr 315px",
     gap: "24px",
-    "@media (max-width: 768px)": {
+    "@media (max-width: 1300px)": {
+      gridTemplateColumns: "1fr",
       padding: "16px",
       gap: "16px",
     },
@@ -47,6 +48,7 @@ const useStyles = createUseStyles({
     minHeight: "300px",
     border: "none",
     padding: "0",
+    marginBottom: "24px",
     "& .container": {
       padding: "0 !important",
     },

@@ -14,6 +14,12 @@
   border-left: 1px solid #e9eaeb;
 }
 
+@media (max-width: 1300px) {
+  .descContainer {
+    border-left: none;
+  }
+}
+
 @media (max-width: 991px) {
   .container {
     grid-template-columns: 1fr;
@@ -48,6 +54,13 @@
   display: flex;
   gap: 4px;
   align-items: center;
+}
+
+.labelContainer span {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  color: black;
 }
 
 .label {
