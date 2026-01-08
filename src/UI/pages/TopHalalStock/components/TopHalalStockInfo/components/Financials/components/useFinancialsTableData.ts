@@ -9,6 +9,7 @@ import type {
   IncomeStatementItem,
   RatiosItem,
 } from "../../../../../../../../api/services/financial-integration.type";
+import { formatNumberWithSuffix } from "../../Ownership/utils";
 
 type ReportType = "Income" | "Balance Sheet" | "Cash Flow" | "Ratios";
 
@@ -27,29 +28,6 @@ const formatNumber = (value: number | null | undefined): string => {
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,
   });
-};
-
-// Helper function to format numbers like CashFlowTable (B, M, K format)
-const formatNumberWithSuffix = (value: number | null | undefined): string => {
-  if (value === null || value === undefined) return "—";
-  if (value === 0) return "0";
-
-  const absValue = Math.abs(value);
-  const sign = value < 0 ? "-" : "";
-
-  if (absValue >= 1e12) {
-    return `${sign}${(absValue / 1e12)?.toFixed(2)}T`;
-  }
-  if (absValue >= 1e9) {
-    return `${sign}${(absValue / 1e9)?.toFixed(2)}B`;
-  }
-  if (absValue >= 1e6) {
-    return `${sign}${(absValue / 1e6)?.toFixed(2)}M`;
-  }
-  if (absValue >= 1e3) {
-    return `${sign}${(absValue / 1e3)?.toFixed(2)}K`;
-  }
-  return `${sign}${absValue?.toFixed(2)}`;
 };
 
 // Helper function to format date
@@ -103,16 +81,30 @@ const getItemDate = (item: any): number => {
 };
 
 // Helper function to group data by fiscal year or quarter
-const groupByFiscalYear = <T extends { fiscalYear?: string; period?: string; date?: string }>(
+const groupByFiscalYear = <
+  T extends { fiscalYear?: string; period?: string; date?: string }
+>(
   items: T[],
   isQuarterly?: boolean,
   reportType?: string
 ): Record<string, T> => {
   return items.reduce((acc, item) => {
     let key: string;
-    if (isQuarterly && item.period && item.fiscalYear) {
-      // For quarterly, use "fiscalYear period" as key (e.g., "2025 Q3")
-      key = `${item.fiscalYear} ${item.period}`;
+    if (isQuarterly && item.period) {
+      // For quarterly, use "year period" as key (e.g., "2025 Q3")
+      // For Ratios, extract year from date since fiscalYear may not be present
+      if (reportType === "Ratios" && item.date && !item.fiscalYear) {
+        try {
+          const year = new Date(item.date).getFullYear();
+          key = `${year} ${item.period}`;
+        } catch {
+          key = item.period;
+        }
+      } else if (item.fiscalYear) {
+        key = `${item.fiscalYear} ${item.period}`;
+      } else {
+        key = item.period;
+      }
     } else {
       // For annual, use fiscalYear or extract from date for Ratios
       if (item.fiscalYear) {
@@ -199,7 +191,11 @@ export const useFinancialsTableData = ({
     switch (selectedReportType) {
       case "Balance Sheet": {
         const balanceSheetData = data.data as unknown as BalanceSheetItem[];
-        const groupedData = groupByFiscalYear(balanceSheetData, isQuarterly, "Balance Sheet");
+        const groupedData = groupByFiscalYear(
+          balanceSheetData,
+          isQuarterly,
+          "Balance Sheet"
+        );
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
@@ -310,7 +306,11 @@ export const useFinancialsTableData = ({
 
       case "Cash Flow": {
         const cashFlowData = data.data as unknown as CashFlowStatementItem[];
-        const groupedData = groupByFiscalYear(cashFlowData, isQuarterly, "Cash Flow");
+        const groupedData = groupByFiscalYear(
+          cashFlowData,
+          isQuarterly,
+          "Cash Flow"
+        );
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
@@ -405,14 +405,34 @@ export const useFinancialsTableData = ({
 
       case "Ratios": {
         const ratiosData = data.data as unknown as RatiosItem[];
-        const groupedData = groupByFiscalYear(ratiosData, isQuarterly, "Ratios");
+        const groupedData = groupByFiscalYear(
+          ratiosData,
+          isQuarterly,
+          "Ratios"
+        );
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
           {
             key: "fiscalYear",
             label: "Fiscal Year",
-            getValue: (item: RatiosItem) => item.fiscalYear || "-",
+            getValue: (item: RatiosItem) => {
+              // For Ratios, extract year from date if fiscalYear is not available
+              if (item.fiscalYear) return item.fiscalYear;
+              if (item.date) {
+                try {
+                  const year = new Date(item.date).getFullYear();
+                  // If quarterly, add period to year
+                  if (isQuarterly && item.period) {
+                    return `${year} ${item.period}`;
+                  }
+                  return year.toString();
+                } catch {
+                  return "-";
+                }
+              }
+              return "-";
+            },
           },
           {
             key: "periodEnding",
@@ -528,7 +548,11 @@ export const useFinancialsTableData = ({
       case "Income":
       default: {
         const incomeData = data.data as IncomeStatementItem[];
-        const groupedData = groupByFiscalYear(incomeData, isQuarterly, "Income");
+        const groupedData = groupByFiscalYear(
+          incomeData,
+          isQuarterly,
+          "Income"
+        );
         const fiscalYears = getSortedFiscalYears(groupedData, isQuarterly);
 
         const metrics = [
