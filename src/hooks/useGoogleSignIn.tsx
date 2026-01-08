@@ -69,17 +69,36 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
     if (isLoading || !googleButtonRef.current) return;
 
     // Find the Google button inside the ref and click it
+    // Try multiple selectors for better compatibility
     const googleButton =
-      googleButtonRef.current.querySelector<HTMLElement>('div[role="button"]');
+      googleButtonRef.current.querySelector<HTMLElement>(
+        'div[role="button"]'
+      ) ||
+      googleButtonRef.current.querySelector<HTMLElement>("iframe") ||
+      googleButtonRef.current.querySelector<HTMLElement>("div");
 
     if (googleButton) {
-      // Use dispatchEvent instead of .click() for better mobile support
-      const clickEvent = new MouseEvent("click", {
-        view: window,
-        bubbles: true,
-        cancelable: true,
-      });
-      googleButton.dispatchEvent(clickEvent);
+      // Try multiple click methods for mobile compatibility
+      try {
+        // Method 1: dispatchEvent with MouseEvent (best for mobile)
+        const clickEvent = new MouseEvent("click", {
+          view: window,
+          bubbles: true,
+          cancelable: true,
+        });
+        googleButton.dispatchEvent(clickEvent);
+
+        // Method 2: Also try touchstart for mobile
+        const touchEvent = new TouchEvent("touchstart", {
+          view: window,
+          bubbles: true,
+          cancelable: true,
+        });
+        googleButton.dispatchEvent(touchEvent);
+      } catch (e) {
+        // Fallback: use simple click
+        googleButton.click();
+      }
     }
   }, [isLoading]);
 

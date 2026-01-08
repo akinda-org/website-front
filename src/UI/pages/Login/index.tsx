@@ -24,9 +24,9 @@ const useStyles = createUseStyles({
   googleButtonHidden: {
     position: "absolute",
     left: "-9999px",
-    width: "1px",
-    height: "1px",
-    overflow: "hidden",
+    top: "0",
+    opacity: 0,
+    pointerEvents: "none",
   },
   divider: {
     margin: "24px 0",
