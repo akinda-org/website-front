@@ -12,6 +12,8 @@ declare global {
           initialize: (config: {
             client_id: string;
             callback: (response: CredentialResponse) => void;
+            ux_mode?: string;
+            auto_select?: boolean;
           }) => void;
           renderButton: (
             element: HTMLElement,
@@ -67,31 +69,17 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
     if (isLoading || !googleButtonRef.current) return;
 
     // Find the Google button inside the ref and click it
-    const googleButton = googleButtonRef.current.querySelector<HTMLElement>(
-      'div[role="button"], iframe'
-    );
+    const googleButton =
+      googleButtonRef.current.querySelector<HTMLElement>('div[role="button"]');
 
     if (googleButton) {
-      // Try to click the button directly
-      if (googleButton.tagName === "DIV") {
-        googleButton.click();
-      } else if (googleButton.tagName === "IFRAME") {
-        // For iframe, try to trigger click via postMessage or find the button inside
-        try {
-          const iframe = googleButton as HTMLIFrameElement;
-          // Try to access iframe content (might fail due to CORS)
-          iframe.contentWindow?.postMessage({ type: "click" }, "*");
-        } catch (e) {
-          // If postMessage fails, try to find and click the button element
-          const buttonElement =
-            googleButtonRef.current.querySelector<HTMLElement>(
-              'div[role="button"]'
-            );
-          if (buttonElement) {
-            buttonElement.click();
-          }
-        }
-      }
+      // Use dispatchEvent instead of .click() for better mobile support
+      const clickEvent = new MouseEvent("click", {
+        view: window,
+        bubbles: true,
+        cancelable: true,
+      });
+      googleButton.dispatchEvent(clickEvent);
     }
   }, [isLoading]);
 
@@ -155,13 +143,11 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleSignIn,
+        ux_mode: "popup", // Better for mobile
+        auto_select: false,
       });
 
       googleButtonRef.current.innerHTML = ""; // важно!
-      // Hide the Google button - we'll use custom button instead
-      if (googleButtonRef.current) {
-        googleButtonRef.current.style.display = "none";
-      }
       window.google.accounts.id.renderButton(
         googleButtonRef.current,
         buttonConfig
