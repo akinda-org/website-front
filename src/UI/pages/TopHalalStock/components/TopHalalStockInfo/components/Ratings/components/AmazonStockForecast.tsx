@@ -164,8 +164,13 @@ export const AmazonStockForecast = () => {
 
     if (!priceTargets) return [];
 
-    // Show first 100 elements to display history
-    const historicalSlice = historical.slice(0, 4);
+    // Sort historical data by date in ascending order (oldest to newest)
+    const sortedHistorical = [...historical].sort((a, b) => {
+      return new Date(a.date).getTime() - new Date(b.date).getTime();
+    });
+
+    // Show last 4 elements to display recent history
+    const historicalSlice = sortedHistorical.slice(-4);
 
     // Calculate forecast date (single point) based on last historical date
     const lastHistoricalItem = historicalSlice[historicalSlice.length - 1];
