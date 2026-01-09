@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import dayjs from "dayjs";
 import { ArticleContent } from "../../components/ArticleContent/ArticleContent";
 import styles from "./index.module.css";
@@ -19,6 +19,14 @@ export default function ArticleDetails() {
     return dayjs(article.created_at).format("MMM DD, YYYY h:mm A");
   }, [article?.created_at]);
 
+  // Get category names (first category or all categories joined)
+  const categoryName = useMemo(() => {
+    if (!article?.categories || article.categories.length === 0) {
+      return undefined;
+    }
+    return article.categories.map((cat) => cat.name).join(", ");
+  }, [article?.categories]);
+
   if (isLoading) {
     return <div>Loading article...</div>;
   }
@@ -34,12 +42,12 @@ export default function ArticleDetails() {
   return (
     <div className={styles.container}>
       <ArticleContent
-        categoryName={article.category.name}
+        categoryName={categoryName}
         title={article.title}
         author={article.author}
         body={article.body}
         readTime={`${article.read_time} min read`}
-        image={article.images[0] || "/Image.png"}
+        image={article.images?.[0]}
         createdAt={formattedDate}
       />
     </div>
