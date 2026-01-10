@@ -5,8 +5,8 @@
 }
 
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 32px;
   height: calc(100vh - 250px);
   overflow: auto;
@@ -45,6 +45,7 @@
 
   .cards {
     height: 100%;
+    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }
 
