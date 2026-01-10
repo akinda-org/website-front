@@ -67,6 +67,7 @@ export const showDataMonipulationButtonsByRole = (role: string) => {
     case Roles.SUPER_ADMIN:
     case Roles.ADMIN:
     case Roles.ANALITIK:
+    case Roles.EDITOR:
       return true;
     default:
       return false;
