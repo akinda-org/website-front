@@ -24,6 +24,7 @@ declare global {
               width?: number;
             }
           ) => void;
+          prompt: (momentNotification?: (notification: any) => void) => void;
         };
       };
     };
@@ -66,7 +67,12 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
 
   // Handle custom button click - programmatically click the hidden Google button
   const handleGoogleClick = useCallback(() => {
-    if (isLoading || !googleButtonRef.current) return;
+    if (isLoading) return;
+
+    if (!googleButtonRef.current) {
+      message.error("Google Sign-In button is not ready. Please try again.");
+      return;
+    }
 
     // Find the Google button inside the ref and click it
     // Try multiple selectors for better compatibility
@@ -77,30 +83,33 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
       googleButtonRef.current.querySelector<HTMLElement>("iframe") ||
       googleButtonRef.current.querySelector<HTMLElement>("div");
 
-    if (googleButton) {
-      // Try multiple click methods for mobile compatibility
+    if (!googleButton) {
+      message.error(
+        "Google Sign-In button is not available. Please refresh the page."
+      );
+      return;
+    }
+
+    // Use native click() method which works better on mobile devices
+    // This triggers the actual Google Sign-In flow without using prompt()
+    try {
+      googleButton.click();
+    } catch (error) {
+      console.error("Google button click error:", error);
+      // Fallback: try dispatchEvent for better compatibility
       try {
-        // Method 1: dispatchEvent with MouseEvent (best for mobile)
         const clickEvent = new MouseEvent("click", {
           view: window,
           bubbles: true,
           cancelable: true,
         });
         googleButton.dispatchEvent(clickEvent);
-
-        // Method 2: Also try touchstart for mobile
-        const touchEvent = new TouchEvent("touchstart", {
-          view: window,
-          bubbles: true,
-          cancelable: true,
-        });
-        googleButton.dispatchEvent(touchEvent);
-      } catch (e) {
-        // Fallback: use simple click
-        googleButton.click();
+      } catch (fallbackError) {
+        console.error("Google button fallback error:", fallbackError);
+        message.error("Failed to initiate Google Sign-In. Please try again.");
       }
     }
-  }, [isLoading]);
+  }, [isLoading, message]);
 
   const handleGoogleSignIn = useCallback(
     async (response: CredentialResponse) => {
@@ -162,7 +171,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleSignIn,
-        ux_mode: "popup", // Better for mobile
+        ux_mode: "popup", // Use popup mode for all devices
         auto_select: false,
       });
 
