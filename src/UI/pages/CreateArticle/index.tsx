@@ -64,7 +64,7 @@ function CreateArticle() {
           body: data.content,
           category_ids: data.category_ids || [],
           images: images,
-          read_time: data.read_time || 5,
+          read_time: Number(data.read_time) || 5,
           id,
         };
 
