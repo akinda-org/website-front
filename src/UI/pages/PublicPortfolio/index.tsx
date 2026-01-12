@@ -1,11 +1,9 @@
-import { Divider, Spin, Typography } from "antd";
+import { Spin, Typography } from "antd";
 import type { ColumnType } from "antd/es/table";
 import dayjs from "dayjs";
-import { Link } from "react-router-dom";
-import { useParams } from "react-router-dom";
-import type { PortfolioStock } from "../../../api/services/portfolio.type";
+import { Link, useParams } from "react-router-dom";
 import { usePublicPortfolio } from "../../../api/services/portfolio.hooks";
-import { PageTitle } from "../../components/PageTitle/PageTitle";
+import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import Table from "../../components/CustomAntdComponents/Table";
 import { Tag } from "../../components/Tag/Tag";
 import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
