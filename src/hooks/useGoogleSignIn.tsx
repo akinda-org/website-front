@@ -50,7 +50,8 @@ interface UseGoogleSignInOptions {
 // Helper function to detect Android device
 const isAndroid = (): boolean => {
   if (typeof window === "undefined") return false;
-  const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+  const userAgent =
+    navigator.userAgent || navigator.vendor || (window as any).opera;
   return /android/i.test(userAgent);
 };
 
@@ -112,7 +113,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
           pointerType: "touch",
           isPrimary: true,
         });
-        
+
         googleButton.dispatchEvent(pointerDown);
         setTimeout(() => {
           googleButton.dispatchEvent(pointerUp);
@@ -142,7 +143,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
             cancelable: true,
             view: window,
           });
-          
+
           googleButton.dispatchEvent(mouseDown);
           setTimeout(() => {
             googleButton.dispatchEvent(mouseUp);
