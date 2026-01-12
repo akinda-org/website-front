@@ -47,6 +47,14 @@ interface UseGoogleSignInOptions {
   };
 }
 
+// Helper function to detect Android device
+const isAndroid = (): boolean => {
+  if (typeof window === "undefined") return false;
+  const userAgent =
+    navigator.userAgent || navigator.vendor || (window as any).opera;
+  return /android/i.test(userAgent);
+};
+
 export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
   const { message } = App.useApp();
   const navigate = useNavigate();
@@ -54,6 +62,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
 
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const isAndroidDevice = useMemo(() => isAndroid(), []);
 
   const buttonConfig = useMemo(
     () => ({
@@ -90,8 +99,73 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
       return;
     }
 
-    // Use native click() method which works better on mobile devices
-    // This triggers the actual Google Sign-In flow without using prompt()
+    // Special handling for Android devices
+    if (isAndroidDevice) {
+      // For Android, use a more reliable approach with multiple event types
+      try {
+        // Method 1: Try pointer events (works well on Android Chrome)
+        const pointerDown = new PointerEvent("pointerdown", {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+        });
+        const pointerUp = new PointerEvent("pointerup", {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+        });
+
+        googleButton.dispatchEvent(pointerDown);
+        setTimeout(() => {
+          googleButton.dispatchEvent(pointerUp);
+          // Trigger click after pointer events
+          setTimeout(() => {
+            googleButton.click();
+          }, 50);
+        }, 50);
+      } catch (pointerError) {
+        console.log("Pointer event failed, trying mouse events:", pointerError);
+        // Method 2: Try mouse events (fallback)
+        try {
+          const mouseDown = new MouseEvent("mousedown", {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+            buttons: 1,
+          });
+          const mouseUp = new MouseEvent("mouseup", {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+            buttons: 1,
+          });
+          const clickEvent = new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+          });
+
+          googleButton.dispatchEvent(mouseDown);
+          setTimeout(() => {
+            googleButton.dispatchEvent(mouseUp);
+            setTimeout(() => {
+              googleButton.dispatchEvent(clickEvent);
+            }, 10);
+          }, 10);
+        } catch (mouseError) {
+          console.log("Mouse event failed, trying direct click:", mouseError);
+          // Method 3: Direct click (final fallback)
+          googleButton.click();
+        }
+      }
+      return;
+    }
+
+    // For non-Android devices (PC, iPhone), use standard click
     try {
       googleButton.click();
     } catch (error) {
@@ -109,7 +183,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
         message.error("Failed to initiate Google Sign-In. Please try again.");
       }
     }
-  }, [isLoading, message]);
+  }, [isLoading, message, isAndroidDevice]);
 
   const handleGoogleSignIn = useCallback(
     async (response: CredentialResponse) => {
@@ -171,7 +245,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleSignIn,
-        ux_mode: "popup", // Use popup mode for all devices
+        ux_mode: "popup", // Keep popup for all devices
         auto_select: false,
       });
 
