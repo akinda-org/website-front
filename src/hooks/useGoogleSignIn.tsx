@@ -25,6 +25,8 @@ declare global {
             }
           ) => void;
           prompt: (momentNotification?: (notification: any) => void) => void;
+          disableAutoSelect: () => void;
+          cancel: () => void;
         };
       };
     };
@@ -58,11 +60,12 @@ const isAndroid = (): boolean => {
 export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const { googleAuth } = useAuth();
+  const { googleAuth, token } = useAuth();
 
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const isAndroidDevice = useMemo(() => isAndroid(), []);
+  const [initKey, setInitKey] = useState(0); // Key to force re-initialization
 
   const buttonConfig = useMemo(
     () => ({
@@ -231,11 +234,35 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
     [googleAuth, message, navigate, isLoading]
   );
 
+  // Re-initialize Google Sign-In when token changes (especially after logout)
+  useEffect(() => {
+    if (!token && window.google) {
+      // User logged out - reset Google Sign-In state
+      try {
+        window.google.accounts.id.disableAutoSelect();
+        window.google.accounts.id.cancel();
+      } catch (error) {
+        console.log("Error resetting Google Sign-In:", error);
+      }
+      // Force re-initialization by incrementing the key
+      setInitKey((prev) => prev + 1);
+    }
+  }, [token]);
+
   useEffect(() => {
     let intervalId: number | null = null;
 
     const initGoogle = () => {
       if (!window.google || !googleButtonRef.current) return;
+
+      // Reset Google Sign-In state before re-initializing
+      try {
+        window.google.accounts.id.disableAutoSelect();
+        window.google.accounts.id.cancel();
+      } catch (error) {
+        // Ignore errors if methods don't exist
+        console.log("Error resetting Google Sign-In state:", error);
+      }
 
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
@@ -265,7 +292,7 @@ export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
     return () => {
       if (intervalId) clearInterval(intervalId);
     };
-  }, [handleGoogleSignIn, buttonConfig]);
+  }, [handleGoogleSignIn, buttonConfig, initKey]);
 
   return {
     googleButtonRef,
