@@ -329,7 +329,7 @@ export const SwotAnalyzTable = () => {
               <button
                 className={classes.viewAllButton}
                 onClick={() => {
-                  window.location.href = `http://test.akinda.io/symbol/${symbol}?tab=6`;
+                  window.location.href = `http://akinda.io/symbol/${symbol}?tab=6`;
                 }}
               >
                 View all
