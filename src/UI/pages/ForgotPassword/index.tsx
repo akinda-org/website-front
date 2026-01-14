@@ -57,7 +57,7 @@ export const ForgotPassword = () => {
       });
     } catch (error: any) {
       message.error(
-        error?.response?.data?.message ||
+        error?.response?.data?.error ||
           error?.message ||
           "Failed to send reset instructions. Please try again."
       );
