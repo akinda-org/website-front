@@ -1302,3 +1302,38 @@ export interface GetAnalystDescriptionResponse {
   error: string;
   message: string;
 }
+
+// Analyst rating description query parameters
+export interface GetAnalystRatingDescriptionQuery {
+  symbol: string;
+}
+
+// Analyst rating description data
+export interface AnalystRatingDescriptionData {
+  avgRatingLabel: string;
+  buyCount: number;
+  consensusCount: number;
+  consensusLabel: string;
+  currentPrice: number;
+  firstSentence: string;
+  fullText: string;
+  holdCount: number;
+  secondSentence: string;
+  sellCount: number;
+  strongBuyCount: number;
+  strongSellCount: number;
+  symbol: string;
+  targetPrice: number;
+  targetPriceDiffPercent: number;
+  tickerName: string;
+  totalAnalysts: number;
+  weightedAverageScore: number;
+}
+
+// Analyst rating description response
+export interface GetAnalystRatingDescriptionResponse {
+  data: AnalystRatingDescriptionData;
+  error: string;
+  message: string;
+  success: boolean;
+}

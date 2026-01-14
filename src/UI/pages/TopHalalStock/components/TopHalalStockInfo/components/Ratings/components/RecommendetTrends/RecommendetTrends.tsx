@@ -16,38 +16,45 @@ import {
   type LineChartSeries,
 } from "../../../../../../../../components/Charts";
 import type { AnalystRatingItem } from "../../../../../../../../../api/services/financial-integration.type";
-import { useAnalystRating } from "../../../../../../../../../api/services/financial-integration.hooks";
+import {
+  useAnalystRating,
+  useAnalystRatingDescription,
+} from "../../../../../../../../../api/services/financial-integration.hooks";
 import { useIsMobile } from "../../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
+    padding: "24px",
     backgroundColor: "white",
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))",
+    gridTemplateColumns: "1fr auto",
     gap: "32px",
     alignItems: "flex-start",
-    "@media (max-width: 991px)": {
-      gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+    "@media (max-width: 1400px)": {
+      gridTemplateColumns: "1fr",
     },
   },
   leftSection: {
-    padding: "24px",
-    "@media (max-width: 991px)": {
+    padding: "0 24px",
+    borderRight: `1px solid ${Color.border.secondary}`,
+    "@media (max-width: 1400px)": {
       padding: "16px",
       width: "100%",
+      borderRight: `none`,
     },
   },
   rightSection: {
-    padding: "24px",
+    paddingRight: "24px",
     display: "flex",
     flexDirection: "column",
     gap: "16px",
-    "@media (max-width: 991px)": {
+    maxWidth: "315px",
+    "@media (max-width: 1400px)": {
       padding: "16px",
-      width: "100%",
+      maxWidth: "100%",
       borderTop: `1px solid ${Color.border.secondary}`,
     },
   },
@@ -57,7 +64,7 @@ const useStyles = createUseStyles({
     lineHeight: "28px",
     color: "#181d27",
     margin: "0 0 16px 0",
-    "@media (max-width: 991px)": {
+    "@media (max-width: 1400px)": {
       fontSize: "16px",
       margin: "0 0 12px 0",
     },
@@ -67,7 +74,7 @@ const useStyles = createUseStyles({
     justifyContent: "flex-end",
     gap: "12px",
     marginBottom: "16px",
-    "@media (max-width: 991px)": {
+    "@media (max-width: 1400px)": {
       flexDirection: "column",
       justifyContent: "stretch",
       gap: "8px",
@@ -80,14 +87,14 @@ const useStyles = createUseStyles({
       borderRadius: "8px",
       border: `1px solid ${Color.border.secondary}`,
     },
-    "@media (max-width: 991px)": {
+    "@media (max-width: 1400px)": {
       minWidth: "100%",
       width: "100%",
     },
   },
   chartContainer: {
     marginBottom: "24px",
-    "@media (max-width: 991px)": {
+    "@media (max-width: 1400px)": {
       marginBottom: "16px",
       overflowX: "auto",
     },
@@ -97,7 +104,7 @@ const useStyles = createUseStyles({
       border: `1px solid ${Color.border.secondary}`,
       borderRadius: "8px",
     },
-    "@media (max-width: 991px)": {
+    "@media (max-width: 1400px)": {
       overflowX: "auto",
     },
   },
@@ -111,7 +118,7 @@ const useStyles = createUseStyles({
     fontWeight: 600,
     color: "#181d27",
     margin: "0 0 16px 0",
-    "@media (max-width: 991px)": {
+    "@media (max-width: 1400px)": {
       fontSize: "14px",
       margin: "0 0 12px 0",
     },
@@ -121,7 +128,7 @@ const useStyles = createUseStyles({
     color: "#6B7280",
     lineHeight: "20px",
     margin: "0",
-    "@media (max-width: 991px)": {
+    "@media (max-width: 1400px)": {
       fontSize: "12px",
       lineHeight: "18px",
     },
@@ -282,6 +289,15 @@ export const RecommendetTrends = () => {
   const { symbol } = useParams<{ symbol: string }>();
 
   const { data, isLoading, error } = useAnalystRating(
+    { symbol: symbol ?? "" },
+    { enabled: Boolean(symbol) }
+  );
+
+  const {
+    data: ratingDescriptionData,
+    isLoading: isRatingDescriptionLoading,
+    error: ratingDescriptionError,
+  } = useAnalystRatingDescription(
     { symbol: symbol ?? "" },
     { enabled: Boolean(symbol) }
   );
@@ -463,15 +479,34 @@ export const RecommendetTrends = () => {
         {renderContent()}
       </div>
 
-      {/* <div className={classes.rightSection}>
+      <div className={classes.rightSection}>
         <h3 className={classes.analystRatingsTitle}>Analyst Ratings</h3>
 
-        <p className={classes.analystRatingsText}>
-          The average analyst rating for Amazon stock is "Strong Buy". This
-          means that analysts believe this stock is likely to perform very well
-          in the near future and significantly outperform the market.
-        </p>
-      </div> */}
+        {isRatingDescriptionLoading ? (
+          <p className={classes.analystRatingsText}>
+            Loading analyst rating...
+          </p>
+        ) : ratingDescriptionError ? (
+          <p className={classes.analystRatingsText}>
+            Unable to load analyst rating description.
+          </p>
+        ) : ratingDescriptionData?.data ? (
+          <p className={classes.analystRatingsText}>
+            {ratingDescriptionData.data.fullText ||
+              ratingDescriptionData.data.firstSentence ||
+              `The average analyst rating for ${
+                ratingDescriptionData.data.tickerName || symbol
+              } stock is "${
+                ratingDescriptionData.data.avgRatingLabel ||
+                ratingDescriptionData.data.consensusLabel
+              }".`}
+          </p>
+        ) : (
+          <p className={classes.analystRatingsText}>
+            No analyst rating description available.
+          </p>
+        )}
+      </div>
     </div>
   );
 };
