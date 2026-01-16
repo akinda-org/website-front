@@ -1,35 +1,12 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useCallback, useState, useRef } from "react";
 import { App } from "antd";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../api/auth/AuthProvider";
 import { Paths } from "../router/paths";
 
 declare global {
   interface Window {
-    google?: {
-      accounts: {
-        id: {
-          initialize: (config: {
-            client_id: string;
-            callback: (response: CredentialResponse) => void;
-            ux_mode?: string;
-            auto_select?: boolean;
-          }) => void;
-          renderButton: (
-            element: HTMLElement,
-            config: {
-              theme?: string;
-              size?: string;
-              text?: string;
-              width?: number;
-            }
-          ) => void;
-          prompt: (momentNotification?: (notification: any) => void) => void;
-          disableAutoSelect: () => void;
-          cancel: () => void;
-        };
-      };
-    };
+    google?: any;
   }
 }
 
@@ -40,263 +17,200 @@ interface CredentialResponse {
 const GOOGLE_CLIENT_ID =
   "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
 
-interface UseGoogleSignInOptions {
-  buttonConfig?: {
-    theme?: string;
-    size?: string;
-    text?: string;
-    width?: number;
-  };
-}
-
-// Helper function to detect Android device
-const isAndroid = (): boolean => {
-  if (typeof window === "undefined") return false;
-  const userAgent =
-    navigator.userAgent || navigator.vendor || (window as any).opera;
-  return /android/i.test(userAgent);
-};
-
-export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
+export const useGoogleSignIn = () => {
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const { googleAuth, token } = useAuth();
+  const { googleAuth } = useAuth();
 
-  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const isAndroidDevice = useMemo(() => isAndroid(), []);
-  const [initKey, setInitKey] = useState(0); // Key to force re-initialization
+  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const buttonConfig = useMemo(
-    () => ({
-      theme: "outline",
-      size: "large",
-      text: "signup_with",
-      ...options.buttonConfig,
-    }),
-    [options.buttonConfig]
-  );
-
-  // Handle custom button click - programmatically click the hidden Google button
-  const handleGoogleClick = useCallback(() => {
-    if (isLoading) return;
-
-    if (!googleButtonRef.current) {
-      message.error("Google Sign-In button is not ready. Please try again.");
-      return;
-    }
-
-    // Find the Google button inside the ref and click it
-    const googleButton =
-      googleButtonRef.current.querySelector<HTMLElement>('div[role="button"]');
-
-    if (!googleButton) {
-      message.error(
-        "Google Sign-In button is not available. Please refresh the page."
-      );
-      return;
-    }
-
-    // Special handling for Android devices
-    if (isAndroidDevice) {
-      // For Android, use a more reliable approach with multiple event types
-      try {
-        // Method 1: Try pointer events (works well on Android Chrome)
-        const pointerDown = new PointerEvent("pointerdown", {
-          bubbles: true,
-          cancelable: true,
-          pointerId: 1,
-          pointerType: "touch",
-          isPrimary: true,
-        });
-        const pointerUp = new PointerEvent("pointerup", {
-          bubbles: true,
-          cancelable: true,
-          pointerId: 1,
-          pointerType: "touch",
-          isPrimary: true,
-        });
-
-        googleButton.dispatchEvent(pointerDown);
-        setTimeout(() => {
-          googleButton.dispatchEvent(pointerUp);
-          // Trigger click after pointer events
-          setTimeout(() => {
-            googleButton.click();
-          }, 50);
-        }, 50);
-      } catch (pointerError) {
-        console.log("Pointer event failed, trying mouse events:", pointerError);
-        // Method 2: Try mouse events (fallback)
-        try {
-          const mouseDown = new MouseEvent("mousedown", {
-            bubbles: true,
-            cancelable: true,
-            view: window,
-            buttons: 1,
-          });
-          const mouseUp = new MouseEvent("mouseup", {
-            bubbles: true,
-            cancelable: true,
-            view: window,
-            buttons: 1,
-          });
-          const clickEvent = new MouseEvent("click", {
-            bubbles: true,
-            cancelable: true,
-            view: window,
-          });
-
-          googleButton.dispatchEvent(mouseDown);
-          setTimeout(() => {
-            googleButton.dispatchEvent(mouseUp);
-            setTimeout(() => {
-              googleButton.dispatchEvent(clickEvent);
-            }, 10);
-          }, 10);
-        } catch (mouseError) {
-          console.log("Mouse event failed, trying direct click:", mouseError);
-          // Method 3: Direct click (final fallback)
-          googleButton.click();
-        }
-      }
-      return;
-    }
-
-    // For non-Android devices (PC, iPhone), use standard click
-    try {
-      googleButton.click();
-    } catch (error) {
-      console.error("Google button click error:", error);
-      // Fallback: try dispatchEvent for better compatibility
-      try {
-        const clickEvent = new MouseEvent("click", {
-          view: window,
-          bubbles: true,
-          cancelable: true,
-        });
-        googleButton.dispatchEvent(clickEvent);
-      } catch (fallbackError) {
-        console.error("Google button fallback error:", fallbackError);
-        message.error("Failed to initiate Google Sign-In. Please try again.");
-      }
-    }
-  }, [isLoading, message, isAndroidDevice]);
-
-  const handleGoogleSignIn = useCallback(
+  const handleGoogleResponse = useCallback(
     async (response: CredentialResponse) => {
-      if (isLoading) return; // защита от двойного клика
+      // Clear any pending timeout
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+        loadingTimeoutRef.current = null;
+      }
+
+      if (!response?.credential) {
+        setIsLoading(false);
+        message.error("Google authentication failed");
+        return;
+      }
 
       try {
         setIsLoading(true);
 
-        if (!response?.credential) {
-          throw new Error("Empty Google credential");
-        }
-
         await googleAuth(response.credential);
 
-        message.success("Successfully signed in with Google!");
+        message.success("Successfully signed in with Google");
         navigate(Paths.HOME);
       } catch (error: any) {
-        console.error("Google sign-in error:", error);
+        console.error("Google auth error:", error);
 
-        const errorMessage =
-          error?.response?.data?.error || error?.message || "";
+        const errorMessage = error?.response?.data?.error || error?.message;
 
-        if (
-          errorMessage.includes("origin_mismatch") ||
-          error?.response?.status === 400
-        ) {
-          message.error({
-            content: (
-              <div>
-                <div style={{ marginBottom: 8 }}>
-                  Ошибка настройки OAuth: origin не зарегистрирован в Google
-                  Cloud Console
-                </div>
-                <div style={{ fontSize: 12, color: "#717680" }}>
-                  См. инструкции в файле GOOGLE_OAUTH_SETUP.md
-                </div>
-              </div>
-            ),
-            duration: 8,
-          });
-        } else {
-          message.error(
-            errorMessage || "Failed to sign in with Google. Please try again."
-          );
-        }
+        message.error(errorMessage || "Failed to sign in with Google");
       } finally {
         setIsLoading(false);
       }
     },
-    [googleAuth, message, navigate, isLoading]
+    [googleAuth, message, navigate]
   );
 
-  // Re-initialize Google Sign-In when token changes (especially after logout)
   useEffect(() => {
-    if (!token && window.google) {
-      // User logged out - reset Google Sign-In state
-      try {
-        window.google.accounts.id.disableAutoSelect();
-        window.google.accounts.id.cancel();
-      } catch (error) {
-        console.log("Error resetting Google Sign-In:", error);
+    // Suppress FedCM errors in console - they are expected when FedCM is disabled
+    const errorListener = (event: ErrorEvent) => {
+      const errorMessage = event.message || "";
+      if (
+        errorMessage.includes("FedCM") ||
+        errorMessage.includes("AbortError") ||
+        errorMessage.includes("GSI_LOGGER") ||
+        errorMessage.includes("signal is aborted")
+      ) {
+        // Suppress FedCM-related errors - they are expected when FedCM is disabled
+        event.preventDefault();
+        return false;
       }
-      // Force re-initialization by incrementing the key
-      setInitKey((prev) => prev + 1);
-    }
-  }, [token]);
-
-  useEffect(() => {
-    let intervalId: number | null = null;
-
-    const initGoogle = () => {
-      if (!window.google || !googleButtonRef.current) return;
-
-      // Reset Google Sign-In state before re-initializing
-      try {
-        window.google.accounts.id.disableAutoSelect();
-        window.google.accounts.id.cancel();
-      } catch (error) {
-        // Ignore errors if methods don't exist
-        console.log("Error resetting Google Sign-In state:", error);
-      }
-
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleSignIn,
-        ux_mode: "popup", // Keep popup for all devices
-        auto_select: false,
-      });
-
-      googleButtonRef.current.innerHTML = ""; // важно!
-      window.google.accounts.id.renderButton(
-        googleButtonRef.current,
-        buttonConfig
-      );
     };
 
-    if (window.google) {
-      initGoogle();
-    } else {
-      intervalId = window.setInterval(() => {
-        if (window.google) {
-          initGoogle();
-          if (intervalId) clearInterval(intervalId);
+    // Suppress unhandled promise rejections from FedCM
+    const rejectionListener = (event: PromiseRejectionEvent) => {
+      const errorMessage =
+        event.reason?.message || event.reason?.toString() || "";
+      if (
+        errorMessage.includes("FedCM") ||
+        errorMessage.includes("AbortError") ||
+        errorMessage.includes("GSI_LOGGER")
+      ) {
+        // Suppress FedCM-related promise rejections
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener("error", errorListener);
+    window.addEventListener("unhandledrejection", rejectionListener);
+
+    // Wait for Google script to load
+    const checkGoogle = () => {
+      if (window.google?.accounts?.id) {
+        try {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleResponse,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            ux_mode: "popup", // Use popup as fallback when FedCM is disabled
+          });
+
+          setIsReady(true);
+        } catch (error) {
+          console.error(
+            "Failed to initialize Google Identity Services:",
+            error
+          );
         }
-      }, 100);
-    }
+      } else {
+        // Retry after a short delay
+        setTimeout(checkGoogle, 100);
+      }
+    };
+
+    checkGoogle();
+
+    // Timeout after 10 seconds
+    const timeout = setTimeout(() => {
+      if (!isReady) {
+        console.warn("Google Identity Services failed to load");
+      }
+    }, 10000);
 
     return () => {
-      if (intervalId) clearInterval(intervalId);
+      window.removeEventListener("error", errorListener);
+      window.removeEventListener("unhandledrejection", rejectionListener);
+      clearTimeout(timeout);
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
     };
-  }, [handleGoogleSignIn, buttonConfig, initKey]);
+  }, [handleGoogleResponse, isReady]);
+
+  const signInWithGoogle = useCallback(() => {
+    if (!window.google || !isReady || isLoading) return;
+
+    // Set loading state immediately
+    setIsLoading(true);
+
+    // Set timeout to reset loading if prompt doesn't respond
+    loadingTimeoutRef.current = setTimeout(() => {
+      setIsLoading(false);
+      console.warn("Google prompt timeout - resetting loading state");
+    }, 30000); // 30 seconds timeout
+
+    try {
+      window.google.accounts.id.prompt((notification: any) => {
+        // Clear timeout when notification is received
+        if (loadingTimeoutRef.current) {
+          clearTimeout(loadingTimeoutRef.current);
+          loadingTimeoutRef.current = null;
+        }
+
+        if (notification.isNotDisplayed()) {
+          const reasons = notification.getNotDisplayedReason();
+          setIsLoading(false);
+
+          // Log reasons for debugging, but don't show error to user
+          // FedCM errors are expected when disabled
+          if (
+            !reasons?.includes("browser_not_supported") &&
+            !reasons?.includes("invalid_client") &&
+            !reasons?.includes("suppressed_by_user")
+          ) {
+            console.log("Google prompt not displayed:", reasons);
+          }
+        } else if (notification.isSkippedMoment()) {
+          setIsLoading(false);
+          console.log("Google prompt skipped");
+        } else if (notification.isDismissedMoment()) {
+          setIsLoading(false);
+          console.log("Google prompt dismissed");
+        } else if (notification.isDisplayMoment()) {
+          // Prompt is being displayed - keep loading state
+          console.log("Google prompt is being displayed");
+        }
+      });
+    } catch (error: any) {
+      // Clear timeout on error
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+        loadingTimeoutRef.current = null;
+      }
+
+      setIsLoading(false);
+
+      // Suppress FedCM-related errors
+      const errorMessage = error?.message || error?.toString() || "";
+      if (
+        errorMessage.includes("FedCM") ||
+        errorMessage.includes("AbortError") ||
+        errorMessage.includes("NetworkError")
+      ) {
+        // FedCM errors are expected when disabled - don't show error to user
+        // The pending requests to .well-known/web-identity and /gsi/fedcm.json
+        // are normal when FedCM is disabled - they will eventually timeout
+        return;
+      }
+
+      console.error("Error triggering Google prompt:", error);
+      message.error("Failed to initiate Google Sign-In. Please try again.");
+    }
+  }, [isReady, isLoading, message]);
 
   return {
-    googleButtonRef,
-    handleGoogleClick,
+    signInWithGoogle,
+    isGoogleReady: isReady,
     isGoogleLoading: isLoading,
   };
 };

@@ -175,15 +175,15 @@ const extractFiscalYears = (
             return item.period || "Unknown";
           })
         )
-      )
-        .filter(Boolean)
+    )
+      .filter(Boolean)
         .filter((p) => p !== "Unknown" && p !== "FY")
-        .sort((a, b) => {
-          const aNum = parseInt(a as string) || 0;
-          const bNum = parseInt(b as string) || 0;
-          return bNum - aNum;
-        })
-        .slice(0, 6);
+      .sort((a, b) => {
+        const aNum = parseInt(a as string) || 0;
+        const bNum = parseInt(b as string) || 0;
+        return bNum - aNum;
+      })
+      .slice(0, 6);
     }
   }
 
