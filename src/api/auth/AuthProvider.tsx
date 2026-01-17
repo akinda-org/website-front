@@ -211,6 +211,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     setTokenState(null);
     // user будет удалён из localStorage через useEffect
+    
+    // Диспатчим событие для очистки Google SDK
+    window.dispatchEvent(new Event("auth:logout"));
   };
 
   // Refresh user data from API
