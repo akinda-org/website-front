@@ -18,7 +18,21 @@ const GOOGLE_CLIENT_ID =
   "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
 
 // ⚠️ backend callback (OAuth redirect)
-const GOOGLE_REDIRECT_URI = "https://api.akinda.io/api/v1/auth/google/callback";
+// Используем правильный redirect_uri в зависимости от окружения
+const getRedirectUri = () => {
+  const currentHost = window.location.origin;
+  
+  // В продакшене используем production callback
+  if (currentHost.includes('akinda.io')) {
+    return "https://api.akinda.io/api/v1/auth/google/callback";
+  }
+  
+  // Для локальной разработки используем localhost callback
+  // Этот URL должен быть добавлен в Google Console
+  return "http://localhost:5173/auth/google/callback";
+};
+
+const GOOGLE_REDIRECT_URI = getRedirectUri();
 
 export const useGoogleSignIn = () => {
   const { message } = App.useApp();
@@ -76,46 +90,99 @@ export const useGoogleSignIn = () => {
   useEffect(() => {
     if (!window.google) return;
 
-    window.google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: handleGoogleResponse,
-      auto_select: false,
-      cancel_on_tap_outside: true,
-    });
+    try {
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        // Отключаем автоматический One Tap после первого отказа
+        use_fedcm_for_prompt: true,
+      });
 
-    setIsReady(true);
+      setIsReady(true);
+    } catch (error) {
+      console.error("Failed to initialize Google SDK:", error);
+    }
   }, [handleGoogleResponse]);
+
+  /* ================= cleanup ================= */
+
+  const cleanup = useCallback(() => {
+    if (window.google?.accounts?.id) {
+      try {
+        // Отменяем активные промпты
+        window.google.accounts.id.cancel();
+        // Сбрасываем состояние One Tap
+        window.google.accounts.id.disableAutoSelect();
+      } catch (error) {
+        console.error("Error cleaning up Google SDK:", error);
+      }
+    }
+    setIsLoading(false);
+  }, []);
+
+  // Слушаем событие logout для очистки
+  useEffect(() => {
+    const handleLogout = () => {
+      cleanup();
+    };
+
+    window.addEventListener("auth:logout", handleLogout);
+    return () => window.removeEventListener("auth:logout", handleLogout);
+  }, [cleanup]);
 
   /* ================= public API ================= */
 
   const signInWithGoogle = useCallback(() => {
     if (isLoading) return;
 
+    console.log("Google Sign In initiated", {
+      isInAppBrowser: isInAppBrowser(),
+      isReady,
+      hasGoogleSDK: !!window.google,
+    });
+
     // 🚨 In-app browsers → сразу redirect
     if (isInAppBrowser()) {
+      console.log("In-app browser detected, using redirect flow");
       redirectToGoogleOAuth();
       return;
     }
 
     // 🚨 SDK не готов → redirect
     if (!window.google || !isReady) {
+      console.log("Google SDK not ready, using redirect flow");
       redirectToGoogleOAuth();
       return;
     }
 
     try {
+      // Сбрасываем состояние перед новой попыткой
+      window.google.accounts.id.cancel();
+      
+      // Пробуем показать One Tap
       window.google.accounts.id.prompt((notification: any) => {
-        // ❌ FedCM blocked / user denied
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          console.warn(
-            "FedCM blocked:",
-            notification.getNotDisplayedReason?.()
-          );
+        const isDisplayed = notification.isDisplayed?.();
+        const isNotDisplayed = notification.isNotDisplayed?.();
+        const isSkipped = notification.isSkippedMoment?.();
+        const reason = notification.getNotDisplayedReason?.();
+
+        console.log("One Tap notification:", {
+          isDisplayed,
+          isNotDisplayed,
+          isSkipped,
+          reason,
+        });
+
+        // ❌ FedCM blocked / user denied → используем redirect
+        if (isNotDisplayed || isSkipped) {
+          console.warn("One Tap not displayed, using redirect flow. Reason:", reason);
           redirectToGoogleOAuth();
         }
       });
     } catch (e) {
-      console.error("FedCM error:", e);
+      console.error("FedCM error, falling back to redirect:", e);
       redirectToGoogleOAuth();
     }
   }, [isReady, isLoading, redirectToGoogleOAuth]);
@@ -124,5 +191,6 @@ export const useGoogleSignIn = () => {
     signInWithGoogle,
     isGoogleLoading: isLoading,
     isGoogleReady: isReady,
+    cleanup,
   };
 };
