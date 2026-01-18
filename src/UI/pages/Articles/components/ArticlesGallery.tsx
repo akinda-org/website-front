@@ -3,6 +3,7 @@ import { useQueryState } from "nuqs";
 import { CategoriesList } from "../../../components/CategoriesList/CategoriesList";
 import { ArticleCard } from "../../../components/ArticleCard/ArticleCard";
 import CustomSelect from "../../../components/CustomSelect/CustomSelect";
+import { CustomPagination } from "../../../components/CustomPagination";
 import { useArticleCategories } from "../../../../api/services/article-category.hooks";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
 import {
@@ -11,15 +12,24 @@ import {
 } from "./ArticlesSkeletons";
 import styles from "../index.module.css";
 import type { Article } from "../types";
+import type { Pagination as PaginationType } from "../../../../api/services/article.type";
 
 interface ArticlesGalleryProps {
   articles: Article[];
   isLoading?: boolean;
+  pagination?: PaginationType;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (page: number, pageSize?: number) => void;
 }
 
 export function ArticlesGallery({
   articles,
   isLoading = false,
+  pagination,
+  currentPage,
+  pageSize,
+  onPageChange,
 }: ArticlesGalleryProps) {
   const isMobile = useIsMobile();
   const [activeCategory, setActiveCategory] = useQueryState("category", {
@@ -89,6 +99,16 @@ export function ArticlesGallery({
     return activeCategory || "all";
   }, [activeCategory]);
 
+  // Handle pagination change with scroll to top
+  const handlePageChange = React.useCallback(
+    (page: number, newPageSize?: number) => {
+      onPageChange(page, newPageSize);
+      // Scroll to top of articles section
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [onPageChange]
+  );
+
   return (
     <>
       {isMobile && (
@@ -136,6 +156,15 @@ export function ArticlesGallery({
               ))
             )}
           </div>
+
+          {!isLoading && pagination && pagination.total > 0 && (
+            <CustomPagination
+              current={currentPage}
+              total={pagination.total}
+              pageSize={pageSize}
+              onChange={handlePageChange}
+            />
+          )}
         </aside>
       </div>
     </>

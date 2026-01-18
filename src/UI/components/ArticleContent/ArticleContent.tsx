@@ -1,10 +1,11 @@
 import React from "react";
-import { App } from "antd";
+import { App, Flex } from "antd";
 import { CopyIcon } from "../../../assets/icons";
 import { Button } from "../CustomAntdComponents/Button";
 import { copyLinkToClipboard } from "../../pages/TopHalalStock/components/TopHalalStockTable/utils";
 import styles from "./ArticleContent.module.css";
 import { useNavigate } from "react-router-dom";
+import type { ArticleCategory } from "../../../api/services/article.type";
 
 interface ArticleContentProps {
   title: string;
@@ -12,7 +13,7 @@ interface ArticleContentProps {
   body: string;
   readTime: string;
   image?: string;
-  categoryName?: string;
+  categories?: ArticleCategory[];
   createdAt?: string;
 }
 
@@ -22,7 +23,7 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
   body,
   readTime,
   image,
-  categoryName,
+  categories,
   createdAt,
 }) => {
   const { message } = App.useApp();
@@ -45,11 +46,13 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
         </Button>
       </div>
       <header className={styles.header}>
-        {categoryName && (
-          <ul className={styles.categories}>
-            <li className={styles.category}>{categoryName}</li>
-          </ul>
+        <Flex gap={8} wrap >
+        {categories?.length && categories.map(category=>
+            <ul className={styles.categories}>
+              <li className={styles.category}>{category.name}</li>
+            </ul>
         )}
+        </Flex>
         <h1 className={styles.title}>{title}</h1>
         <ul className={styles.breadcrumb}>
           {createdAt && (
