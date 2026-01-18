@@ -19,13 +19,7 @@ export default function ArticleDetails() {
     return dayjs(article.created_at).format("MMM DD, YYYY h:mm A");
   }, [article?.created_at]);
 
-  // Get category names (first category or all categories joined)
-  const categoryName = useMemo(() => {
-    if (!article?.categories || article.categories.length === 0) {
-      return undefined;
-    }
-    return article.categories.map((cat) => cat.name).join(", ");
-  }, [article?.categories]);
+
 
   if (isLoading) {
     return <div>Loading article...</div>;
@@ -42,7 +36,7 @@ export default function ArticleDetails() {
   return (
     <div className={styles.container}>
       <ArticleContent
-        categoryName={categoryName}
+        categories={article?.categories}
         title={article.title}
         author={article.author}
         body={article.body}

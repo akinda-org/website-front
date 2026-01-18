@@ -1,0 +1,2 @@
+export { CustomPagination } from "./CustomPagination";
+

@@ -8,8 +8,6 @@
   display: flex;
   flex-direction: column;
   gap: 32px;
-  height: calc(100vh - 250px);
-  overflow: auto;
 }
 
 .emptyState {
@@ -36,15 +34,12 @@
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
-    height: calc(100vh - 250px);
-    overflow: auto;
   }
   .divider {
     display: none;
   }
 
   .cards {
-    height: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }

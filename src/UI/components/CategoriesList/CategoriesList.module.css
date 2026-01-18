@@ -1,5 +1,7 @@
 
 .categories {
+    position: sticky;
+    top: 100px;
     border-radius: 12px;
     border: 1px solid  #E9EAEB;
     padding: 16px;

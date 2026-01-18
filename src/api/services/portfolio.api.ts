@@ -1,5 +1,4 @@
 import api from "../auth/api";
-import axios from "axios";
 import type {
   CreatePortfolioFolderRequest,
   CreatePortfolioFolderResponse,
@@ -124,8 +123,8 @@ export const updatePortfolioAccess = async (
 export const getPublicPortfolio = async (
   hash: string
 ): Promise<GetPublicPortfolioResponse> => {
-  const response = await axios.get<GetPublicPortfolioResponse>(
-    `https://test-api.akinda.io/api/v1/public/portfolio-folders/${hash}/portfolios`
+  const response = await api.get<GetPublicPortfolioResponse>(
+    `/public/portfolio-folders/${hash}/portfolios`
   );
 
   return response.data;
