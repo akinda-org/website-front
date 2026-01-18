@@ -1,0 +1,54 @@
+# Akinda - Halal Investment Platform
+# LLMS.txt - Information for AI and Large Language Models
+
+## About Akinda
+
+Akinda is a comprehensive Halal investment platform specializing in stock analysis, portfolio management, and financial insights for ethical investments in financial markets.
+
+## What We Offer
+
+- **Halal Stock Analysis**: Expert analysis of Sharia-compliant stocks
+- **Portfolio Management**: Build and manage your halal investment portfolio
+- **Investment Reports**: Detailed financial reports and market insights
+- **Educational Content**: Articles, webinars, and academy for learning
+- **Top Halal Stocks**: Curated list of best halal investment opportunities
+
+## Key Features
+
+- Sharia-compliant stock screening
+- Real-time portfolio tracking
+- Expert market analysis
+- Educational resources for investors
+- Financial integration tools
+- Community and webinars
+
+## Target Audience
+
+- Muslim investors seeking halal investment options
+- Ethical investors interested in Sharia-compliant investments
+- Portfolio managers focusing on Islamic finance
+- Financial advisors specializing in halal investments
+
+## Contact
+
+Website: https://akinda.io
+Focus: Halal investments, Islamic finance, stock analysis, portfolio management
+
+## Content Categories
+
+1. Stock Analysis
+2. Investment Reports
+3. Portfolio Management
+4. Educational Content (Academy)
+5. Articles & Insights
+6. Webinars & Events
+7. Top Halal Stocks Rankings
+
+## Keywords
+
+halal stocks, islamic finance, halal investing, stock analysis, portfolio management, halal investments, Sharia-compliant stocks, financial analysis, investment platform, ethical investing
+
+## Last Updated
+
+2026-01-18
+

@@ -21,32 +21,81 @@
     <meta name="robots" content="index, follow" />
     <meta name="language" content="English" />
 
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://akinda.io/" />
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://akinda.com/" />
-    <meta property="og:title" content="Akinda - Halal Investment Platform" />
+    <meta property="og:url" content="https://akinda.io/" />
+    <meta property="og:title" content="Akinda - Halal Investment Platform for Stocks" />
     <meta
       property="og:description"
-      content="Akinda - Halal investment platform specializing in stock analysis, portfolio management, and financial insights."
+      content="Discover Halal stocks, expert analysis, and build a Sharia-compliant investment portfolio with Akinda."
     />
-    <meta property="og:image" content="/Logomark.png" />
+    <meta property="og:image" content="https://akinda.io/Logomark.png" />
     <meta property="og:site_name" content="Akinda" />
+    <meta property="og:locale" content="en_US" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://akinda.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://akinda.io/" />
+    <meta name="twitter:title" content="Akinda - Halal Investment Platform for Stocks" />
     <meta
-      property="twitter:title"
-      content="Akinda - Halal Investment Platform"
+      name="twitter:description"
+      content="Discover Halal stocks, expert analysis, and build a Sharia-compliant investment portfolio with Akinda."
     />
-    <meta
-      property="twitter:description"
-      content="Akinda - Halal investment platform specializing in stock analysis, portfolio management, and financial insights."
-    />
-    <meta property="twitter:image" content="/Logomark.png" />
+    <meta name="twitter:image" content="https://akinda.io/Logomark.png" />
+    <meta name="twitter:site" content="@akinda" />
+    <meta name="twitter:creator" content="@akinda" />
 
     <!-- Theme Color -->
     <meta name="theme-color" content="#7F56D9" />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FinancialService",
+      "name": "Akinda",
+      "alternateName": "Akinda Halal Investment Platform",
+      "url": "https://akinda.io",
+      "logo": "https://akinda.io/Logomark.png",
+      "description": "Akinda is a Halal investment platform offering stock analysis, portfolio management, and insights for ethical investments in financial markets.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "US"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "Customer Service",
+        "availableLanguage": ["English"]
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/akinda",
+        "https://twitter.com/akinda"
+      ],
+      "foundingDate": "2020",
+      "keywords": "halal stocks, islamic finance, halal investing, stock analysis, portfolio management"
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Akinda",
+      "url": "https://akinda.io",
+      "description": "Halal investment platform specializing in stock analysis and portfolio management",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://akinda.io/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
 
     <!-- Google tag (gtag.js) -->
     <script

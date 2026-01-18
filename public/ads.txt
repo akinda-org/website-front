@@ -1,0 +1,4 @@
+# Akinda.io Ads.txt
+# This file is for future use to add publisher codes if needed
+# Currently empty - ready for future ad network integrations
+

@@ -1,0 +1,12 @@
+# Akinda.io Robots.txt
+# https://akinda.io/robots.txt
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /private/
+
+# Sitemap location
+Sitemap: https://akinda.io/sitemap.xml
+

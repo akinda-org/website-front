@@ -13,11 +13,14 @@ export const HomeHero: React.FC = () => {
   return (
     <div className={styles.hero}>
       <div className={styles.content}>
-        <p className={styles.subtitle}>
+        <h1 className={styles.title}>
+          Halal Investment Platform for Stocks
+        </h1>
+        <h2 className={styles.subtitle}>
           Accurate information on 100,000+ stocks and funds, including all the
           companies in the S&P500 index. See stock prices, news, financials,
           forecasts, charts and more.
-        </p>
+        </h2>
         <div className={styles.searchContainer}>
           <StockSearch
             width="100%"
