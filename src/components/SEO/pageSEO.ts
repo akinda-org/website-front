@@ -3,7 +3,7 @@
  * Based on Google Sheets: https://docs.google.com/spreadsheets/d/13IBB5gXECDdXAYn6PBMrNuLaQOLMWHE0UTsKARXwa4c/
  */
 
-interface PageSEOConfig {
+export interface PageSEOConfig {
   title: string;
   description: string;
   keywords: string;

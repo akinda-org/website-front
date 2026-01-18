@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import dayjs from "dayjs";
 import { ArticleContent } from "../../components/ArticleContent/ArticleContent";
 import styles from "./index.module.css";
