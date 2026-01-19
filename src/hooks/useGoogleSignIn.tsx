@@ -11,28 +11,13 @@ declare global {
 }
 
 interface CredentialResponse {
-  credential: string;
+  credential?: string;
 }
 
-const GOOGLE_CLIENT_ID =
-  "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
 
-// ⚠️ backend callback (OAuth redirect)
-// Используем правильный redirect_uri в зависимости от окружения
-const getRedirectUri = () => {
-  const currentHost = window.location.origin;
-  
-  // В продакшене используем production callback
-  if (currentHost.includes('akinda.io')) {
-    return "https://api.akinda.io/api/v1/auth/google/callback";
-  }
-  
-  // Для локальной разработки используем localhost callback
-  // Этот URL должен быть добавлен в Google Console
-  return "http://localhost:5173/auth/google/callback";
-};
+const GOOGLE_REDIRECT_URI = "https://api.akinda.io/api/v1/auth/google/callback"
 
-const GOOGLE_REDIRECT_URI = getRedirectUri();
 
 export const useGoogleSignIn = () => {
   const { message } = App.useApp();
@@ -47,7 +32,7 @@ export const useGoogleSignIn = () => {
   const isInAppBrowser = () =>
     /Instagram|FBAN|FBAV|Telegram|Line|Twitter/i.test(navigator.userAgent);
 
-  const redirectToGoogleOAuth = useCallback(() => {
+  const redirectToOAuth = useCallback(() => {
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
       redirect_uri: GOOGLE_REDIRECT_URI,
@@ -60,28 +45,27 @@ export const useGoogleSignIn = () => {
       "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
   }, []);
 
-  /* ================= FedCM callback ================= */
+  /* ================= GSI callback ================= */
 
   const handleGoogleResponse = useCallback(
     async (response: CredentialResponse) => {
-      if (!response?.credential) {
-        return;
-      }
+      // ❗ JWT нет → НИЧЕГО не делаем (не редиректим тут)
+      if (!response?.credential) return;
 
       try {
         setIsLoading(true);
         await googleAuth(response.credential);
 
-        message.success("Successfully signed in with Google");
+        message.success("Signed in with Google");
         navigate(Paths.HOME);
-      } catch (error: any) {
-        console.error("Google auth error:", error);
-        redirectToGoogleOAuth();
+      } catch (e) {
+        console.error("JWT auth failed → redirect", e);
+        redirectToOAuth();
       } finally {
         setIsLoading(false);
       }
     },
-    [googleAuth, message, navigate, redirectToGoogleOAuth]
+    [googleAuth, message, navigate, redirectToOAuth]
   );
 
   /* ================= init ================= */
@@ -89,107 +73,58 @@ export const useGoogleSignIn = () => {
   useEffect(() => {
     if (!window.google) return;
 
-    try {
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-        // Отключаем автоматический One Tap после первого отказа
-        use_fedcm_for_prompt: true,
-      });
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleResponse,
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      use_fedcm_for_prompt: true,
+    });
 
-      setIsReady(true);
-    } catch (error) {
-      console.error("Failed to initialize Google SDK:", error);
-    }
+    setIsReady(true);
   }, [handleGoogleResponse]);
-
-  /* ================= cleanup ================= */
-
-  const cleanup = useCallback(() => {
-    if (window.google?.accounts?.id) {
-      try {
-        // Отменяем активные промпты
-        window.google.accounts.id.cancel();
-        // Сбрасываем состояние One Tap
-        window.google.accounts.id.disableAutoSelect();
-      } catch (error) {
-        console.error("Error cleaning up Google SDK:", error);
-      }
-    }
-    setIsLoading(false);
-  }, []);
-
-  // Слушаем событие logout для очистки
-  useEffect(() => {
-    const handleLogout = () => {
-      cleanup();
-    };
-
-    window.addEventListener("auth:logout", handleLogout);
-    return () => window.removeEventListener("auth:logout", handleLogout);
-  }, [cleanup]);
 
   /* ================= public API ================= */
 
   const signInWithGoogle = useCallback(() => {
     if (isLoading) return;
 
-    console.log("Google Sign In initiated", {
-      isInAppBrowser: isInAppBrowser(),
-      isReady,
-      hasGoogleSDK: !!window.google,
-    });
-
-    // 🚨 In-app browsers → сразу redirect
+    // 🚨 In-app browser → OAuth
     if (isInAppBrowser()) {
-      console.log("In-app browser detected, using redirect flow");
-      redirectToGoogleOAuth();
+      redirectToOAuth();
       return;
     }
 
-    // 🚨 SDK не готов → redirect
+    // 🚨 SDK not ready → OAuth
     if (!window.google || !isReady) {
-      console.log("Google SDK not ready, using redirect flow");
-      redirectToGoogleOAuth();
+      redirectToOAuth();
       return;
     }
 
     try {
-      // Сбрасываем состояние перед новой попыткой
       window.google.accounts.id.cancel();
-      
-      // Пробуем показать One Tap
+
       window.google.accounts.id.prompt((notification: any) => {
-        const isDisplayed = notification.isDisplayed?.();
-        const isNotDisplayed = notification.isNotDisplayed?.();
-        const isSkipped = notification.isSkippedMoment?.();
-        const reason = notification.getNotDisplayedReason?.();
-
-        console.log("One Tap notification:", {
-          isDisplayed,
-          isNotDisplayed,
-          isSkipped,
-          reason,
-        });
-
-        // ❌ FedCM blocked / user denied → используем redirect
-        if (isNotDisplayed || isSkipped) {
-          console.warn("One Tap not displayed, using redirect flow. Reason:", reason);
-          redirectToGoogleOAuth();
+        if (
+          notification.isNotDisplayed?.() ||
+          notification.isSkippedMoment?.()
+        ) {
+          console.warn(
+            "FedCM blocked:",
+            notification.getNotDisplayedReason?.()
+          );
+          redirectToOAuth();
         }
       });
     } catch (e) {
-      console.error("FedCM error, falling back to redirect:", e);
-      redirectToGoogleOAuth();
+      console.error("FedCM error → redirect", e);
+      redirectToOAuth();
     }
-  }, [isReady, isLoading, redirectToGoogleOAuth]);
+  }, [isReady, isLoading, redirectToOAuth]);
 
   return {
     signInWithGoogle,
     isGoogleLoading: isLoading,
     isGoogleReady: isReady,
-    cleanup,
   };
 };
