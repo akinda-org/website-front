@@ -14,10 +14,8 @@ interface CredentialResponse {
   credential?: string;
 }
 
-const GOOGLE_CLIENT_ID = "505669149554-qfsg70vep8gikbd8c7n3a10bg80njri3.apps.googleusercontent.com";
-
-const GOOGLE_REDIRECT_URI = "https://api.akinda.io/api/v1/auth/google/callback"
-
+const GOOGLE_CLIENT_ID =
+  "505669149554-qfsg70vep8gikbd8c7n3a10bg80njri3.apps.googleusercontent.com";
 
 export const useGoogleSignIn = () => {
   const { message } = App.useApp();
@@ -27,45 +25,30 @@ export const useGoogleSignIn = () => {
   const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  /* ================= utils ================= */
-
-  const isInAppBrowser = () =>
-    /Instagram|FBAN|FBAV|Telegram|Line|Twitter/i.test(navigator.userAgent);
-
-  const redirectToOAuth = useCallback(() => {
-    const params = new URLSearchParams({
-      client_id: GOOGLE_CLIENT_ID,
-      redirect_uri: GOOGLE_REDIRECT_URI,
-      response_type: "code",
-      scope: "openid email profile",
-      prompt: "select_account",
-    });
-
-    window.location.href =
-      "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
-  }, []);
-
   /* ================= GSI callback ================= */
 
   const handleGoogleResponse = useCallback(
     async (response: CredentialResponse) => {
-      // ❗ JWT нет → НИЧЕГО не делаем (не редиректим тут)
-      if (!response?.credential) return;
+      if (!response?.credential) {
+        console.warn("Google One Tap: no credential");
+        return;
+      }
 
       try {
         setIsLoading(true);
+
         await googleAuth(response.credential);
 
         message.success("Signed in with Google");
         navigate(Paths.HOME);
       } catch (e) {
-        console.error("JWT auth failed → redirect", e);
-        redirectToOAuth();
+        console.error("Google JWT auth failed", e);
+        message.error("Google sign-in failed");
       } finally {
         setIsLoading(false);
       }
     },
-    [googleAuth, message, navigate, redirectToOAuth]
+    [googleAuth, message, navigate]
   );
 
   /* ================= init ================= */
@@ -76,8 +59,12 @@ export const useGoogleSignIn = () => {
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: handleGoogleResponse,
+
+      // UX
       auto_select: false,
       cancel_on_tap_outside: true,
+
+      // FedCM (Chrome)
       use_fedcm_for_prompt: true,
     });
 
@@ -88,39 +75,27 @@ export const useGoogleSignIn = () => {
 
   const signInWithGoogle = useCallback(() => {
     if (isLoading) return;
-
-    // 🚨 In-app browser → OAuth
-    if (isInAppBrowser()) {
-      redirectToOAuth();
-      return;
-    }
-
-    // 🚨 SDK not ready → OAuth
-    if (!window.google || !isReady) {
-      redirectToOAuth();
-      return;
-    }
+    if (!window.google || !isReady) return;
 
     try {
       window.google.accounts.id.cancel();
 
       window.google.accounts.id.prompt((notification: any) => {
-        if (
-          notification.isNotDisplayed?.() ||
-          notification.isSkippedMoment?.()
-        ) {
+        if (notification.isNotDisplayed?.()) {
           console.warn(
-            "FedCM blocked:",
+            "Google One Tap not displayed:",
             notification.getNotDisplayedReason?.()
           );
-          redirectToOAuth();
+        }
+
+        if (notification.isSkippedMoment?.()) {
+          console.warn("Google One Tap skipped");
         }
       });
     } catch (e) {
-      console.error("FedCM error → redirect", e);
-      redirectToOAuth();
+      console.error("Google One Tap error", e);
     }
-  }, [isReady, isLoading, redirectToOAuth]);
+  }, [isReady, isLoading]);
 
   return {
     signInWithGoogle,
