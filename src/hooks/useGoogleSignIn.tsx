@@ -15,7 +15,7 @@ interface GoogleCredentialResponse {
 }
 
 const GOOGLE_CLIENT_ID =
-  "505669149554-qfsg70vep8gikbd8c7n3a10bg80njri3.apps.googleusercontent.com";
+  "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
 
 export const useGoogleAuthCustomButton = () => {
   const { message } = App.useApp();
