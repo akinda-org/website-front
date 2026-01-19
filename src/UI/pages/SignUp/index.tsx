@@ -1,18 +1,17 @@
-import { App, Form, Typography, Divider } from "antd";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { App, Divider, Form, Spin, Typography } from "antd";
 import classNames from "classnames";
+import { useState } from "react";
 import { createUseStyles } from "react-jss";
-import { Paths } from "../../../router/paths";
-import { Button } from "../../components/CustomAntdComponents/Button";
-import { Input } from "../../components/CustomAntdComponents/Input";
-import styles from "./index.module.css";
-import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
-import { useGoogleSignIn } from "../../../hooks/useGoogleSignIn";
-import { GoogleIcon } from "../../../assets/icons";
+import { useGoogleAuth } from "../../../hooks/useGoogleSignIn";
+import { Paths } from "../../../router/paths";
+import { Button } from "../../components/CustomAntdComponents/Button";
+import { Input } from "../../components/CustomAntdComponents/Input";
+import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
+import styles from "./index.module.css";
 
 const useStyles = createUseStyles({
   passwordChecks: {
@@ -65,8 +64,9 @@ export const SignUp = () => {
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState("");
-  const { signInWithGoogle, isGoogleLoading } = useGoogleSignIn();
-
+  const { googleButtonRef, isGoogleLoading } = useGoogleAuth({
+    oneTap: true,
+  });
   const hasMinLength = password.length >= 8;
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
   const hasUpperCase = /[A-Z]/.test(password);
@@ -206,19 +206,8 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <Button
-          type="default"
-          size="large"
-          block
-          onClick={signInWithGoogle}
-          loading={isGoogleLoading}
-          disabled={isGoogleLoading || isLoading}
-          icon={<GoogleIcon />}
-        >
-          {isGoogleLoading
-            ? "Signing up with Google..."
-            : "Sign up with Google"}
-        </Button>
+        <div ref={googleButtonRef} />
+        {isGoogleLoading && <Spin />}
 
         <div className={styles.authFooter}>
           <Typography.Text>Already have an account? </Typography.Text>

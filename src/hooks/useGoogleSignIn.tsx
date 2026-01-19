@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 import { App } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../api/auth/AuthProvider";
@@ -10,96 +10,112 @@ declare global {
   }
 }
 
-interface CredentialResponse {
+interface GoogleCredentialResponse {
   credential?: string;
 }
 
 const GOOGLE_CLIENT_ID =
-  "505669149554-qfsg70vep8gikbd8c7n3a10bg80njri3.apps.googleusercontent.com";
+  "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
 
-export const useGoogleSignIn = () => {
+interface UseGoogleAuthOptions {
+  /** включать ли One Tap */
+  oneTap?: boolean;
+}
+
+export const useGoogleAuth = (
+  options: UseGoogleAuthOptions = {}
+) => {
+  const { oneTap = true } = options;
+
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { googleAuth } = useAuth();
 
-  const [isReady, setIsReady] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const buttonRef = useRef<HTMLDivElement | null>(null);
+  const initializedRef = useRef(false);
 
-  /* ================= GSI callback ================= */
+  const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  const handleGoogleResponse = useCallback(
-    async (response: CredentialResponse) => {
-      if (!response?.credential) {
-        console.warn("Google One Tap: no credential");
-        return;
-      }
+  /* ================= common callback ================= */
+
+  const onGoogleSuccess = useCallback(
+    async (res: GoogleCredentialResponse) => {
+      if (!res?.credential || loading) return;
 
       try {
-        setIsLoading(true);
-
-        await googleAuth(response.credential);
+        setLoading(true);
+        await googleAuth(res.credential);
 
         message.success("Signed in with Google");
         navigate(Paths.HOME);
       } catch (e) {
-        console.error("Google JWT auth failed", e);
+        console.error("Google auth failed", e);
         message.error("Google sign-in failed");
       } finally {
-        setIsLoading(false);
+        setLoading(false);
       }
     },
-    [googleAuth, message, navigate]
+    [googleAuth, loading, message, navigate]
   );
 
-  /* ================= init ================= */
+  /* ================= init SDK ================= */
 
   useEffect(() => {
-    if (!window.google) return;
+    if (!window.google || initializedRef.current) return;
 
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
-      callback: handleGoogleResponse,
+      callback: onGoogleSuccess,
 
       // UX
       auto_select: false,
       cancel_on_tap_outside: true,
 
-      // FedCM (Chrome)
-      use_fedcm_for_prompt: true,
+      // ⚠️ One Tap стабильнее без FedCM
+      use_fedcm_for_prompt: false,
     });
 
-    setIsReady(true);
-  }, [handleGoogleResponse]);
+    initializedRef.current = true;
+    setReady(true);
+  }, [onGoogleSuccess]);
+
+  /* ================= render Google Button ================= */
+
+  useEffect(() => {
+    if (!ready || !buttonRef.current || !window.google) return;
+
+    window.google.accounts.id.renderButton(buttonRef.current, {
+      theme: "outline",
+      size: "large",
+      width: 320,
+    });
+  }, [ready]);
+
+  /* ================= One Tap (optional) ================= */
+
+  useEffect(() => {
+    if (!ready || !oneTap || !window.google) return;
+
+    window.google.accounts.id.prompt((notification: any) => {
+      if (notification.isNotDisplayed?.()) {
+        console.warn(
+          "One Tap not displayed:",
+          notification.getNotDisplayedReason?.()
+        );
+      }
+
+      if (notification.isSkippedMoment?.()) {
+        console.warn("One Tap skipped");
+      }
+    });
+  }, [ready, oneTap]);
 
   /* ================= public API ================= */
 
-  const signInWithGoogle = useCallback(() => {
-    if (isLoading) return;
-    if (!window.google || !isReady) return;
-
-    try {
-      window.google.accounts.id.cancel();
-
-      window.google.accounts.id.prompt((notification: any) => {
-        if (notification.isNotDisplayed?.()) {
-          console.warn(
-            "Google One Tap not displayed:",
-            notification.getNotDisplayedReason?.()
-          );
-        }
-
-        if (notification.isSkippedMoment?.()) {
-          console.warn("Google One Tap skipped");
-        }
-      });
-    } catch (e) {
-      console.error("Google One Tap error", e);
-    }
-  }, [isReady, isLoading]);
-
   return {
-    signInWithGoogle,
-    isGoogleLoading: isLoading,
-    isGoogleReady: isReady,
+    googleButtonRef: buttonRef,
+    isGoogleReady: ready,
+    isGoogleLoading: loading,
   };
 };
