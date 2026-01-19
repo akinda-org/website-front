@@ -70,7 +70,6 @@ export const SignUp = () => {
   const [password, setPassword] = useState("");
   const {
     googleContainerRef,
-    triggerGoogleLogin,
     isGoogleLoading,
   } = useGoogleAuthCustomButton();
   const hasMinLength = password.length >= 8;
