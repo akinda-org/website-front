@@ -2,7 +2,7 @@
 export interface Article {
   id: string;
   title: string;
-  category: string;
+  category: string[];
   image: string;
   readTime: string;
   author: string;
