@@ -65,7 +65,6 @@ export const useGoogleSignIn = () => {
   const handleGoogleResponse = useCallback(
     async (response: CredentialResponse) => {
       if (!response?.credential) {
-        redirectToGoogleOAuth();
         return;
       }
 
