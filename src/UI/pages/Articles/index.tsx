@@ -113,7 +113,7 @@ export default function Articles() {
       id: article.id,
       title: article.title,
       category:
-        article.categories?.map((cat) => cat.name).join("  ") ||
+        article.categories?.map((cat) => cat.name) ||
         "Uncategorized",
       image: article.images?.[0],
       readTime: `${article.read_time || 0} min read`,

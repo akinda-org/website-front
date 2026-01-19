@@ -9,6 +9,7 @@ interface props {
 }
 
 export const ArticleCard: React.FC<props> = ({ article }) => {
+  
   return (
     <Link to={PathGenerators.ARTICLE_DETAIL_ID(article.id)}>
       <div className={styles.card} key={article.title}>
@@ -17,7 +18,7 @@ export const ArticleCard: React.FC<props> = ({ article }) => {
         </div>
         <div className={styles.cardBody}>
           <div className={styles.tag}>
-            <div className={styles.category}>{article.category}</div>
+            {article.category.map(c=><div className={styles.category}>{c}</div>)}
             <div className={styles.readTime}>{article.readTime}</div>
           </div>
           <div className={styles.cardTitle}>{article.title}</div>

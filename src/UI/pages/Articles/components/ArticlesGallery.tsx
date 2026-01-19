@@ -13,6 +13,7 @@ import {
 import styles from "../index.module.css";
 import type { Article } from "../types";
 import type { Pagination as PaginationType } from "../../../../api/services/article.type";
+import { Divider } from "antd";
 
 interface ArticlesGalleryProps {
   articles: Article[];
@@ -156,6 +157,8 @@ export function ArticlesGallery({
               ))
             )}
           </div>
+          
+          <Divider/>
 
           {!isLoading && pagination && pagination.total > 0 && (
             <CustomPagination

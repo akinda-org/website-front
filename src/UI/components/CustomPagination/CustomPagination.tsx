@@ -21,7 +21,6 @@ interface CustomPaginationProps {
 
 const useStyles = createUseStyles({
   wrapper: {
-    borderTop: `1px solid ${Color.border.secondary}`,
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-end",
