@@ -17,27 +17,20 @@ interface GoogleCredentialResponse {
 const GOOGLE_CLIENT_ID =
   "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
 
-interface UseGoogleAuthOptions {
-  /** включать ли One Tap */
-  oneTap?: boolean;
-}
-
-export const useGoogleAuth = (
-  options: UseGoogleAuthOptions = {}
-) => {
-  const { oneTap = true } = options;
-
+export const useGoogleAuthCustomButton = () => {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { googleAuth } = useAuth();
 
-  const buttonRef = useRef<HTMLDivElement | null>(null);
+  /** контейнер, в котором Google отрендерит кнопку */
+  const googleContainerRef = useRef<HTMLDivElement | null>(null);
+
   const initializedRef = useRef(false);
 
-  const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  /* ================= common callback ================= */
+  /* ============== callback ============== */
 
   const onGoogleSuccess = useCallback(
     async (res: GoogleCredentialResponse) => {
@@ -50,7 +43,7 @@ export const useGoogleAuth = (
         message.success("Signed in with Google");
         navigate(Paths.HOME);
       } catch (e) {
-        console.error("Google auth failed", e);
+        console.error(e);
         message.error("Google sign-in failed");
       } finally {
         setLoading(false);
@@ -59,7 +52,7 @@ export const useGoogleAuth = (
     [googleAuth, loading, message, navigate]
   );
 
-  /* ================= init SDK ================= */
+  /* ============== init SDK ============== */
 
   useEffect(() => {
     if (!window.google || initializedRef.current) return;
@@ -67,12 +60,6 @@ export const useGoogleAuth = (
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: onGoogleSuccess,
-
-      // UX
-      auto_select: false,
-      cancel_on_tap_outside: true,
-
-      // ⚠️ One Tap стабильнее без FedCM
       use_fedcm_for_prompt: false,
     });
 
@@ -80,41 +67,33 @@ export const useGoogleAuth = (
     setReady(true);
   }, [onGoogleSuccess]);
 
-  /* ================= render Google Button ================= */
+  /* ============== render hidden button ============== */
 
   useEffect(() => {
-    if (!ready || !buttonRef.current || !window.google) return;
+    if (!ready || !googleContainerRef.current || !window.google) return;
 
-    window.google.accounts.id.renderButton(buttonRef.current, {
+    window.google.accounts.id.renderButton(googleContainerRef.current, {
       theme: "outline",
       size: "large",
-      width: 320,
+      width: 300,
     });
   }, [ready]);
 
-  /* ================= One Tap (optional) ================= */
+  /* ============== public API ============== */
 
-  useEffect(() => {
-    if (!ready || !oneTap || !window.google) return;
+  const triggerGoogleLogin = useCallback(() => {
+    if (!googleContainerRef.current || loading) return;
 
-    window.google.accounts.id.prompt((notification: any) => {
-      if (notification.isNotDisplayed?.()) {
-        console.warn(
-          "One Tap not displayed:",
-          notification.getNotDisplayedReason?.()
-        );
-      }
+    const googleBtn = googleContainerRef.current.querySelector(
+      "div[role=button]"
+    ) as HTMLElement | null;
 
-      if (notification.isSkippedMoment?.()) {
-        console.warn("One Tap skipped");
-      }
-    });
-  }, [ready, oneTap]);
-
-  /* ================= public API ================= */
+    googleBtn?.click(); // 👈 официальный клик
+  }, [loading]);
 
   return {
-    googleButtonRef: buttonRef,
+    googleContainerRef,
+    triggerGoogleLogin,
     isGoogleReady: ready,
     isGoogleLoading: loading,
   };

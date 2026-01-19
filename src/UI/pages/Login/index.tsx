@@ -1,16 +1,16 @@
-import { Checkbox, Form, Row, Typography, App, Divider, Spin } from "antd";
+import { App, Checkbox, Divider, Form, Row, Typography } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { Color } from "../../../assets/colors";
+import { GoogleIcon } from "../../../assets/icons";
+import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import styles from "./index.module.css";
-import { GoogleIcon } from "../../../assets/icons";
-import { useGoogleAuth } from "../../../hooks/useGoogleSignIn";
 
 const useStyles = createUseStyles({
   secondaryText: {
@@ -45,9 +45,11 @@ function Login() {
   const { message } = App.useApp();
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
-  const { googleButtonRef, isGoogleLoading } = useGoogleAuth({
-    oneTap: true,
-  });
+  const {
+    googleContainerRef,
+    triggerGoogleLogin,
+    isGoogleLoading,
+  } = useGoogleAuthCustomButton();
   const onFinish = async (values: { email: string; password: string }) => {
     try {
       setIsLoading(true);
@@ -132,8 +134,23 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div ref={googleButtonRef} />
-        {isGoogleLoading && <Spin />}
+        <Button
+            type="primary"
+            onClick={triggerGoogleLogin}
+            loading={isGoogleLoading}
+            icon={<GoogleIcon />}
+          >
+            Continue with Google
+          </Button>
+
+          <div
+            ref={googleContainerRef}
+            style={{
+              position: "absolute",
+              left: "-9999px",
+              top: 0,
+            }}
+          />
 
         <div className={styles.authFooter}>
           <Typography.Text className={classes.secondaryText}>

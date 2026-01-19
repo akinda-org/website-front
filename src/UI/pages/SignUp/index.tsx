@@ -1,4 +1,4 @@
-import { App, Divider, Form, Spin, Typography } from "antd";
+import { App, Divider, Form, Typography } from "antd";
 import classNames from "classnames";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
@@ -6,7 +6,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
-import { useGoogleAuth } from "../../../hooks/useGoogleSignIn";
+import { GoogleIcon } from "../../../assets/icons";
+import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
@@ -64,9 +65,11 @@ export const SignUp = () => {
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState("");
-  const { googleButtonRef, isGoogleLoading } = useGoogleAuth({
-    oneTap: true,
-  });
+  const {
+    googleContainerRef,
+    triggerGoogleLogin,
+    isGoogleLoading,
+  } = useGoogleAuthCustomButton();
   const hasMinLength = password.length >= 8;
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
   const hasUpperCase = /[A-Z]/.test(password);
@@ -206,9 +209,23 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div ref={googleButtonRef} />
-        {isGoogleLoading && <Spin />}
+          <Button
+            type="primary"
+            onClick={triggerGoogleLogin}
+            loading={isGoogleLoading}
+            icon={<GoogleIcon />}
+          >
+            Continue with Google
+          </Button>
 
+          <div
+            ref={googleContainerRef}
+            style={{
+              position: "absolute",
+              left: "-9999px",
+              top: 0,
+            }}
+          />
         <div className={styles.authFooter}>
           <Typography.Text>Already have an account? </Typography.Text>
           <Link to={Paths.LOGIN}>
