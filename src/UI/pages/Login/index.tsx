@@ -1,16 +1,16 @@
-import { Checkbox, Form, Row, Typography, App, Divider, Spin } from "antd";
+import { App, Checkbox, Divider, Form, Row, Typography } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { Color } from "../../../assets/colors";
+import { GoogleIcon } from "../../../assets/icons";
+import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import styles from "./index.module.css";
-import { GoogleIcon } from "../../../assets/icons";
-import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 
 const useStyles = createUseStyles({
   secondaryText: {
