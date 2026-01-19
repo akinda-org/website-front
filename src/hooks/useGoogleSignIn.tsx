@@ -14,7 +14,7 @@ interface CredentialResponse {
   credential?: string;
 }
 
-const GOOGLE_CLIENT_ID = "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = "505669149554-qfsg70vep8gikbd8c7n3a10bg80njri3.apps.googleusercontent.com";
 
 const GOOGLE_REDIRECT_URI = "https://api.akinda.io/api/v1/auth/google/callback"
 
