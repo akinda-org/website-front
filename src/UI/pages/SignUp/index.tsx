@@ -6,7 +6,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
-import { GoogleIcon } from "../../../assets/icons";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -213,23 +212,30 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
-          <Button
-            type="primary"
-            onClick={triggerGoogleLogin}
-            loading={isGoogleLoading}
-            icon={<GoogleIcon />}
-          >
-            Continue with Google
-          </Button>
-
+        <div style={{ position: "relative", width: 300 }}>
+          {/* Google button (реально кликается) */}
           <div
             ref={googleContainerRef}
             style={{
               position: "absolute",
-              left: "-9999px",
-              top: 0,
+              inset: 0,
+              opacity: 0,
+              zIndex: 2,
+              pointerEvents: "auto",
             }}
           />
+
+          {/* Кастомная кнопка */}
+          <Button
+            type="primary"
+            block
+            size="large"
+            loading={isGoogleLoading}
+            style={{ height: 40 }}
+          >
+            Continue with Google
+          </Button>
+        </div>
         <div className={styles.authFooter}>
           <Typography.Text>Already have an account? </Typography.Text>
           <Link to={Paths.LOGIN}>

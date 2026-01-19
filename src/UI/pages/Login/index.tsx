@@ -4,7 +4,6 @@ import { createUseStyles } from "react-jss";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { Color } from "../../../assets/colors";
-import { GoogleIcon } from "../../../assets/icons";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -49,7 +48,6 @@ function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const {
     googleContainerRef,
-    triggerGoogleLogin,
     isGoogleLoading,
   } = useGoogleAuthCustomButton();
   const onFinish = async (values: { email: string; password: string }) => {
@@ -136,23 +134,30 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <Button
-            type="primary"
-            onClick={triggerGoogleLogin}
-            loading={isGoogleLoading}
-            icon={<GoogleIcon />}
-          >
-            Sign in with Google
-          </Button>
-
+        <div style={{ position: "relative", width: 300 }}>
+          {/* Google button (реально кликается) */}
           <div
             ref={googleContainerRef}
             style={{
               position: "absolute",
-              left: "-9999px",
-              top: 0,
+              inset: 0,
+              opacity: 0,
+              zIndex: 2,
+              pointerEvents: "auto",
             }}
           />
+
+          {/* Кастомная кнопка */}
+          <Button
+            type="primary"
+            block
+            size="large"
+            loading={isGoogleLoading}
+            style={{ height: 40 }}
+          >
+            Continue with Google
+          </Button>
+        </div>
 
         <div className={styles.authFooter}>
           <Typography.Text className={classes.secondaryText}>
