@@ -142,7 +142,7 @@ function Login() {
             loading={isGoogleLoading}
             icon={<GoogleIcon />}
           >
-            Continue with Google
+            Sign in with Google
           </Button>
 
           <div
