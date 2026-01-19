@@ -4,6 +4,7 @@ import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
 import { CategoriesList } from "../../components/CategoriesList/CategoriesList";
 import Select from "../../components/CustomAntdComponents/Select";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
+import type { Article } from "../Articles/types";
 import styles from "./index.module.css";
 
 const categories = [
@@ -37,12 +38,12 @@ const categories = [
   },
 ];
 
-const articles = [
+const articles: Article[] = [
   {
     id: "1",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Strategies",
+    category: ["Strategies"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -54,7 +55,7 @@ const articles = [
     id: "2",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Fundamentals",
+    category: ["Fundamentals"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -66,7 +67,7 @@ const articles = [
     id: "3",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Risk Management",
+    category: ["Risk Management"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -78,7 +79,7 @@ const articles = [
     id: "4",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Instruments",
+    category: ["Instruments"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -90,7 +91,7 @@ const articles = [
     id: "5",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Strategies",
+    category: ["Strategies"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -102,7 +103,7 @@ const articles = [
     id: "6",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Fundamentals",
+    category: ["Fundamentals"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -114,7 +115,7 @@ const articles = [
     id: "7",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Risk Management",
+    category: ["Risk Management"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -126,7 +127,7 @@ const articles = [
     id: "8",
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Instruments",
+    category: ["Instruments"],
     image: "/Image.png",
     readTime: "5 min read",
     author: "Author",
@@ -172,10 +173,10 @@ export default function Articles() {
               .filter(
                 (article) =>
                   activeCategory === "View all" ||
-                  article.category === activeCategory
+                  article.category.includes(activeCategory)
               )
               .map((article) => (
-                <ArticleCard article={article} />
+                <ArticleCard key={article.id} article={article} />
               ))}
           </div>
         </aside>
