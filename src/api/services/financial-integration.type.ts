@@ -1274,3 +1274,66 @@ export interface GetStockAnalysisResponse {
   message: string;
   success: boolean;
 }
+
+// Analyst Description types
+export interface AnalystDescriptionData {
+  allTimeAvgPriceTarget: number;
+  consensus: string;
+  currentPrice: number;
+  description: string;
+  directionWord: string;
+  percentage: number;
+  symbol: string;
+  targetConsensus: number;
+  targetHigh: number;
+  targetLow: number;
+  targetMedian: number;
+  tickerName: string;
+  totalAnalysts: number;
+}
+
+export interface GetAnalystDescriptionQuery {
+  symbol: string;
+}
+
+export interface GetAnalystDescriptionResponse {
+  success: boolean;
+  data: AnalystDescriptionData;
+  error: string;
+  message: string;
+}
+
+// Analyst rating description query parameters
+export interface GetAnalystRatingDescriptionQuery {
+  symbol: string;
+}
+
+// Analyst rating description data
+export interface AnalystRatingDescriptionData {
+  avgRatingLabel: string;
+  buyCount: number;
+  consensusCount: number;
+  consensusLabel: string;
+  currentPrice: number;
+  firstSentence: string;
+  fullText: string;
+  holdCount: number;
+  secondSentence: string;
+  sellCount: number;
+  strongBuyCount: number;
+  strongSellCount: number;
+  symbol: string;
+  targetPrice: number;
+  targetPriceDiffPercent: number;
+  tickerName: string;
+  totalAnalysts: number;
+  weightedAverageScore: number;
+}
+
+// Analyst rating description response
+export interface GetAnalystRatingDescriptionResponse {
+  data: AnalystRatingDescriptionData;
+  error: string;
+  message: string;
+  success: boolean;
+}

@@ -1,30 +1,12 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useCallback, useState } from "react";
 import { App } from "antd";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../api/auth/AuthProvider";
 import { Paths } from "../router/paths";
 
 declare global {
   interface Window {
-    google?: {
-      accounts: {
-        id: {
-          initialize: (config: {
-            client_id: string;
-            callback: (response: CredentialResponse) => void;
-          }) => void;
-          renderButton: (
-            element: HTMLElement,
-            config: {
-              theme?: string;
-              size?: string;
-              text?: string;
-              width?: number;
-            }
-          ) => void;
-        };
-      };
-    };
+    google?: any;
   }
 }
 
@@ -35,158 +17,180 @@ interface CredentialResponse {
 const GOOGLE_CLIENT_ID =
   "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
 
-interface UseGoogleSignInOptions {
-  buttonConfig?: {
-    theme?: string;
-    size?: string;
-    text?: string;
-    width?: number;
-  };
-}
+// ⚠️ backend callback (OAuth redirect)
+// Используем правильный redirect_uri в зависимости от окружения
+const getRedirectUri = () => {
+  const currentHost = window.location.origin;
+  
+  // В продакшене используем production callback
+  if (currentHost.includes('akinda.io')) {
+    return "https://api.akinda.io/api/v1/auth/google/callback";
+  }
+  
+  // Для локальной разработки используем localhost callback
+  // Этот URL должен быть добавлен в Google Console
+  return "http://localhost:5173/auth/google/callback";
+};
 
-export const useGoogleSignIn = (options: UseGoogleSignInOptions = {}) => {
+const GOOGLE_REDIRECT_URI = getRedirectUri();
+
+export const useGoogleSignIn = () => {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { googleAuth } = useAuth();
 
-  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const buttonConfig = useMemo(
-    () => ({
-      theme: "outline",
-      size: "large",
-      text: "signup_with",
-      ...options.buttonConfig,
-    }),
-    [options.buttonConfig]
-  );
+  /* ================= utils ================= */
 
-  // Handle custom button click - programmatically click the hidden Google button
-  const handleGoogleClick = useCallback(() => {
-    if (isLoading || !googleButtonRef.current) return;
+  const isInAppBrowser = () =>
+    /Instagram|FBAN|FBAV|Telegram|Line|Twitter/i.test(navigator.userAgent);
 
-    // Find the Google button inside the ref and click it
-    const googleButton = googleButtonRef.current.querySelector<HTMLElement>(
-      'div[role="button"], iframe'
-    );
+  const redirectToGoogleOAuth = useCallback(() => {
+    const params = new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID,
+      redirect_uri: GOOGLE_REDIRECT_URI,
+      response_type: "code",
+      scope: "openid email profile",
+      prompt: "select_account",
+    });
 
-    if (googleButton) {
-      // Try to click the button directly
-      if (googleButton.tagName === "DIV") {
-        googleButton.click();
-      } else if (googleButton.tagName === "IFRAME") {
-        // For iframe, try to trigger click via postMessage or find the button inside
-        try {
-          const iframe = googleButton as HTMLIFrameElement;
-          // Try to access iframe content (might fail due to CORS)
-          iframe.contentWindow?.postMessage({ type: "click" }, "*");
-        } catch (e) {
-          // If postMessage fails, try to find and click the button element
-          const buttonElement =
-            googleButtonRef.current.querySelector<HTMLElement>(
-              'div[role="button"]'
-            );
-          if (buttonElement) {
-            buttonElement.click();
-          }
-        }
-      }
-    }
-  }, [isLoading]);
+    window.location.href =
+      "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
+  }, []);
 
-  const handleGoogleSignIn = useCallback(
+  /* ================= FedCM callback ================= */
+
+  const handleGoogleResponse = useCallback(
     async (response: CredentialResponse) => {
-      if (isLoading) return; // защита от двойного клика
+      if (!response?.credential) {
+        redirectToGoogleOAuth();
+        return;
+      }
 
       try {
         setIsLoading(true);
-
-        if (!response?.credential) {
-          throw new Error("Empty Google credential");
-        }
-
         await googleAuth(response.credential);
 
-        message.success("Successfully signed in with Google!");
+        message.success("Successfully signed in with Google");
         navigate(Paths.HOME);
       } catch (error: any) {
-        console.error("Google sign-in error:", error);
-
-        const errorMessage =
-          error?.response?.data?.error || error?.message || "";
-
-        if (
-          errorMessage.includes("origin_mismatch") ||
-          error?.response?.status === 400
-        ) {
-          message.error({
-            content: (
-              <div>
-                <div style={{ marginBottom: 8 }}>
-                  Ошибка настройки OAuth: origin не зарегистрирован в Google
-                  Cloud Console
-                </div>
-                <div style={{ fontSize: 12, color: "#717680" }}>
-                  См. инструкции в файле GOOGLE_OAUTH_SETUP.md
-                </div>
-              </div>
-            ),
-            duration: 8,
-          });
-        } else {
-          message.error(
-            errorMessage || "Failed to sign in with Google. Please try again."
-          );
-        }
+        console.error("Google auth error:", error);
+        redirectToGoogleOAuth();
       } finally {
         setIsLoading(false);
       }
     },
-    [googleAuth, message, navigate, isLoading]
+    [googleAuth, message, navigate, redirectToGoogleOAuth]
   );
 
+  /* ================= init ================= */
+
   useEffect(() => {
-    let intervalId: number | null = null;
+    if (!window.google) return;
 
-    const initGoogle = () => {
-      if (!window.google || !googleButtonRef.current) return;
-
+    try {
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleSignIn,
+        callback: handleGoogleResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        // Отключаем автоматический One Tap после первого отказа
+        use_fedcm_for_prompt: true,
       });
 
-      googleButtonRef.current.innerHTML = ""; // важно!
-      // Hide the Google button - we'll use custom button instead
-      if (googleButtonRef.current) {
-        googleButtonRef.current.style.display = "none";
+      setIsReady(true);
+    } catch (error) {
+      console.error("Failed to initialize Google SDK:", error);
+    }
+  }, [handleGoogleResponse]);
+
+  /* ================= cleanup ================= */
+
+  const cleanup = useCallback(() => {
+    if (window.google?.accounts?.id) {
+      try {
+        // Отменяем активные промпты
+        window.google.accounts.id.cancel();
+        // Сбрасываем состояние One Tap
+        window.google.accounts.id.disableAutoSelect();
+      } catch (error) {
+        console.error("Error cleaning up Google SDK:", error);
       }
-      window.google.accounts.id.renderButton(
-        googleButtonRef.current,
-        buttonConfig
-      );
+    }
+    setIsLoading(false);
+  }, []);
+
+  // Слушаем событие logout для очистки
+  useEffect(() => {
+    const handleLogout = () => {
+      cleanup();
     };
 
-    if (window.google) {
-      initGoogle();
-    } else {
-      intervalId = window.setInterval(() => {
-        if (window.google) {
-          initGoogle();
-          if (intervalId) clearInterval(intervalId);
-        }
-      }, 100);
+    window.addEventListener("auth:logout", handleLogout);
+    return () => window.removeEventListener("auth:logout", handleLogout);
+  }, [cleanup]);
+
+  /* ================= public API ================= */
+
+  const signInWithGoogle = useCallback(() => {
+    if (isLoading) return;
+
+    console.log("Google Sign In initiated", {
+      isInAppBrowser: isInAppBrowser(),
+      isReady,
+      hasGoogleSDK: !!window.google,
+    });
+
+    // 🚨 In-app browsers → сразу redirect
+    if (isInAppBrowser()) {
+      console.log("In-app browser detected, using redirect flow");
+      redirectToGoogleOAuth();
+      return;
     }
 
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, [handleGoogleSignIn, buttonConfig]);
+    // 🚨 SDK не готов → redirect
+    if (!window.google || !isReady) {
+      console.log("Google SDK not ready, using redirect flow");
+      redirectToGoogleOAuth();
+      return;
+    }
+
+    try {
+      // Сбрасываем состояние перед новой попыткой
+      window.google.accounts.id.cancel();
+      
+      // Пробуем показать One Tap
+      window.google.accounts.id.prompt((notification: any) => {
+        const isDisplayed = notification.isDisplayed?.();
+        const isNotDisplayed = notification.isNotDisplayed?.();
+        const isSkipped = notification.isSkippedMoment?.();
+        const reason = notification.getNotDisplayedReason?.();
+
+        console.log("One Tap notification:", {
+          isDisplayed,
+          isNotDisplayed,
+          isSkipped,
+          reason,
+        });
+
+        // ❌ FedCM blocked / user denied → используем redirect
+        if (isNotDisplayed || isSkipped) {
+          console.warn("One Tap not displayed, using redirect flow. Reason:", reason);
+          redirectToGoogleOAuth();
+        }
+      });
+    } catch (e) {
+      console.error("FedCM error, falling back to redirect:", e);
+      redirectToGoogleOAuth();
+    }
+  }, [isReady, isLoading, redirectToGoogleOAuth]);
 
   return {
-    googleButtonRef,
-    handleGoogleClick,
+    signInWithGoogle,
     isGoogleLoading: isLoading,
+    isGoogleReady: isReady,
+    cleanup,
   };
 };

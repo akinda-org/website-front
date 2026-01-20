@@ -1,0 +1,341 @@
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 20px;
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 32px;
+}
+
+.descContainer {
+  padding-left: 20px;
+  border-left: 1px solid #e9eaeb;
+}
+
+@media (max-width: 1300px) {
+  .descContainer {
+    border-left: none;
+  }
+}
+
+@media (max-width: 991px) {
+  .container {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+}
+
+.about {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 991px) {
+  .about {
+    gap: 16px;
+  }
+}
+
+.tableCell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
+.labelContainer {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.labelContainer span {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  color: black;
+}
+
+.label {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #535862;
+  white-space: nowrap;
+}
+
+.table {
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: inherit;
+  width: 100%;
+}
+
+.tableContent {
+  display: flex;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.tableRow {
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e9eaeb;
+  box-sizing: border-box;
+}
+
+@media (max-width: 991px) {
+  .tableRow {
+    height: 48px;
+    padding: 12px 16px;
+  }
+}
+
+.tableRowLabel {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #181d27;
+  white-space: nowrap;
+}
+
+.tableRowValue {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #535862;
+  white-space: nowrap;
+}
+
+.priceTargetValueRed {
+  color: #d92d20;
+}
+
+.priceTargetValueGreen {
+  color: #079455;
+}
+
+.progressBadge {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.priceTargetContainer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 991px) {
+  .priceTargetContainer {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+}
+
+.priceTargetLabel {
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 30px;
+  color: #181d27;
+  white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+  .priceTargetLabel {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.priceTargetValue {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 30px;
+  color: #079455;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+  .priceTargetValue {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.progressbarBlock {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 12px;
+}
+
+@media (max-width: 991px) {
+  .progressbarBlock {
+    display: block;
+    gap: 8px;
+  }
+}
+
+.undervalued {
+  color: #4ca30d;
+  text-align: center;
+  font-weight: 600;
+  line-height: 20px;
+  font-size: 12px;
+}
+
+.overvalued {
+  color: #f04438;
+  text-align: center;
+  font-weight: 600;
+  line-height: 20px;
+  font-size: 12px;
+}
+
+@media (max-width: 991px) {
+  .undervalued,
+  .overvalued {
+    display: none;
+  }
+}
+
+.progressbar {
+  position: relative;
+  width: 200px;
+  height: 110px;
+  overflow: hidden;
+}
+
+.progressbar .ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.progressbarPrice {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.progressbarPrice .label {
+  color: #535862;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.progressbarPrice .price {
+  color: #181d27;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+@media (max-width: 991px) {
+  .progressbarPrice .price {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.progressbar .arrow.strong_undervalued {
+  position: absolute;
+  bottom: -10px;
+  right: 25px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(90deg);
+}
+
+.progressbar .arrow.undervalued {
+  position: absolute;
+  bottom: 37px;
+  left: 124px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(43deg);
+}
+
+.progressbar .arrow.fair_value {
+  position: absolute;
+  bottom: 42px;
+  left: 87px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(0deg);
+}
+
+.progressbar .arrow.overvalued {
+  position: absolute;
+  bottom: 37px;
+  left: 49px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(-40deg);
+}
+
+.progressbar .arrow.strong_overvalued {
+  position: absolute;
+  bottom: -15px;
+  left: 25px;
+  width: 25px;
+  height: 50px;
+  transform: rotate(-90deg);
+}
+
+.divider {
+}
+
+.description {
+}
+
+.descriptionText {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: #535862;
+}
+
+.loadingContainer {
+  display: flex;
+  justifycontent: center;
+  alignitems: center;
+  minheight: 300px;
+}
+
+.stateMessage {
+  padding: 40px 24px;
+  textalign: center;
+  color: #717680;
+}

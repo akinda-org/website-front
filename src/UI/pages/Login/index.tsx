@@ -21,6 +21,13 @@ const useStyles = createUseStyles({
     display: "flex",
     justifyContent: "center",
   },
+  googleButtonHidden: {
+    position: "absolute",
+    left: "-9999px",
+    top: "0",
+    opacity: 0,
+    pointerEvents: "none",
+  },
   divider: {
     margin: "24px 0",
     "&::before, &::after": {
@@ -38,8 +45,7 @@ function Login() {
   const { message } = App.useApp();
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
-  const { googleButtonRef, handleGoogleClick, isGoogleLoading } =
-    useGoogleSignIn();
+  const { signInWithGoogle, isGoogleLoading } = useGoogleSignIn();
 
   const onFinish = async (values: { email: string; password: string }) => {
     try {
@@ -125,27 +131,19 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div ref={googleButtonRef} />
-
-        <div className={classes.googleButtonContainer}>
-          <Button
-            type="default"
-            size="large"
-            block
-            onClick={handleGoogleClick}
-            loading={isGoogleLoading}
-            disabled={isGoogleLoading || isLoading}
-            icon={<GoogleIcon />}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-            }}
-          >
-            Sign in with Google
-          </Button>
-        </div>
+        <Button
+          type="default"
+          size="large"
+          block
+          onClick={signInWithGoogle}
+          loading={isGoogleLoading}
+          disabled={isGoogleLoading || isLoading}
+          icon={<GoogleIcon />}
+        >
+          {isGoogleLoading
+            ? "Signing in with Google..."
+            : "Sign in with Google"}
+        </Button>
 
         <div className={styles.authFooter}>
           <Typography.Text className={classes.secondaryText}>

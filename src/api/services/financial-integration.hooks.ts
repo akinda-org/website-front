@@ -34,6 +34,8 @@ import {
   getHistoricalDividends,
   getHistoricalSectorPerformance,
   getStockAnalysis,
+  getAnalystDescription,
+  getAnalystRatingDescription,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -102,6 +104,10 @@ import type {
   GetHistoricalSectorPerformanceResponse,
   GetStockAnalysisQuery,
   GetStockAnalysisResponse,
+  GetAnalystDescriptionQuery,
+  GetAnalystDescriptionResponse,
+  GetAnalystRatingDescriptionQuery,
+  GetAnalystRatingDescriptionResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -148,7 +154,11 @@ export const financialIntegrationKeys = {
   dividendsBulk: (payload: DividendsBulkRequest) =>
     [...financialIntegrationKeys.all, "dividends-bulk", payload] as const,
   incomeStatementBulk: (payload: BulkIncomeStatementRequest) =>
-    [...financialIntegrationKeys.all, "income-statement-bulk", payload] as const,
+    [
+      ...financialIntegrationKeys.all,
+      "income-statement-bulk",
+      payload,
+    ] as const,
   balanceSheetBulk: (payload: BulkBalanceSheetRequest) =>
     [...financialIntegrationKeys.all, "balance-sheet-bulk", payload] as const,
   cashFlowBulk: (payload: BulkCashFlowStatementRequest) =>
@@ -594,7 +604,7 @@ export const useMarginOfSafety = (
   return useQuery({
     queryKey: marginOfSafetyKeys.detail(symbol),
     queryFn: () => getMarginOfSafety(query),
-    enabled: (options?.enabled !== false) && Boolean(symbol),
+    enabled: options?.enabled !== false && Boolean(symbol),
   });
 };
 
@@ -667,8 +677,7 @@ export const useKeyStats = (
 
 const stockNewsKeys = {
   all: ["stock-news"] as const,
-  list: (query: GetStockNewsQuery) =>
-    [...stockNewsKeys.all, query] as const,
+  list: (query: GetStockNewsQuery) => [...stockNewsKeys.all, query] as const,
 };
 
 export const useStockNews = (
@@ -788,6 +797,49 @@ export const useStockAnalysis = (
     queryKey: stockAnalysisKeys.detail(query),
     queryFn: () => getStockAnalysis(query),
     enabled: !!query.symbol,
+    ...options,
+  });
+};
+
+// Analyst Description query keys
+export const analystDescriptionKeys = {
+  all: ["analyst-description"] as const,
+  detail: (query: GetAnalystDescriptionQuery) =>
+    [...analystDescriptionKeys.all, query.symbol] as const,
+};
+
+export const useAnalystDescription = (
+  query: GetAnalystDescriptionQuery,
+  options?: Omit<
+    UseQueryOptions<GetAnalystDescriptionResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: analystDescriptionKeys.detail(query),
+    queryFn: () => getAnalystDescription(query),
+    enabled: !!query.symbol,
+    ...options,
+  });
+};
+
+const analystRatingDescriptionKeys = {
+  all: ["analyst-rating-description"] as const,
+  detail: (symbol: string) =>
+    [...analystRatingDescriptionKeys.all, symbol] as const,
+};
+
+export const useAnalystRatingDescription = (
+  query: GetAnalystRatingDescriptionQuery,
+  options?: Omit<
+    UseQueryOptions<GetAnalystRatingDescriptionResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: analystRatingDescriptionKeys.detail(query.symbol),
+    queryFn: () => getAnalystRatingDescription(query),
+    enabled: (options?.enabled ?? true) && Boolean(query.symbol),
     ...options,
   });
 };

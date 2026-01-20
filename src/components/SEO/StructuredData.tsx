@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 interface StructuredDataProps {
-  type?: "Organization" | "WebSite" | "Article" | "BreadcrumbList";
+  type?: "Organization" | "WebSite" | "Article" | "BreadcrumbList" | "FAQPage" | "Course" | "FinancialService";
   data?: Record<string, any>;
 }
 
@@ -14,21 +14,32 @@ export const StructuredData = ({
 
     switch (type) {
       case "Organization":
+      case "FinancialService":
         defaultData = {
           "@context": "https://schema.org",
-          "@type": "Organization",
+          "@type": "FinancialService",
           name: "Akinda",
-          url: "https://akinda.com",
-          logo: "https://akinda.com/Logomark.png",
+          alternateName: "Akinda Halal Investment Platform",
+          url: "https://akinda.io",
+          logo: "https://akinda.io/Logomark.png",
           description:
-            "Akinda - Halal investment platform specializing in stock analysis, portfolio management, and financial insights.",
+            "Akinda is a Halal investment platform offering stock analysis, portfolio management, and insights for ethical investments in financial markets.",
           sameAs: [
             // Add social media links here when available
+            "https://www.linkedin.com/company/akinda",
+            "https://twitter.com/akinda",
           ],
           contactPoint: {
             "@type": "ContactPoint",
             contactType: "Customer Service",
+            availableLanguage: ["English"],
           },
+          address: {
+            "@type": "PostalAddress",
+            addressCountry: "US",
+          },
+          foundingDate: "2020",
+          keywords: "halal stocks, islamic finance, halal investing, stock analysis, portfolio management",
         };
         break;
 
@@ -37,12 +48,15 @@ export const StructuredData = ({
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Akinda",
-          url: "https://akinda.com",
+          url: "https://akinda.io",
           description:
             "Akinda - Halal investment platform specializing in stock analysis, portfolio management, and financial insights.",
           potentialAction: {
             "@type": "SearchAction",
-            target: "https://akinda.com/search?q={search_term_string}",
+            target: {
+              "@type": "EntryPoint",
+              urlTemplate: "https://akinda.io/search?q={search_term_string}",
+            },
             "query-input": "required name=search_term_string",
           },
         };
@@ -55,17 +69,54 @@ export const StructuredData = ({
           headline: data?.title || "Akinda - Halal Investment Platform",
           description: data?.description || "Halal investment platform",
           author: {
-            "@type": "Organization",
-            name: "Akinda",
+            "@type": "Person",
+            name: data?.author || "Akinda",
           },
           publisher: {
             "@type": "Organization",
             name: "Akinda",
             logo: {
               "@type": "ImageObject",
-              url: "https://akinda.com/Logomark.png",
+              url: "https://akinda.io/Logomark.png",
             },
           },
+          datePublished: data?.datePublished || new Date().toISOString(),
+          dateModified: data?.dateModified || new Date().toISOString(),
+          image: data?.image || "https://akinda.io/Logomark.png",
+          mainEntityOfPage: {
+            "@type": "WebPage",
+            "@id": data?.url || "https://akinda.io",
+          },
+        };
+        break;
+
+      case "BreadcrumbList":
+        defaultData = {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: data?.items || [],
+        };
+        break;
+
+      case "FAQPage":
+        defaultData = {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: data?.faqs || [],
+        };
+        break;
+
+      case "Course":
+        defaultData = {
+          "@context": "https://schema.org",
+          "@type": "Course",
+          name: data?.name || "Akinda Investment Academy",
+          description: data?.description || "Learn about halal investing and portfolio management",
+          provider: {
+            "@type": "Organization",
+            name: "Akinda",
+          },
+          url: data?.url || "https://akinda.io/academy",
         };
         break;
 

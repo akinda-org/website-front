@@ -8,6 +8,8 @@ import Table from "../../components/CustomAntdComponents/Table";
 import { Tag } from "../../components/Tag/Tag";
 import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import styles from "./index.module.css";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
+import { useAuth } from "../../../api/auth/AuthProvider";
 
 const { Title, Text } = Typography;
 
@@ -126,6 +128,11 @@ export default function PublicPortfolio() {
         value ? dayjs(value).format("DD-MM-YYYY") : "—",
     },
   ];
+  const { user } = useAuth();
+
+  if (!user) {
+    return <LockDisplay />;
+  }
 
   if (isLoading) {
     return (

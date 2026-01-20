@@ -67,6 +67,10 @@ import type {
   GetHistoricalSectorPerformanceResponse,
   GetStockAnalysisQuery,
   GetStockAnalysisResponse,
+  GetAnalystDescriptionQuery,
+  GetAnalystDescriptionResponse,
+  GetAnalystRatingDescriptionQuery,
+  GetAnalystRatingDescriptionResponse,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -503,6 +507,36 @@ export const getStockAnalysis = async (
 ): Promise<GetStockAnalysisResponse> => {
   const response = await api.get<GetStockAnalysisResponse>(
     "/financial-integration/stock-analysis",
+    {
+      params: {
+        symbol: query.symbol,
+      },
+    }
+  );
+  return response.data;
+};
+
+// Get analyst description
+export const getAnalystDescription = async (
+  query: GetAnalystDescriptionQuery
+): Promise<GetAnalystDescriptionResponse> => {
+  const response = await api.get<GetAnalystDescriptionResponse>(
+    "/financial-integration/analyst-description",
+    {
+      params: {
+        symbol: query.symbol,
+      },
+    }
+  );
+  return response.data;
+};
+
+// Get analyst rating description
+export const getAnalystRatingDescription = async (
+  query: GetAnalystRatingDescriptionQuery
+): Promise<GetAnalystRatingDescriptionResponse> => {
+  const response = await api.get<GetAnalystRatingDescriptionResponse>(
+    "/financial-integration/analyst-rating-description",
     {
       params: {
         symbol: query.symbol,

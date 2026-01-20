@@ -122,13 +122,13 @@ export const ChangePasswordForm = ({
       id={FormIds.ChangePassword}
     >
       {requireOldPassword && (
-        <Form.Item
-          name="oldPassword"
-          label="Old Password"
-          rules={[{ required: true, message: "Please input your old password!" }]}
-        >
-          <Input.Password />
-        </Form.Item>
+      <Form.Item
+        name="oldPassword"
+        label="Old Password"
+        rules={[{ required: true, message: "Please input your old password!" }]}
+      >
+        <Input.Password />
+      </Form.Item>
       )}
 
       <Form.Item
