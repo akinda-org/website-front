@@ -1,0 +1,228 @@
+.container {
+  padding: 24px;
+  background-color: #ffffff;
+  border-radius: 8px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #414651;
+  margin: 0;
+}
+
+.matrixWrapper {
+  overflow-x: auto;
+  border: 1px solid #E9EAEB;
+  border-radius: 8px;
+}
+
+.matrixTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+}
+
+.matrixTable th,
+.matrixTable td {
+  padding: 16px;
+  border: 1px solid #E9EAEB;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.matrixTable th {
+  background-color: #F9FAFB;
+  font-weight: 600;
+  color: #414651;
+}
+
+.matrixTable tbody tr:hover {
+  background-color: #F9FAFB;
+}
+
+.featureHeaderCell {
+  text-align: left;
+  font-weight: 600;
+  color: #414651;
+  min-width: 200px;
+}
+
+.featureDescription {
+  font-size: 12px;
+  color: #717680;
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.planHeaderCell {
+  position: relative;
+  min-width: 180px;
+}
+
+.planHeaderContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.planName {
+  font-size: 16px;
+  font-weight: 600;
+  color: #414651;
+}
+
+.planPrice {
+  font-size: 14px;
+  color: #717680;
+}
+
+.planBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.popularBadge {
+  background-color: #F0E5FF;
+  color: #7F56D9;
+}
+
+.inactiveBadge {
+  background-color: #F2F4F7;
+  color: #717680;
+}
+
+.planActions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.featureCell {
+  position: relative;
+  cursor: pointer;
+  min-height: 60px;
+}
+
+.featureCell:hover {
+  background-color: #F9FAFB;
+}
+
+.featureCellContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.featureValue {
+  font-size: 14px;
+  color: #414651;
+}
+
+.editInput {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #7F56D9;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  cursor: pointer;
+  color: #7F56D9;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.addButton:hover {
+  background-color: #F9FAFB;
+}
+
+.featureRowActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.featureInfo {
+  flex: 1;
+  text-align: left;
+}
+
+.dragHandle {
+  cursor: grab;
+  color: #717680;
+  padding: 4px;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.emptyState {
+  padding: 48px;
+  text-align: center;
+  color: #717680;
+}
+
+.emptyStateTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #414651;
+  margin-bottom: 8px;
+}
+
+.emptyStateDescription {
+  font-size: 14px;
+  color: #717680;
+  margin-bottom: 24px;
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .matrixTable th,
+  .matrixTable td {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+
+  .planHeaderCell {
+    min-width: 140px;
+  }
+
+  .featureHeaderCell {
+    min-width: 160px;
+  }
+}
+

@@ -63,6 +63,7 @@ const NotificationSettings = lazy(
   () => import("../UI/pages/NotificationSettings")
 );
 const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
+const SubscriptionMatrix = lazy(() => import("../UI/pages/SubscriptionMatrix"));
 const Academy = lazy(() => import("../UI/pages/Academy"));
 const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
 const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
@@ -417,6 +418,16 @@ export const router = createBrowserRouter([
               <RoleRoute roles={["super-admin", "admin"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Subscriptions />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.SUBSCRIPTION_MATRIX,
+            element: (
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <SubscriptionMatrix />
                 </Suspense>
               </RoleRoute>
             ),
