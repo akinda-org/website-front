@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Spin, Popconfirm, Tooltip, Space, Tag } from "antd";
+import { Spin, Popconfirm, Tooltip, Space } from "antd";
 import { 
   EditOutlined, 
   DeleteOutlined, 
@@ -10,6 +10,21 @@ import {
   DashboardOutlined,
 } from "@ant-design/icons";
 import type { ColumnType } from "antd/es/table";
+import type { DragEndEvent, UniqueIdentifier } from "@dnd-kit/core";
+import {
+  closestCenter,
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  horizontalListSortingStrategy,
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Table } from "../../components/CustomAntdComponents/Table";
 import { PricingPlanModal } from "./components/PricingPlanModal";
@@ -17,11 +32,20 @@ import { FeatureModal } from "./components/FeatureModal";
 import { InlineEditCell } from "./components/InlineEditCell";
 import { FeatureValueDisplay } from "./components/FeatureValueDisplay";
 import {
+  DraggableTableHeaderCell,
+  DraggableTableBodyCell,
+  DragIndexContext,
+} from "./components/DraggableTableHeader";
+import { DraggableTableRow } from "./components/DraggableTableRow";
+import { DragHandle } from "./components/DragHandle";
+import {
   usePricingPlans,
   useDeletePricingPlan,
   useUpdatePricingPlanFeatures,
   useDeleteFeature,
   useFeatures,
+  useUpdatePricingPlanPosition,
+  useUpdateFeatureOrder,
 } from "../../../api/services/pricing-plan.hooks";
 import type {
   PricingPlan,
@@ -36,6 +60,8 @@ const SubscriptionMatrix: React.FC = () => {
   const deletePlanMutation = useDeletePricingPlan();
   const deleteFeatureMutation = useDeleteFeature();
   const updateFeaturesMutation = useUpdatePricingPlanFeatures();
+  const updatePlanPositionMutation = useUpdatePricingPlanPosition();
+  const updateFeatureOrderMutation = useUpdateFeatureOrder();
 
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [featureModalOpen, setFeatureModalOpen] = useState(false);
@@ -46,17 +72,40 @@ const SubscriptionMatrix: React.FC = () => {
     featureId: number;
   } | null>(null);
   const [editValue, setEditValue] = useState("");
+  const [dragIndex, setDragIndex] = useState<{
+    active: UniqueIdentifier;
+    over: UniqueIdentifier | undefined;
+    direction?: "left" | "right";
+  }>({ active: -1, over: -1 });
 
   // Sort pricing plans by position
-  const sortedPlans = pricingPlansData
-    ? [...pricingPlansData].sort((a, b) => a.plan.position - b.plan.position)
-    : [];
+  const [sortedPlans, setSortedPlans] = useState(
+    pricingPlansData
+      ? [...pricingPlansData].sort((a, b) => a.plan.position - b.plan.position)
+      : []
+  );
+
+  // Update sorted plans when data changes
+  useMemo(() => {
+    if (pricingPlansData) {
+      setSortedPlans([...pricingPlansData].sort((a, b) => a.plan.position - b.plan.position));
+    }
+  }, [pricingPlansData]);
 
   // Extract unique features from all plans and sort by order
   const allFeatures = sortedPlans.length > 0 && sortedPlans[0].feature_list 
     ? sortedPlans[0].feature_list 
     : [];
-  const sortedFeatures = [...allFeatures].sort((a, b) => a.order - b.order);
+  const [sortedFeatures, setSortedFeatures] = useState(
+    [...allFeatures].sort((a, b) => a.order - b.order)
+  );
+
+  // Update sorted features when data changes
+  useMemo(() => {
+    if (sortedPlans.length > 0 && sortedPlans[0].feature_list) {
+      setSortedFeatures([...sortedPlans[0].feature_list].sort((a, b) => a.order - b.order));
+    }
+  }, [sortedPlans]);
 
   // Create a map of feature types for quick lookup
   const featureTypesMap = useMemo(() => {
@@ -187,15 +236,125 @@ const SubscriptionMatrix: React.FC = () => {
     }
   };
 
+  // Sensors for drag and drop
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 1,
+      },
+    })
+  );
+
+  // Handle drag end for both columns and rows
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    console.log("=== Drag End ===");
+    console.log("Active ID:", active.id);
+    console.log("Over ID:", over?.id);
+    console.log("Active data:", active.data.current);
+    
+    if (!over || active.id === over.id) {
+      console.log("No valid drop target");
+      return;
+    }
+
+    const activeType = active.data.current?.type as "row" | "column" | undefined;
+    console.log("Active type:", activeType);
+
+    if (activeType === "row") {
+      // Handle feature row drag
+      const activeId = String(active.id).replace("feature-", "");
+      const overId = String(over.id).replace("feature-", "");
+      
+      console.log("Feature IDs - active:", activeId, "over:", overId);
+      console.log("All feature keys:", sortedFeatures.map(f => f.feature_key));
+      
+      const activeIndex = sortedFeatures.findIndex(
+        (f) => f.feature_key === activeId
+      );
+      const overIndex = sortedFeatures.findIndex(
+        (f) => f.feature_key === overId
+      );
+
+      console.log("Indices - active:", activeIndex, "over:", overIndex);
+
+      if (activeIndex === -1 || overIndex === -1) {
+        console.log("Invalid indices, aborting");
+        return;
+      }
+
+      const previousFeatures = [...sortedFeatures];
+      const newFeatures = arrayMove(sortedFeatures, activeIndex, overIndex);
+      setSortedFeatures(newFeatures);
+
+      const activeFeature = previousFeatures[activeIndex];
+
+      try {
+        await updateFeatureOrderMutation.mutateAsync({
+          key: activeFeature.feature_key,
+          data: { order: overIndex },
+        });
+      } catch (error) {
+        console.error("Failed to update feature order:", error);
+        // Revert on error
+        setSortedFeatures(previousFeatures);
+      }
+    }
+
+    if (activeType === "column") {
+      // Handle plan column drag
+      const activeId = Number(String(active.id).replace("plan-", ""));
+      const overId = Number(String(over.id).replace("plan-", ""));
+      
+      const activeIndex = sortedPlans.findIndex(
+        (p) => p.plan.id === activeId
+      );
+      const overIndex = sortedPlans.findIndex(
+        (p) => p.plan.id === overId
+      );
+
+      if (activeIndex === -1 || overIndex === -1) {
+        return;
+      }
+
+      const previousPlans = [...sortedPlans];
+      const newPlans = arrayMove(sortedPlans, activeIndex, overIndex);
+      setSortedPlans(newPlans);
+
+      const activePlan = sortedPlans[activeIndex];
+
+      try {
+        await updatePlanPositionMutation.mutateAsync({
+          id: activePlan.plan.id,
+          data: { position: overIndex },
+        });
+      } catch (error) {
+        console.error("Failed to update plan position:", error);
+        // Revert on error
+        setSortedPlans(previousPlans);
+      }
+    }
+
+    setDragIndex({ active: -1, over: -1 });
+  };
+
   // Generate table columns dynamically
   const columns = useMemo<ColumnType<PricingPlanFeature>[]>(() => {
     const cols: ColumnType<PricingPlanFeature>[] = [
+      {
+        title: "",
+        key: "drag",
+        width: 64,
+        fixed: "left",
+        render: () => <DragHandle />,
+      },
       {
         title: "Features",
         dataIndex: "feature_title",
         key: "feature",
         fixed: "left",
         width: 250,
+        onHeaderCell: () => ({ id: "feature" }),
+        onCell: () => ({ id: "feature" }),
         render: (text: string, record: PricingPlanFeature) => {
           const featureType = featureTypesMap[record.feature_key] || "text";
           return (
@@ -281,9 +440,11 @@ const SubscriptionMatrix: React.FC = () => {
           </div>
         ),
         dataIndex: `plan_${planData.plan.id}`,
-        key: `plan_${planData.plan.id}`,
+        key: `plan-${planData.plan.id}`,
         align: "center",
         width: 180,
+        onHeaderCell: () => ({ "data-plan-id": planData.plan.id } as any),
+        onCell: () => ({ id: `plan-${planData.plan.id}` }),
         render: (_: unknown, record: PricingPlanFeature) => {
           const featureValue = planData.feature_list?.find(
             (f) => f.feature_key === record.feature_key
@@ -346,6 +507,8 @@ const SubscriptionMatrix: React.FC = () => {
       key: "add_plan",
       width: 150,
       align: "center",
+      onHeaderCell: () => ({ id: "add_plan" }),
+      onCell: () => ({ id: "add_plan" }),
       render: () => null,
     });
 
@@ -381,26 +544,67 @@ const SubscriptionMatrix: React.FC = () => {
         </div>
       ) : (
         <div className={styles.matrixWrapper}>
-          <Table
-            bordered
-            dataSource={sortedFeatures}
-            columns={columns}
-            rowKey="feature_key"
-            pagination={false}
-            scroll={{ x: "max-content" , y: "100vh - 800 "}}
-            footer={() => (
-              <div
-                className={styles.addButton}
-                onClick={handleCreateFeature}
-                role="button"
-                tabIndex={0}
-                style={{ cursor: "pointer", padding: "12px 0" }}
-              >
-                <PlusOutlined />
-                <span>Add Feature</span>
-              </div>
-            )}
-          />
+          <DndContext 
+            sensors={sensors} 
+            onDragStart={(event) => {
+              console.log("=== Drag Start ===");
+              console.log("Active ID:", event.active.id);
+              console.log("Active data:", event.active.data.current);
+            }}
+            onDragEnd={handleDragEnd} 
+            collisionDetection={closestCenter}
+          >
+            <SortableContext
+              items={sortedPlans.map((p) => `plan-${p.plan.id}`)}
+              strategy={horizontalListSortingStrategy}
+            >
+              <DragIndexContext.Provider value={dragIndex}>
+                <SortableContext
+                  items={sortedFeatures.map((f) => `feature-${f.feature_key}`)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <Table
+                    bordered
+                    dataSource={sortedFeatures}
+                    columns={columns}
+                    rowKey={(record) => record.feature_key}
+                    pagination={false}
+                    scroll={{ x: "max-content", y: "calc(100vh - 400px)" }}
+                    components={{
+                      header: { cell: DraggableTableHeaderCell },
+                      body: { cell: DraggableTableBodyCell, row: DraggableTableRow },
+                    }}
+                    footer={() => (
+                      <div
+                        className={styles.addButton}
+                        onClick={handleCreateFeature}
+                        role="button"
+                        tabIndex={0}
+                        style={{ cursor: "pointer", padding: "12px 0" }}
+                      >
+                        <PlusOutlined />
+                        <span>Add Feature</span>
+                      </div>
+                    )}
+                  />
+                </SortableContext>
+              </DragIndexContext.Provider>
+            </SortableContext>
+            <DragOverlay>
+              {dragIndex.active !== -1 && (
+                <th
+                  style={{
+                    backgroundColor: "#f0f0f0",
+                    padding: 16,
+                    borderRadius: 4,
+                    opacity: 0.8,
+                  }}
+                >
+                  {columns.find((col) => col.key === dragIndex.active)?.title as React.ReactNode}
+                </th>
+              )}
+            </DragOverlay>
+          </DndContext>
         </div>
       )}
 
