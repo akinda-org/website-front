@@ -16,7 +16,7 @@ const useStyles = createUseStyles({
         padding: "0 !important",
       },
       "& .ant-table-cell": {
-        border: "none !important",
+        // border: "none !important",
         borderBottom: "1px solid #E9EAEB !important",
       },
       "& .ant-table-cell:last-child": {
@@ -99,7 +99,7 @@ export function Table<T extends object = {}>(props: CustomTableProps<T>) {
 
   return (
     <AntTable
-      bordered
+      bordered={false}
       {...props}
       className={classNames(classes.customTable, props.className)}
     />

@@ -1,24 +1,38 @@
-import { useState } from "react";
-import { Spin, Popconfirm, Tooltip } from "antd";
-import { EditOutlined, DeleteOutlined, PlusOutlined, DragOutlined } from "@ant-design/icons";
+import { useState, useMemo } from "react";
+import { Spin, Popconfirm, Tooltip, Space, Tag } from "antd";
+import { 
+  EditOutlined, 
+  DeleteOutlined, 
+  PlusOutlined,
+  CheckCircleOutlined,
+  FontSizeOutlined,
+  NumberOutlined,
+  DashboardOutlined,
+} from "@ant-design/icons";
+import type { ColumnType } from "antd/es/table";
 import { Button } from "../../components/CustomAntdComponents/Button";
+import { Table } from "../../components/CustomAntdComponents/Table";
 import { PricingPlanModal } from "./components/PricingPlanModal";
 import { FeatureModal } from "./components/FeatureModal";
+import { InlineEditCell } from "./components/InlineEditCell";
+import { FeatureValueDisplay } from "./components/FeatureValueDisplay";
 import {
   usePricingPlans,
   useDeletePricingPlan,
   useUpdatePricingPlanFeatures,
   useDeleteFeature,
+  useFeatures,
 } from "../../../api/services/pricing-plan.hooks";
 import type {
   PricingPlan,
   Feature,
-  PricingPlanWithFeatures,
+  PricingPlanFeature,
 } from "../../../api/services/pricing-plan.type";
 import styles from "./SubscriptionMatrix.module.css";
 
 const SubscriptionMatrix: React.FC = () => {
   const { data: pricingPlansData, isLoading } = usePricingPlans();
+  const { data: featuresData } = useFeatures();
   const deletePlanMutation = useDeletePricingPlan();
   const deleteFeatureMutation = useDeleteFeature();
   const updateFeaturesMutation = useUpdatePricingPlanFeatures();
@@ -44,6 +58,17 @@ const SubscriptionMatrix: React.FC = () => {
     : [];
   const sortedFeatures = [...allFeatures].sort((a, b) => a.order - b.order);
 
+  // Create a map of feature types for quick lookup
+  const featureTypesMap = useMemo(() => {
+    if (!featuresData) return {};
+    const map: Record<string, string> = {};
+    const typeNames = ["text", "boolean", "number", "limit"];
+    featuresData.forEach((feature) => {
+      map[feature.key] = typeNames[feature.type] || "text";
+    });
+    return map;
+  }, [featuresData]);
+
   const handleCreatePlan = () => {
     setSelectedPlan(null);
     setPlanModalOpen(true);
@@ -63,7 +88,7 @@ const SubscriptionMatrix: React.FC = () => {
     setFeatureModalOpen(true);
   };
 
-  const handleEditFeature = (feature: Feature) => {
+  const handleEditFeature = (feature: PricingPlanFeature) => {
     const featureData: Feature = {
       id: feature.feature_key,
       key: feature.feature_key,
@@ -130,6 +155,203 @@ const SubscriptionMatrix: React.FC = () => {
     return `${days} days`;
   };
 
+  // Get feature type icon
+  const getFeatureTypeIcon = (type: string) => {
+    switch (type) {
+      case "boolean":
+        return <CheckCircleOutlined style={{ color: "#52c41a" }} />;
+      case "text":
+        return <FontSizeOutlined style={{ color: "#1890ff" }} />;
+      case "number":
+        return <NumberOutlined style={{ color: "#722ed1" }} />;
+      case "limit":
+        return <DashboardOutlined style={{ color: "#fa8c16" }} />;
+      default:
+        return null;
+    }
+  };
+
+  // Get feature type label
+  const getFeatureTypeLabel = (type: string) => {
+    switch (type) {
+      case "boolean":
+        return "Boolean";
+      case "text":
+        return "Text";
+      case "number":
+        return "Number";
+      case "limit":
+        return "Limit";
+      default:
+        return "Unknown";
+    }
+  };
+
+  // Generate table columns dynamically
+  const columns = useMemo<ColumnType<PricingPlanFeature>[]>(() => {
+    const cols: ColumnType<PricingPlanFeature>[] = [
+      {
+        title: "Features",
+        dataIndex: "feature_title",
+        key: "feature",
+        fixed: "left",
+        width: 250,
+        render: (text: string, record: PricingPlanFeature) => {
+          const featureType = featureTypesMap[record.feature_key] || "text";
+          return (
+            <div className={styles.featureRowActions}>
+              <div className={styles.featureInfo}>
+                <div style={{ fontWeight: 600, color: "#414651", display: "flex", alignItems: "center", gap: 8 }}>
+                  <Tooltip title={`Type: ${getFeatureTypeLabel(featureType)}`}>
+                    {getFeatureTypeIcon(featureType)}
+                  </Tooltip>
+                  <span>{text}</span>
+                </div>
+                {record.feature_description && (
+                  <div className={styles.featureDescription}>
+                    {record.feature_description}
+                  </div>
+                )}
+              </div>
+              <Space size={4}>
+                <Tooltip title="Edit Feature">
+                  <Button
+                    size="small"
+                    icon={<EditOutlined />}
+                    onClick={() => handleEditFeature(record)}
+                  />
+                </Tooltip>
+                <Popconfirm
+                  title="Delete Feature"
+                  description="Are you sure? This will remove the feature from all plans."
+                  onConfirm={() => handleDeleteFeature(record.feature_key)}
+                  okText="Yes"
+                  cancelText="No"
+                >
+                  <Tooltip title="Delete Feature">
+                    <Button size="small" danger icon={<DeleteOutlined />} />
+                  </Tooltip>
+                </Popconfirm>
+              </Space>
+            </div>
+          );
+        },
+      },
+    ];
+
+    // Add column for each pricing plan
+    sortedPlans.forEach((planData) => {
+      cols.push({
+        title: (
+          <div className={styles.planHeaderContent}>
+            <div className={styles.planName}>{planData.plan.name}</div>
+            <div className={styles.planPrice}>
+              {formatPrice(planData.plan.price)} / {formatDuration(planData.plan.duration)}
+            </div>
+            {planData.plan.popular && (
+              <span className={`${styles.planBadge} ${styles.popularBadge}`}>
+                Popular
+              </span>
+            )}
+            {!planData.plan.activated && (
+              <span className={`${styles.planBadge} ${styles.inactiveBadge}`}>
+                Inactive
+              </span>
+            )}
+            <Space size={4} style={{ marginTop: 8 }}>
+              <Tooltip title="Edit Plan">
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => handleEditPlan(planData.plan)}
+                />
+              </Tooltip>
+              <Popconfirm
+                title="Delete Pricing Plan"
+                description="Are you sure you want to delete this pricing plan?"
+                onConfirm={() => handleDeletePlan(planData.plan.id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <Tooltip title="Delete Plan">
+                  <Button size="small" danger icon={<DeleteOutlined />} />
+                </Tooltip>
+              </Popconfirm>
+            </Space>
+          </div>
+        ),
+        dataIndex: `plan_${planData.plan.id}`,
+        key: `plan_${planData.plan.id}`,
+        align: "center",
+        width: 180,
+        render: (_: unknown, record: PricingPlanFeature) => {
+          const featureValue = planData.feature_list?.find(
+            (f) => f.feature_key === record.feature_key
+          );
+          const isEditing =
+            editingCell?.planId === planData.plan.id &&
+            editingCell?.featureId === record.id;
+          const featureType = featureTypesMap[record.feature_key] || "text";
+
+          return (
+            <div
+              className={styles.featureCell}
+              onClick={() =>
+                !isEditing &&
+                handleCellClick(
+                  planData.plan.id,
+                  record.id,
+                  featureValue?.value || ""
+                )
+              }
+            >
+              {isEditing ? (
+                <InlineEditCell
+                  value={editValue}
+                  featureType={featureType}
+                  onSave={(value) => {
+                    setEditValue(value);
+                    handleCellSave(planData.plan.id, record.id);
+                  }}
+                  onCancel={handleCellCancel}
+                />
+              ) : (
+                <div className={styles.featureCellContent}>
+                  <FeatureValueDisplay
+                    value={featureValue?.value || "-"}
+                    featureType={featureType}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        },
+      });
+    });
+
+    // Add "Add Plan" column
+    cols.push({
+      title: (
+        <div
+          className={styles.addButton}
+          onClick={handleCreatePlan}
+          role="button"
+          tabIndex={0}
+          style={{ cursor: "pointer" }}
+        >
+          <PlusOutlined />
+          <span>Add Plan</span>
+        </div>
+      ),
+      key: "add_plan",
+      width: 150,
+      align: "center",
+      render: () => null,
+    });
+
+    return cols;
+  }, [sortedPlans, editingCell, editValue, featureTypesMap]);
+
   if (isLoading) {
     return (
       <div className={styles.loadingContainer}>
@@ -159,171 +381,26 @@ const SubscriptionMatrix: React.FC = () => {
         </div>
       ) : (
         <div className={styles.matrixWrapper}>
-          <table className={styles.matrixTable}>
-            <thead>
-              <tr>
-                <th className={styles.featureHeaderCell}>Features</th>
-                {sortedPlans.map((planData) => (
-                  <th key={planData.plan.id} className={styles.planHeaderCell}>
-                    <div className={styles.planHeaderContent}>
-                      <div className={styles.planName}>{planData.plan.name}</div>
-                      <div className={styles.planPrice}>
-                        {formatPrice(planData.plan.price)} / {formatDuration(planData.plan.duration)}
-                      </div>
-                      {planData.plan.popular && (
-                        <span className={`${styles.planBadge} ${styles.popularBadge}`}>
-                          Popular
-                        </span>
-                      )}
-                      {!planData.plan.activated && (
-                        <span className={`${styles.planBadge} ${styles.inactiveBadge}`}>
-                          Inactive
-                        </span>
-                      )}
-                      <div className={styles.planActions}>
-                        <Tooltip title="Edit Plan">
-                          <Button
-                            size="small"
-                            icon={<EditOutlined />}
-                            onClick={() => handleEditPlan(planData.plan)}
-                          />
-                        </Tooltip>
-                        <Popconfirm
-                          title="Delete Pricing Plan"
-                          description="Are you sure you want to delete this pricing plan?"
-                          onConfirm={() => handleDeletePlan(planData.plan.id)}
-                          okText="Yes"
-                          cancelText="No"
-                        >
-                          <Tooltip title="Delete Plan">
-                            <Button
-                              size="small"
-                              danger
-                              icon={<DeleteOutlined />}
-                            />
-                          </Tooltip>
-                        </Popconfirm>
-                      </div>
-                    </div>
-                  </th>
-                ))}
-                <th className={styles.planHeaderCell}>
-                  <div
-                    className={styles.addButton}
-                    onClick={handleCreatePlan}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <PlusOutlined />
-                    <span>Add Plan</span>
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sortedFeatures.map((feature) => (
-                <tr key={feature.feature_key}>
-                  <td className={styles.featureHeaderCell}>
-                    <div className={styles.featureRowActions}>
-                      <div className={styles.featureInfo}>
-                        <div>{feature.feature_title}</div>
-                        {feature.feature_description && (
-                          <div className={styles.featureDescription}>
-                            {feature.feature_description}
-                          </div>
-                        )}
-                      </div>
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <Tooltip title="Edit Feature">
-                          <Button
-                            size="small"
-                            icon={<EditOutlined />}
-                            onClick={() => handleEditFeature(feature)}
-                          />
-                        </Tooltip>
-                        <Popconfirm
-                          title="Delete Feature"
-                          description="Are you sure? This will remove the feature from all plans."
-                          onConfirm={() => handleDeleteFeature(feature.feature_key)}
-                          okText="Yes"
-                          cancelText="No"
-                        >
-                          <Tooltip title="Delete Feature">
-                            <Button
-                              size="small"
-                              danger
-                              icon={<DeleteOutlined />}
-                            />
-                          </Tooltip>
-                        </Popconfirm>
-                      </div>
-                    </div>
-                  </td>
-                  {sortedPlans.map((planData) => {
-                    const featureValue = planData.feature_list?.find(
-                      (f) => f.feature_key === feature.feature_key
-                    );
-                    const isEditing =
-                      editingCell?.planId === planData.plan.id &&
-                      editingCell?.featureId === feature.id;
-
-                    return (
-                      <td
-                        key={`${planData.plan.id}-${feature.feature_key}`}
-                        className={styles.featureCell}
-                        onClick={() =>
-                          !isEditing &&
-                          handleCellClick(
-                            planData.plan.id,
-                            feature.id,
-                            featureValue?.value || ""
-                          )
-                        }
-                      >
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            className={styles.editInput}
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            onBlur={() => handleCellSave(planData.plan.id, feature.id)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                handleCellSave(planData.plan.id, feature.id);
-                              } else if (e.key === "Escape") {
-                                handleCellCancel();
-                              }
-                            }}
-                            autoFocus
-                          />
-                        ) : (
-                          <div className={styles.featureCellContent}>
-                            <span className={styles.featureValue}>
-                              {featureValue?.value || "-"}
-                            </span>
-                          </div>
-                        )}
-                      </td>
-                    );
-                  })}
-                  <td></td>
-                </tr>
-              ))}
-              <tr>
-                <td colSpan={sortedPlans.length + 2}>
-                  <div
-                    className={styles.addButton}
-                    onClick={handleCreateFeature}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <PlusOutlined />
-                    <span>Add Feature</span>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <Table
+            bordered
+            dataSource={sortedFeatures}
+            columns={columns}
+            rowKey="feature_key"
+            pagination={false}
+            scroll={{ x: "max-content" , y: "100vh - 800 "}}
+            footer={() => (
+              <div
+                className={styles.addButton}
+                onClick={handleCreateFeature}
+                role="button"
+                tabIndex={0}
+                style={{ cursor: "pointer", padding: "12px 0" }}
+              >
+                <PlusOutlined />
+                <span>Add Feature</span>
+              </div>
+            )}
+          />
         </div>
       )}
 

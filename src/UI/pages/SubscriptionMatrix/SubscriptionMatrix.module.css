@@ -19,37 +19,40 @@
 }
 
 .matrixWrapper {
-  overflow-x: auto;
-  border: 1px solid #E9EAEB;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.matrixWrapper :global(.ant-table) {
   border-radius: 8px;
 }
 
-.matrixTable {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 800px;
-}
-
-.matrixTable th,
-.matrixTable td {
-  padding: 16px;
-  border: 1px solid #E9EAEB;
-  text-align: center;
-  vertical-align: middle;
-}
-
-.matrixTable th {
+.matrixWrapper :global(.ant-table-thead > tr > th) {
   background-color: #F9FAFB;
   font-weight: 600;
   color: #414651;
+  text-align: center;
+  vertical-align: middle;
+  padding: 16px !important;
 }
 
-.matrixTable tbody tr:hover {
-  background-color: #F9FAFB;
+.matrixWrapper :global(.ant-table-tbody > tr > td) {
+  text-align: center;
+  vertical-align: middle;
+  padding: 16px !important;
+}
+
+.matrixWrapper :global(.ant-table-tbody > tr:hover > td) {
+  background-color: #F9FAFB !important;
+}
+
+.matrixWrapper :global(.ant-table-footer) {
+  padding: 0 !important;
+  background: white;
 }
 
 .featureHeaderCell {
-  text-align: left;
+  text-align: left !important;
   font-weight: 600;
   color: #414651;
   min-width: 200px;
@@ -115,10 +118,10 @@
   position: relative;
   cursor: pointer;
   min-height: 60px;
-}
-
-.featureCell:hover {
-  background-color: #F9FAFB;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .featureCellContent {
