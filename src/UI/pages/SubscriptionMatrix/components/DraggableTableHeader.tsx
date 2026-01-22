@@ -1,7 +1,6 @@
 import React, { createContext, useContext } from "react";
 import type { UniqueIdentifier } from "@dnd-kit/core";
 import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 
 interface DragIndexState {
   active: UniqueIdentifier;

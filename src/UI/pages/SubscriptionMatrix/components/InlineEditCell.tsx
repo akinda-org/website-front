@@ -19,7 +19,6 @@ export const InlineEditCell: React.FC<InlineEditCellProps> = ({
 }) => {
   const [editValue, setEditValue] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
-  const selectRef = useRef<any>(null);
 
   useEffect(() => {
     // Focus input on mount
@@ -45,7 +44,6 @@ export const InlineEditCell: React.FC<InlineEditCellProps> = ({
     case "boolean":
       return (
         <Select
-          ref={selectRef}
           value={editValue}
           onChange={(val) => {
             setEditValue(val);
