@@ -8,6 +8,7 @@ export const Paths = {
   PROFILE: "/profile",
   ADMIN_ROLES: "/admin-roles",
   SUBSCRIPTIONS: "/subscriptions",
+  SUBSCRIPTION_MATRIX: "/subscription-matrix",
   WEBSITE_ANALYTICS: "/website-analytics",
   STOCK_ANALYSES: "/stock-analyses",
   STOCK_REPORT: "/stock-report",
