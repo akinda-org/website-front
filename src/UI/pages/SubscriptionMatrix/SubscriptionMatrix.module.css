@@ -161,6 +161,35 @@
   background-color: #F9FAFB;
 }
 
+.settingsHexButton {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid #D5D7DA;
+  color: #717680;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.05s;
+  clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0% 50%);
+}
+
+.settingsHexButton:hover {
+  background-color: #F9F5FF;
+  border-color: #E9D7FE;
+  color: #6941C6;
+}
+
+.settingsHexButton:active {
+  transform: translateY(1px);
+}
+
+.settingsHexButton:focus-visible {
+  outline: 2px solid #7F56D9;
+  outline-offset: 2px;
+}
+
 .featureRowActions {
   display: flex;
   gap: 8px;
