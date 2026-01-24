@@ -1,4 +1,4 @@
-import { Form, Modal } from "antd";
+import { Form, Modal, Popconfirm } from "antd";
 import { useEffect, useState } from "react";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { Input } from "../../../components/CustomAntdComponents/Input";
@@ -7,6 +7,7 @@ import { Checkbox } from "../../../components/CustomAntdComponents/Checkbox";
 import { InputNumber } from "../../../components/CustomAntdComponents/InputNumber";
 import {
   useCreateFeature,
+  useDeleteFeature,
   useUpdateFeature,
 } from "../../../../api/services/pricing-plan.hooks";
 import type {
@@ -29,6 +30,7 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
   const [form] = Form.useForm();
   const createMutation = useCreateFeature();
   const updateMutation = useUpdateFeature();
+  const deleteMutation = useDeleteFeature();
   const [selectedType, setSelectedType] = useState<string>("text");
   const [isUnlimited, setIsUnlimited] = useState(false);
 
@@ -111,6 +113,18 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
       onCancel();
     } catch (error) {
       console.error("Validation failed:", error);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!feature) return;
+    try {
+      await deleteMutation.mutateAsync(feature.key);
+      form.resetFields();
+      onCancel();
+    } catch (error) {
+      // notifications handled in hook
+      console.error("Delete failed:", error);
     }
   };
 
@@ -267,15 +281,33 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
           <Checkbox>Active</Checkbox>
         </Form.Item>
 
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
-          <Button onClick={onCancel}>Cancel</Button>
-          <Button
-            type="primary"
-            onClick={handleSubmit}
-            loading={createMutation.isPending || updateMutation.isPending}
-          >
-            {isEditMode ? "Update" : "Create"}
-          </Button>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+          <div>
+            {isEditMode && (
+              <Popconfirm
+                title="Delete feature?"
+                description="This will remove the feature from all pricing plans."
+                okText="Delete"
+                cancelText="Cancel"
+                onConfirm={handleDelete}
+              >
+                <Button danger loading={deleteMutation.isPending}>
+                  Delete
+                </Button>
+              </Popconfirm>
+            )}
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+            <Button onClick={onCancel}>Cancel</Button>
+            <Button
+              type="primary"
+              onClick={handleSubmit}
+              loading={createMutation.isPending || updateMutation.isPending}
+            >
+              {isEditMode ? "Update" : "Create"}
+            </Button>
+          </div>
         </div>
       </Form>
     </Modal>

@@ -1,8 +1,6 @@
 import { useState, useMemo } from "react";
-import { Spin, Popconfirm, Tooltip, Space } from "antd";
+import { Spin, Tooltip, Space, Table } from "antd";
 import { 
-  EditOutlined, 
-  DeleteOutlined, 
   PlusOutlined,
   CheckCircleOutlined,
   FontSizeOutlined,
@@ -26,7 +24,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import { Table } from "../../components/CustomAntdComponents/Table";
 import { PricingPlanModal } from "./components/PricingPlanModal";
 import { FeatureModal } from "./components/FeatureModal";
 import { InlineEditCell } from "./components/InlineEditCell";
@@ -38,11 +35,10 @@ import {
 } from "./components/DraggableTableHeader";
 import { DraggableTableRow } from "./components/DraggableTableRow";
 import { DragHandle } from "./components/DragHandle";
+import { SettingsHexButton } from "./components/SettingsHexButton";
 import {
   usePricingPlans,
-  useDeletePricingPlan,
   useUpdatePricingPlanFeatures,
-  useDeleteFeature,
   useFeatures,
   useUpdatePricingPlanPosition,
   useUpdateFeatureOrder,
@@ -57,8 +53,6 @@ import styles from "./SubscriptionMatrix.module.css";
 const SubscriptionMatrix: React.FC = () => {
   const { data: pricingPlansData, isLoading } = usePricingPlans();
   const { data: featuresData } = useFeatures();
-  const deletePlanMutation = useDeletePricingPlan();
-  const deleteFeatureMutation = useDeleteFeature();
   const updateFeaturesMutation = useUpdatePricingPlanFeatures();
   const updatePlanPositionMutation = useUpdatePricingPlanPosition();
   const updateFeatureOrderMutation = useUpdateFeatureOrder();
@@ -128,10 +122,6 @@ const SubscriptionMatrix: React.FC = () => {
     setPlanModalOpen(true);
   };
 
-  const handleDeletePlan = async (planId: number) => {
-    await deletePlanMutation.mutateAsync(planId);
-  };
-
   const handleCreateFeature = () => {
     setSelectedFeature(null);
     setFeatureModalOpen(true);
@@ -153,10 +143,6 @@ const SubscriptionMatrix: React.FC = () => {
     };
     setSelectedFeature(featureData);
     setFeatureModalOpen(true);
-  };
-
-  const handleDeleteFeature = async (featureKey: string) => {
-    await deleteFeatureMutation.mutateAsync(featureKey);
   };
 
   const handleCellClick = (
@@ -372,26 +358,10 @@ const SubscriptionMatrix: React.FC = () => {
                   </div>
                 )}
               </div>
-              <Space size={4}>
-                <Tooltip title="Edit Feature">
-                  <Button
-                    size="small"
-                    icon={<EditOutlined />}
-                    onClick={() => handleEditFeature(record)}
-                  />
-                </Tooltip>
-                <Popconfirm
-                  title="Delete Feature"
-                  description="Are you sure? This will remove the feature from all plans."
-                  onConfirm={() => handleDeleteFeature(record.feature_key)}
-                  okText="Yes"
-                  cancelText="No"
-                >
-                  <Tooltip title="Delete Feature">
-                    <Button size="small" danger icon={<DeleteOutlined />} />
-                  </Tooltip>
-                </Popconfirm>
-              </Space>
+              <SettingsHexButton
+                ariaLabel="Feature settings"
+                onClick={() => handleEditFeature(record)}
+              />
             </div>
           );
         },
@@ -417,26 +387,12 @@ const SubscriptionMatrix: React.FC = () => {
                 Inactive
               </span>
             )}
-            <Space size={4} style={{ marginTop: 8 }}>
-              <Tooltip title="Edit Plan">
-                <Button
-                  size="small"
-                  icon={<EditOutlined />}
-                  onClick={() => handleEditPlan(planData.plan)}
-                />
-              </Tooltip>
-              <Popconfirm
-                title="Delete Pricing Plan"
-                description="Are you sure you want to delete this pricing plan?"
-                onConfirm={() => handleDeletePlan(planData.plan.id)}
-                okText="Yes"
-                cancelText="No"
-              >
-                <Tooltip title="Delete Plan">
-                  <Button size="small" danger icon={<DeleteOutlined />} />
-                </Tooltip>
-              </Popconfirm>
-            </Space>
+            <div style={{ marginTop: 8 }}>
+              <SettingsHexButton
+                ariaLabel="Pricing plan settings"
+                onClick={() => handleEditPlan(planData.plan)}
+              />
+            </div>
           </div>
         ),
         dataIndex: `plan_${planData.plan.id}`,
@@ -490,28 +446,6 @@ const SubscriptionMatrix: React.FC = () => {
       });
     });
 
-    // Add "Add Plan" column
-    cols.push({
-      title: (
-        <div
-          className={styles.addButton}
-          onClick={handleCreatePlan}
-          role="button"
-          tabIndex={0}
-          style={{ cursor: "pointer" }}
-        >
-          <PlusOutlined />
-          <span>Add Plan</span>
-        </div>
-      ),
-      key: "add_plan",
-      width: 150,
-      align: "center",
-      onHeaderCell: () => ({ id: "add_plan" }),
-      onCell: () => ({ id: "add_plan" }),
-      render: () => null,
-    });
-
     return cols;
   }, [sortedPlans, editingCell, editValue, featureTypesMap]);
 
@@ -527,9 +461,14 @@ const SubscriptionMatrix: React.FC = () => {
     <div className={styles.container}>
       <div className={styles.header}>
         <h1 className={styles.title}>Subscription Matrix</h1>
-        <Button type="primary" onClick={handleCreatePlan} icon={<PlusOutlined />}>
-          Add Pricing Plan
-        </Button>
+        <Space size={12}>
+          <Button onClick={handleCreateFeature} icon={<PlusOutlined />}>
+            Add Feature
+          </Button>
+          <Button type="primary" onClick={handleCreatePlan} icon={<PlusOutlined />}>
+            Add Pricing Plan
+          </Button>
+        </Space>
       </div>
 
       {sortedPlans.length === 0 ? (
@@ -574,18 +513,6 @@ const SubscriptionMatrix: React.FC = () => {
                       header: { cell: DraggableTableHeaderCell },
                       body: { cell: DraggableTableBodyCell, row: DraggableTableRow },
                     }}
-                    footer={() => (
-                      <div
-                        className={styles.addButton}
-                        onClick={handleCreateFeature}
-                        role="button"
-                        tabIndex={0}
-                        style={{ cursor: "pointer", padding: "12px 0" }}
-                      >
-                        <PlusOutlined />
-                        <span>Add Feature</span>
-                      </div>
-                    )}
                   />
                 </SortableContext>
               </DragIndexContext.Provider>

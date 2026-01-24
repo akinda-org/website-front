@@ -1,17 +1,18 @@
-import { Form, message, Modal } from "antd";
+import { Form, Modal, Popconfirm } from "antd";
 import { useEffect } from "react";
-import { Button } from "../../../components/CustomAntdComponents/Button";
-import { Input } from "../../../components/CustomAntdComponents/Input";
-import { Checkbox } from "../../../components/CustomAntdComponents/Checkbox";
-import { InputNumber } from "../../../components/CustomAntdComponents/InputNumber";
 import {
   useCreatePricingPlan,
+  useDeletePricingPlan,
   useUpdatePricingPlan,
 } from "../../../../api/services/pricing-plan.hooks";
 import type {
-  PricingPlan,
   CreatePricingPlanRequest,
+  PricingPlan,
 } from "../../../../api/services/pricing-plan.type";
+import { Button } from "../../../components/CustomAntdComponents/Button";
+import { Checkbox } from "../../../components/CustomAntdComponents/Checkbox";
+import { Input } from "../../../components/CustomAntdComponents/Input";
+import { InputNumber } from "../../../components/CustomAntdComponents/InputNumber";
 
 interface PricingPlanModalProps {
   open: boolean;
@@ -27,6 +28,7 @@ export const PricingPlanModal: React.FC<PricingPlanModalProps> = ({
   const [form] = Form.useForm();
   const createMutation = useCreatePricingPlan();
   const updateMutation = useUpdatePricingPlan();
+  const deleteMutation = useDeletePricingPlan();
 
   const isEditMode = !!plan;
 
@@ -73,6 +75,18 @@ export const PricingPlanModal: React.FC<PricingPlanModalProps> = ({
       onCancel();
     } catch (error) {
       console.error("Validation failed:", error);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!plan) return;
+    try {
+      await deleteMutation.mutateAsync(plan.id);
+      form.resetFields();
+      onCancel();
+    } catch (error) {
+      // notifications handled in hook
+      console.error("Delete failed:", error);
     }
   };
 
@@ -131,15 +145,33 @@ export const PricingPlanModal: React.FC<PricingPlanModalProps> = ({
           <Checkbox>Activated</Checkbox>
         </Form.Item>
 
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
-          <Button onClick={onCancel}>Cancel</Button>
-          <Button
-            type="primary"
-            onClick={handleSubmit}
-            loading={createMutation.isPending || updateMutation.isPending}
-          >
-            {isEditMode ? "Update" : "Create"}
-          </Button>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+          <div>
+            {isEditMode && (
+              <Popconfirm
+                title="Delete pricing plan?"
+                description="This action cannot be undone."
+                okText="Delete"
+                cancelText="Cancel"
+                onConfirm={handleDelete}
+              >
+                <Button danger loading={deleteMutation.isPending}>
+                  Delete
+                </Button>
+              </Popconfirm>
+            )}
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+            <Button onClick={onCancel}>Cancel</Button>
+            <Button
+              type="primary"
+              onClick={handleSubmit}
+              loading={createMutation.isPending || updateMutation.isPending}
+            >
+              {isEditMode ? "Update" : "Create"}
+            </Button>
+          </div>
         </div>
       </Form>
     </Modal>
