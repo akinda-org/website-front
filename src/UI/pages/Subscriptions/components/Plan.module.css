@@ -44,7 +44,7 @@
 }
 
 
-.modeButton {
+.getStartedButton {
     display: flex;
     padding: var(--spacing-lg, 12px) 18px;
     justify-content: center;
@@ -63,5 +63,20 @@
     line-height: var(--Line-height-text-md, 24px); /* 150% */
     width: 100%;
     margin-bottom: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--colors-background-bg-secondary, #7F56D9);
+    color: white;
+}
+
+.getStartedButton:hover {
+    border-color: var(--colors-border-border-brand-300, #7F56D9);
+    color: white;
+}
+
+.getStartedButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 

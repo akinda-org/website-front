@@ -1,7 +1,6 @@
 .subscriptionPlans{
     position: relative;
     display: grid;
-    grid-template-columns: 300px repeat(4, 1fr);
     margin-bottom: 48px;
     gap: 24px;
     min-height: 320px;
@@ -49,7 +48,6 @@
 
 .sectionRow {
     display: grid;
-    grid-template-columns: 300px repeat(4, 1fr);
     align-items: center;
 }
 .sectionRow:nth-child(odd) {
@@ -66,19 +64,22 @@
 }
 
 .value {
+    color: var(--colors-text-text-tertiary-600, #535862);
+    font-family: var(--Font-family-font-family-body, Inter);
+    font-size: var(--Font-size-text-sm, 14px);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--Line-height-text-sm, 20px); /* 142.857% */
     text-align: center;
-    font-size: 14px;
-    color: #333;
 }
 
-.editButtons{
+.getStartedButtons{
     display: grid;
-    grid-template-columns: 300px repeat(4, 1fr);
     gap: 24px;
     margin-top: 40px;
 }
 
-.modeButton {
+.getStartedButton {
     display: flex;
     padding: var(--spacing-lg, 12px) 18px;
     justify-content: center;
@@ -97,4 +98,20 @@
     line-height: var(--Line-height-text-md, 24px); /* 150% */
     width: 100%;
     margin-bottom: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #7F56D9;
+    color: white;
+}
+
+.getStartedButton:hover {
+    border-color: var(--colors-border-border-brand-300, #7F56D9);
+    color: white;
+}
+
+@media (max-width:1440px){
+    .subscriptionPlans{
+
+    }
 }
