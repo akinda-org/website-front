@@ -151,12 +151,12 @@ function Subscriptions() {
                                                     isEditable={false} 
                                                     value={parsed.parsed as boolean} 
                                                 />
-                                            ) : (
+                                            ) : parsed.type === "number" ?  (
                                                 <NumberValue 
                                                     isEditable={false} 
                                                     value={parsed.parsed as number | null} 
                                                 />
-                                            )}
+                                            ): featureValue}
                                         </div>
                                     )
                                 })}

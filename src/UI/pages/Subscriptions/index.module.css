@@ -64,9 +64,13 @@
 }
 
 .value {
+    color: var(--colors-text-text-tertiary-600, #535862);
+    font-family: var(--Font-family-font-family-body, Inter);
+    font-size: var(--Font-size-text-sm, 14px);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--Line-height-text-sm, 20px); /* 142.857% */
     text-align: center;
-    font-size: 14px;
-    color: #333;
 }
 
 .getStartedButtons{
