@@ -84,3 +84,7 @@ vite.config.ts.timestamp-*
 
 # OS
 Thumbs.db
+
+.deploy-test.yml
+.docker-compose.prod.yml
+.Dockerfile
