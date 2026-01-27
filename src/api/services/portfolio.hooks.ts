@@ -7,6 +7,8 @@ import {
   getPortfolioAnalytics,
   getPortfolioFolders,
   getPortfolioStocks,
+  getPublicPortfolio,
+  updatePortfolioAccess,
   updatePortfolioFolder,
   updatePortfolioStock,
 } from "./portfolio.api";
@@ -15,6 +17,7 @@ import type {
   CreatePortfolioStockRequest,
   GetPortfolioFoldersQuery,
   GetPortfolioStocksQuery,
+  UpdatePortfolioAccessRequest,
   UpdatePortfolioFolderRequest,
   UpdatePortfolioStockRequest,
 } from "./portfolio.type";
@@ -179,5 +182,27 @@ export const usePortfolioAnalytics = (portfolioId: string | undefined) => {
     queryKey: portfolioKeys.analytics(portfolioId || ""),
     queryFn: () => getPortfolioAnalytics(portfolioId!),
     enabled: !!portfolioId,
+  });
+};
+
+export const useUpdatePortfolioAccess = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: UpdatePortfolioAccessRequest) =>
+      updatePortfolioAccess(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: portfolioKeys.folders(),
+      });
+    },
+  });
+};
+
+export const usePublicPortfolio = (hash: string | undefined) => {
+  return useQuery({
+    queryKey: ["public-portfolio", hash],
+    queryFn: () => getPublicPortfolio(hash!),
+    enabled: !!hash,
   });
 };

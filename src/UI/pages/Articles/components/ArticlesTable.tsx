@@ -7,6 +7,7 @@ import { PathGenerators } from "../../../../router/paths";
 import { Table } from "../../../components/CustomAntdComponents/Table";
 import { TableActionButton } from "../../../components/TableValues/TableActionButton/TableActionButton";
 import type { Article } from "../../../../api/services/article.type";
+import dayjs from "dayjs";
 
 interface ArticlesTableProps {
   articles: Article[];
@@ -64,6 +65,8 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
       dataIndex: "createdAt",
       key: "createdAt",
       width: "50",
+      render: (value: string) =>
+        value ? dayjs(value).format("DD-MM-YYYY") : "—",
     },
     {
       title: "Actions",

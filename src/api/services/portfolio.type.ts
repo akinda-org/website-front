@@ -4,6 +4,10 @@ export interface PortfolioFolder {
   name: string;
   created_at: string;
   updated_at: string;
+  access_level?: "public" | "private";
+  share_hash?: string;
+  share_hash_created_at?: string;
+  public_url?: string;
 }
 
 export interface PortfolioFoldersPagination {
@@ -137,5 +141,23 @@ export interface PortfolioAnalyticsResponse {
     change_percentage: number;
     sum_wallet: number;
   };
+}
+
+export interface UpdatePortfolioAccessRequest {
+  id: string;
+  access_level: "public" | "private";
+}
+
+export interface UpdatePortfolioAccessResponse {
+  success: boolean;
+  data: PortfolioFolder;
+  message: string;
+  error: string;
+}
+
+export interface GetPublicPortfolioResponse {
+  success: boolean;
+  folder: PortfolioFolder;
+  portfolios: PortfolioStock[];
 }
 

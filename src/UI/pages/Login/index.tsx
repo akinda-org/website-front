@@ -10,8 +10,7 @@ import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import styles from "./index.module.css";
-
-
+import { GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   secondaryText: {
@@ -25,9 +24,9 @@ const useStyles = createUseStyles({
   googleButtonHidden: {
     position: "absolute",
     left: "-9999px",
-    width: "1px",
-    height: "1px",
-    overflow: "hidden",
+    top: "0",
+    opacity: 0,
+    pointerEvents: "none",
   },
   divider: {
     margin: "24px 0",
@@ -134,10 +133,11 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div style={{ position: "relative", width: 300 }}>
+        <div style={{ position: "relative", width: "100%", height: 40, marginBottom: 20  }}>
           {/* Google button (реально кликается) */}
           <div
             ref={googleContainerRef}
+            className="originalGoogleButton"
             style={{
               position: "absolute",
               inset: 0,
@@ -149,13 +149,14 @@ function Login() {
 
           {/* Кастомная кнопка */}
           <Button
-            type="primary"
+            variant="outlined"
             block
             size="large"
             loading={isGoogleLoading}
-            style={{ height: 40 }}
+            style={{ height: 40, margin:"0 uato" }}
+            icon={<GoogleIcon/>}
           >
-            Continue with Google
+            Sign in with Google
           </Button>
         </div>
 

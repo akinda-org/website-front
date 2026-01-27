@@ -76,6 +76,11 @@ const TopHalalStockInfo = lazy(
       "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
     )
 );
+const ArticleCategories = lazy(() => import("../UI/pages/ArticleCategories"));
+const CreateArticleCategory = lazy(
+  () => import("../UI/pages/CreateArticleCategory")
+);
+const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
@@ -87,6 +92,14 @@ export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
+      {
+        path: Paths.PUBLIC_PORTFOLIO,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <PublicPortfolio />
+          </Suspense>
+        ),
+      },
       {
         path: Paths.HOME,
         element: (
@@ -651,6 +664,36 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: Paths.ARTICLE_CATEGORIES,
+            element: (
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <ArticleCategories />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.ARTICLE_CATEGORIES_CREATE,
+            element: (
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateArticleCategory />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.ARTICLE_CATEGORIES_CREATE_ID,
+            element: (
+              <RoleRoute roles={["super-admin", "admin", "editor"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <CreateArticleCategory />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
             path: Paths.REPORTS,
             element: (
               <Suspense fallback={<LoadingSpinner />}>
@@ -746,6 +789,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
   {
     path: Paths.NOT_FOUND,
     element: (

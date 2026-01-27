@@ -8,7 +8,10 @@ import type {
   GetPortfolioFoldersResponse,
   GetPortfolioStocksQuery,
   GetPortfolioStocksResponse,
+  GetPublicPortfolioResponse,
   PortfolioAnalyticsResponse,
+  UpdatePortfolioAccessRequest,
+  UpdatePortfolioAccessResponse,
   UpdatePortfolioFolderRequest,
   UpdatePortfolioFolderResponse,
   UpdatePortfolioStockRequest,
@@ -100,6 +103,28 @@ export const getPortfolioAnalytics = async (
 ): Promise<PortfolioAnalyticsResponse> => {
   const response = await api.get<PortfolioAnalyticsResponse>(
     `/portfolio/folders/${portfolioId}/analytics`
+  );
+
+  return response.data;
+};
+
+export const updatePortfolioAccess = async (
+  payload: UpdatePortfolioAccessRequest
+): Promise<UpdatePortfolioAccessResponse> => {
+  const { id, access_level } = payload;
+  const response = await api.post<UpdatePortfolioAccessResponse>(
+    `/portfolio/folders/${id}/access`,
+    { access_level }
+  );
+
+  return response.data;
+};
+
+export const getPublicPortfolio = async (
+  hash: string
+): Promise<GetPublicPortfolioResponse> => {
+  const response = await api.get<GetPublicPortfolioResponse>(
+    `/public/portfolio-folders/${hash}/portfolios`
   );
 
   return response.data;

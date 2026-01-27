@@ -18,8 +18,8 @@ import { FormType } from "../../../type";
 import { uploadFile } from "../../../tools/uploadFile";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
+import { Select } from "../../components/CustomAntdComponents/Select";
 import { ImageUpload } from "../../components/form/ImageUpload";
-import CustomSelect from "../../components/CustomSelect/CustomSelect";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 function CreateArticle() {
@@ -49,7 +49,7 @@ function CreateArticle() {
   const onSubmit = async (data: {
     title: string;
     author: string;
-    category_id: string;
+    category_ids: string[];
     coverImage: string;
     content: string;
     read_time: number;
@@ -58,13 +58,14 @@ function CreateArticle() {
       const images = data.coverImage ? [data.coverImage] : [];
 
       if (isEdit && id) {
-        const updateData: Omit<UpdateArticleRequest, "id"> = {
+        const updateData: UpdateArticleRequest = {
           title: data.title,
           author: data.author,
           body: data.content,
-          category_id: data.category_id,
+          category_ids: data.category_ids || [],
           images: images,
-          read_time: data.read_time || 5,
+          read_time: Number(data.read_time) || 5,
+          id,
         };
 
         await updateArticleMutation.mutateAsync({ id, data: updateData });
@@ -75,7 +76,7 @@ function CreateArticle() {
           title: data.title,
           author: data.author,
           body: data.content,
-          category_id: data.category_id,
+          category_ids: data.category_ids || [],
           images: images,
           read_time: Number(data.read_time),
         };
@@ -101,7 +102,7 @@ function CreateArticle() {
       return {
         title: article.title,
         author: article.author,
-        category_id: article.category_id,
+        category_ids: article.category_ids || [],
         coverImage: article?.images?.[0] || "",
         content: article.body,
         read_time: article.read_time,
@@ -117,7 +118,7 @@ function CreateArticle() {
       form.setFieldsValue({
         title: article.title,
         author: article.author,
-        category_id: article.category_id,
+        category_ids: article.category_ids || [],
         coverImage: article?.images?.[0] || "",
         content: article.body,
         read_time: article.read_time,
@@ -127,7 +128,7 @@ function CreateArticle() {
     }
   }, [isEdit, articleResponse, isLoadingArticle, form]);
 
-  // Prepare category options for CustomSelect
+  // Prepare category options for Select
   const categoryOptions = React.useMemo(() => {
     if (!categoriesResponse?.data) return [];
     return categoriesResponse.data.map((category) => ({
@@ -178,14 +179,18 @@ function CreateArticle() {
         </Form.Item>
 
         <Form.Item
-          name="category_id"
-          label="Category"
-          rules={[{ required: true, message: "Please select category!" }]}
+          name="category_ids"
+          label="Categories"
+          rules={[
+            { required: true, message: "Please select at least one category!" },
+          ]}
         >
-          <CustomSelect
-            placeholder="Select category"
-            options={categoryOptions}
+          <Select
+            mode="multiple"
+            placeholder="Select categories"
             disabled={isLoadingCategories}
+            options={categoryOptions}
+            style={{ width: "100%" }}
           />
         </Form.Item>
 

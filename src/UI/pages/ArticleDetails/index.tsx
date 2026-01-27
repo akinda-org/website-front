@@ -19,6 +19,8 @@ export default function ArticleDetails() {
     return dayjs(article.created_at).format("MMM DD, YYYY h:mm A");
   }, [article?.created_at]);
 
+
+
   if (isLoading) {
     return <div>Loading article...</div>;
   }
@@ -34,12 +36,12 @@ export default function ArticleDetails() {
   return (
     <div className={styles.container}>
       <ArticleContent
-        categoryName={article.category.name}
+        categories={article?.categories}
         title={article.title}
         author={article.author}
         body={article.body}
         readTime={`${article.read_time} min read`}
-        image={article.images[0] || "/Image.png"}
+        image={article.images?.[0]}
         createdAt={formattedDate}
       />
     </div>

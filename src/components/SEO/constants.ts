@@ -1,9 +1,9 @@
 export const SEO_CONFIG = {
   siteName: "Akinda",
-  siteUrl: "https://akinda.com",
-  defaultImage: "/Logomark.png",
+  siteUrl: "https://akinda.io",
+  defaultImage: "https://akinda.io/Logomark.png",
   defaultDescription:
-    "Akinda - Halal investment platform specializing in stock analysis, portfolio management, and financial insights. Discover halal stocks, expert analysis, and build a compliant investment portfolio.",
+    "Akinda is a Halal investment platform offering stock analysis, portfolio management, and insights for ethical investments in financial markets.",
   defaultKeywords: [
     "halal stocks",
     "islamic finance",
@@ -14,18 +14,23 @@ export const SEO_CONFIG = {
     "Sharia-compliant stocks",
     "financial analysis",
     "investment platform",
+    "ethical investing",
   ].join(", "),
   author: "Akinda",
   twitterHandle: "@akinda",
   lang: "en",
+  ogType: "website",
 } as const;
 
 export const PAGE_SEO = {
   home: {
     title:
-      "Akinda - Halal Investment Platform | Stock Analysis & Portfolio Management",
-    description: SEO_CONFIG.defaultDescription,
+      "Akinda - Halal Investment Platform for Stocks",
+    description: "Akinda is a Halal investment platform offering stock analysis, portfolio management, and insights for ethical investments in financial markets.",
     keywords: SEO_CONFIG.defaultKeywords,
+    ogTitle: "Akinda - Halal Investment Platform for Stocks",
+    ogDescription: "Discover Halal stocks, expert analysis, and build a Sharia-compliant investment portfolio with Akinda.",
+    ogImage: "https://akinda.io/Logomark.png",
   },
   stockAnalyses: {
     title: "Stock Analyses | Akinda - Halal Investment Platform",
