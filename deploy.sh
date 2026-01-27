@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Deploy script for Vite React.js application
-# This script kills processes on port 5050, builds new image, and runs container
+# This script kills processes on port 5150, builds new image, and runs container
 
 set -e  # Exit on any error
 
@@ -10,14 +10,14 @@ echo "🚀 Starting deployment process..."
 # Configuration
 CONTAINER_NAME="web-admin-container"
 IMAGE_NAME="web-admin"
-PORT="5050"
+PORT="5150"
 PROJECT_DIR="/path/to/your/project"  # Update this path
 
-# Function to kill processes on port 5050
+# Function to kill processes on port 5150
 kill_port_processes() {
     echo "🔫 Killing processes on port $PORT..."
     
-    # Find and kill processes using port 5050
+    # Find and kill processes using port 5150
     PIDS=$(sudo lsof -ti:$PORT 2>/dev/null || true)
     
     if [ -n "$PIDS" ]; then
@@ -147,7 +147,7 @@ main() {
     echo "6. Create backup"
     echo ""
     
-    # Step 1: Kill processes on port 5050
+    # Step 1: Kill processes on port 5150
     kill_port_processes
     
     # Step 2: Clean up existing containers
