@@ -134,3 +134,59 @@ export const deleteFeature = async (key: string): Promise<void> => {
   await api.delete(`/features/${key}`);
 };
 
+// Subscription API
+export const buyPricingPlan = async (data: {
+  card_id?: string;
+  card_token?: string;
+  phone_number?: string;
+  pricing_plan_id: number;
+}): Promise<{
+  data: any;
+  success: boolean;
+  message: string;
+  error: string;
+}> => {
+  const response = await api.post<{
+    data: any;
+    success: boolean;
+    message: string;
+    error: string;
+  }>("/pricing-plans/buy", data);
+  return response.data;
+};
+
+export const assignPricingPlan = async (data: {
+  pricing_plan_id: number;
+  user_id: string;
+}): Promise<{
+  data: any;
+  success: boolean;
+  message: string;
+  error: string;
+}> => {
+  const response = await api.post<{
+    data: any;
+    success: boolean;
+    message: string;
+    error: string;
+  }>("/pricing-plans/assign", data);
+  return response.data;
+};
+
+export const cancelPricingPlan = async (data: {
+  user_id: string;
+}): Promise<{
+  data: any;
+  success: boolean;
+  message: string;
+  error: string;
+}> => {
+  const response = await api.post<{
+    data: any;
+    success: boolean;
+    message: string;
+    error: string;
+  }>("/pricing-plans/cancel", data);
+  return response.data;
+};
+

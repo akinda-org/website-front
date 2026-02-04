@@ -3,6 +3,7 @@ import {
   BookOpenIcon,
   BriefCaseIcon,
   CheckVerifiedIcon,
+  CreditCardIcon,
   HelpCircleIcon,
   UserIcon,
 } from "../../../../assets/icons";
@@ -44,14 +45,22 @@ export const MyPortfolioMenuItem = {
   path: Paths.PORTFOLIOS,
 };
 
+export const MyCardsMenuItem = {
+  icon: <CreditCardIcon />,
+  label: "My Cards",
+  path: Paths.MY_CARDS,
+};
+
 export const MenuItems = {
   "super-admin": {
     PersonalInfoMenuItem,
     NotificationSettingsMenuItem,
+    MyCardsMenuItem,
   },
   user: {
     PersonalInfoMenuItem,
     MyPortfolioMenuItem,
+    MyCardsMenuItem,
   },
   unauthorized: {},
 };

@@ -1,4 +1,5 @@
 import { Divider, Flex, Spin, Tooltip } from "antd"
+import { useNavigate } from "react-router-dom"
 import { PageTitle } from "../../components/PageTitle/PageTitle"
 import Plan from "./components/Plan"
 import styles from "./index.module.css"
@@ -8,8 +9,10 @@ import NumberValue from "./components/NumberValue"
 import { usePricingPlans } from "../../../api/services/pricing-plan.hooks"
 import type { PricingPlanFeature } from "../../../api/services/pricing-plan.type"
 import { useMemo } from "react"
+import { PathGenerators } from "../../../router/paths"
 
 function Subscriptions() {
+    const navigate = useNavigate()
     const { data: pricingPlansData, isLoading } = usePricingPlans()
 
     // Sort plans by position and filter only activated plans
@@ -117,7 +120,7 @@ function Subscriptions() {
                     <Plan
                         name={planData.plan.name}
                         key={planData.plan.id}
-                        price={planData.plan.price}
+                        price={planData.plan.price_uzs}
                         period={period}
                         link={planData.plan.link}
                     />
@@ -172,15 +175,15 @@ function Subscriptions() {
         >
             <div></div>
             {sortedPlans.map((planData) => (
-                <a
+                <button
                     key={planData.plan.id}
-                    href={planData.plan.link || "#"}
-                    target={planData.plan.link ? "_blank" : undefined}
-                    rel={planData.plan.link ? "noopener noreferrer" : undefined}
+                    onClick={() => {
+                        navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id))
+                    }}
                     className={styles.getStartedButton}
                 >
                     Get started
-                </a>
+                </button>
             ))}
         </div>
     </div>

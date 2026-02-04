@@ -951,3 +951,40 @@ export const GoogleIcon = () => (
     </defs>
   </svg>
 );
+
+export const CreditCardIcon = (props: Partial<CustomIconComponentProps>) => (
+  <Icon
+    component={() => (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M1.66667 6.66667C1.66667 5.5621 2.5621 4.66667 3.66667 4.66667H16.3333C17.4379 4.66667 18.3333 5.5621 18.3333 6.66667V13.3333C18.3333 14.4379 17.4379 15.3333 16.3333 15.3333H3.66667C2.5621 15.3333 1.66667 14.4379 1.66667 13.3333V6.66667Z"
+          stroke="#A4A7AE"
+          strokeWidth="1.67"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M1.66667 8.33333H18.3333"
+          stroke="#A4A7AE"
+          strokeWidth="1.67"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M5 12.5H7.5"
+          stroke="#A4A7AE"
+          strokeWidth="1.67"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )}
+    {...props}
+  />
+);
