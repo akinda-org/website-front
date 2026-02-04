@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
 import { getCards, createCard, updateCard, deleteCard } from "./card.api";
-import type { CreateCardRequest, UpdateCardRequest } from "./card.type";
+import type { CreateCardRequest, UpdateCardRequest, Card } from "./card.type";
 
 // Query keys
 export const cardKeys = {
@@ -69,8 +69,18 @@ export const useDeleteCard = () => {
 
   return useMutation({
     mutationFn: (id: string) => deleteCard(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: cardKeys.lists() });
+    onSuccess: (_, deletedId) => {
+      // Optimistically update the cache by removing the deleted card
+      queryClient.setQueriesData(
+        { queryKey: cardKeys.list() },
+        (oldData: Card[] | undefined) => {
+          if (!oldData) return oldData;
+          return oldData.filter((card) => card.id !== deletedId);
+        }
+      );
+
+      // Invalidate all card queries to ensure consistency
+      queryClient.invalidateQueries({ queryKey: cardKeys.all });
       message.success("Card deleted successfully");
     },
     onError: (error: any) => {

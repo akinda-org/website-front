@@ -6,11 +6,13 @@ import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import {
   useCards,
-  useCreateCard,
   useUpdateCard,
   useDeleteCard,
+  cardKeys,
 } from "../../../api/services/card.hooks";
+// Using Click API methods: createCardToken and confirmCardToken from click.api.ts
 import { useCreateCardToken, useConfirmCardToken } from "../../../api/services/click.hooks";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Card } from "../../../api/services/card.type";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import OTPForm from "../PaymentDetails/components/OTPForm";
@@ -33,9 +35,9 @@ export default function Cards() {
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [pendingCardData, setPendingCardData] = useState<CardFormValues | null>(null);
+  const queryClient = useQueryClient();
 
   const { data: cards, isLoading } = useCards();
-  const createCardMutation = useCreateCard();
   const updateCardMutation = useUpdateCard();
   const deleteCardMutation = useDeleteCard();
   const createCardTokenMutation = useCreateCardToken();
@@ -61,6 +63,8 @@ export default function Cards() {
   const handleDeleteCard = async (cardId: string) => {
     try {
       await deleteCardMutation.mutateAsync(cardId);
+      // Explicitly invalidate cache to ensure list is refreshed
+      queryClient.invalidateQueries({ queryKey: cardKeys.all });
     } catch (error) {
       console.error("Delete card error:", error);
     }
@@ -114,7 +118,7 @@ export default function Cards() {
         console.error("Update card error:", error);
       }
     } else {
-      // Create new card - need to tokenize first
+      // Create new card - need to tokenize first using Click API (createCardToken from click.api.ts)
       try {
         const cardNumberWithoutSpaces = values.card_number.replace(/\s/g, "");
         const expireDateFormatted = values.expire_date.replace("/", "");
@@ -149,6 +153,7 @@ export default function Cards() {
     }
 
     try {
+      // Confirm card token via Click API (using confirmCardToken from click.api.ts)
       const confirmResponse = await confirmCardTokenMutation.mutateAsync({
         sms_code: otp,
         verification_id: verificationId,
@@ -161,16 +166,12 @@ export default function Cards() {
         return;
       }
 
-      const cardNumberWithoutSpaces = pendingCardData.card_number.replace(/\s/g, "");
-
-      await createCardMutation.mutateAsync({
-        card_name: pendingCardData.card_name,
-        card_number: cardNumberWithoutSpaces,
-        card_token: confirmResponse.data.eps_id,
-        expire_date: pendingCardData.expire_date,
-        is_default: pendingCardData.is_default || false,
-      });
-
+      // Card token confirmed successfully
+      // Note: Card creation via POST /cards is not called after confirmation
+      
+      // Invalidate cards cache to refresh the list
+      queryClient.invalidateQueries({ queryKey: cardKeys.lists() });
+      
       setIsOTPModalOpen(false);
       setVerificationId(null);
       setPendingCardData(null);

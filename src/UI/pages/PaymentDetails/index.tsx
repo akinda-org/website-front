@@ -4,11 +4,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
-import { useCards, useCreateCard } from "../../../api/services/card.hooks";
+import { useCards, cardKeys } from "../../../api/services/card.hooks";
 import { useBuyPricingPlan } from "../../../api/services/pricing-plan.hooks";
-import { useAuth } from "../../../api/auth/AuthProvider";
 import { usePricingPlan } from "../../../api/services/pricing-plan.hooks";
+// Using Click API methods: createCardToken and confirmCardToken from click.api.ts
 import { useCreateCardToken, useConfirmCardToken } from "../../../api/services/click.hooks";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Card } from "../../../api/services/card.type";
 import { Paths } from "../../../router/paths";
 import OTPForm from "./components/OTPForm";
@@ -22,15 +23,14 @@ function PaymentDetails() {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { planId: planIdParam } = useParams<{ planId: string }>();
-  const { user } = useAuth();
   const [form] = Form.useForm();
+  const queryClient = useQueryClient();
 
   const planId = planIdParam ? parseInt(planIdParam, 10) : undefined;
   const { data: plan, isLoading: isPlanLoading } = usePricingPlan(
     planId || 0
   );
   const { data: cards, isLoading: isCardsLoading } = useCards();
-  const createCardMutation = useCreateCard();
   const buyPlanMutation = useBuyPricingPlan();
   const createCardTokenMutation = useCreateCardToken();
   const confirmCardTokenMutation = useConfirmCardToken();
@@ -78,7 +78,7 @@ function PaymentDetails() {
       // Convert expire_date from MM/YY to MMYY format
       const expireDateFormatted = values.expire_date.replace("/", "");
 
-      // Create card token via Click API
+      // Create card token via Click API (using createCardToken from click.api.ts)
       const tokenResponse = await createCardTokenMutation.mutateAsync({
         card_number: cardNumberWithoutSpaces,
         expire_date: expireDateFormatted,
@@ -112,7 +112,7 @@ function PaymentDetails() {
     }
 
     try {
-      // Confirm card token via Click API
+      // Confirm card token via Click API (using confirmCardToken from click.api.ts)
       const confirmResponse = await confirmCardTokenMutation.mutateAsync({
         sms_code: otp,
         verification_id: verificationId,
@@ -125,35 +125,19 @@ function PaymentDetails() {
         return;
       }
 
-      // Now create the card in our system with the confirmed token
-      if (!pendingCardData) {
-        message.error("Card data is missing. Please try again.");
-        return;
-      }
-
-      const cardNumberWithoutSpaces = pendingCardData.card_number.replace(/\s/g, "");
-
-      const cardResponse = await createCardMutation.mutateAsync({
-        card_name: pendingCardData.card_name,
-        card_number: cardNumberWithoutSpaces,
-        card_token: confirmResponse.data.eps_id, // Using eps_id as card_token
-        expire_date: pendingCardData.expire_date,
-        is_default: true,
-      });
-
-      // Set the new card as selected
+      // Save the confirmed token for subscription activation
       setNewCardToken(confirmResponse.data.eps_id);
-      if (cardResponse.data?.id) {
-        setSelectedCardId(cardResponse.data.id);
-      }
-
+      
+      // Invalidate cards cache to refresh the list
+      queryClient.invalidateQueries({ queryKey: cardKeys.lists() });
+      
       // Clear pending data
       setPendingCardData(null);
       setVerificationId(null);
 
-      // Return to card selection or activate subscription
+      // Return to card selection
       setStep("card-selection");
-      message.success("Card added successfully!");
+      message.success("Card verified successfully!");
     } catch (error) {
       console.error("OTP verification or card creation failed:", error);
       // Error is already handled by the mutations' onError
@@ -422,7 +406,7 @@ function PaymentDetails() {
                     form.resetFields();
                     setStep("card-selection");
                   }}
-                  disabled={createCardMutation.isPending}
+                  disabled={createCardTokenMutation.isPending}
                   className={styles.backButton}
                 >
                   Back
@@ -431,7 +415,7 @@ function PaymentDetails() {
                   type="primary"
                   size="large"
                   htmlType="submit"
-                  loading={createCardMutation.isPending}
+                  loading={createCardTokenMutation.isPending}
                   className={styles.submitButton}
                 >
                   Add Card
