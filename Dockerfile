@@ -42,12 +42,12 @@ RUN addgroup -g 1001 -S appuser && \
 # Switch to non-root user
 USER appuser
 
-# Expose port 5050
-EXPOSE 5050
+# Expose port 5150
+EXPOSE 5150
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:5150/ || exit 1
 
 # Start serving the built application
-CMD ["serve", "-s", "dist", "-p", "5050"]
+CMD ["serve", "-s", "dist", "-p", "5150"]
