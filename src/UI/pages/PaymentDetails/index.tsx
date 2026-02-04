@@ -40,7 +40,7 @@ function PaymentDetails() {
   const [newCardToken, setNewCardToken] = useState<string | null>(null);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [phoneNumber, setPhoneNumber] = useState<string>("");
-  const [pendingCardData, setPendingCardData] = useState<{
+  const [, setPendingCardData] = useState<{
     card_name: string;
     card_number: string;
     expire_date: string;
