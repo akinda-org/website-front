@@ -22,6 +22,7 @@ export interface PricingPlan {
   position: number;
   created_at: string;
   updated_at: string;
+  price_uzs: number;
 }
 
 export interface PricingPlanWithFeatures {
@@ -90,5 +91,21 @@ export interface UpdateFeatureRequest {
 
 export interface UpdateFeatureOrderRequest {
   order: number;
+}
+
+export interface BuyPricingPlanRequest {
+  card_id?: string;
+  card_token?: string;
+  phone_number?: string;
+  pricing_plan_id: number;
+}
+
+export interface AssignPricingPlanRequest {
+  pricing_plan_id: number;
+  user_id: string;
+}
+
+export interface CancelPricingPlanRequest {
+  user_id: string;
 }
 

@@ -14,6 +14,9 @@ import {
   updateFeature,
   updateFeatureOrder,
   deleteFeature,
+  buyPricingPlan,
+  assignPricingPlan,
+  cancelPricingPlan,
 } from "./pricing-plan.api";
 import type {
   CreatePricingPlanRequest,
@@ -23,6 +26,9 @@ import type {
   CreateFeatureRequest,
   UpdateFeatureRequest,
   UpdateFeatureOrderRequest,
+  BuyPricingPlanRequest,
+  AssignPricingPlanRequest,
+  CancelPricingPlanRequest,
 } from "./pricing-plan.type";
 
 // Query Keys
@@ -227,6 +233,61 @@ export const useDeleteFeature = () => {
     },
     onError: () => {
       message.error("Failed to delete feature");
+    },
+  });
+};
+
+// Subscription Hooks
+export const useBuyPricingPlan = () => {
+  return useMutation({
+    mutationFn: (data: BuyPricingPlanRequest) => buyPricingPlan(data),
+    onSuccess: () => {
+      message.success("Subscription activated successfully");
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to activate subscription"
+      );
+    },
+  });
+};
+
+export const useAssignPricingPlan = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: AssignPricingPlanRequest) => assignPricingPlan(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.lists() });
+      message.success("Plan assigned successfully");
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to assign plan"
+      );
+    },
+  });
+};
+
+export const useCancelPricingPlan = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CancelPricingPlanRequest) => cancelPricingPlan(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.lists() });
+      message.success("Subscription cancelled successfully");
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to cancel subscription"
+      );
     },
   });
 };

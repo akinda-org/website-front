@@ -9,9 +9,9 @@ interface PlanProps {
 
 export const Plan = ({ name, price, period, link }: PlanProps) => {
     const formatPrice = (price: number) => {
-        return new Intl.NumberFormat("en-US", {
+        return new Intl.NumberFormat("uz", {
             style: "currency",
-            currency: "USD",
+            currency: "uzs",
             minimumFractionDigits: 0,
             maximumFractionDigits: 0,
         }).format(price)
