@@ -69,6 +69,12 @@ export const subscriptionsMenuItem = {
   icon: <CheckVerifiedIcon />,
 };
 
+export const subscriptionMatrixMenuItem = {
+  key: Paths.SUBSCRIPTION_MATRIX,
+  label: "Subscription Matrix",
+  icon: <CheckVerifiedIcon />,
+};
+
 export const websiteAnalyticsMenuItem = {
   key: Paths.WEBSITE_ANALYTICS,
   label: "Website Analytics",
@@ -208,6 +214,7 @@ export const menuItems = {
       usersMenuItem,
       adminRolesMenuItem,
       subscriptionsMenuItem,
+      subscriptionMatrixMenuItem,
       websiteAnalyticsMenuItem,
     ],
     [
@@ -271,6 +278,7 @@ export const menuItems = {
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       articlesMenuItem,
+      subscriptionsMenuItem
     ],
     [akindaAiMenuItem, investingCalculatorMenuItem],
   ],

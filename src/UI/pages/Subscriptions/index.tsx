@@ -1,163 +1,192 @@
-import { Divider, Flex } from "antd"
+import { Divider, Flex, Spin, Tooltip } from "antd"
+import { useNavigate } from "react-router-dom"
 import { PageTitle } from "../../components/PageTitle/PageTitle"
 import Plan from "./components/Plan"
 import styles from "./index.module.css"
 import { HelpCircleIcon } from "../../../assets/icons"
-import { useState } from "react"
-import { Button } from "../../components/CustomAntdComponents/Button"
-import { CheckOutlined } from "@ant-design/icons"
 import BooleanValue from "./components/BooleanValue"
 import NumberValue from "./components/NumberValue"
-
-interface Plan {
-    id: number,
-    name: string,
-    price: number,
-    period: "monthly" | "yearly"
-}
-
-const plansData = [
-    {
-        id: 1,
-        name: "Basic",
-        price: 9,
-        period: "monthly",
-    },
-    {
-        id: 2,
-        name: "Pro",
-        price: 19,
-        period: "monthly",
-    },
-    {
-        id: 3,
-        name: "Enterprise",
-        price: 29,
-        period: "monthly",
-    },
-    {
-        id: 4,
-        name: "Enterprise",
-        price: 299,
-        period: "yearly",
-    }
-]
+import { usePricingPlans } from "../../../api/services/pricing-plan.hooks"
+import type { PricingPlanFeature } from "../../../api/services/pricing-plan.type"
+import { useMemo } from "react"
+import { PathGenerators } from "../../../router/paths"
 
 function Subscriptions() {
-    const [pageMode, setPageMode] = useState<"read" | "edit">("read")
+    const navigate = useNavigate()
+    const { data: pricingPlansData, isLoading } = usePricingPlans()
 
-    const OnSaveChangesClick = () => {
-        setPageMode("read")
+    // Sort plans by position and filter only activated plans
+    const sortedPlans = useMemo(() => {
+        if (!pricingPlansData) return []
+        return [...pricingPlansData]
+            .filter(planData => planData.plan.activated)
+            .sort((a, b) => a.plan.position - b.plan.position)
+    }, [pricingPlansData])
+
+    // Extract unique features from all plans and sort by order
+    const sortedFeatures = useMemo(() => {
+        if (sortedPlans.length === 0) return []
+        const firstPlan = sortedPlans[0]
+        if (!firstPlan.feature_list) return []
+        return [...firstPlan.feature_list].sort((a, b) => a.order - b.order)
+    }, [sortedPlans])
+
+    // Group features by category (if needed) - for now we'll use all features
+    const featuresByCategory = useMemo(() => {
+        const categoryMap: Record<string, PricingPlanFeature[]> = {}
+        sortedFeatures.forEach(feature => {
+            // Extract category from feature_description or use default
+            const category = "Shariah Compliance" // Default category for now
+            if (!categoryMap[category]) {
+                categoryMap[category] = []
+            }
+            categoryMap[category].push(feature)
+        })
+        return categoryMap
+    }, [sortedFeatures])
+
+    // Helper function to get feature value for a plan
+    const getFeatureValue = (planId: number, featureKey: string): string | null => {
+        const planData = sortedPlans.find(p => p.plan.id === planId)
+        if (!planData || !planData.feature_list) return null
+        const feature = planData.feature_list.find(f => f.feature_key === featureKey)
+        return feature?.value || null
     }
 
-    const onCancel = () => {
-        setPageMode("read")
+    // Helper function to parse feature value
+    const parseFeatureValue = (value: string | null): { type: "boolean" | "number" | "text", parsed: boolean | number | null } => {
+        if (!value || value === "-" || value === "") {
+            return { type: "number", parsed: null }
+        }
+        if (value.toLowerCase() === "true" || value.toLowerCase() === "yes" || value === "1") {
+            return { type: "boolean", parsed: true }
+        }
+        if (value.toLowerCase() === "false" || value.toLowerCase() === "no" || value === "0") {
+            return { type: "boolean", parsed: false }
+        }
+        if (value.toLowerCase() === "unlimited") {
+            return { type: "number", parsed: null }
+        }
+        const numValue = Number(value)
+        if (!isNaN(numValue)) {
+            return { type: "number", parsed: numValue }
+        }
+        return { type: "text", parsed: null }
     }
 
-    const onEdit = () => {
-        setPageMode("edit")
+
+    if (isLoading) {
+        return (
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "400px" }}>
+                <Spin size="large" />
+            </div>
+        )
     }
 
-    const pageTitle = pageMode === "edit" ? "Edit Subscription Plans" : "Subscription Plans"
-
-    return <div>
-        <Flex align="center" justify="space-between">
-            <PageTitle withoutMb>{pageTitle}</PageTitle>
-            {pageMode === "edit" && <Flex gap={16}>
-                <Button onClick={onCancel}>Cancel</Button>
-                <Button icon={<CheckOutlined />} type="primary" onClick={OnSaveChangesClick}>Save changes</Button>
-            </Flex>}
-        </Flex>
-        <Divider />
-        <div className={styles.subscriptionPlans}>
-            <div></div>
-            {plansData.map((plan) => (
-                <Plan
-                    name={plan.name}
-                    key={plan.id}
-                    price={plan.price}
-                    period={plan.period as "monthly" | "yearly"}
-                />
-            ))}
-        </div>
-        <div className={styles.sections}>
-            <div className={styles.section}>
-                <div className={styles.sectionTitle}>
-                    Shariah Compliance
-                </div>
-                <div className={styles.sectionRows}>
-                    <div className={styles.sectionRow}>
-                        <div className={styles.sectionRowTitle}>
-                            Stock Halal Status <HelpCircleIcon />
-                        </div>
-                        <div className={styles.value}>
-                            <BooleanValue isEditable={pageMode === "edit"} value={true} />
-                        </div>
-                        <div className={styles.value}>
-                            <BooleanValue isEditable={pageMode === "edit"} value={false} />
-                        </div>
-                        <div className={styles.value}>
-                            <BooleanValue isEditable={pageMode === "edit"} value={true} />
-                        </div>
-                        <div className={styles.value}>
-                            <BooleanValue isEditable={pageMode === "edit"} value={true} />
-                        </div>
+    if (sortedPlans.length === 0) {
+        return (
+            <div>
+                <PageTitle withoutMb>Subscription Plans</PageTitle>
+                <Divider />
+                <div style={{ textAlign: "center", padding: "48px", color: "#717680" }}>
+                    <div style={{ fontSize: "16px", fontWeight: 600, color: "#414651", marginBottom: "8px" }}>
+                        No Pricing Plans Available
                     </div>
-                    <div className={styles.sectionRow}>
-                        <div className={styles.sectionRowTitle}>
-                            Stock Detailed Compilance Report <HelpCircleIcon />
-                        </div>
-                        <div className={styles.value}>
-                           <NumberValue isEditable={pageMode === "edit"} value={0} />
-                            
-                        </div>
-                        <div className={styles.value}>
-                           <NumberValue isEditable={pageMode === "edit"} value={50} />
-                        </div>
-                        <div className={styles.value}>
-                            <NumberValue isEditable={pageMode === "edit"} value={150} />
-                        </div>
-                        <div className={styles.value}>
-                            <NumberValue isEditable={pageMode === "edit"} value={null} />
-                        </div>
-                    </div>
-                    <div className={styles.sectionRow}>
-                        <div className={styles.sectionRowTitle}>
-                            Stock Detailed Compilance Report <HelpCircleIcon />
-                        </div>
-                        <div className={styles.value}>
-                            <NumberValue isEditable={pageMode === "edit"} value={0} />
-                        </div>
-                        <div className={styles.value}>
-                            <NumberValue isEditable={pageMode === "edit"} value={50} />
-                        </div>
-                        <div className={styles.value}>
-                            <NumberValue isEditable={pageMode === "edit"} value={150} />
-                        </div>
-                        <div className={styles.value}>
-                            <NumberValue isEditable={pageMode === "edit"} value={null} />
-                        </div>
+                    <div style={{ fontSize: "14px" }}>
+                        Please create pricing plans in the Subscription Matrix
                     </div>
                 </div>
             </div>
-        </div>
-        {pageMode !== "edit" && <div className={styles.editButtons}>
-            <div></div>
-            <button className={styles.modeButton} onClick={onEdit}>
-                Edit
-            </button>
-            <button className={styles.modeButton} onClick={onEdit}>
-                Edit
-            </button>
-            <button className={styles.modeButton} onClick={onEdit}>
-                Edit
-            </button>
-            <button className={styles.modeButton} onClick={onEdit}>
-                Edit
-            </button>
-        </div>}
-    </div >
+        )
+    }
 
+    const plansCount = sortedPlans.length
+    const gridColumns = `300px repeat(${plansCount}, 1fr)`
+
+    return <div>
+        <Flex align="center" justify="space-between">
+            <PageTitle withoutMb>Subscription Plans</PageTitle>
+        </Flex>
+        <Divider />
+        <div 
+            className={styles.subscriptionPlans}
+            style={{ gridTemplateColumns: gridColumns }}
+        >
+            <div></div>
+            {sortedPlans.map((planData) => {
+                const period = planData.plan.duration === 30 ? "monthly" : 
+                              planData.plan.duration === 365 ? "yearly" : "monthly"
+                return (
+                    <Plan
+                        name={planData.plan.name}
+                        key={planData.plan.id}
+                        price={planData.plan.price_uzs}
+                        period={period}
+                        link={planData.plan.link}
+                    />
+                )
+            })}
+        </div>
+        {Object.entries(featuresByCategory).map(([category, features]) => (
+            <div key={category} className={styles.sections}>
+                <div className={styles.section}>
+                    <div className={styles.sectionTitle}>
+                        {category}
+                    </div>
+                    <div className={styles.sectionRows}>
+                        {features.map((feature) => (
+                            <div 
+                                key={feature.feature_key} 
+                                className={styles.sectionRow}
+                                style={{ gridTemplateColumns: gridColumns }}
+                            >
+                                <div className={styles.sectionRowTitle}>
+                                    {feature.feature_title} <Tooltip title={feature.feature_description}> <HelpCircleIcon /></Tooltip>
+                                </div>
+                                {sortedPlans.map((planData) => {
+                                    const featureValue = getFeatureValue(planData.plan.id, feature.feature_key)
+                                    const parsed = parseFeatureValue(featureValue)
+                                    
+                                    return (
+                                        <div key={planData.plan.id} className={styles.value}>
+                                            {parsed.type === "boolean" ? (
+                                                <BooleanValue 
+                                                    isEditable={false} 
+                                                    value={parsed.parsed as boolean} 
+                                                />
+                                            ) : parsed.type === "number" ?  (
+                                                <NumberValue 
+                                                    isEditable={false} 
+                                                    value={parsed.parsed as number | null} 
+                                                />
+                                            ): featureValue}
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        ))}
+        <div 
+            className={styles.getStartedButtons}
+            style={{ gridTemplateColumns: gridColumns }}
+        >
+            <div></div>
+            {sortedPlans.map((planData) => (
+                <button
+                    key={planData.plan.id}
+                    onClick={() => {
+                        navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id))
+                    }}
+                    className={styles.getStartedButton}
+                >
+                    Get started
+                </button>
+            ))}
+        </div>
+    </div>
 }
 
 export default Subscriptions

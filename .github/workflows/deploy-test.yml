@@ -60,5 +60,5 @@ jobs:
             docker pull ghcr.io/akinda-org/web_front:test
 
             # Run new container with network
-            docker run -d --restart always --name web_front_test --network akinda-test -p 5050:5050 ghcr.io/akinda-org/web_front:test
+            docker run -d --restart always --name web_front_test --network akinda-test -p 5150:5150 ghcr.io/akinda-org/web_front:test
 

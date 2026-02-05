@@ -1,0 +1,49 @@
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.resultContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+  gap: 24px;
+}
+
+.successIcon {
+  font-size: 64px;
+  color: #12b76a;
+  margin-bottom: 16px;
+}
+
+.resultContent h3 {
+  margin: 0;
+  color: #414651;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.planName {
+  font-size: 18px;
+  font-weight: 500;
+  color: #535862;
+  display: block;
+}
+
+.message {
+  font-size: 14px;
+  color: #717680;
+  display: block;
+  max-width: 400px;
+}
+
+.homeButton {
+  margin-top: 32px;
+  min-width: 200px;
+}
+
+

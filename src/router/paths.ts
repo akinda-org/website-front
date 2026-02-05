@@ -8,6 +8,7 @@ export const Paths = {
   PROFILE: "/profile",
   ADMIN_ROLES: "/admin-roles",
   SUBSCRIPTIONS: "/subscriptions",
+  SUBSCRIPTION_MATRIX: "/subscription-matrix",
   WEBSITE_ANALYTICS: "/website-analytics",
   STOCK_ANALYSES: "/stock-analyses",
   STOCK_REPORT: "/stock-report",
@@ -64,6 +65,10 @@ export const Paths = {
   ARTICLE_CATEGORIES_CREATE: "/article-categories/create",
   ARTICLE_CATEGORIES_CREATE_ID: "/article-categories/create/:id",
   PUBLIC_PORTFOLIO: "/public/portfolio-folders/:hash/portfolios",
+  PAYMENT_DETAILS: "/payment-details/:planId",
+  SUBSCRIPTION_RESULT: "/subscription-result",
+  SUBSCRIBE_PLAN_TYPE: "/subscribe/:planType",
+  MY_CARDS: "/my-cards",
 };
 
 export const PathGenerators = {
@@ -91,4 +96,8 @@ export const PathGenerators = {
     Paths.ARTICLE_CATEGORIES_CREATE_ID.replace(":id", id),
   PUBLIC_PORTFOLIO: (hash: string) =>
     Paths.PUBLIC_PORTFOLIO.replace(":hash", hash),
+  SUBSCRIBE_PLAN_TYPE: (planType: string) =>
+    Paths.SUBSCRIBE_PLAN_TYPE.replace(":planType", planType),
+  PAYMENT_DETAILS: (planId: number) =>
+    Paths.PAYMENT_DETAILS.replace(":planId", planId.toString()),
 };
