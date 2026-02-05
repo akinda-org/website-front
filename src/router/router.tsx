@@ -440,7 +440,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.SUBSCRIPTIONS,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Subscriptions />
                 </Suspense>

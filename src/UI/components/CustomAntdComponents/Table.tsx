@@ -16,7 +16,7 @@ const useStyles = createUseStyles({
         padding: "0 !important",
       },
       "& .ant-table-cell": {
-        // border: "none !important",
+        border: "none !important",
         borderBottom: "1px solid #E9EAEB !important",
       },
       "& .ant-table-cell:last-child": {
