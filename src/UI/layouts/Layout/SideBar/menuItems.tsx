@@ -278,6 +278,7 @@ export const menuItems = {
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       articlesMenuItem,
+      subscriptionsMenuItem
     ],
     [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
