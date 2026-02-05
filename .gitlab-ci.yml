@@ -1,0 +1,79 @@
+stages:
+  - build
+  - deploy
+
+build-test-image:
+  stage: build
+  image: registry.gitlab.com/akinda/devops/docker:dind
+  before_script:
+    - apk update && apk add git
+    - docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD
+    - eval $(ssh-agent -s)
+    - echo "$TEST_GITLAB_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - ssh-keyscan -t rsa gitlab.com >> ~/.ssh/known_hosts
+    - chmod 700 ~/.ssh
+  script:
+    - PROJECT=$(echo $CI_PROJECT_NAMESPACE | awk '{print tolower($0)}')
+    - make build-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=test
+    - make push-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=test
+  only:
+    - staging
+
+build-prod-image:
+  stage: build
+  image: registry.gitlab.com/akinda/devops/docker:dind
+  before_script:
+    - apk update && apk add git
+    - docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD
+    - eval $(ssh-agent -s)
+    - echo "$GITLAB_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - ssh-keyscan -t rsa gitlab.com >> ~/.ssh/known_hosts
+    - chmod 700 ~/.ssh
+  script:
+    - PROJECT=$(echo $CI_PROJECT_NAMESPACE | awk '{print tolower($0)}')
+    - make build-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=latest
+    - make push-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=latest
+  only:
+    - master
+
+deploy-test:
+  stage: deploy
+  image:  registry.gitlab.com/akinda/devops/docker:dind
+  variables:
+    NEW_IMAGE: 'registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}'
+    OLD_PATTERN: "registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:[a-zA-Z0-9_\\.\\-]*"
+    SERVICE_FILE: '/etc/systemd/system/web-frontend.service'
+  before_script:
+    - apk update && apk add git
+    - docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD
+    - eval $(ssh-agent -s)
+    - echo "$TEST_GITLAB_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+  script:
+    - ssh -o StrictHostKeyChecking=no $TEST_SSH_USER@$TEST_SSH_HOST "sudo docker pull ${NEW_IMAGE}"
+    - ssh -o StrictHostKeyChecking=no $TEST_SSH_USER@$TEST_SSH_HOST "sudo sed -i 's|'${OLD_PATTERN}'|'${NEW_IMAGE}'|g' ${SERVICE_FILE} && sudo systemctl daemon-reload && sudo systemctl restart web-frontend.service"
+  only:
+    - staging
+
+deploy-prod:
+  stage: deploy
+  image: registry.gitlab.com/akinda/devops/docker:dind
+  variables:
+    NEW_IMAGE: 'registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}'
+    OLD_PATTERN: "registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:[a-zA-Z0-9_\\.\\-]*"
+    SERVICE_FILE: '/etc/systemd/system/web-frontend.service'
+  before_script:
+    - apk update && apk add git
+    - docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD
+    - eval $(ssh-agent -s)
+    - echo "$GITLAB_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+  script:
+    - ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "sudo docker pull ${NEW_IMAGE}"
+    - ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "sudo sed -i 's|'${OLD_PATTERN}'|'${NEW_IMAGE}'|g' ${SERVICE_FILE} && sudo systemctl daemon-reload && sudo systemctl restart web-frontend.service"
+  only:
+    - master
