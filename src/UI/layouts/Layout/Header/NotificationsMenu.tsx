@@ -4,14 +4,18 @@ import { BellIcon, MessageCheckSquareIcon } from "../../../../assets/icons";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useUserNotifications,
   useUnreadCount,
   useMarkAllAsRead,
   useMarkNotificationAsRead,
   useNotification,
+  notificationKeys,
 } from "../../../../api/services/notification.hooks";
 import type { UserNotification } from "../../../../api/services/notification.type";
+import { useNotificationWebSocket } from "../../../../hooks/useNotificationWebSocket";
+import { useAuth } from "../../../../api/auth/AuthProvider";
 
 const useStyles = createUseStyles({
     header: {
@@ -138,6 +142,8 @@ const NotificationMenuContent = () => {
     const { data: selectedNotificationResponse } = useNotification(
         selectedNotificationId || ""
     );
+
+    // WebSocket updates are handled in the parent NotificationsMenu component
 
     const notifications = notificationsResponse?.data || [];
     const unreadCount = unreadCountResponse?.data?.unread_count || 0;
@@ -290,8 +296,33 @@ const NotificationMenuContent = () => {
 
 export const NotificationsMenu = () => {
     const classes = useStyles();
+    const { message } = App.useApp();
+    const queryClient = useQueryClient();
+    const { user } = useAuth();
     const { data: unreadCountResponse } = useUnreadCount();
     const unreadCount = unreadCountResponse?.data?.unread_count || 0;
+
+    // WebSocket connection for real-time notifications
+    useNotificationWebSocket({
+        enabled: !!user, // Only connect if user is logged in
+        onNotification: (notification) => {
+            // Invalidate queries to refetch notifications and unread count
+            queryClient.invalidateQueries({
+                queryKey: notificationKeys.user(),
+            });
+            // Show a notification to the user
+            message.info(`New notification: ${notification.title}`);
+        },
+        onUnreadCountUpdate: (count) => {
+            // Update unread count cache directly
+            queryClient.setQueryData(notificationKeys.unreadCount(), {
+                data: { unread_count: count },
+                error: "",
+                message: "",
+                success: true,
+            });
+        },
+    });
 
     return (
         <>
