@@ -1,9 +1,17 @@
-import { Badge, Divider, Drawer, Flex, Popover } from "antd";
+import { App, Badge, Divider, Drawer, Flex, Popover } from "antd";
 import { createUseStyles } from "react-jss";
 import { BellIcon, MessageCheckSquareIcon } from "../../../../assets/icons";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { useState } from "react";
+import {
+  useUserNotifications,
+  useUnreadCount,
+  useMarkAllAsRead,
+  useMarkNotificationAsRead,
+  useNotification,
+} from "../../../../api/services/notification.hooks";
+import type { UserNotification } from "../../../../api/services/notification.type";
 
 const useStyles = createUseStyles({
     header: {
@@ -104,104 +112,204 @@ const useStyles = createUseStyles({
     }
 });
 
-interface Notification {
-    id: string;
-    title: string;
-    desc: string;
-    image?: string;
-}
-
-const notificationsData: Notification[] = [
-    {
-        id: "12341",
-        title: "We’ve just released a new feature",
-        desc: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor. Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor. Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor.Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor."
-    },
-    {
-        id: "12341",
-        title: "We’ve just released a new feature",
-        desc: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor. Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor. Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor.Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor.",
-        image: "/Image.png"
-    },
-    {
-        id: "12341",
-        title: "We’ve just released a new feature",
-        desc: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor. Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor. Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor.Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid pariatur, ipsum dolor."
-    }
-]
-
 const NotificationMenuContent = () => {
-    const classes = useStyles()
-    const [selectedNotification, setSelectedNotification] = useState<Notification>()
-    const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+    const classes = useStyles();
+    const { message } = App.useApp();
+    const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(null);
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-    return <div>
-        <div className={classes.header}>
-            <div className={classes.heading}>Notifications</div>
-            <div className={classes.badge}>3</div>
-            <div className={classes.markAll}>
-                <MessageCheckSquareIcon />
-                Mark all as read
+    // Fetch user notifications
+    const {
+        data: notificationsResponse,
+        isLoading: isLoadingNotifications,
+    } = useUserNotifications({
+        page: 1,
+        limit: 10,
+    });
+
+    // Fetch unread count
+    const { data: unreadCountResponse } = useUnreadCount();
+
+    // Mutations
+    const markAllAsReadMutation = useMarkAllAsRead();
+    const markAsReadMutation = useMarkNotificationAsRead();
+
+    // Fetch selected notification details
+    const { data: selectedNotificationResponse } = useNotification(
+        selectedNotificationId || ""
+    );
+
+    const notifications = notificationsResponse?.data || [];
+    const unreadCount = unreadCountResponse?.data?.unread_count || 0;
+
+    const handleMarkAllAsRead = async () => {
+        try {
+            await markAllAsReadMutation.mutateAsync();
+            message.success("All notifications marked as read");
+        } catch (error) {
+            message.error("Failed to mark all as read");
+        }
+    };
+
+    const handleNotificationClick = async (notification: UserNotification) => {
+        setSelectedNotificationId(notification.notification.id);
+        setIsDrawerOpen(true);
+
+        // Mark as read if not already read
+        if (!notification.is_read) {
+            try {
+                await markAsReadMutation.mutateAsync(notification.notification.id);
+            } catch (error) {
+                console.error("Failed to mark notification as read:", error);
+            }
+        }
+    };
+
+    const selectedNotification = selectedNotificationResponse?.data;
+
+    return (
+        <div>
+            <div className={classes.header}>
+                <div className={classes.heading}>Notifications</div>
+                {unreadCount > 0 && (
+                    <div className={classes.badge}>{unreadCount}</div>
+                )}
+                {unreadCount > 0 && (
+                    <div
+                        className={classes.markAll}
+                        onClick={handleMarkAllAsRead}
+                        style={{
+                            cursor: markAllAsReadMutation.isPending
+                                ? "not-allowed"
+                                : "pointer",
+                            opacity: markAllAsReadMutation.isPending ? 0.6 : 1,
+                        }}
+                    >
+                        <MessageCheckSquareIcon />
+                        Mark all as read
+                    </div>
+                )}
             </div>
-        </div>
 
-        <div className={classes.notificationList}>
-            {
-                notificationsData.map((notification, index) => {
-                    return (
-                        <>
-                            {!!index && <Divider className={classes.divider} />}
-                            <div className={classes.notificationCard} onClick={() => { setSelectedNotification(notification); setIsDrawerOpen(true) }}>
-                                <div>
-                                    <Button icon={<InfoCircleOutlined className={classes.notificationIcon} />} />
-                                </div>
-                                <div>
-                                    <div className={classes.title}>{notification.title}</div>
-                                    <div className={classes.desc}>{notification.desc}</div>
-                                    {notification.image && <img src={notification.image} className={classes.image} alt="notification-image" />}
+            <div className={classes.notificationList}>
+                {isLoadingNotifications ? (
+                    <div style={{ padding: "16px", textAlign: "center" }}>
+                        Loading notifications...
+                    </div>
+                ) : notifications.length === 0 ? (
+                    <div style={{ padding: "16px", textAlign: "center" }}>
+                        No notifications
+                    </div>
+                ) : (
+                    notifications.map((userNotification, index) => {
+                        const notification = userNotification.notification;
+                        return (
+                            <div key={notification.id}>
+                                {!!index && <Divider className={classes.divider} />}
+                                <div
+                                    className={classes.notificationCard}
+                                    onClick={() =>
+                                        handleNotificationClick(userNotification)
+                                    }
+                                    style={{
+                                        cursor: "pointer",
+                                        opacity: userNotification.is_read
+                                            ? 0.7
+                                            : 1,
+                                    }}
+                                >
+                                    <div>
+                                        <Button
+                                            icon={
+                                                <InfoCircleOutlined
+                                                    className={classes.notificationIcon}
+                                                />
+                                            }
+                                        />
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                        <div className={classes.title}>
+                                            {notification.title}
+                                        </div>
+                                        <div
+                                            className={classes.desc}
+                                            dangerouslySetInnerHTML={{
+                                                __html: notification.description,
+                                            }}
+                                        />
+                                    </div>
                                 </div>
                             </div>
-                        </>
-                    )
-                })
-            }
-        </div>
+                        );
+                    })
+                )}
+            </div>
 
-        <Drawer
-            title="Notifications"
-            placement="right"
-            height={500}
-            open={isDrawerOpen}
-            onClose={() => setIsDrawerOpen(false)}
-            footer={
-                <Flex justify="end">
-                    <Button onClick={() => setIsDrawerOpen(false)}>Close</Button>
-                </Flex>
-            }
-        >
-            {selectedNotification && (
-                <div>
-                    <div className={classes.title}>{selectedNotification.title}</div>
-                    <div className={classes.descDetail}>{selectedNotification.desc}</div>
-                    {selectedNotification.image && <img src={selectedNotification.image} className={classes.imageDetail} alt="notification-image" />}
-                </div>
-            )}
-        </Drawer>
-    </div>
-}
+            <Drawer
+                title="Notification"
+                placement="right"
+                height={500}
+                open={isDrawerOpen}
+                onClose={() => {
+                    setIsDrawerOpen(false);
+                    setSelectedNotificationId(null);
+                }}
+                footer={
+                    <Flex justify="end">
+                        <Button
+                            onClick={() => {
+                                setIsDrawerOpen(false);
+                                setSelectedNotificationId(null);
+                            }}
+                        >
+                            Close
+                        </Button>
+                    </Flex>
+                }
+            >
+                {selectedNotification ? (
+                    <div>
+                        <div className={classes.title}>
+                            {selectedNotification.title}
+                        </div>
+                        <div
+                            className={classes.descDetail}
+                            dangerouslySetInnerHTML={{
+                                __html: selectedNotification.description,
+                            }}
+                        />
+                    </div>
+                ) : (
+                    <div>Loading notification details...</div>
+                )}
+            </Drawer>
+        </div>
+    );
+};
 
 
 export const NotificationsMenu = () => {
     const classes = useStyles();
+    const { data: unreadCountResponse } = useUnreadCount();
+    const unreadCount = unreadCountResponse?.data?.unread_count || 0;
 
     return (
         <>
-            <Popover content={NotificationMenuContent} trigger="click" placement="bottomLeft">
-                <Badge count={3} size="small" style={{ background: "#17B26A" }}>
-                    <Button icon={<BellIcon className={classes.notificationIcon} />} />
+            <Popover
+                content={<NotificationMenuContent />}
+                trigger="click"
+                placement="bottomLeft"
+            >
+                <Badge
+                    count={unreadCount > 0 ? unreadCount : 0}
+                    size="small"
+                    style={{ background: "#17B26A" }}
+                >
+                    <Button
+                        icon={<BellIcon className={classes.notificationIcon} />}
+                    />
                 </Badge>
-            </Popover >
-
+            </Popover>
         </>
-    )
-}
+    );
+};

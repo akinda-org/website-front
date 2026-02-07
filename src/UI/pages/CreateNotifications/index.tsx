@@ -1,6 +1,7 @@
 import { CKEditor } from "@ckeditor/ckeditor5-react";
-import { DatePicker, Divider, Flex, Form, TimePicker } from "antd";
-import { useParams } from "react-router-dom";
+import { App, DatePicker, Divider, Flex, Form, TimePicker } from "antd";
+import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useMemo } from "react";
 import { FormType } from "../../../type";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
@@ -8,60 +9,148 @@ import Select from "../../components/CustomAntdComponents/Select";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import dayjs from "dayjs";
+import {
+  useNotification,
+  useCreateNotification,
+  useUpdateNotification,
+} from "../../../api/services/notification.hooks";
+import type { UpdateNotificationRequest } from "../../../api/services/notification.type";
+import { Paths } from "../../../router/paths";
 
-function Notifications() {
+function CreateNotifications() {
+  const { message } = App.useApp();
   const { id } = useParams();
+  const navigate = useNavigate();
   const isEdit = id != undefined;
   const formType = isEdit ? FormType.edit : FormType.create;
   const PageTitleText =
-    formType === FormType.edit ? "Edit Notifications" : "Create Notifications";
+    formType === FormType.edit ? "Edit Notification" : "Create Notification";
 
   const [form] = Form.useForm();
 
-  const onSubmit = (data: {
+  // Fetch notification data for editing
+  const { data: notificationResponse, isLoading: isLoadingNotification } =
+    useNotification(id || "");
+
+  // Mutations
+  const createNotificationMutation = useCreateNotification();
+  const updateNotificationMutation = useUpdateNotification();
+
+  const onSubmit = async (data: {
     title: string;
-    author: string;
-    stock: string;
-    content: string;
-    SendDate: dayjs.Dayjs;
-    SendTime: dayjs.Dayjs;
+    description: string;
+    type: string;
+    sendDate: dayjs.Dayjs;
+    sendTime: dayjs.Dayjs;
   }) => {
-    if (id) {
-      // update
-      console.log("update", data);
-    } else {
-      // create
-      console.log("create", data);
+    try {
+      // Combine date and time into ISO string
+      const sendAt = data.sendDate
+        .hour(data.sendTime?.hour() || 0)
+        .minute(data.sendTime?.minute() || 0)
+        .second(0)
+        .millisecond(0)
+        .toISOString();
+
+      if (isEdit && id) {
+        const updateData: UpdateNotificationRequest = {
+          title: data.title,
+          description: data.description,
+          type: data.type,
+          send_at: sendAt,
+        };
+
+        await updateNotificationMutation.mutateAsync({ id, data: updateData });
+        message.success("Notification updated successfully");
+        navigate(Paths.NOTIFICATIONS);
+      } else {
+        await createNotificationMutation.mutateAsync({
+          title: data.title,
+          description: data.description,
+          type: data.type,
+          send_at: sendAt,
+        });
+        message.success("Notification created successfully");
+        navigate(Paths.NOTIFICATIONS);
+      }
+    } catch (error: any) {
+      message.error(
+        isEdit
+          ? "Failed to update notification"
+          : "Failed to create notification"
+      );
+      console.error("Notification operation error:", error);
     }
+  };
+
+  // Prepare initial values for edit mode
+  const initialValues = useMemo(() => {
+    if (isEdit && notificationResponse?.data) {
+      const notification = notificationResponse.data;
+      const sendAt = notification.send_at
+        ? dayjs(notification.send_at)
+        : null;
+      return {
+        title: notification.title,
+        description: notification.description,
+        type: String(notification.type),
+        sendDate: sendAt,
+        sendTime: sendAt,
+      };
+    }
+    return undefined;
+  }, [isEdit, notificationResponse]);
+
+  // Set form values when data is loaded
+  useEffect(() => {
+    if (initialValues) {
+      form.setFieldsValue(initialValues);
+    }
+  }, [initialValues, form]);
+
+  if (isEdit && isLoadingNotification) {
+    return <div>Loading notification data...</div>;
+  }
+
+  const handleCancel = () => {
+    navigate(Paths.NOTIFICATIONS);
   };
 
   return (
     <>
       <PageTitle>{PageTitleText}</PageTitle>
-      <Form form={form} layout="vertical" onFinish={onSubmit}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={onSubmit}
+        initialValues={initialValues}
+      >
         <Form.Item
           name="title"
-          label="Report Title"
-          rules={[{ required: true, message: "Please input report title!" }]}
+          label="Title"
+          rules={[{ required: true, message: "Please input title!" }]}
         >
-          <Input placeholder="Report title" />
+          <Input placeholder="Notification title" />
         </Form.Item>
 
         <Form.Item
-          name="author"
-          label="Author"
-          rules={[{ required: true, message: "Please select author!" }]}
+          name="type"
+          label="Type"
+          rules={[{ required: true, message: "Please select type!" }]}
         >
-          <Select placeholder="Select author">
-            <Select.Option value="salom">salom</Select.Option>
+          <Select placeholder="Select type">
+            <Select.Option value="0">Type 0</Select.Option>
+            <Select.Option value="1">Type 1</Select.Option>
+            <Select.Option value="2">Type 2</Select.Option>
           </Select>
         </Form.Item>
+
         <Flex justify="space-between" align="center" gap={24}>
           <Form.Item
             style={{ width: "100%", flexGrow: "1" }}
-            name="SendDate"
+            name="sendDate"
             label="Send Date"
-            rules={[{ required: true, message: "Please select Send date!" }]}
+            rules={[{ required: true, message: "Please select send date!" }]}
           >
             <DatePicker
               placeholder="DD/MM/YYYY"
@@ -72,9 +161,9 @@ function Notifications() {
 
           <Form.Item
             style={{ width: "100%", flexGrow: "1" }}
-            name="SendTime"
+            name="sendTime"
             label="Send Time"
-            rules={[{ required: true, message: "Please select Send time!" }]}
+            rules={[{ required: true, message: "Please select send time!" }]}
           >
             <TimePicker
               placeholder="HH:MM"
@@ -83,26 +172,19 @@ function Notifications() {
             />
           </Form.Item>
         </Flex>
-        <Form.Item
-          name="stock"
-          label="Related Stock"
-          rules={[{ required: true, message: "Please select related stock!" }]}
-        >
-          <Select placeholder="Related Stock">
-            <Select.Option value="salom">salom</Select.Option>
-          </Select>
-        </Form.Item>
 
         <Form.Item
-          name="content"
-          label="Report Body"
-          rules={[{ required: true, message: "Please input report content!" }]}
+          name="description"
+          label="Description"
+          rules={[
+            { required: true, message: "Please input notification description!" },
+          ]}
         >
           <CKEditor
             /* @ts-ignore */
             editor={ClassicEditor}
             config={{
-              placeholder: "Напишите текст отчёта...",
+              placeholder: "Write notification description...",
               toolbar: [
                 "heading",
                 "|",
@@ -133,15 +215,22 @@ function Notifications() {
             }}
             onChange={(_, editor) => {
               const data = editor.getData();
-              form.setFieldsValue({ content: data });
+              form.setFieldsValue({ description: data });
             }}
           />
         </Form.Item>
         <Divider />
         <Form.Item>
           <Flex gap={12} justify="end">
-            <Button htmlType="submit">Cancel</Button>
-            <Button type="primary" htmlType="submit">
+            <Button onClick={handleCancel}>Cancel</Button>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={
+                createNotificationMutation.isPending ||
+                updateNotificationMutation.isPending
+              }
+            >
               {formType === FormType.edit ? "Save changes" : "Create"}
             </Button>
           </Flex>
@@ -151,4 +240,4 @@ function Notifications() {
   );
 }
 
-export default Notifications;
+export default CreateNotifications;
