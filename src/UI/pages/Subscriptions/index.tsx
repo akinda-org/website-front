@@ -10,6 +10,7 @@ import { usePricingPlans } from "../../../api/services/pricing-plan.hooks"
 import type { PricingPlanFeature } from "../../../api/services/pricing-plan.type"
 import { useMemo } from "react"
 import { PathGenerators } from "../../../router/paths"
+import { UserSubscriptionInfo } from "./components/UserSubscriptionInfo"
 
 function Subscriptions() {
     const navigate = useNavigate()
@@ -107,6 +108,7 @@ function Subscriptions() {
         <Flex align="center" justify="space-between">
             <PageTitle withoutMb>Subscription Plans</PageTitle>
         </Flex>
+        <UserSubscriptionInfo/>
         <Divider />
         <div 
             className={styles.subscriptionPlans}
@@ -120,7 +122,7 @@ function Subscriptions() {
                     <Plan
                         name={planData.plan.name}
                         key={planData.plan.id}
-                        price={planData.plan.price_uzs}
+                        price={planData.plan.price}
                         period={period}
                         link={planData.plan.link}
                     />

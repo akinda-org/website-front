@@ -109,3 +109,34 @@ export interface CancelPricingPlanRequest {
   user_id: string;
 }
 
+// Pricing Plan History Types
+export interface PricingPlanHistoryItem {
+  id: number;
+  user_id: string;
+  pricing_plan_id: number;
+  pricing_plan_name: string;
+  previous_pricing_plan_id: number;
+  previous_pricing_plan_name: string;
+  action: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface GetPricingPlanHistoryQuery {
+  user_id?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface PricingPlanHistoryResponse {
+  data: {
+    history: PricingPlanHistoryItem[];
+    page: number;
+    limit: number;
+    total: number;
+  };
+  error: string;
+  message: string;
+  success: boolean;
+}
+

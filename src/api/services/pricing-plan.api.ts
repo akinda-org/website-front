@@ -9,6 +9,8 @@ import type {
   CreateFeatureRequest,
   UpdateFeatureRequest,
   UpdateFeatureOrderRequest,
+  GetPricingPlanHistoryQuery,
+  PricingPlanHistoryResponse,
 } from "./pricing-plan.type";
 
 // Pricing Plans API
@@ -187,6 +189,19 @@ export const cancelPricingPlan = async (data: {
     message: string;
     error: string;
   }>("/pricing-plans/cancel", data);
+  return response.data;
+};
+
+// Get pricing plan history
+export const getPricingPlanHistory = async (
+  query: GetPricingPlanHistoryQuery = {}
+): Promise<PricingPlanHistoryResponse> => {
+  const response = await api.get<PricingPlanHistoryResponse>(
+    "/pricing-plans/history",
+    {
+      params: query,
+    }
+  );
   return response.data;
 };
 
