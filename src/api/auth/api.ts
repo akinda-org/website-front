@@ -4,7 +4,7 @@ import { getAccessToken, logout } from "./authService";
 
 const api = axios.create({
   baseURL: "https://api.akinda.io/api/v1",
-  withCredentials: true,
+  // withCredentials: true,
 });
 
 // 🔹 добавляем accessToken в каждый запрос
