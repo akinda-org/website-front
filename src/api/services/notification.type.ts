@@ -1,10 +1,36 @@
+// Notification types as const objects (replacing enums for erasable syntax compatibility)
+const NotificationTypeValues = {
+  NOTIFICATION_TYPE_UNSPECIFIED: 0,
+  NOTIFICATION_TYPE_INFO: 1,
+  NOTIFICATION_TYPE_WARNING: 2,
+  NOTIFICATION_TYPE_ERROR: 3,
+} as const;
+
+export type NotificationType =
+  (typeof NotificationTypeValues)[keyof typeof NotificationTypeValues];
+
+export const NotificationType = NotificationTypeValues;
+
+const NotificationStatusValues = {
+  NOTIFICATION_STATUS_UNSPECIFIED: 0,
+  NOTIFICATION_STATUS_SCHEDULED: 1,
+  NOTIFICATION_STATUS_SENT: 2,
+  NOTIFICATION_STATUS_CANCELLED: 3,
+  NOTIFICATION_STATUS_FAILED: 4,
+} as const;
+
+export type NotificationStatus =
+  (typeof NotificationStatusValues)[keyof typeof NotificationStatusValues];
+
+export const NotificationStatus = NotificationStatusValues;
+
 // Notification types
 export interface Notification {
   id: string;
   title: string;
   description: string;
-  type: number;
-  status: number;
+  type: NotificationType;
+  status: NotificationStatus;
   send_at: string;
   sent_at: string | null;
   created_at: string;
@@ -29,16 +55,16 @@ export interface CreateNotificationRequest {
   title: string;
   description: string;
   send_at: string;
-  type: string;
+  type: string; // API expects string
 }
 
 export interface UpdateNotificationRequest {
   description?: string;
   send_at?: string;
   sent_at?: string | null;
-  status?: string;
+  status?: string; // API expects string
   title?: string;
-  type?: string;
+  type?: string; // API expects string
 }
 
 // API Response types

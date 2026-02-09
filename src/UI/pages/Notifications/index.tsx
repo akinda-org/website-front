@@ -2,7 +2,6 @@ import { App, Flex, Popconfirm } from "antd";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Table from "../../components/CustomAntdComponents/Table";
-import { StatusTagTableValue } from "../../components/TableValues/StatusTagTableValue/StatusTagTableValue";
 import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
 import { NotificationsTableTitle } from "./NotificationsTableTitle";
 import { PathGenerators } from "../../../router/paths";
@@ -17,7 +16,12 @@ import type {
   Notification,
   GetNotificationsResponse,
 } from "../../../api/services/notification.type";
+import {
+  NotificationType,
+  NotificationStatus,
+} from "../../../api/services/notification.type";
 import type { ColumnsType } from "antd/es/table";
+import { Tag } from "antd";
 
 function Notifications() {
   const { message } = App.useApp();
@@ -69,19 +73,51 @@ function Notifications() {
       title: "Type",
       dataIndex: "type",
       key: "type",
-      render: (type: number) => <TextTableValue text={String(type)} />,
+      render: (type: NotificationType) => {
+        const typeLabels: Record<NotificationType, string> = {
+          [NotificationType.NOTIFICATION_TYPE_UNSPECIFIED]: "Unspecified",
+          [NotificationType.NOTIFICATION_TYPE_INFO]: "Info",
+          [NotificationType.NOTIFICATION_TYPE_WARNING]: "Warning",
+          [NotificationType.NOTIFICATION_TYPE_ERROR]: "Error",
+        };
+        const typeColors: Record<NotificationType, string> = {
+          [NotificationType.NOTIFICATION_TYPE_UNSPECIFIED]: "default",
+          [NotificationType.NOTIFICATION_TYPE_INFO]: "blue",
+          [NotificationType.NOTIFICATION_TYPE_WARNING]: "orange",
+          [NotificationType.NOTIFICATION_TYPE_ERROR]: "red",
+        };
+        return (
+          <Tag color={typeColors[type] || "default"}>
+            {typeLabels[type] || `Type ${type}`}
+          </Tag>
+        );
+      },
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      render: (status: number) => (
-        <StatusTagTableValue
-          isActive={status === 1}
-          activeText="Active"
-          inactiveText="Inactive"
-        />
-      ),
+      render: (status: NotificationStatus) => {
+        const statusLabels: Record<NotificationStatus, string> = {
+          [NotificationStatus.NOTIFICATION_STATUS_UNSPECIFIED]: "Unspecified",
+          [NotificationStatus.NOTIFICATION_STATUS_SCHEDULED]: "Scheduled",
+          [NotificationStatus.NOTIFICATION_STATUS_SENT]: "Sent",
+          [NotificationStatus.NOTIFICATION_STATUS_CANCELLED]: "Cancelled",
+          [NotificationStatus.NOTIFICATION_STATUS_FAILED]: "Failed",
+        };
+        const statusColors: Record<NotificationStatus, string> = {
+          [NotificationStatus.NOTIFICATION_STATUS_UNSPECIFIED]: "default",
+          [NotificationStatus.NOTIFICATION_STATUS_SCHEDULED]: "blue",
+          [NotificationStatus.NOTIFICATION_STATUS_SENT]: "green",
+          [NotificationStatus.NOTIFICATION_STATUS_CANCELLED]: "orange",
+          [NotificationStatus.NOTIFICATION_STATUS_FAILED]: "red",
+        };
+        return (
+          <Tag color={statusColors[status] || "default"}>
+            {statusLabels[status] || `Status ${status}`}
+          </Tag>
+        );
+      },
     },
     {
       title: "Send At",

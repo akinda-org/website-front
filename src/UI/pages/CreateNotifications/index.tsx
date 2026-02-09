@@ -14,7 +14,11 @@ import {
   useCreateNotification,
   useUpdateNotification,
 } from "../../../api/services/notification.hooks";
-import type { UpdateNotificationRequest } from "../../../api/services/notification.type";
+import type {
+  UpdateNotificationRequest,
+  CreateNotificationRequest,
+} from "../../../api/services/notification.type";
+import { NotificationType } from "../../../api/services/notification.type";
 import { Paths } from "../../../router/paths";
 
 function CreateNotifications() {
@@ -56,7 +60,7 @@ function CreateNotifications() {
         const updateData: UpdateNotificationRequest = {
           title: data.title,
           description: data.description,
-          type: data.type,
+          type: data.type, // API expects string
           send_at: sendAt,
         };
 
@@ -64,12 +68,14 @@ function CreateNotifications() {
         message.success("Notification updated successfully");
         navigate(Paths.NOTIFICATIONS);
       } else {
-        await createNotificationMutation.mutateAsync({
+        const createData: CreateNotificationRequest = {
           title: data.title,
           description: data.description,
-          type: data.type,
-          send_at: sendAt,
-        });
+          type: data.type, // API expects string (e.g., "1", "2", "3")
+          send_at: sendAt, // ISO string format (e.g., "2026-02-09T18:30:00.000Z")
+        };
+        
+        await createNotificationMutation.mutateAsync(createData);
         message.success("Notification created successfully");
         navigate(Paths.NOTIFICATIONS);
       }
@@ -139,9 +145,15 @@ function CreateNotifications() {
           rules={[{ required: true, message: "Please select type!" }]}
         >
           <Select placeholder="Select type">
-            <Select.Option value="0">Type 0</Select.Option>
-            <Select.Option value="1">Type 1</Select.Option>
-            <Select.Option value="2">Type 2</Select.Option>
+            <Select.Option value={String(NotificationType.NOTIFICATION_TYPE_INFO)}>
+              Info
+            </Select.Option>
+            <Select.Option value={String(NotificationType.NOTIFICATION_TYPE_WARNING)}>
+              Warning
+            </Select.Option>
+            <Select.Option value={String(NotificationType.NOTIFICATION_TYPE_ERROR)}>
+              Error
+            </Select.Option>
           </Select>
         </Form.Item>
 
