@@ -9,10 +9,20 @@ const setCookie = (
   value: string,
   maxAge: number = COOKIE_MAX_AGE
 ) => {
-  // Set cookie with SameSite=Strict for security
-  // Note: HttpOnly cannot be set from JavaScript, only from server
+  // Set cookie with SameSite=Lax to allow sending cookies on top-level navigations (like redirects)
+  // Domain set to .akinda.io to allow sharing between test.akinda.io and api.akinda.io
   const expires = new Date(Date.now() + maxAge * 1000).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Strict${window.location.protocol === "https:" ? "; Secure" : ""}`;
+
+  // Determine domain dynamically based on current location
+  const hostname = window.location.hostname;
+  let domainAttribute = "";
+
+  // If we are on a subdomain of akinda.io, set domain to .akinda.io
+  if (hostname.endsWith("akinda.io")) {
+    domainAttribute = "; domain=.akinda.io";
+  }
+
+  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax${domainAttribute}${window.location.protocol === "https:" ? "; Secure" : ""}`;
 };
 
 /**
