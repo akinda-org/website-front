@@ -59,7 +59,7 @@ export const PricingPlanModal: React.FC<PricingPlanModalProps> = ({
       const data: CreatePricingPlanRequest = {
         name: values.name,
         price: values.price,
-        duration: values.duration,
+        duration: Number(values.duration),
         link: values.link || "",
         popular: values.popular || false,
         activated: values.activated !== false,
@@ -114,6 +114,7 @@ export const PricingPlanModal: React.FC<PricingPlanModalProps> = ({
           rules={[{ required: true, message: "Please enter price" }]}
         >
           <InputNumber
+            size="large"
             placeholder="Enter price"
             style={{ width: "100%" }}
             min={0}
@@ -127,6 +128,7 @@ export const PricingPlanModal: React.FC<PricingPlanModalProps> = ({
           rules={[{ required: true, message: "Please enter duration" }]}
         >
           <InputNumber
+            size="large"
             placeholder="Enter duration in days"
             style={{ width: "100%" }}
             min={1}

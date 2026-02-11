@@ -268,7 +268,7 @@ export const UserSubscriptionInfo = () => {
 
   return (
     <div className={classes.container}>
-      {activeSubscription ? (
+      {activeSubscription && (
         <>
           <Card className={classes.card}>
             <div className={classes.header}>
@@ -297,21 +297,12 @@ export const UserSubscriptionInfo = () => {
               </div>
             </div>
           </Card>
-
+          
           <CancelSubscriptionCard
             onCancel={handleCancelSubscription}
             isLoading={cancelPlanMutation.isPending}
           />
         </>
-      ) : (
-        <Card className={classes.card}>
-          <div className={classes.emptyState}>
-            <div className={classes.emptyTitle}>No Active Subscription</div>
-            <div className={classes.emptyDescription}>
-              You don't have an active subscription plan.
-            </div>
-          </div>
-        </Card>
       )}
 
       {history.length > 0 && (
