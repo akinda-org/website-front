@@ -4,7 +4,10 @@ export interface PricingPlanFeature {
   feature_id: number;
   feature_key: string;
   feature_title: string;
+  feature_subtitle: string;
   feature_description: string;
+  category: string;
+  type: string;
   value: string;
   order: number;
   created_at: string;

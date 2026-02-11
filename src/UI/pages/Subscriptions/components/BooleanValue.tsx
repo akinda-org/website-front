@@ -1,14 +1,14 @@
 import { CheckCircleOutlined, CheckOutlined } from "@ant-design/icons"
 import { Dropdown } from "antd"
 import classNames from "classnames"
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import styles from "./BooleanValue.module.css"
 
 const NoValue = () => {
     return (
         <div className={styles.noValue} >
             <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20" fill="none">
-                <path d="M4.91797 10H16.5846" stroke="#A4A7AE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M4.91797 10H16.5846" stroke="#A4A7AE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
         </div>
     )
@@ -24,14 +24,29 @@ const Option = ({ checked, icon, label }: { checked: boolean, icon: React.ReactN
     )
 }
 
-export const BooleanValue = ({ value, isEditable }: { value: boolean; isEditable: boolean }) => {
+interface BooleanValueProps {
+    value: boolean;
+    isEditable: boolean;
+    onChange?: (value: boolean) => void;
+}
+
+export const BooleanValue = ({ value, isEditable, onChange }: BooleanValueProps) => {
     const [checked, setChecked] = useState<boolean>(value)
+
+    useEffect(() => {
+        setChecked(value)
+    }, [value])
+
+    const handleChange = (newValue: boolean) => {
+        setChecked(newValue)
+        onChange?.(newValue)
+    }
 
     const items = [
         {
             key: 'true',
             label: <Option label="Includes" checked={checked} icon={<CheckCircleOutlined className={styles.checkCircle} />} />,
-            onClick: () => setChecked(true)
+            onClick: () => handleChange(true)
         },
         {
             key: 'false',
@@ -40,7 +55,7 @@ export const BooleanValue = ({ value, isEditable }: { value: boolean; isEditable
                 icon={<NoValue />}
                 checked={!checked}
             />,
-            onClick: () => setChecked(false)
+            onClick: () => handleChange(false)
         }
     ]
 

@@ -11,37 +11,32 @@ export const FeatureValueDisplay: React.FC<FeatureValueDisplayProps> = ({
   featureType = "text",
 }) => {
   if (!value || value === "-") {
-    return <span style={{ color: "#D5D7DA" }}>-</span>;
+    return <span style={{ color: "#D5D7DA" }}>—</span>;
   }
 
   switch (featureType) {
     case "boolean": {
-      const isTrue = ["yes", "true", "✓", "1"].includes(value.toLowerCase());
-      const isFalse = ["no", "false", "✗", "0"].includes(value.toLowerCase());
+      const isTrue = value.toLowerCase() === "true";
+      const isFalse = value.toLowerCase() === "false";
 
       if (isTrue) {
         return (
           <Tag color="success" icon={<CheckOutlined />}>
-            {value}
+            Да
           </Tag>
         );
-      } else if (isFalse) {
+      }
+      if (isFalse) {
         return (
           <Tag color="default" icon={<CloseOutlined />}>
-            {value}
+            Нет
           </Tag>
         );
       }
       return <span>{value}</span>;
     }
 
-    case "number":
-      return (
-        <Tag color="blue" style={{ fontWeight: 500 }}>
-          {value}
-        </Tag>
-      );
-
+    case "quota":
     case "limit": {
       const isUnlimited = value.toLowerCase() === "unlimited";
       if (isUnlimited) {
@@ -52,7 +47,7 @@ export const FeatureValueDisplay: React.FC<FeatureValueDisplayProps> = ({
         );
       }
       return (
-        <Tag color="orange" style={{ fontWeight: 500 }}>
+        <Tag color={featureType === "quota" ? "blue" : "orange"} style={{ fontWeight: 500 }}>
           {value}
         </Tag>
       );
@@ -63,4 +58,3 @@ export const FeatureValueDisplay: React.FC<FeatureValueDisplayProps> = ({
       return <span style={{ fontWeight: 500, color: "#414651" }}>{value}</span>;
   }
 };
-

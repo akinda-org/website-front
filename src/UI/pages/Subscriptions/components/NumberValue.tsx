@@ -1,6 +1,6 @@
 import { Dropdown, Flex, InputNumber } from "antd";
 import classNames from "classnames";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import styles from "./NumberValue.module.css";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 
@@ -11,6 +11,7 @@ const INITIAL_VALUE = 0;
 interface NumberValueProps {
   value: number | null;
   isEditable: boolean;
+  onChange?: (value: string) => void;
 }
 
 interface OptionProps {
@@ -71,7 +72,7 @@ const SetButton = ({ onClick }: { onClick: () => void }) => (
   </Button>
 );
 
-export const NumberValue = ({ value, isEditable }: NumberValueProps) => {
+export const NumberValue = ({ value, isEditable, onChange }: NumberValueProps) => {
   // State
   const [isUnlimited, setIsUnlimited] = useState<boolean>(value === null);
   const [numberValue, setNumberValue] = useState<number>(
@@ -79,6 +80,12 @@ export const NumberValue = ({ value, isEditable }: NumberValueProps) => {
   );
   const [inputValue, setInputValue] = useState<number>(value || INITIAL_VALUE);
   const [isOpen, setIsOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsUnlimited(value === null);
+    setNumberValue(value || INITIAL_VALUE);
+    setInputValue(value || INITIAL_VALUE);
+  }, [value]);
 
   // Handlers
   const handleNumberChange = useCallback((val: number | null) => {
@@ -89,13 +96,15 @@ export const NumberValue = ({ value, isEditable }: NumberValueProps) => {
   const handleUnlimitedClick = useCallback(() => {
     setIsUnlimited(true);
     setIsOpen(false);
-  }, []);
+    onChange?.("unlimited");
+  }, [onChange]);
 
   const setNumberAndClose = useCallback(() => {
     setNumberValue(inputValue);
     setIsUnlimited(false);
     setIsOpen(false);
-  }, [inputValue]);
+    onChange?.(String(inputValue));
+  }, [inputValue, onChange]);
 
   const handleDropdownToggle = useCallback((open: boolean) => {
     setIsOpen(open);

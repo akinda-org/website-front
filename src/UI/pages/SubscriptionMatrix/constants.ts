@@ -1,13 +1,14 @@
 export const featureTypes = [
-  { value: "boolean", label: "Boolean (Yes/No)" },
-  { value: "text", label: "Text" },
-  { value: "number", label: "Number" },
-  { value: "limit", label: "Limit" },
+  { value: "boolean", label: "Boolean (Да/Нет)" },
+  { value: "quota", label: "Quota (Числовое или Unlimited)" },
+  { value: "limit", label: "Limit (Числовое или Unlimited)" },
 ];
 
 export const featureCategories = [
   { value: "core", label: "Core Features" },
   { value: "analytics", label: "Analytics" },
+  { value: "portfolio", label: "Portfolio" },
+  { value: "stock", label: "Stock" },
   { value: "support", label: "Support" },
   { value: "api", label: "API Access" },
   { value: "storage", label: "Storage" },
@@ -15,19 +16,6 @@ export const featureCategories = [
 ];
 
 export const booleanOptions = [
-  { value: "Yes", label: "Yes" },
-  { value: "No", label: "No" },
-  { value: "true", label: "True" },
-  { value: "false", label: "False" },
-  { value: "✓", label: "✓ (Checkmark)" },
-  { value: "✗", label: "✗ (Cross)" },
+  { value: "true", label: "✓ Да" },
+  { value: "false", label: "✗ Нет" },
 ];
-
-// Type names mapping from numeric to string
-export const featureTypeNames = ["text", "boolean", "number", "limit"];
-
-// Helper function to get feature type name
-export const getFeatureTypeName = (type: number): string => {
-  return featureTypeNames[type] || "text";
-};
-
