@@ -1,9 +1,11 @@
 .subscriptionPlans{
-    position: relative;
+    position: sticky;
+    top: 70px;
     display: grid;
     margin-bottom: 48px;
     gap: 24px;
     min-height: 320px;
+    background: white;
 }
 
 .subscriptionPlans::before{

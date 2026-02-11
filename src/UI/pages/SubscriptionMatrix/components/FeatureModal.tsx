@@ -31,7 +31,7 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
   const createMutation = useCreateFeature();
   const updateMutation = useUpdateFeature();
   const deleteMutation = useDeleteFeature();
-  const [selectedType, setSelectedType] = useState<string>("text");
+  const [selectedType, setSelectedType] = useState<string>("boolean");
   const [isUnlimited, setIsUnlimited] = useState(false);
 
   const isEditMode = !!feature;
@@ -45,17 +45,16 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
         active: feature.active,
         category: feature.category,
       });
-      // Set type from feature if available (for display purposes)
-      setSelectedType("text"); // Default since we can't edit type in edit mode
+      setSelectedType("boolean");
     } else if (open) {
       form.resetFields();
       form.setFieldsValue({
         active: true,
-        type: "text",
-        category: "core",
-        default_value: "",
+        type: "boolean",
+        category: "analytics",
+        default_value: "true",
       });
-      setSelectedType("text");
+      setSelectedType("boolean");
       setIsUnlimited(false);
     }
   }, [open, feature, form]);
@@ -64,12 +63,9 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
     setSelectedType(value);
     // Reset default value when type changes
     if (value === "boolean") {
-      form.setFieldValue("default_value", "Yes");
-    } else if (value === "limit") {
-      form.setFieldValue("default_value", "Unlimited");
-      setIsUnlimited(true);
-    } else {
-      form.setFieldValue("default_value", "");
+      form.setFieldValue("default_value", "true");
+    } else if (value === "limit" || value === "quota") {
+      form.setFieldValue("default_value", "0");
       setIsUnlimited(false);
     }
   };
@@ -79,7 +75,7 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
       const values = await form.validateFields();
 
       if (isEditMode) {
-        let defaultValue = values.default_value || "";
+        const defaultValue = String(values.default_value ?? "");
         
         await updateMutation.mutateAsync({
           key: feature.key,
@@ -91,19 +87,19 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
           },
         });
       } else {
-        let defaultValue = values.default_value || "";
+        let defaultValue = String(values.default_value ?? "");
         
-        // For limit type, handle unlimited checkbox
-        if (selectedType === "limit" && isUnlimited) {
-          defaultValue = "Unlimited";
+        // For limit/quota type, handle unlimited checkbox
+        if ((selectedType === "limit" || selectedType === "quota") && isUnlimited) {
+          defaultValue = "unlimited";
         }
         
         const data: CreateFeatureRequest = {
           key: values.key,
           name: values.name,
           description: values.description,
-          category: values.category || "core",
-          type: values.type || "text",
+          category: values.category || "analytics",
+          type: values.type,
           default_value: defaultValue,
         };
         await createMutation.mutateAsync(data);
@@ -209,43 +205,19 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
           </Form.Item>
         )}
 
-        {!isEditMode && selectedType === "text" && (
-          <Form.Item
-            label="Default Value"
-            name="default_value"
-            tooltip="Default text value for new pricing plans"
-          >
-            <Input placeholder="e.g., Basic, Standard, Premium" />
-          </Form.Item>
-        )}
-
-        {!isEditMode && selectedType === "number" && (
-          <Form.Item
-            label="Default Value"
-            name="default_value"
-            tooltip="Default number value for new pricing plans"
-          >
-            <InputNumber 
-              placeholder="e.g., 100, 500, 1000" 
-              style={{ width: "100%" }}
-              min={0}
-            />
-          </Form.Item>
-        )}
-
-        {!isEditMode && selectedType === "limit" && (
+        {!isEditMode && (selectedType === "quota" || selectedType === "limit") && (
           <>
             <Form.Item
               label="Default Value"
               name="default_value"
-              tooltip="Default limit value for new pricing plans"
+              tooltip={`Default ${selectedType} value for new pricing plans`}
             >
               <InputNumber 
+                size="large"
                 placeholder="e.g., 10, 50, 100" 
                 style={{ width: "100%" }}
                 min={0}
                 disabled={isUnlimited}
-                value={isUnlimited ? undefined : undefined}
               />
             </Form.Item>
             <Form.Item>
@@ -254,9 +226,9 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
                 onChange={(e) => {
                   setIsUnlimited(e.target.checked);
                   if (e.target.checked) {
-                    form.setFieldValue("default_value", "Unlimited");
+                    form.setFieldValue("default_value", "unlimited");
                   } else {
-                    form.setFieldValue("default_value", "");
+                    form.setFieldValue("default_value", "0");
                   }
                 }}
               >

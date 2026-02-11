@@ -17,6 +17,7 @@ import {
   buyPricingPlan,
   assignPricingPlan,
   cancelPricingPlan,
+  getPricingPlanHistory,
 } from "./pricing-plan.api";
 import type {
   CreatePricingPlanRequest,
@@ -29,6 +30,7 @@ import type {
   BuyPricingPlanRequest,
   AssignPricingPlanRequest,
   CancelPricingPlanRequest,
+  GetPricingPlanHistoryQuery,
 } from "./pricing-plan.type";
 
 // Query Keys
@@ -38,6 +40,9 @@ export const pricingPlanKeys = {
   list: () => [...pricingPlanKeys.lists()] as const,
   details: () => [...pricingPlanKeys.all, "detail"] as const,
   detail: (id: number) => [...pricingPlanKeys.details(), id] as const,
+  history: () => [...pricingPlanKeys.all, "history"] as const,
+  historyList: (query: GetPricingPlanHistoryQuery) =>
+    [...pricingPlanKeys.history(), query] as const,
 };
 
 export const featureKeys = {
@@ -280,6 +285,7 @@ export const useCancelPricingPlan = () => {
     mutationFn: (data: CancelPricingPlanRequest) => cancelPricingPlan(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: pricingPlanKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.history() });
       message.success("Subscription cancelled successfully");
     },
     onError: (error: any) => {
@@ -289,6 +295,16 @@ export const useCancelPricingPlan = () => {
           "Failed to cancel subscription"
       );
     },
+  });
+};
+
+// Get pricing plan history
+export const usePricingPlanHistory = (
+  query: GetPricingPlanHistoryQuery = {}
+) => {
+  return useQuery({
+    queryKey: pricingPlanKeys.historyList(query),
+    queryFn: () => getPricingPlanHistory(query),
   });
 };
 

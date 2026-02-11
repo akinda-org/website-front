@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Spin, Tooltip, Space, Table } from "antd";
 import { 
   PlusOutlined,
@@ -26,8 +26,8 @@ import {
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { PricingPlanModal } from "./components/PricingPlanModal";
 import { FeatureModal } from "./components/FeatureModal";
-import { InlineEditCell } from "./components/InlineEditCell";
-import { FeatureValueDisplay } from "./components/FeatureValueDisplay";
+import { BooleanValue } from "../Subscriptions/components/BooleanValue";
+import { NumberValue } from "../Subscriptions/components/NumberValue";
 import {
   DraggableTableHeaderCell,
   DraggableTableBodyCell,
@@ -52,7 +52,7 @@ import styles from "./SubscriptionMatrix.module.css";
 
 const SubscriptionMatrix: React.FC = () => {
   const { data: pricingPlansData, isLoading } = usePricingPlans();
-  const { data: featuresData } = useFeatures();
+  useFeatures(); // Keep for cache priming
   const updateFeaturesMutation = useUpdatePricingPlanFeatures();
   const updatePlanPositionMutation = useUpdatePricingPlanPosition();
   const updateFeatureOrderMutation = useUpdateFeatureOrder();
@@ -61,11 +61,6 @@ const SubscriptionMatrix: React.FC = () => {
   const [featureModalOpen, setFeatureModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
-  const [editingCell, setEditingCell] = useState<{
-    planId: number;
-    featureId: number;
-  } | null>(null);
-  const [editValue, setEditValue] = useState("");
   const [dragIndex, setDragIndex] = useState<{
     active: UniqueIdentifier;
     over: UniqueIdentifier | undefined;
@@ -80,8 +75,15 @@ const SubscriptionMatrix: React.FC = () => {
   );
 
   // Update sorted plans when data changes
-  useMemo(() => {
+  useEffect(() => {
     if (pricingPlansData) {
+      console.log("[useEffect pricingPlansData] Received new data from server:");
+      pricingPlansData.forEach((pd) => {
+        console.log(`  Plan "${pd.plan.name}" (id: ${pd.plan.id}):`);
+        pd.feature_list?.forEach((f) => {
+          console.log(`    feature id: ${f.id}, key: "${f.feature_key}", title: "${f.feature_title}", value: "${f.value}"`);
+        });
+      });
       setSortedPlans([...pricingPlansData].sort((a, b) => a.plan.position - b.plan.position));
     }
   }, [pricingPlansData]);
@@ -95,22 +97,14 @@ const SubscriptionMatrix: React.FC = () => {
   );
 
   // Update sorted features when data changes
-  useMemo(() => {
+  useEffect(() => {
     if (sortedPlans.length > 0 && sortedPlans[0].feature_list) {
       setSortedFeatures([...sortedPlans[0].feature_list].sort((a, b) => a.order - b.order));
     }
   }, [sortedPlans]);
 
-  // Create a map of feature types for quick lookup
-  const featureTypesMap = useMemo(() => {
-    if (!featuresData) return {};
-    const map: Record<string, string> = {};
-    const typeNames = ["text", "boolean", "number", "limit"];
-    featuresData.forEach((feature) => {
-      map[feature.key] = typeNames[feature.type] || "text";
-    });
-    return map;
-  }, [featuresData]);
+  // Get feature type, fallback to "text" if empty
+  const getFeatureType = (type: string): string => type || "text";
 
   const handleCreatePlan = () => {
     setSelectedPlan(null);
@@ -129,11 +123,11 @@ const SubscriptionMatrix: React.FC = () => {
 
   const handleEditFeature = (feature: PricingPlanFeature) => {
     const featureData: Feature = {
-      id: feature.feature_key,
-      key: feature.feature_key,
+      id: feature.feature_key || String(feature.id),
+      key: feature.feature_key || String(feature.id),
       name: feature.feature_title,
       description: feature.feature_description,
-      category: "",
+      category: feature.category || "",
       type: 0,
       default_value: feature.value,
       order: feature.order,
@@ -145,35 +139,41 @@ const SubscriptionMatrix: React.FC = () => {
     setFeatureModalOpen(true);
   };
 
-  const handleCellClick = (
-    planId: number,
-    featureId: number,
-    currentValue: string
-  ) => {
-    setEditingCell({ planId, featureId });
-    setEditValue(currentValue);
-  };
-
-  const handleCellSave = async (planId: number, featureId: number) => {
+  const handleCellSave = async (planId: number, featureId: number, newValue: string) => {
     const plan = sortedPlans.find((p) => p.plan.id === planId);
     if (!plan || !plan.feature_list) return;
 
-    const updatedFeatures = plan.feature_list.map((f) =>
-      f.id === featureId ? { id: f.id, value: editValue } : { id: f.id, value: f.value }
-    );
+    // Save previous state for rollback
+    const previousPlans = [...sortedPlans];
 
-    await updateFeaturesMutation.mutateAsync({
-      id: planId,
-      data: { feature_list: updatedFeatures },
+    // Optimistically update local state
+    const updatedPlans = sortedPlans.map((p) => {
+      if (p.plan.id === planId && p.feature_list) {
+        return {
+          ...p,
+          feature_list: p.feature_list.map((f) =>
+            f.id === featureId ? { ...f, value: newValue } : f
+          ),
+        };
+      }
+      return p;
     });
+    setSortedPlans(updatedPlans);
 
-    setEditingCell(null);
-    setEditValue("");
-  };
+    const updatedFeaturesForApi = plan.feature_list.map((f) => ({
+      id: f.id,
+      value: f.id === featureId ? newValue : f.value,
+    }));
 
-  const handleCellCancel = () => {
-    setEditingCell(null);
-    setEditValue("");
+    try {
+      await updateFeaturesMutation.mutateAsync({
+        id: planId,
+        data: { feature_list: updatedFeaturesForApi },
+      });
+    } catch (error) {
+      // Revert on error
+      setSortedPlans(previousPlans);
+    }
   };
 
   const formatPrice = (price: number) => {
@@ -195,12 +195,12 @@ const SubscriptionMatrix: React.FC = () => {
     switch (type) {
       case "boolean":
         return <CheckCircleOutlined style={{ color: "#52c41a" }} />;
-      case "text":
-        return <FontSizeOutlined style={{ color: "#1890ff" }} />;
-      case "number":
-        return <NumberOutlined style={{ color: "#722ed1" }} />;
+      case "quota":
+        return <NumberOutlined style={{ color: "#1890ff" }} />;
       case "limit":
         return <DashboardOutlined style={{ color: "#fa8c16" }} />;
+      case "text":
+        return <FontSizeOutlined style={{ color: "#722ed1" }} />;
       default:
         return null;
     }
@@ -210,13 +210,13 @@ const SubscriptionMatrix: React.FC = () => {
   const getFeatureTypeLabel = (type: string) => {
     switch (type) {
       case "boolean":
-        return "Boolean";
+        return "Boolean (Да/Нет)";
+      case "quota":
+        return "Quota (Числовое / Unlimited)";
+      case "limit":
+        return "Limit (Числовое / Unlimited)";
       case "text":
         return "Text";
-      case "number":
-        return "Number";
-      case "limit":
-        return "Limit";
       default:
         return "Unknown";
     }
@@ -247,18 +247,18 @@ const SubscriptionMatrix: React.FC = () => {
     console.log("Active type:", activeType);
 
     if (activeType === "row") {
-      // Handle feature row drag
-      const activeId = String(active.id).replace("feature-", "");
-      const overId = String(over.id).replace("feature-", "");
+      // Handle feature row drag — use order as ID
+      const activeOrder = Number(String(active.id).replace("feature-", ""));
+      const overOrder = Number(String(over.id).replace("feature-", ""));
       
-      console.log("Feature IDs - active:", activeId, "over:", overId);
-      console.log("All feature keys:", sortedFeatures.map(f => f.feature_key));
+      console.log("Feature orders - active:", activeOrder, "over:", overOrder);
+      console.log("All feature orders:", sortedFeatures.map(f => f.order));
       
       const activeIndex = sortedFeatures.findIndex(
-        (f) => f.feature_key === activeId
+        (f) => f.order === activeOrder
       );
       const overIndex = sortedFeatures.findIndex(
-        (f) => f.feature_key === overId
+        (f) => f.order === overOrder
       );
 
       console.log("Indices - active:", activeIndex, "over:", overIndex);
@@ -276,7 +276,7 @@ const SubscriptionMatrix: React.FC = () => {
 
       try {
         await updateFeatureOrderMutation.mutateAsync({
-          key: activeFeature.feature_key,
+          key: activeFeature.feature_key || String(activeFeature.id),
           data: { order: overIndex },
         });
       } catch (error) {
@@ -342,7 +342,7 @@ const SubscriptionMatrix: React.FC = () => {
         onHeaderCell: () => ({ id: "feature" }),
         onCell: () => ({ id: "feature" }),
         render: (text: string, record: PricingPlanFeature) => {
-          const featureType = featureTypesMap[record.feature_key] || "text";
+          const featureType = getFeatureType(record.type);
           return (
             <div className={styles.featureRowActions}>
               <div className={styles.featureInfo}>
@@ -403,51 +403,51 @@ const SubscriptionMatrix: React.FC = () => {
         onCell: () => ({ id: `plan-${planData.plan.id}` }),
         render: (_: unknown, record: PricingPlanFeature) => {
           const featureValue = planData.feature_list?.find(
-            (f) => f.feature_key === record.feature_key
+            (f) => f.order === record.order
           );
-          const isEditing =
-            editingCell?.planId === planData.plan.id &&
-            editingCell?.featureId === record.id;
-          const featureType = featureTypesMap[record.feature_key] || "text";
+          const featureType = getFeatureType(record.type);
+          const targetId = featureValue?.id ?? record.id;
+          const rawValue = featureValue?.value || "";
 
+          const handleChange = (newValue: string) => {
+            handleCellSave(planData.plan.id, targetId, newValue);
+          };
+
+          if (featureType === "boolean") {
+            const boolVal = rawValue.toLowerCase() === "true";
+            return (
+              <BooleanValue
+                value={boolVal}
+                isEditable={true}
+                onChange={(val) => handleChange(String(val))}
+              />
+            );
+          }
+
+          if (featureType === "quota" || featureType === "limit") {
+            const isUnlimited = rawValue.toLowerCase() === "unlimited";
+            const numVal = isUnlimited ? null : (Number(rawValue) || 0);
+            return (
+              <NumberValue
+                value={numVal}
+                isEditable={true}
+                onChange={handleChange}
+              />
+            );
+          }
+
+          // text fallback
           return (
-            <div
-              className={styles.featureCell}
-              onClick={() =>
-                !isEditing &&
-                handleCellClick(
-                  planData.plan.id,
-                  record.id,
-                  featureValue?.value || ""
-                )
-              }
-            >
-              {isEditing ? (
-                <InlineEditCell
-                  value={editValue}
-                  featureType={featureType}
-                  onSave={(value) => {
-                    setEditValue(value);
-                    handleCellSave(planData.plan.id, record.id);
-                  }}
-                  onCancel={handleCellCancel}
-                />
-              ) : (
-                <div className={styles.featureCellContent}>
-                  <FeatureValueDisplay
-                    value={featureValue?.value || "-"}
-                    featureType={featureType}
-                  />
-                </div>
-              )}
-            </div>
+            <span style={{ fontWeight: 500, color: "#414651" }}>
+              {rawValue || "—"}
+            </span>
           );
         },
       });
     });
 
     return cols;
-  }, [sortedPlans, editingCell, editValue, featureTypesMap]);
+  }, [sortedPlans]);
 
   if (isLoading) {
     return (
@@ -499,14 +499,14 @@ const SubscriptionMatrix: React.FC = () => {
             >
               <DragIndexContext.Provider value={dragIndex}>
                 <SortableContext
-                  items={sortedFeatures.map((f) => `feature-${f.feature_key}`)}
+                  items={sortedFeatures.map((f) => `feature-${f.order}`)}
                   strategy={verticalListSortingStrategy}
                 >
                   <Table
                     bordered
                     dataSource={sortedFeatures}
                     columns={columns}
-                    rowKey={(record) => record.feature_key}
+                    rowKey={(record) => `${record.order}`}
                     pagination={false}
                     scroll={{ x: "max-content", y: "calc(100vh - 400px)" }}
                     components={{
