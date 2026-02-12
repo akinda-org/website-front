@@ -225,8 +225,8 @@ function PaymentDetails() {
   if (!plan) {
     return (
       <div>
-        <PageTitle withoutMb>Payment Details</PageTitle>
-        <div style={{ textAlign: "center", padding: "48px" }}>
+        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
+        <div style={{ textAlign: "center", padding: "48px",  }}>
           <Text>Plan not found</Text>
         </div>
       </div>
@@ -246,7 +246,7 @@ function PaymentDetails() {
         <img src="/Background_pattern_decorative.png" alt="Background" />
       </div>
       <div className={styles.content}>
-        <PageTitle withoutMb>Payment Details</PageTitle>
+        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
 
       <div className={styles.planInfo}>
         <Title level={4}>{plan.plan.name}</Title>

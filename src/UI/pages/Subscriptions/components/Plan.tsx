@@ -25,7 +25,6 @@ export const Plan = ({ name, price, period, link }: PlanProps) => {
             {link ? (
                 <a
                     href={link}
-                    target="_blank"
                     rel="noopener noreferrer"
                     className={styles.getStartedButton}
                 >
