@@ -166,10 +166,10 @@ const SubscriptionMatrix: React.FC = () => {
     }));
 
     try {
-      await updateFeaturesMutation.mutateAsync({
-        id: planId,
+    await updateFeaturesMutation.mutateAsync({
+      id: planId,
         data: { feature_list: updatedFeaturesForApi },
-      });
+    });
     } catch (error) {
       // Revert on error
       setSortedPlans(previousPlans);

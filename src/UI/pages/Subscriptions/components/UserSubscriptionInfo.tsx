@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { App, Card, Spin, Tag } from "antd";
 import { createUseStyles } from "react-jss";
 import { useAuth } from "../../../../api/auth/AuthProvider";
@@ -7,9 +8,11 @@ import {
 } from "../../../../api/services/pricing-plan.hooks";
 import type { PricingPlanHistoryItem } from "../../../../api/services/pricing-plan.type";
 import dayjs from "dayjs";
-import { CancelSubscriptionCard } from "./CancelSubscriptionCard";
-import Table from "../../../components/CustomAntdComponents/Table";
 import type { ColumnsType } from "antd/es/table";
+import InfoCard from "./InfoCard";
+import Table from "../../../components/CustomAntdComponents/Table";
+import { BaseModal } from "../../../components/CustomAntdComponents/BaseModal/BaseModal";
+import { Button } from "../../../components/CustomAntdComponents/Button";
 
 const useStyles = createUseStyles({
   container: {
@@ -122,11 +125,11 @@ const useStyles = createUseStyles({
   historyTitle: {
     color: "#181D27",
     fontFamily: "Inter",
-    fontSize: "16px",
+    fontSize: "14px",
     fontStyle: "normal",
     fontWeight: 600,
     lineHeight: "24px",
-    marginBottom: "16px",
+    padding: "12px 20px",
   },
   emptyState: {
     textAlign: "center",
@@ -150,12 +153,34 @@ const useStyles = createUseStyles({
     lineHeight: "18px",
     border: "none",
   },
+  valueInfoCard: {
+    color: "var(--colors-foreground-fg-brand-primary-600, #7F56D9)",
+    /* Text sm/Medium */
+    fontFamily: "var(--Font-family-font-family-body, Inter)",
+    fontSize: "var(--Font-size-text-sm, 14px)",
+    fontStyle: "normal",
+    fontWeight: 500,
+    lineHeight: "var(--Line-height-text-sm, 20px)", /* 142.857% */
+  },
+  labelInfoCard: {
+    color: "var(--colors-text-text-tertiary-600, #535862)",
+    /* Text sm/Medium */
+    fontFamily: "var(--Font-family-font-family-body, Inter)",
+    fontSize: "var(--Font-size-text-sm, 14px)",
+    fontStyle: "normal",
+    fontWeight: 500,
+    lineHeight: "var(--Line-height-text-sm, 20px)", /* 142.857% */
+    marginBottom: "8px",
+  },
 });
 
 export const UserSubscriptionInfo = () => {
   const classes = useStyles();
   const { message } = App.useApp();
   const { user } = useAuth();
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Get user subscription history
   const {
@@ -163,8 +188,8 @@ export const UserSubscriptionInfo = () => {
     isLoading: isLoadingHistory,
   } = usePricingPlanHistory({
     user_id: user?.id || user?.user?.id,
-    page: 1,
-    limit: 10,
+    page: currentPage,
+    limit: pageSize,
   });
 
   const cancelPlanMutation = useCancelPricingPlan();
@@ -172,20 +197,31 @@ export const UserSubscriptionInfo = () => {
   const history = historyResponse?.data?.history || [];
   const activeSubscription = history.find((item) => item.is_active);
 
-  const handleCancelSubscription = async () => {
+  const handleCancelSubscription = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    
     if (!user?.id && !user?.user?.id) {
       message.error("User ID not found");
       return;
     }
 
+    setIsCancelModalOpen(true);
+  };
+
+  const handleConfirmCancel = async () => {
     try {
       await cancelPlanMutation.mutateAsync({
         user_id: user?.id || user?.user?.id || "",
       });
       message.success("Subscription cancelled successfully");
+      setIsCancelModalOpen(false);
     } catch (error) {
       // Error is handled by the mutation hook
     }
+  };
+
+  const handleCancelModalClose = () => {
+    setIsCancelModalOpen(false);
   };
 
   const columns: ColumnsType<PricingPlanHistoryItem> = [
@@ -269,59 +305,87 @@ export const UserSubscriptionInfo = () => {
   return (
     <div className={classes.container}>
       {activeSubscription && (
-        <>
-          <Card className={classes.card}>
-            <div className={classes.header}>
-              <div className={classes.title}>My Subscription</div>
-            </div>
-            <div className={classes.subscriptionCard}>
-              <div className={classes.subscriptionHeader}>
-                <div className={classes.planInfo}>
-                  <div className={classes.planName}>
-                    {activeSubscription.pricing_plan_name}
-                  </div>
-                  <Tag className={classes.activeTag}>Active</Tag>
-                </div>
+        <div style={{marginTop:"30px", display:"grid", gap:"32px"}}>
+            <InfoCard title="Subscription" desc="Inflation is risking. Lock in a Multi Annual subscription now before prices go up">
+              <div className={classes.valueInfoCard}>Started: {dayjs(activeSubscription.created_at).format("MMM DD, YYYY")}</div>
+            </InfoCard>
+            <InfoCard title="Next Payment" desc="$239">
+              <div className={classes.valueInfoCard}>Started: {dayjs(activeSubscription.created_at).format("MMM DD, YYYY")}</div>
+            </InfoCard>
+            <InfoCard title="Payment Details" desc="$239">
+              <div>
+                <div className={classes.labelInfoCard}>Payment Method</div>
+                <div className={classes.valueInfoCard}>Visa *****4104</div>
               </div>
-              <div className={classes.planDetails}>
-                <div className={classes.detailRow}>
-                  <span className={classes.detailLabel}>Activated</span>
-                  <span className={classes.detailValue}>
-                    {dayjs(activeSubscription.created_at).format("MMM DD, YYYY")}
-                  </span>
-                </div>
-                <div className={classes.detailRow}>
-                  <span className={classes.detailLabel}>Status</span>
-                  <Tag className={classes.activeTag}>Active</Tag>
-                </div>
-              </div>
-            </div>
-          </Card>
-          
-          <CancelSubscriptionCard
-            onCancel={handleCancelSubscription}
-            isLoading={cancelPlanMutation.isPending}
-          />
-        </>
+            </InfoCard>
+            <InfoCard onClick={handleCancelSubscription} title="Cancel Subscription" desc="If you cancel, your credit card will not be charged in the future.">
+                <div className={classes.valueInfoCard}>Cancel Subscription</div>
+            </InfoCard>
+        </div>
       )}
 
       {history.length > 0 && (
-        <Card className={classes.card}>
           <div className={classes.historySection}>
-            <div className={classes.historyTitle}>Billing History</div>
             <Table
+              bordered
+              scroll={{ x: 600 }}
               columns={columns}
               dataSource={history}
               rowKey="id"
+              loading={isLoadingHistory}
+              title={() => (
+                <div className={classes.historyTitle}>Billing History</div>
+              )}
               pagination={{
-                pageSize: 10,
+                current: currentPage,
+                pageSize: pageSize,
+                total: historyResponse?.data?.total || history.length,
                 showSizeChanger: true,
-                showTotal: (total) => `Total ${total} records`,
+                showQuickJumper: true,
+                showTotal: (total, range) =>
+                  `${range[0]}-${range[1]} of ${total} records`,
+                onChange: (page, size) => {
+                  setCurrentPage(page);
+                  setPageSize(size || 10);
+                },
+                onShowSizeChange: (_, size) => {
+                  setPageSize(size);
+                  setCurrentPage(1);
+                },
               }}
             />
           </div>
-        </Card>
       )}
+
+      <BaseModal
+        open={isCancelModalOpen}
+        onCancel={handleCancelModalClose}
+        title="Cancel Subscription"
+        subtitle="Are you sure you want to cancel your subscription? If you cancel, your credit card will not be charged in the future."
+        width={480}
+        loading={cancelPlanMutation.isPending}
+        footer={
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+            <Button onClick={handleCancelModalClose} disabled={cancelPlanMutation.isPending}>
+              Keep Subscription
+            </Button>
+            <Button
+              type="primary"
+              danger
+              onClick={handleConfirmCancel}
+              loading={cancelPlanMutation.isPending}
+            >
+              Yes, Cancel Subscription
+            </Button>
+          </div>
+        }
+      >
+        <div style={{ padding: "24px 0" }}>
+          <p style={{ color: "#535862", fontSize: "14px", lineHeight: "20px", margin: 0 }}>
+            This action cannot be undone. Your subscription will remain active until the end of the current billing period.
+          </p>
+        </div>
+      </BaseModal>
     </div>
   );
 };

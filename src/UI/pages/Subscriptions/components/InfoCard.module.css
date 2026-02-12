@@ -1,11 +1,31 @@
-.card{
-
+.card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+  border-radius: 12px;
+  border: 1px solid #E9EAEB;
+  max-width: 720px;
 }
 
-.title{
-
+.title {
+  color: var(--colors-text-text-primary-900, #181D27);
+  /* Text lg/Semibold */
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: var(--Font-size-text-lg, 18px);
+  font-style: normal;
+  font-weight: 600;
+  line-height: var(--Line-height-text-lg, 28px); /* 155.556% */
 }
 
-.desc{
-
+.desc {
+  color: var(--colors-text-text-tertiary-600, #535862);
+  /* Text md/Regular */
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: var(--Font-size-text-md, 16px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: var(--Line-height-text-md, 24px); /* 150% */
 }
