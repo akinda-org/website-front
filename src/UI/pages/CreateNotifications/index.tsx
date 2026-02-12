@@ -48,19 +48,25 @@ function CreateNotifications() {
     sendTime: dayjs.Dayjs;
   }) => {
     try {
-      // Combine date and time into ISO string
+      // Combine date and time into ISO 8601 format (2026-01-22T10:37:31Z)
       const sendAt = data.sendDate
         .hour(data.sendTime?.hour() || 0)
         .minute(data.sendTime?.minute() || 0)
-        .second(0)
+        .second(data.sendTime?.second() || 0)
         .millisecond(0)
-        .toISOString();
+        .toISOString()
+        .replace(/\.\d{3}Z$/, 'Z');
+
+      // Convert type string to number for API
+      const typeNumber = typeof data.type === 'string' && isNaN(Number(data.type))
+        ? getTypeNumberFromKey(data.type)
+        : Number(data.type);
 
       if (isEdit && id) {
         const updateData: UpdateNotificationRequest = {
           title: data.title,
           description: data.description,
-          type: data.type, // API expects string
+          type: typeNumber, // API expects number
           send_at: sendAt,
         };
 
@@ -71,8 +77,8 @@ function CreateNotifications() {
         const createData: CreateNotificationRequest = {
           title: data.title,
           description: data.description,
-          type: data.type, // API expects string (e.g., "1", "2", "3")
-          send_at: sendAt, // ISO string format (e.g., "2026-02-09T18:30:00.000Z")
+          type: typeNumber, // API expects number (e.g., 1, 2, 3)
+          send_at: sendAt, // ISO string format (e.g., "2026-01-22T10:37:31Z")
         };
         
         await createNotificationMutation.mutateAsync(createData);
@@ -87,6 +93,17 @@ function CreateNotifications() {
       );
       console.error("Notification operation error:", error);
     }
+  };
+
+  // Helper function to convert enum key string to number
+  const getTypeNumberFromKey = (typeKey: string): number => {
+    const typeMap: Record<string, number> = {
+      "NOTIFICATION_TYPE_UNSPECIFIED": NotificationType.NOTIFICATION_TYPE_UNSPECIFIED,
+      "NOTIFICATION_TYPE_INFO": NotificationType.NOTIFICATION_TYPE_INFO,
+      "NOTIFICATION_TYPE_WARNING": NotificationType.NOTIFICATION_TYPE_WARNING,
+      "NOTIFICATION_TYPE_ERROR": NotificationType.NOTIFICATION_TYPE_ERROR,
+    };
+    return typeMap[typeKey] || NotificationType.NOTIFICATION_TYPE_INFO;
   };
 
   // Prepare initial values for edit mode

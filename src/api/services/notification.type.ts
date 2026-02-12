@@ -55,7 +55,7 @@ export interface CreateNotificationRequest {
   title: string;
   description: string;
   send_at: string;
-  type: string; // API expects string
+  type: number; // API expects number
 }
 
 export interface UpdateNotificationRequest {
@@ -64,7 +64,7 @@ export interface UpdateNotificationRequest {
   sent_at?: string | null;
   status?: string; // API expects string
   title?: string;
-  type?: string; // API expects string
+  type?: number; // API expects number
 }
 
 // API Response types
