@@ -26,6 +26,7 @@ export interface PricingPlan {
   created_at: string;
   updated_at: string;
   price_uzs: number;
+  user_activated?: boolean;
 }
 
 export interface PricingPlanWithFeatures {

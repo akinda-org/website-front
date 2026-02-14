@@ -988,3 +988,25 @@ export const CreditCardIcon = (props: Partial<CustomIconComponentProps>) => (
     {...props}
   />
 );
+
+const CheckCircle = () => (
+  <svg
+    width="19"
+    height="19"
+    viewBox="0 0 19 19"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M5.41536 9.16683L7.91536 11.6668L12.9154 6.66683M17.4987 9.16683C17.4987 13.7692 13.7677 17.5002 9.16536 17.5002C4.56299 17.5002 0.832031 13.7692 0.832031 9.16683C0.832031 4.56446 4.56299 0.833496 9.16536 0.833496C13.7677 0.833496 17.4987 4.56446 17.4987 9.16683Z"
+      stroke="#A4A7AE"
+      strokeWidth="1.66667"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const CheckCircleIcon = (props: Partial<CustomIconComponentProps>) => (
+  <Icon component={CheckCircle} {...props} />
+);

@@ -115,8 +115,44 @@
     cursor: not-allowed;
 }
 
-.getStartedButton:hover {
-    border-color: var(--colors-border-border-brand-300, #7F56D9);
+/* Current Plan button style */
+.getStartedButton.currentPlan {
+    background: white;
+    border: 1px solid white;
+    color: #414651;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.getStartedButton.currentPlan:hover {
+    background: white;
+    color: #414651;
+}
+
+/* Downgrade button style */
+.getStartedButton.downgrade {
+    background: #FFFFFF;
+    border: 1px solid #D5D7DA;
+    color: #414651;
+    box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.getStartedButton.downgrade:hover {
+    background: #F9FAFB;
+    border-color: #9E77ED;
+    color: #414651;
+}
+
+/* Upgrade button style (default primary) */
+.getStartedButton.upgrade {
+    background: #7F56D9;
+    border: none;
+    color: white;
+    box-shadow: 0 0 0 1px rgba(10, 13, 18, 0.18) inset, 0 -2px 0 0 rgba(10, 13, 18, 0.05) inset, 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.getStartedButton.upgrade:hover {
+    background: #6941C6;
     color: white;
 }
 
