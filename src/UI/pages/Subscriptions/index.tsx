@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { PageTitle } from "../../components/PageTitle/PageTitle"
 import Plan from "./components/Plan"
 import styles from "./index.module.css"
-import { HelpCircleIcon } from "../../../assets/icons"
+import { HelpCircleIcon, CheckCircleIcon } from "../../../assets/icons"
 import BooleanValue from "./components/BooleanValue"
 import NumberValue from "./components/NumberValue"
 import { usePricingPlans } from "../../../api/services/pricing-plan.hooks"
@@ -45,6 +45,12 @@ function Subscriptions() {
         })
         return categoryMap
     }, [sortedFeatures])
+
+    // Find current activated plan (must be before conditional returns)
+    const currentActivatedPlan = useMemo(() => {
+        if (sortedPlans.length === 0) return undefined
+        return sortedPlans.find(planData => planData.plan.user_activated === true)
+    }, [sortedPlans])
 
     // Helper function to get feature value for a plan
     const getFeatureValue = (planId: number, featureKey: string): string | null => {
@@ -104,6 +110,28 @@ function Subscriptions() {
     const plansCount = sortedPlans.length
     const gridColumns = `300px repeat(${plansCount}, 1fr)`
 
+    // Helper function to get button text based on plan status
+    const getButtonText = (planData: typeof sortedPlans[0]): string => {
+        if (planData.plan.user_activated) {
+            return "Current Plan"
+        }
+        
+        if (!currentActivatedPlan) {
+            return "Get started"
+        }
+
+        const currentPrice = currentActivatedPlan.plan.price
+        const planPrice = planData.plan.price
+
+        if (planPrice > currentPrice) {
+            return "Upgrade"
+        } else if (planPrice < currentPrice) {
+            return "Downgrade"
+        }
+
+        return "Get started"
+    }
+
     return <div>
         <Flex align="center" justify="space-between">
             <PageTitle withoutMb>Subscription Plans</PageTitle>
@@ -118,13 +146,23 @@ function Subscriptions() {
             {sortedPlans.map((planData) => {
                 const period = planData.plan.duration === 30 ? "monthly" : 
                               planData.plan.duration === 365 ? "yearly" : "monthly"
+                const buttonText = getButtonText(planData)
+                const isCurrentPlan = planData.plan.user_activated === true
+                
                 return (
                     <Plan
                         name={planData.plan.name}
                         key={planData.plan.id}
                         price={planData.plan.price}
                         period={period}
-                        link={planData.plan.link}
+                        link={isCurrentPlan ? undefined : planData.plan.link}
+                        buttonText={buttonText}
+                        isCurrentPlan={isCurrentPlan}
+                        onButtonClick={() => {
+                            if (!isCurrentPlan) {
+                                navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id))
+                            }
+                        }}
                     />
                 )
             })}
@@ -176,17 +214,38 @@ function Subscriptions() {
             style={{ gridTemplateColumns: gridColumns }}
         >
             <div></div>
-            {sortedPlans.map((planData) => (
-                <button
-                    key={planData.plan.id}
-                    onClick={() => {
-                        navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id))
-                    }}
-                    className={styles.getStartedButton}
-                >
-                    Get started
-                </button>
-            ))}
+            {sortedPlans.map((planData) => {
+                const buttonText = getButtonText(planData)
+                const isCurrentPlan = planData.plan.user_activated === true
+                
+                // Determine button class based on text
+                const getButtonClassName = () => {
+                    if (buttonText === "Current Plan") {
+                        return `${styles.getStartedButton} ${styles.currentPlan}`
+                    } else if (buttonText === "Downgrade") {
+                        return `${styles.getStartedButton} ${styles.downgrade}`
+                    } else if (buttonText === "Upgrade") {
+                        return `${styles.getStartedButton} ${styles.upgrade}`
+                    }
+                    return styles.getStartedButton
+                }
+                
+                return (
+                    <button
+                        key={planData.plan.id}
+                        onClick={() => {
+                            if (!isCurrentPlan) {
+                                navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id))
+                            }
+                        }}
+                        className={getButtonClassName()}
+                        disabled={isCurrentPlan}
+                    >
+                        {buttonText === "Current Plan" && <CheckCircleIcon style={{ marginRight: "8px" }} />}
+                        {buttonText}
+                    </button>
+                )
+            })}
         </div>
     </div>
 }
