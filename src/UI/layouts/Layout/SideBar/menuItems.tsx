@@ -211,6 +211,7 @@ export const menuItems = {
   "super-admin": [
     [
       dashboardMenuItem,
+      marketNewsMenuItem,
       usersMenuItem,
       adminRolesMenuItem,
       subscriptionsMenuItem,
@@ -231,6 +232,7 @@ export const menuItems = {
   admin: [
     [
       dashboardMenuItem,
+      marketNewsMenuItem,
       usersMenuItem,
       subscriptionsMenuItem,
       websiteAnalyticsMenuItem,
@@ -248,6 +250,7 @@ export const menuItems = {
   editor: [
     [
       stockAnalysesMenuItem,
+      marketNewsMenuItem,
       stockReportMenuItem,
       topHalalStocksMenuItem,
       portfoliosMenuItem,
@@ -260,6 +263,7 @@ export const menuItems = {
   analitik: [
     [
       homeMenuItem,
+      marketNewsMenuItem,
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
@@ -268,12 +272,13 @@ export const menuItems = {
     [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   support: [
-    [academyMenuItem, supportTicketsMenuItem, usersMenuItem],
+    [academyMenuItem, marketNewsMenuItem,  supportTicketsMenuItem, usersMenuItem],
     [akindaAiMenuItem, investingCalculatorMenuItem],
   ],
   user: [
     [
       homeMenuItem,
+      marketNewsMenuItem, 
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
@@ -285,6 +290,7 @@ export const menuItems = {
   unauthorized: [
     [
       homeMenuItem,
+      marketNewsMenuItem, 
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,

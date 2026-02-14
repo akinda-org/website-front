@@ -8,6 +8,7 @@ export interface News {
   images: string[];
   read_time: number;
   type: number;
+  url: string;
   created_at: string;
   updated_at: string;
 }
