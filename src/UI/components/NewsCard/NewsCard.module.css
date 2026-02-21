@@ -112,6 +112,7 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  max-width: 250px;
 }
 
 .cardAuthor {
@@ -119,7 +120,55 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 18px;
-  margin-top: auto;
+}
+
+/* Tag container */
+.tag {
+  display: inline-flex;
+  padding: var(--spacing-xs, 4px) var(--spacing-lg, 12px) var(--spacing-xs, 4px) var(--spacing-xs, 4px);
+  align-items: center;
+  gap: var(--spacing-md, 8px);
+  border-radius: var(--radius-full, 9999px);
+}
+
+.status {
+  border-radius: var(--radius-full, 9999px);
+  display: flex;
+  padding: var(--spacing-xxs, 2px) var(--spacing-md, 8px);
+  align-items: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* Positive status - Green */
+.statusPositive {
+  border: 1px solid #A6F4C5;
+  background: #ECFDF3;
+  color: #039855;
+}
+
+/* Negative status - Red */
+.statusNegative {
+  border: 1px solid #FECDCA;
+  background: #FEF3F2;
+  color: #D92D20;
+}
+
+/* Neutral status - Yellow */
+.statusNeutral {
+  border: 1px solid #FEDF89;
+  background: #FFFAEB;
+  color: #DC6803;
+}
+
+.readTime {
+  color: #6941C6;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
 @media (max-width: 992px) {
