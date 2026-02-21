@@ -26,7 +26,7 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <Flex align="center" justify="space-between">
+      <Flex align="center" justify="space-between" wrap>
         <h1 className={styles.title}>Dashboard</h1>
         <DashboardFilter />
       </Flex>

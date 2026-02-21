@@ -133,7 +133,7 @@ export const VisitorsTrendChart: React.FC<VisitorsTrendChartProps> = ({ stats })
         <ResponsiveContainer width="100%" height={320}>
           <RechartsLineChart
             data={chartData}
-            margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
+            margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
           >
             <CartesianGrid strokeDasharray="0" stroke="#E9EAEB" vertical={false} />
             <XAxis
@@ -159,6 +159,7 @@ export const VisitorsTrendChart: React.FC<VisitorsTrendChartProps> = ({ stats })
                 style: { fill: "#535862", fontSize: 12, fontWeight: 500 },
               }}
               tickFormatter={(value) => value.toLocaleString()}
+              width={60}
             />
             <Tooltip content={<CustomTooltip />} />
 
