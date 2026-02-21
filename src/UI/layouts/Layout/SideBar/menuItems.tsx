@@ -46,7 +46,7 @@ const CategoryIcon = () => <Icon component={FolderIcon} />;
 
 // Super Admin Menu Items
 export const dashboardMenuItem = {
-  key: Paths.HOME,
+  key: Paths.DASHBOARD,
   label: "Dashboard",
   icon: <BarChartSquareIcon />,
 };
@@ -204,6 +204,7 @@ export const akindaAiMenuItem = {
 export const menuItems = {
   "super-admin": [
     [
+      homeMenuItem,
       dashboardMenuItem,
       usersMenuItem,
       adminRolesMenuItem,
