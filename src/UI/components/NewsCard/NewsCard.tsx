@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styles from "./NewsCard.module.css";
 import type { News } from "../../../api/services/news.type";
+import { Flex } from "antd";
 
 interface NewsCardProps {
   news: News;
@@ -37,6 +38,19 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
   const bodyPreview = news.body
     ? stripHtml(news.body).substring(0, 150)
     : "";
+
+  const getStatusClassName = (status: string): string => {
+    switch (status) {
+      case "Positive":
+        return styles.statusPositive;
+      case "Negative":
+        return styles.statusNegative;
+      case "Neutral":
+        return styles.statusNeutral;
+      default:
+        return styles.statusNeutral;
+    }
+  };
 
   return (
     <div className={styles.card} onClick={handleClick}>
@@ -80,7 +94,17 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
             {stripHtml(news.body).length > 150 ? "..." : ""}
           </div>
         )}
-        <div className={styles.cardAuthor}>{news.author}</div>
+        <Flex align="center" gap={12}>
+          <div className={styles.cardAuthor}>{news.author}</div>
+          <div className={styles.tag}>
+            <div className={`${styles.status} ${getStatusClassName(news.news_status)}`}>
+              {news.news_status}
+            </div>
+            {news.read_time && (
+              <div className={styles.readTime}>{news.read_time} min read</div>
+            )}
+          </div>
+        </Flex>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ export interface News {
   read_time: number;
   type: number;
   url: string;
+  news_status: "Positive" | "Negative" | "Neutral";
   created_at: string;
   updated_at: string;
 }
