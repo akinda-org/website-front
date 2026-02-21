@@ -1,0 +1,175 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  box-shadow: 0px 1px 2px 0px rgba(10, 13, 18, 0.05);
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #181d27;
+  margin: 0;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px 4px 5px;
+  background: #ffffff;
+  border: 1px solid #d5d7da;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.legendItem:hover {
+  background: #f9fafb;
+}
+
+.checkbox {
+  margin: 0 !important;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dotPurple {
+  background-color: #7f56d9;
+}
+
+.dotBlue {
+  background-color: #2e90fa;
+}
+
+.dotOrange {
+  background-color: #f79009;
+}
+
+.legendText {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #414651;
+  white-space: nowrap;
+}
+
+.chartWrapper {
+  width: 100%;
+  height: 240px;
+}
+
+.tooltip {
+  background: #0a0d12;
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: 0px 12px 16px 0px rgba(10, 13, 18, 0.08),
+    0px 4px 6px 0px rgba(10, 13, 18, 0.03),
+    0px 2px 2px 0px rgba(10, 13, 18, 0.04);
+}
+
+.tooltipContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 296px;
+}
+
+.tooltipText {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #ffffff;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.tooltipDate {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #d5d7da;
+  margin: 0;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .card {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .legend {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .chartWrapper {
+    height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .legend {
+    gap: 6px;
+  }
+
+  .legendItem {
+    padding: 3px 4px;
+  }
+
+  .legendText {
+    font-size: 12px;
+  }
+
+  .chartWrapper {
+    height: 180px;
+  }
+}
+
