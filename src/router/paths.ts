@@ -1,4 +1,5 @@
 export const Paths = {
+  DASHBOARD:"/dashboard",
   HOME: "/",
   USERS: "/users",
   USERS_CREATE: "/users/create",

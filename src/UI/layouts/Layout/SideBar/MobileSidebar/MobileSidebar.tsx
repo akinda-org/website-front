@@ -80,8 +80,8 @@ export const MobileSidebar = () => {
       >
         {menuItems[
           (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-        ]?.map((item) => (
-          <Menu items={item} />
+        ]?.map((item, index) => (
+          <Menu key={item[0]?.key || index} items={item} />
         ))}
         {!user && (
           <Flex gap={"8px"}>
