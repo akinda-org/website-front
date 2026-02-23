@@ -136,6 +136,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         ...convertedUser,
         user: convertedUser,
         role: convertedUser.role,
+        client_type: {
+          id: apiUser.client_type_id || "",
+          name: "",
+          created_at: "",
+          updated_at: "",
+        },
+        has_pricing_plan: false,
+        remaining_days: 0,
+        features: {},
       };
 
       setUser(userWithDetails);
@@ -196,6 +205,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         ...convertedUser,
         user: convertedUser,
         role: convertedUser.role,
+        client_type: {
+          id: apiUser.client_type_id || "",
+          name: "",
+          created_at: "",
+          updated_at: "",
+        },
+        has_pricing_plan: false,
+        remaining_days: 0,
+        features: {},
       };
 
       setUser(userWithDetails);
