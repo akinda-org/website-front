@@ -155,7 +155,6 @@ function Subscriptions() {
                         key={planData.plan.id}
                         price={planData.plan.price}
                         period={period}
-                        link={isCurrentPlan ? undefined : planData.plan.link}
                         buttonText={buttonText}
                         isCurrentPlan={isCurrentPlan}
                         onButtonClick={() => {
