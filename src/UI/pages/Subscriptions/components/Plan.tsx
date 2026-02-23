@@ -5,13 +5,12 @@ interface PlanProps {
     name: string;
     price: number;
     period: "monthly" | "yearly";
-    link?: string;
     buttonText?: string;
     isCurrentPlan?: boolean;
     onButtonClick?: () => void;
 }
 
-export const Plan = ({ name, price, period, link, buttonText = "Get started", isCurrentPlan = false, onButtonClick }: PlanProps) => {
+export const Plan = ({ name, price, period, buttonText = "Get started", isCurrentPlan = false, onButtonClick }: PlanProps) => {
     const formatPrice = (price: number) => {
         return new Intl.NumberFormat("en-US", {
             style: "currency",
@@ -38,24 +37,14 @@ export const Plan = ({ name, price, period, link, buttonText = "Get started", is
             <div className={styles.title}>{name}</div>
             <div className={styles.price}>{formatPrice(price)}</div>
             <div className={styles.period}>{period === "monthly" ? "per month" : "per year"}</div>
-            {link && !isCurrentPlan ? (
-                <a
-                    href={link}
-                    rel="noopener noreferrer"
-                    className={getButtonClassName()}
-                >
-                    {buttonText === "Current Plan" && <CheckCircleIcon style={{ marginRight: "8px" }} />}
-                    {buttonText}
-                </a>
-            ) : (
-                <button 
-                    className={getButtonClassName()}
-                    onClick={onButtonClick}
-                >
-                    {buttonText === "Current Plan" && <CheckCircleIcon style={{ marginRight: "8px" }} />}
-                    {buttonText}
-                </button>
-            )}
+            <button 
+                className={getButtonClassName()}
+                onClick={onButtonClick}
+                disabled={isCurrentPlan}
+            >
+                {buttonText === "Current Plan" && <CheckCircleIcon style={{ marginRight: "8px" }} />}
+                {buttonText}
+            </button>
         </div>
     )
 }
