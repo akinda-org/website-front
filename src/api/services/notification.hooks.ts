@@ -131,7 +131,7 @@ export const useUnreadCount = () => {
   return useQuery({
     queryKey: notificationKeys.unreadCount(),
     queryFn: () => getUnreadCount(),
-    refetchInterval: 30000, // Refetch every 30 seconds
+    // Removed refetchInterval: WebSocket handles real-time updates
   });
 };
 

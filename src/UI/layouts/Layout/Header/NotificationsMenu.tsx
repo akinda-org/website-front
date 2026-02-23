@@ -3,7 +3,7 @@ import { createUseStyles } from "react-jss";
 import { BellIcon, MessageCheckSquareIcon } from "../../../../assets/icons";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { useState } from "react";
+import { useState, useCallback, useRef, useEffect, memo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useUserNotifications,
@@ -13,7 +13,7 @@ import {
   useNotification,
   notificationKeys,
 } from "../../../../api/services/notification.hooks";
-import type { UserNotification } from "../../../../api/services/notification.type";
+import type { UserNotification, Notification } from "../../../../api/services/notification.type";
 import { useNotificationWebSocket } from "../../../../hooks/useNotificationWebSocket";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 
@@ -116,7 +116,7 @@ const useStyles = createUseStyles({
     }
 });
 
-const NotificationMenuContent = () => {
+const NotificationMenuContent = memo(() => {
     const classes = useStyles();
     const { message } = App.useApp();
     const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(null);
@@ -254,7 +254,7 @@ const NotificationMenuContent = () => {
             <Drawer
                 title="Notification"
                 placement="right"
-                height={500}
+                width={500}
                 open={isDrawerOpen}
                 onClose={() => {
                     setIsDrawerOpen(false);
@@ -291,7 +291,9 @@ const NotificationMenuContent = () => {
             </Drawer>
         </div>
     );
-};
+});
+
+NotificationMenuContent.displayName = "NotificationMenuContent";
 
 
 export const NotificationsMenu = () => {
@@ -302,26 +304,43 @@ export const NotificationsMenu = () => {
     const { data: unreadCountResponse } = useUnreadCount();
     const unreadCount = unreadCountResponse?.data?.unread_count || 0;
 
+    // Store queryClient and message in refs to prevent recreation of callbacks
+    const queryClientRef = useRef(queryClient);
+    const messageRef = useRef(message);
+
+    useEffect(() => {
+        queryClientRef.current = queryClient;
+    }, [queryClient]);
+
+    useEffect(() => {
+        messageRef.current = message;
+    }, [message]);
+
+    // Stable callbacks that don't change on re-render
+    const handleNewNotification = useCallback((notification: Notification) => {
+        // Invalidate queries to refetch notifications and unread count
+        queryClientRef.current.invalidateQueries({
+            queryKey: notificationKeys.user(),
+        });
+        // Show a notification to the user
+        messageRef.current.info(`New notification: ${notification.title}`);
+    }, []); // No dependencies - uses refs
+
+    const handleUnreadCountUpdate = useCallback((count: number) => {
+        // Update unread count cache directly
+        queryClientRef.current.setQueryData(notificationKeys.unreadCount(), {
+            data: { unread_count: count },
+            error: "",
+            message: "",
+            success: true,
+        });
+    }, []); // No dependencies - uses refs
+
     // WebSocket connection for real-time notifications
     useNotificationWebSocket({
         enabled: !!user, // Only connect if user is logged in
-        onNotification: (notification) => {
-            // Invalidate queries to refetch notifications and unread count
-            queryClient.invalidateQueries({
-                queryKey: notificationKeys.user(),
-            });
-            // Show a notification to the user
-            message.info(`New notification: ${notification.title}`);
-        },
-        onUnreadCountUpdate: (count) => {
-            // Update unread count cache directly
-            queryClient.setQueryData(notificationKeys.unreadCount(), {
-                data: { unread_count: count },
-                error: "",
-                message: "",
-                success: true,
-            });
-        },
+        onNotification: handleNewNotification,
+        onUnreadCountUpdate: handleUnreadCountUpdate,
     });
 
     return (
