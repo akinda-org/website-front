@@ -25,6 +25,19 @@ export const useNotificationWebSocket = ({
   const maxReconnectAttempts = 5;
   const reconnectDelay = 3000; // 3 seconds
 
+  // Store callbacks in refs to avoid reconnecting when they change
+  const onNotificationRef = useRef(onNotification);
+  const onUnreadCountUpdateRef = useRef(onUnreadCountUpdate);
+
+  // Update refs when callbacks change (without triggering reconnection)
+  useEffect(() => {
+    onNotificationRef.current = onNotification;
+  }, [onNotification]);
+
+  useEffect(() => {
+    onUnreadCountUpdateRef.current = onUnreadCountUpdate;
+  }, [onUnreadCountUpdate]);
+
   const connect = useCallback(() => {
     if (!enabled) return;
 
@@ -36,6 +49,7 @@ export const useNotificationWebSocket = ({
 
     // Close existing connection if any
     if (wsRef.current) {
+      console.log("[WebSocket] Closing existing connection before creating new one");
       wsRef.current.close();
     }
 
@@ -49,11 +63,11 @@ export const useNotificationWebSocket = ({
       const wsBaseUrl = apiBaseUrl.replace(/^https:\/\//, "wss://");
       const wsUrl = `${wsBaseUrl}/notifications/ws?token=${encodeURIComponent(token)}`;
       
-      console.log("Connecting to WebSocket:", wsUrl.replace(/token=[^&]+/, "token=***"));
+      console.log("[WebSocket] Connecting to WebSocket:", wsUrl.replace(/token=[^&]+/, "token=***"));
       const ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
-        console.log("WebSocket connected for notifications");
+        console.log("[WebSocket] ✅ Connected successfully for notifications");
         reconnectAttemptsRef.current = 0;
       };
 
@@ -63,16 +77,16 @@ export const useNotificationWebSocket = ({
 
           switch (message.type) {
             case "notification":
-              if (message.data && onNotification) {
-                onNotification(message.data);
+              if (message.data && onNotificationRef.current) {
+                onNotificationRef.current(message.data);
               }
               break;
             case "unread_count":
               if (
                 typeof message.unread_count === "number" &&
-                onUnreadCountUpdate
+                onUnreadCountUpdateRef.current
               ) {
-                onUnreadCountUpdate(message.unread_count);
+                onUnreadCountUpdateRef.current(message.unread_count);
               }
               break;
             default:
@@ -88,7 +102,7 @@ export const useNotificationWebSocket = ({
       };
 
       ws.onclose = (event) => {
-        console.log("WebSocket closed", event.code, event.reason);
+        console.log("[WebSocket] ❌ Closed", { code: event.code, reason: event.reason });
 
         // Only reconnect if it wasn't a manual close and we haven't exceeded max attempts
         if (
@@ -101,7 +115,7 @@ export const useNotificationWebSocket = ({
             reconnectDelay * Math.pow(2, reconnectAttemptsRef.current - 1); // Exponential backoff
 
           console.log(
-            `Reconnecting WebSocket in ${delay}ms (attempt ${reconnectAttemptsRef.current}/${maxReconnectAttempts})`
+            `[WebSocket] 🔄 Reconnecting in ${delay}ms (attempt ${reconnectAttemptsRef.current}/${maxReconnectAttempts})`
           );
 
           reconnectTimeoutRef.current = setTimeout(() => {
@@ -114,7 +128,7 @@ export const useNotificationWebSocket = ({
     } catch (error) {
       console.error("Failed to create WebSocket connection:", error);
     }
-  }, [enabled, onNotification, onUnreadCountUpdate]);
+  }, [enabled]);
 
   const disconnect = useCallback(() => {
     if (reconnectTimeoutRef.current) {
@@ -129,14 +143,20 @@ export const useNotificationWebSocket = ({
   }, []);
 
   useEffect(() => {
-    if (enabled) {
-      connect();
+    console.log("[WebSocket] useEffect triggered", { enabled });
+    if (!enabled) {
+      console.log("[WebSocket] Not enabled, skipping connection");
+      return;
     }
 
+    connect();
+
     return () => {
+      console.log("[WebSocket] Cleaning up - disconnecting");
       disconnect();
     };
-  }, [enabled, connect, disconnect]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled]); // Only reconnect when enabled changes, not when connect/disconnect change
 
   return {
     connect,
