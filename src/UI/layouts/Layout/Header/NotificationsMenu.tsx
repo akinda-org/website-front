@@ -18,6 +18,10 @@ import { useNotificationWebSocket } from "../../../../hooks/useNotificationWebSo
 import { useAuth } from "../../../../api/auth/AuthProvider";
 
 const useStyles = createUseStyles({
+    popoverContent: {
+        maxWidth: '450px',
+        padding: 0,
+    },
     header: {
         display: "grid",
         gridTemplateColumns: "auto auto 1fr",
@@ -65,7 +69,24 @@ const useStyles = createUseStyles({
     divider: {
         margin: "10px 0px !important"
     },
-    notificationList: {},
+    notificationList: {
+        maxHeight: '400px',
+        overflowY: 'auto',
+        '&::-webkit-scrollbar': {
+            width: '6px',
+        },
+        '&::-webkit-scrollbar-track': {
+            background: '#f1f1f1',
+            borderRadius: '3px',
+        },
+        '&::-webkit-scrollbar-thumb': {
+            background: '#888',
+            borderRadius: '3px',
+            '&:hover': {
+                background: '#555',
+            },
+        },
+    },
     notificationCard: {
         maxWidth: "450px",
         display: 'flex',
@@ -174,7 +195,7 @@ const NotificationMenuContent = memo(() => {
     const selectedNotification = selectedNotificationResponse?.data;
 
     return (
-        <div>
+        <div className={classes.popoverContent}>
             <div className={classes.header}>
                 <div className={classes.heading}>Notifications</div>
                 {unreadCount > 0 && (
@@ -349,6 +370,8 @@ export const NotificationsMenu = () => {
                 content={<NotificationMenuContent />}
                 trigger="click"
                 placement="bottomLeft"
+                overlayInnerStyle={{ padding: 0 }}
+                overlayStyle={{ maxWidth: '450px' }}
             >
                 <Badge
                     count={unreadCount > 0 ? unreadCount : 0}
