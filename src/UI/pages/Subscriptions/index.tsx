@@ -52,6 +52,14 @@ function Subscriptions() {
         return sortedPlans.find(planData => planData.plan.user_activated === true)
     }, [sortedPlans])
 
+    // Helper function to get full feature for a plan
+    const getFeature = (planId: number, featureKey: string): PricingPlanFeature | null => {
+        const planData = sortedPlans.find(p => p.plan.id === planId)
+        if (!planData || !planData.feature_list) return null
+        const feature = planData.feature_list.find(f => f.feature_key === featureKey)
+        return feature || null
+    }
+
     // Helper function to get feature value for a plan
     const getFeatureValue = (planId: number, featureKey: string): string | null => {
         const planData = sortedPlans.find(p => p.plan.id === planId)
@@ -61,14 +69,40 @@ function Subscriptions() {
     }
 
     // Helper function to parse feature value
-    const parseFeatureValue = (value: string | null): { type: "boolean" | "number" | "text", parsed: boolean | number | null } => {
+    const parseFeatureValue = (value: string | null, featureType?: string, featureKey?: string): { type: "boolean" | "number" | "text", parsed: boolean | number | null } => {
         if (!value || value === "-" || value === "") {
             return { type: "number", parsed: null }
         }
-        if (value.toLowerCase() === "true" || value.toLowerCase() === "yes" || value === "1") {
+
+        // PRIORITY 1: Check API type first
+        if (featureType === "boolean") {
+            if (value.toLowerCase() === "true" || value === "1") {
+                return { type: "boolean", parsed: true }
+            }
+            if (value.toLowerCase() === "false" || value === "0") {
+                return { type: "boolean", parsed: false }
+            }
+            // If boolean type but value is not parseable, show as text
+            return { type: "text", parsed: null }
+        }
+
+        if (featureType === "quota" || featureType === "limit") {
+            if (value.toLowerCase() === "unlimited") {
+                return { type: "number", parsed: null }
+            }
+            const numValue = Number(value)
+            if (!isNaN(numValue)) {
+                return { type: "number", parsed: numValue }
+            }
+            // If quota/limit type but value is not a number, show as text
+            return { type: "text", parsed: null }
+        }
+
+        // PRIORITY 2: Fallback to auto-detection if no API type or unknown type
+        if (value.toLowerCase() === "true" || value.toLowerCase() === "yes") {
             return { type: "boolean", parsed: true }
         }
-        if (value.toLowerCase() === "false" || value.toLowerCase() === "no" || value === "0") {
+        if (value.toLowerCase() === "false" || value.toLowerCase() === "no") {
             return { type: "boolean", parsed: false }
         }
         if (value.toLowerCase() === "unlimited") {
@@ -78,6 +112,7 @@ function Subscriptions() {
         if (!isNaN(numValue)) {
             return { type: "number", parsed: numValue }
         }
+        
         return { type: "text", parsed: null }
     }
 
@@ -183,8 +218,9 @@ function Subscriptions() {
                                     {feature.feature_title} <Tooltip title={feature.feature_description}> <HelpCircleIcon /></Tooltip>
                                 </div>
                                 {sortedPlans.map((planData) => {
-                                    const featureValue = getFeatureValue(planData.plan.id, feature.feature_key)
-                                    const parsed = parseFeatureValue(featureValue)
+                                    const featureData = getFeature(planData.plan.id, feature.feature_key)
+                                    const featureValue = featureData?.value || null
+                                    const parsed = parseFeatureValue(featureValue, featureData?.type, feature.feature_key)
                                     
                                     return (
                                         <div key={planData.plan.id} className={styles.value}>
@@ -198,7 +234,11 @@ function Subscriptions() {
                                                     isEditable={false} 
                                                     value={parsed.parsed as number | null} 
                                                 />
-                                            ): featureValue}
+                                            ) : (
+                                                <span style={{ color: '#E53935', fontWeight: 500 }}>
+                                                    {featureValue || "-"}
+                                                </span>
+                                            )}
                                         </div>
                                     )
                                 })}
