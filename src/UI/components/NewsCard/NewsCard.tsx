@@ -26,7 +26,8 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
     }
   };
 
-  const imageUrl = news.images && news.images.length > 0 ? news.images[0] : null;
+  const imageUrl =
+    news.images && news.images.length > 0 ? news.images[0] : null;
   // Strip HTML tags from body for preview
   const stripHtml = (html: string): string => {
     const tmp = document.createElement("DIV");
@@ -34,9 +35,7 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
     return tmp.textContent || tmp.innerText || "";
   };
 
-  const bodyPreview = news.body
-    ? stripHtml(news.body).substring(0, 150)
-    : "";
+  const bodyPreview = news.body ? stripHtml(news.body).substring(0, 150) : "";
 
   const getStatusClassName = (status: string): string => {
     switch (status) {
@@ -88,14 +87,16 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
         {bodyPreview && (
           <div className={styles.cardBodyText}>
             {bodyPreview}
-            {stripHtml(news.body).length > 150 ? "..." : ""}
+            {news.body}
           </div>
         )}
         <Flex align="center" gap={12}>
           <div className={styles.cardAuthor}>{news.author}</div>
           <div className={styles.tag}>
             {news.news_status?.trim() && (
-              <div className={`${styles.status} ${getStatusClassName(news.news_status)}`}>
+              <div
+                className={`${styles.status} ${getStatusClassName(news.news_status)}`}
+              >
                 {news.news_status}
               </div>
             )}
@@ -108,4 +109,3 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
     </div>
   );
 };
-
