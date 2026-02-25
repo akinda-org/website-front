@@ -163,3 +163,17 @@ export interface GoogleAuthResponse {
     user: User;
   };
 }
+
+// Apple Auth types
+export interface AppleAuthRequest {
+  id_token: string;
+  code?: string;
+}
+
+export interface AppleAuthResponse {
+  data: {
+    message: string;
+    session: Session;
+    user: User;
+  };
+}
