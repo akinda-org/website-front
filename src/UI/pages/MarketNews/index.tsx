@@ -1,22 +1,28 @@
 import { Divider, Flex, Spin } from "antd";
-import { useState } from "react";
+import { useQueryState } from "nuqs";
 import { NewsCard } from "../../components/NewsCard/NewsCard";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import { useNewsList } from "../../../api/services/news.hooks";
 import styles from "./index.module.css";
 
+const LIMIT = 10;
+
 export default function MarketNews() {
-  const [page, setPage] = useState(1);
-  const [limit] = useState(10);
+  const [pageParam, setPageParam] = useQueryState("page", {
+    defaultValue: "1",
+    history: "push",
+  });
+
+  const page = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
 
   const { data: newsResponse, isLoading } = useNewsList({
     page,
-    limit,
+    limit: LIMIT,
   });
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
+    setPageParam(newPage === 1 ? null : String(newPage));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -51,7 +57,7 @@ export default function MarketNews() {
                     <CustomPagination
                       current={page}
                       total={newsResponse.pagination.total}
-                      pageSize={limit}
+                      pageSize={LIMIT}
                       onChange={handlePageChange}
                     />
                   </div>
