@@ -1,7 +1,10 @@
 import React from "react";
 import styles from "./index.module.css";
-import { ArrowDownIcon, ArrowUpIcon, InfoCircleIcon } from "../../../assets/icons";
-
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  InfoCircleIcon,
+} from "../../../assets/icons";
 
 /**
  * Props for DashboardStatsCard component
@@ -58,7 +61,7 @@ export const DashboardStatsCard: React.FC<DashboardStatsCardProps> = ({
             >
               {isPositive ? <ArrowUpIcon /> : <ArrowDownIcon />}
               <span className={styles.changeText}>
-                {Math.abs(changePercentage)}%
+                {Math.abs(changePercentage)?.toFixed(2)}%
               </span>
             </div>
             <p className={styles.dateRange}>{dateRange}</p>
@@ -68,4 +71,3 @@ export const DashboardStatsCard: React.FC<DashboardStatsCardProps> = ({
     </div>
   );
 };
-
