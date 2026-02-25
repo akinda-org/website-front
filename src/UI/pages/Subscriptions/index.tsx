@@ -60,16 +60,8 @@ function Subscriptions() {
         return feature || null
     }
 
-    // Helper function to get feature value for a plan
-    const getFeatureValue = (planId: number, featureKey: string): string | null => {
-        const planData = sortedPlans.find(p => p.plan.id === planId)
-        if (!planData || !planData.feature_list) return null
-        const feature = planData.feature_list.find(f => f.feature_key === featureKey)
-        return feature?.value || null
-    }
-
     // Helper function to parse feature value
-    const parseFeatureValue = (value: string | null, featureType?: string, featureKey?: string): { type: "boolean" | "number" | "text", parsed: boolean | number | null } => {
+    const parseFeatureValue = (value: string | null, featureType?: string): { type: "boolean" | "number" | "text", parsed: boolean | number | null } => {
         if (!value || value === "-" || value === "") {
             return { type: "number", parsed: null }
         }
@@ -220,7 +212,7 @@ function Subscriptions() {
                                 {sortedPlans.map((planData) => {
                                     const featureData = getFeature(planData.plan.id, feature.feature_key)
                                     const featureValue = featureData?.value || null
-                                    const parsed = parseFeatureValue(featureValue, featureData?.type, feature.feature_key)
+                                    const parsed = parseFeatureValue(featureValue, featureData?.type)
                                     
                                     return (
                                         <div key={planData.plan.id} className={styles.value}>

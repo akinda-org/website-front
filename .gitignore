@@ -20,6 +20,7 @@ coverage
 .nyc_output
 
 # Production build files
+dist/
 dist
 dist-ssr
 build
