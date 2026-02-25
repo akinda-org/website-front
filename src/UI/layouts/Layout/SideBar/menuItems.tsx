@@ -22,6 +22,7 @@ import {
   ZapIcon,
 } from "../../../../assets/icons";
 import { Paths } from "../../../../router/paths";
+import { getAccessToken } from "../../../../api/auth/authService";
 
 // Simple folder icon for categories
 const FolderIcon = () => (
@@ -207,6 +208,18 @@ export const akindaAiMenuItem = {
   icon: <BeakerIcon />,
 };
 
+export const communityMenuItem = {
+  key: "community",
+  label: "Community",
+  icon: <UsersIcon />,
+  external: true,
+  href: () => {
+    const token = getAccessToken();
+    const base = "https://community.akinda.io/";
+    return token ? `${base}?accessToken=${encodeURIComponent(token)}` : base;
+  },
+};
+
 export const menuItems = {
   "super-admin": [
     [
@@ -228,7 +241,7 @@ export const menuItems = {
     [financeMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   admin: [
     [
@@ -246,7 +259,7 @@ export const menuItems = {
     ],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   editor: [
     [
@@ -259,7 +272,7 @@ export const menuItems = {
       articleCategoriesMenuItem,
     ],
     [articlesMenuItem, articleCategoriesMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   analitik: [
     [
@@ -270,11 +283,11 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   support: [
     [academyMenuItem, marketNewsMenuItem,  supportTicketsMenuItem, usersMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   user: [
     [
@@ -286,7 +299,7 @@ export const menuItems = {
       articlesMenuItem,
       subscriptionsMenuItem
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   unauthorized: [
     [
@@ -297,6 +310,6 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
 };
