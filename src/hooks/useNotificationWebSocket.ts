@@ -1,10 +1,15 @@
 import { useEffect, useRef, useCallback } from "react";
 import { getAccessToken } from "../api/auth/authService";
+import { getWebSocketUrl } from "../api/config";
 import type { Notification } from "../api/services/notification.type";
 
+/** Server may send different formats - support common variants */
 interface WebSocketMessage {
-  type: string;
-  data?: Notification;
+  type?: string;
+  message_type?: string;
+  event?: string;
+  data?: Notification | { unread_count?: number; notification?: Notification };
+  notification?: Notification;
   unread_count?: number;
 }
 
@@ -22,14 +27,17 @@ export const useNotificationWebSocket = ({
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const reconnectAttemptsRef = useRef(0);
+  const isConnectingRef = useRef(false);
+  const isMountedRef = useRef(true);
   const maxReconnectAttempts = 5;
   const reconnectDelay = 3000; // 3 seconds
 
-  // Store callbacks in refs to avoid reconnecting when they change
+  // Store callbacks and enabled in refs to avoid reconnecting when they change
   const onNotificationRef = useRef(onNotification);
   const onUnreadCountUpdateRef = useRef(onUnreadCountUpdate);
+  const enabledRef = useRef(enabled);
 
-  // Update refs when callbacks change (without triggering reconnection)
+  // Update refs when values change (without triggering reconnection)
   useEffect(() => {
     onNotificationRef.current = onNotification;
   }, [onNotification]);
@@ -38,125 +46,230 @@ export const useNotificationWebSocket = ({
     onUnreadCountUpdateRef.current = onUnreadCountUpdate;
   }, [onUnreadCountUpdate]);
 
-  const connect = useCallback(() => {
-    if (!enabled) return;
+  useEffect(() => {
+    enabledRef.current = enabled;
+  }, [enabled]);
 
-    const token = getAccessToken();
-    if (!token) {
-      console.warn("No access token available for WebSocket connection");
+  const connect = useCallback(() => {
+    console.log("[WebSocket] connect() called", {
+      enabled: enabledRef.current,
+      isConnecting: isConnectingRef.current,
+      readyState: wsRef.current?.readyState,
+      reconnectAttempts: reconnectAttemptsRef.current,
+    });
+
+    if (!enabledRef.current) {
+      console.log("[WebSocket] ⏭️ Skipped: disabled (enabled=false)");
       return;
     }
 
-    // Close existing connection if any
+    const token = getAccessToken();
+    if (!token) {
+      console.warn("[WebSocket] ⏭️ Skipped: no access token");
+      return;
+    }
+
+    if (isConnectingRef.current) {
+      console.log("[WebSocket] ⏭️ Skipped: already connecting");
+      return;
+    }
+
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      console.log("[WebSocket] ⏭️ Skipped: connection already open");
+      return;
+    }
+
+    isConnectingRef.current = true;
+
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+      console.log("[WebSocket] Cleared pending reconnect timeout");
+    }
+
     if (wsRef.current) {
-      console.log("[WebSocket] Closing existing connection before creating new one");
+      const prevState = wsRef.current.readyState;
+      console.log("[WebSocket] Closing existing connection", { readyState: prevState });
       wsRef.current.close();
+      wsRef.current = null;
     }
 
     try {
-      // Determine WebSocket URL
-      // In production: wss://test-api.akinda.io/api/v1/notifications/ws
-      // In development: might be proxied, so use the API base URL converted to WebSocket protocol
-      const apiBaseUrl = "https://test-api.akinda.io/api/v1";
-      
-      // Convert https:// to wss:// for WebSocket
-      const wsBaseUrl = apiBaseUrl.replace(/^https:\/\//, "wss://");
-      const wsUrl = `${wsBaseUrl}/notifications/ws?token=${encodeURIComponent(token)}`;
-      
-      console.log("[WebSocket] Connecting to WebSocket:", wsUrl.replace(/token=[^&]+/, "token=***"));
+      const wsUrl = getWebSocketUrl("/notifications/ws", token);
+      console.log("[WebSocket] 🔌 Creating connection", {
+        url: wsUrl.replace(/token=[^&]+/, "token=***"),
+      });
       const ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
-        console.log("[WebSocket] ✅ Connected successfully for notifications");
+        isConnectingRef.current = false;
         reconnectAttemptsRef.current = 0;
+        console.log("[WebSocket] ✅ Connected", {
+          readyState: ws.readyState,
+          url: ws.url?.replace(/token=[^&]+/, "token=***"),
+        });
       };
 
       ws.onmessage = (event) => {
         try {
-          const message: WebSocketMessage = JSON.parse(event.data);
+          const raw = JSON.parse(event.data) as Record<string, unknown>;
+          const message = raw as WebSocketMessage;
 
-          switch (message.type) {
-            case "notification":
-              if (message.data && onNotificationRef.current) {
-                onNotificationRef.current(message.data);
-              }
-              break;
-            case "unread_count":
-              if (
-                typeof message.unread_count === "number" &&
-                onUnreadCountUpdateRef.current
-              ) {
-                onUnreadCountUpdateRef.current(message.unread_count);
-              }
-              break;
-            default:
-              console.log("Unknown WebSocket message type:", message.type);
+          const msgType =
+            message.type ?? message.message_type ?? message.event ?? "";
+          const dataObj = message.data as Record<string, unknown> | undefined;
+          const notificationData =
+            message.notification ??
+            (message.data && typeof message.data === "object" && "id" in message.data
+              ? (message.data as Notification)
+              : dataObj?.notification) ??
+            (raw && typeof raw === "object" && "id" in raw && "title" in raw
+              ? (raw as unknown as Notification)
+              : undefined);
+          const unreadCount =
+            typeof message.unread_count === "number"
+              ? message.unread_count
+              : typeof (message.data as Record<string, unknown>)?.unread_count ===
+                  "number"
+                ? (message.data as { unread_count: number }).unread_count
+                : undefined;
+
+          console.log("[WebSocket] 📩 Message", {
+            raw: raw,
+            msgType: msgType || "(none)",
+            hasNotification: !!notificationData,
+            unreadCount,
+          });
+
+          if (notificationData && onNotificationRef.current) {
+            onNotificationRef.current(
+              notificationData as unknown as Notification
+            );
+          }
+          if (
+            typeof unreadCount === "number" &&
+            onUnreadCountUpdateRef.current
+          ) {
+            onUnreadCountUpdateRef.current(unreadCount);
+          }
+
+          if (!notificationData && typeof unreadCount !== "number") {
+            if (msgType) {
+              console.log("[WebSocket] Unhandled message type:", msgType);
+            }
           }
         } catch (error) {
-          console.error("Error parsing WebSocket message:", error);
+          console.error("[WebSocket] Parse error:", error, "raw:", event.data);
         }
       };
 
       ws.onerror = (error) => {
-        console.error("WebSocket error:", error);
+        console.error("[WebSocket] ❌ Error event", {
+          error,
+          readyState: ws.readyState,
+        });
       };
 
       ws.onclose = (event) => {
-        console.log("[WebSocket] ❌ Closed", { code: event.code, reason: event.reason });
+        isConnectingRef.current = false;
+        wsRef.current = null;
 
-        // Only reconnect if it wasn't a manual close and we haven't exceeded max attempts
+        const closeReasons: Record<number, string> = {
+          1000: "Normal closure",
+          1001: "Going away",
+          1002: "Protocol error",
+          1003: "Unsupported data",
+          1005: "No status",
+          1006: "Abnormal closure",
+          1011: "Server error",
+        };
+
+        console.log("[WebSocket] 🔌 Closed", {
+          code: event.code,
+          reason: event.reason || closeReasons[event.code] || "Unknown",
+          wasClean: event.wasClean,
+          isMounted: isMountedRef.current,
+          enabled: enabledRef.current,
+          willReconnect:
+            event.code !== 1000 &&
+            isMountedRef.current &&
+            enabledRef.current &&
+            reconnectAttemptsRef.current < maxReconnectAttempts,
+        });
+
         if (
-          event.code !== 1000 && // Not a normal closure
-          reconnectAttemptsRef.current < maxReconnectAttempts &&
-          enabled
+          event.code !== 1000 &&
+          isMountedRef.current &&
+          enabledRef.current &&
+          reconnectAttemptsRef.current < maxReconnectAttempts
         ) {
           reconnectAttemptsRef.current += 1;
           const delay =
-            reconnectDelay * Math.pow(2, reconnectAttemptsRef.current - 1); // Exponential backoff
+            reconnectDelay * Math.pow(2, reconnectAttemptsRef.current - 1);
 
           console.log(
             `[WebSocket] 🔄 Reconnecting in ${delay}ms (attempt ${reconnectAttemptsRef.current}/${maxReconnectAttempts})`
           );
 
           reconnectTimeoutRef.current = setTimeout(() => {
-            connect();
+            console.log("[WebSocket] Reconnect timeout fired");
+            if (isMountedRef.current && enabledRef.current) {
+              connect();
+            } else {
+              console.log("[WebSocket] Reconnect cancelled: unmounted or disabled");
+            }
           }, delay);
         }
       };
 
       wsRef.current = ws;
     } catch (error) {
-      console.error("Failed to create WebSocket connection:", error);
+      isConnectingRef.current = false;
+      console.error("[WebSocket] Failed to create connection:", error);
     }
-  }, [enabled]);
+  }, []);
 
   const disconnect = useCallback(() => {
+    console.log("[WebSocket] disconnect() called", {
+      hasPendingReconnect: !!reconnectTimeoutRef.current,
+      hasWs: !!wsRef.current,
+      readyState: wsRef.current?.readyState,
+    });
+
+    isConnectingRef.current = false;
+
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
       reconnectTimeoutRef.current = null;
+      console.log("[WebSocket] Cleared reconnect timeout");
     }
 
     if (wsRef.current) {
+      const state = wsRef.current.readyState;
       wsRef.current.close(1000, "Manual disconnect");
       wsRef.current = null;
+      console.log("[WebSocket] Closed manually", { previousState: state });
     }
   }, []);
 
   useEffect(() => {
-    console.log("[WebSocket] useEffect triggered", { enabled });
+    isMountedRef.current = true;
+    console.log("[WebSocket] useEffect run", { enabled });
+
     if (!enabled) {
-      console.log("[WebSocket] Not enabled, skipping connection");
+      console.log("[WebSocket] Disabled: disconnecting");
+      disconnect();
       return;
     }
 
     connect();
 
     return () => {
-      console.log("[WebSocket] Cleaning up - disconnecting");
+      isMountedRef.current = false;
+      console.log("[WebSocket] Cleanup: unmounting");
       disconnect();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled]); // Only reconnect when enabled changes, not when connect/disconnect change
+  }, [enabled, connect, disconnect]);
 
   return {
     connect,

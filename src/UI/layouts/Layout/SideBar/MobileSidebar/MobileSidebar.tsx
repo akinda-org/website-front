@@ -11,6 +11,7 @@ import { useAuth } from "../../../../../api/auth/AuthProvider";
 import { ProfileMenu } from "../../Header/ProfileMenu";
 import { StockSearch } from "../../../../components/StockSearch";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
+import { NotificationsMenu } from "../../Header/NotificationsMenu";
 
 const useStyle = createUseStyles(() => ({
   header: {
@@ -69,6 +70,7 @@ export const MobileSidebar = () => {
           >
             <MenuIcon />
           </Button>
+          <NotificationsMenu />
           <ProfileMenu />
         </Flex>
       </Flex>
