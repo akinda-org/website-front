@@ -201,6 +201,12 @@ export const akindaAiMenuItem = {
   icon: <BeakerIcon />,
 };
 
+export const backtestingMenuItem = {
+  key: Paths.BACKTESTING,
+  label: "Backtesting",
+  icon: <BeakerIcon />,
+};
+
 export const menuItems = {
   "super-admin": [
     [
@@ -219,7 +225,7 @@ export const menuItems = {
     [financeMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   admin: [
     [
@@ -236,7 +242,7 @@ export const menuItems = {
     ],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   editor: [
     [
@@ -248,7 +254,7 @@ export const menuItems = {
       articleCategoriesMenuItem,
     ],
     [articlesMenuItem, articleCategoriesMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   analitik: [
     [
@@ -258,11 +264,11 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   support: [
     [academyMenuItem, supportTicketsMenuItem, usersMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   user: [
     [
@@ -272,7 +278,7 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   unauthorized: [
     [
@@ -282,6 +288,6 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
 };
