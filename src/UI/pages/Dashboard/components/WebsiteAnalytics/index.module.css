@@ -1,0 +1,146 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+   
+  width: 100%;
+}
+
+.sectionTitle {
+  font-family: "Inter", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #181d27;
+  margin: 0;
+  flex: 1;
+}
+
+.viewDetailsButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.viewDetailsButton:hover {
+  opacity: 0.8;
+}
+
+.viewDetailsButton:active {
+  opacity: 0.6;
+}
+
+.viewDetailsText {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #6941c6;
+}
+
+.statsContainer {
+   
+  width: 100%;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.statsGrid > * {
+  border-right: 1px solid #e9eaeb;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.statsGrid > *:not(:last-child) {
+  border-right: 1px solid #e9eaeb;
+}
+
+.chartContainer {
+   
+  width: 100%;
+}
+
+/* Responsive styles */
+@media (max-width: 1200px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .statsGrid > *:nth-child(2n) {
+    border-right: none;
+  }
+
+  .statsGrid > *:nth-child(-n + 2) {
+    border-bottom: 1px solid #e9eaeb;
+  }
+}
+
+@media (max-width: 768px) {
+  .sectionHeader {
+    padding: 0 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .statsContainer {
+    padding: 0 16px;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statsGrid > * {
+    border-right: none;
+  }
+
+  .statsGrid > *:not(:last-child) {
+    border-bottom: 1px solid #e9eaeb;
+  }
+
+  .chartContainer {
+    padding: 0 16px;
+  }
+
+  .sectionTitle {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sectionHeader {
+    padding: 0 12px;
+  }
+
+  .statsContainer {
+    padding: 0 12px;
+  }
+
+  .chartContainer {
+    padding: 0 12px;
+  }
+}
+
