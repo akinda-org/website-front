@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Apple Sign in config. Override via VITE_APPLE_* env vars. */
 export const APPLE_CLIENT_ID =
-  import.meta.env.VITE_APPLE_CLIENT_ID || "com.akinda.service";
+  import.meta.env.VITE_APPLE_CLIENT_ID || "io.investSignin.akindaInvestMobile";
 export const APPLE_REDIRECT_URI =
   import.meta.env.VITE_APPLE_REDIRECT_URI ||
   (typeof window !== "undefined"
-    ? `${window.location.origin}/auth/apple/callback`
+    ? /localhost|127\.0\.0\.1/.test(window.location.hostname)
+      ? "https://test.akinda.io/auth/apple/callback"
+      : `${window.location.origin}/auth/apple/callback`
     : "");
 
 declare global {

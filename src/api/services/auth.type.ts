@@ -167,7 +167,7 @@ export interface GoogleAuthResponse {
 // Apple Auth types
 export interface AppleAuthRequest {
   id_token: string;
-  code?: string;
+  remember_me?: boolean;
 }
 
 export interface AppleAuthResponse {

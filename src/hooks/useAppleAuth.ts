@@ -52,7 +52,7 @@ export function useAppleAuth(options: UseAppleAuthOptions = {}) {
 
       if (result) {
         log("Got credentials, calling appleAuth API...");
-        await appleAuth(result.idToken, result.code);
+        await appleAuth(result.idToken, true);
         log("Success, navigating to", Paths.HOME);
         message.success(
           mode === "signIn" ? "Signed in with Apple" : "Signed up with Apple"
