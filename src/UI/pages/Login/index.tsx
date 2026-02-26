@@ -47,11 +47,9 @@ function Login() {
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
   const { googleContainerRef, isGoogleLoading } = useGoogleAuthCustomButton();
-  const {
-    handleAppleAuth,
-    isAppleLoading,
-    isAppleReady,
-  } = useAppleAuth({ mode: "signIn" });
+  const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
+    mode: "signIn",
+  });
   const onFinish = async (values: { email: string; password: string }) => {
     try {
       setIsLoading(true);
@@ -136,7 +134,14 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            marginBottom: "20px",
+          }}
+        >
           <div style={{ position: "relative", width: "100%", height: 40 }}>
             {/* Google button (реально кликается) */}
             <div

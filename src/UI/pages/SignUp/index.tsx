@@ -66,15 +66,10 @@ export const SignUp = () => {
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState("");
-  const {
-    googleContainerRef,
-    isGoogleLoading,
-  } = useGoogleAuthCustomButton();
-  const {
-    handleAppleAuth,
-    isAppleLoading,
-    isAppleReady,
-  } = useAppleAuth({ mode: "signUp" });
+  const { googleContainerRef, isGoogleLoading } = useGoogleAuthCustomButton();
+  const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
+    mode: "signUp",
+  });
   const hasMinLength = password.length >= 8;
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
   const hasUpperCase = /[A-Z]/.test(password);
@@ -98,14 +93,15 @@ export const SignUp = () => {
         message.success("Registration successful! Please verify your email.");
       } else {
         message.error(
-          response.error || "Registration failed. Please try again."
+          response.error || "Registration failed. Please try again.",
         );
       }
     } catch (error: any) {
       console.log("SALOK", error);
 
       message.error(
-        error?.response?.data?.error || "Registration failed. Please try again."
+        error?.response?.data?.error ||
+          "Registration failed. Please try again.",
       );
       console.error("Registration error:", error);
     } finally {
@@ -214,7 +210,14 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            marginBottom: "20px",
+          }}
+        >
           <div style={{ position: "relative", width: "100%", height: 40 }}>
             {/* Google button (реально кликается) */}
             <div
