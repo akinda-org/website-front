@@ -7,7 +7,10 @@ import type {
   AuthResponseRegister,
   VerifyEmailRequest,
 } from "../services/auth.type";
-import { googleAuth as googleAuthApi } from "../services/auth.api";
+import {
+  googleAuth as googleAuthApi,
+  appleAuth as appleAuthApi,
+} from "../services/auth.api";
 
 type AuthContextType = {
   user: (User & UserDetails) | null;
@@ -16,6 +19,7 @@ type AuthContextType = {
   register: (data: RegisterRequest) => Promise<AuthResponseRegister>;
   verifyEmail: (data: VerifyEmailRequest) => Promise<void>;
   googleAuth: (idToken: string) => Promise<void>;
+  appleAuth: (idToken: string, rememberMe?: boolean) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 };
@@ -224,6 +228,65 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const appleAuth = async (idToken: string, rememberMe = true) => {
+    try {
+      const response = await appleAuthApi({
+        id_token: idToken,
+        remember_me: rememberMe,
+      });
+      const { user: apiUser, session } = response?.data;
+
+      const accessToken = session?.token;
+
+      if (!accessToken) {
+        console.error("No access token in response");
+        throw new Error("Invalid response: missing access token");
+      }
+
+      if (!apiUser) {
+        console.error("No user data in response");
+        throw new Error("Invalid response: missing user data");
+      }
+
+      setAccessToken(accessToken);
+      setTokenState(accessToken);
+
+      const convertedUser: User = {
+        ...apiUser,
+        birth_date: apiUser.birth_date || "",
+        company: apiUser.company || "",
+        email_verified: apiUser.email_verified || false,
+        failed_login_attempts: apiUser.failed_login_attempts || 0,
+        linkedin: apiUser.linkedin || "",
+        locked_until: apiUser.locked_until || "",
+        note: apiUser.note || "",
+        password_changed_at: apiUser.password_changed_at || "",
+        pinfl: apiUser.pinfl || "",
+        twitter: apiUser.twitter || "",
+        two_factor_enabled: apiUser.two_factor_enabled || false,
+        website: apiUser.website || "",
+        role: {
+          id: apiUser.role_id || "",
+          name: "",
+          client_type_id: apiUser.client_type_id || "",
+          created_at: "",
+          updated_at: "",
+        },
+      };
+
+      const userWithDetails: User & UserDetails = {
+        ...convertedUser,
+        user: convertedUser,
+        role: convertedUser.role,
+      };
+
+      setUser(userWithDetails);
+    } catch (error) {
+      console.error("Apple auth error in AuthProvider:", error);
+      throw error;
+    }
+  };
+
   const handleLogout = () => {
     logout();
     setUser(null);
@@ -260,6 +323,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         register,
         verifyEmail,
         googleAuth,
+        appleAuth,
         logout: handleLogout,
         refreshUser,
       }}
