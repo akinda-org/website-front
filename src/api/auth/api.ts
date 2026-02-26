@@ -15,20 +15,20 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // 🔹 обработка ошибок
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    // если токен истёк (401)
+    // если токен истёк (401) test
     if (error.response?.status === 401) {
       logout();
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;

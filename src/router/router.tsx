@@ -27,6 +27,7 @@ export const LoadingSpinner = () => (
 // Lazy load auth-related pages
 const Login = lazy(() => import("../UI/pages/Login"));
 const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
+const Backtesting = lazy(() => import("../UI/pages/Backtesting"));
 const InvestingCalculator = lazy(
   () => import("../UI/pages/InvestingCalculator")
 );
@@ -80,6 +81,7 @@ const CreateArticleCategory = lazy(
   () => import("../UI/pages/CreateArticleCategory")
 );
 const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
+const DashboardPage = lazy(() => import("../UI/pages/Dashboard"));
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
@@ -212,6 +214,22 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: Paths.AKINDA_AI,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <AkindaAi />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.BACKTESTING,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Backtesting />
+          </Suspense>
+        ),
+      },
+      {
         path: Paths.ARTICLES,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
@@ -264,6 +282,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <AkindaAi />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.BACKTESTING,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Backtesting />
           </Suspense>
         ),
       },
@@ -354,6 +380,15 @@ export const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
+          {
+            path: Paths.DASHBOARD,
+            element:
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <DashboardPage />
+                </Suspense>
+              </RoleRoute>
+          },
           {
             path: Paths.USERS,
             element: (
@@ -778,7 +813,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-
   {
     path: Paths.NOT_FOUND,
     element: (
