@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  LineChart as RechartsLineChart,
   Line,
   BarChart,
   Bar,
