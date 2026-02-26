@@ -3,7 +3,7 @@ import { getAccessToken, logout } from "./authService";
 // authService — утилита для работы с токенами (может хранить в памяти или cookie)
 
 const api = axios.create({
-  baseURL: "https://test-api.akinda.io/api/v1",
+  baseURL: "https://api.akinda.io/api/v1",
 });
 
 // 🔹 добавляем accessToken в каждый запрос
@@ -15,14 +15,14 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // 🔹 обработка ошибок
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    // если токен истёк (401)
+    // если токен истёк (401) test
     if (error.response?.status === 401) {
       logout();
       // Уведомляем AuthProvider для синхронизации состояния и редиректа на /login
@@ -30,7 +30,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;
