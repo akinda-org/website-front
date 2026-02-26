@@ -25,6 +25,8 @@ api.interceptors.response.use(
     // если токен истёк (401)
     if (error.response?.status === 401) {
       logout();
+      // Уведомляем AuthProvider для синхронизации состояния и редиректа на /login
+      window.dispatchEvent(new Event("auth:logout"));
     }
 
     return Promise.reject(error);
