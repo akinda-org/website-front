@@ -22,6 +22,7 @@ import {
   ZapIcon,
 } from "../../../../assets/icons";
 import { Paths } from "../../../../router/paths";
+import { getAccessToken } from "../../../../api/auth/authService";
 
 // Simple folder icon for categories
 const FolderIcon = () => (
@@ -66,6 +67,12 @@ export const adminRolesMenuItem = {
 export const subscriptionsMenuItem = {
   key: Paths.SUBSCRIPTIONS,
   label: "Subscriptions",
+  icon: <CheckVerifiedIcon />,
+};
+
+export const subscriptionMatrixMenuItem = {
+  key: Paths.SUBSCRIPTION_MATRIX,
+  label: "Subscription Matrix",
   icon: <CheckVerifiedIcon />,
 };
 
@@ -201,10 +208,16 @@ export const akindaAiMenuItem = {
   icon: <BeakerIcon />,
 };
 
-export const backtestingMenuItem = {
-  key: Paths.BACKTESTING,
-  label: "Backtesting",
-  icon: <BeakerIcon />,
+export const communityMenuItem = {
+  key: "community",
+  label: "Community",
+  icon: <UsersIcon />,
+  external: true,
+  href: () => {
+    const token = getAccessToken();
+    const base = "https://community.akinda.io/";
+    return token ? `${base}?accessToken=${encodeURIComponent(token)}` : base;
+  },
 };
 
 export const menuItems = {
@@ -216,6 +229,7 @@ export const menuItems = {
       usersMenuItem,
       adminRolesMenuItem,
       subscriptionsMenuItem,
+      subscriptionMatrixMenuItem,
       websiteAnalyticsMenuItem,
     ],
     [
@@ -227,7 +241,7 @@ export const menuItems = {
     [financeMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   admin: [
     [
@@ -245,7 +259,7 @@ export const menuItems = {
     ],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   editor: [
     [
@@ -258,7 +272,7 @@ export const menuItems = {
       articleCategoriesMenuItem,
     ],
     [articlesMenuItem, articleCategoriesMenuItem],
-    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   analitik: [
     [
@@ -269,37 +283,33 @@ export const menuItems = {
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   support: [
-    [
-      academyMenuItem,
-      marketNewsMenuItem,
-      supportTicketsMenuItem,
-      usersMenuItem,
-    ],
-    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+    [academyMenuItem, marketNewsMenuItem,  supportTicketsMenuItem, usersMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   user: [
     [
       homeMenuItem,
-      marketNewsMenuItem,
+      marketNewsMenuItem, 
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       articlesMenuItem,
+      subscriptionsMenuItem
     ],
-    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   unauthorized: [
     [
       homeMenuItem,
-      marketNewsMenuItem,
+      marketNewsMenuItem, 
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
 };

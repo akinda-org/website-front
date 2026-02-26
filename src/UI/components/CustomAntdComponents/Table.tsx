@@ -99,7 +99,7 @@ export function Table<T extends object = {}>(props: CustomTableProps<T>) {
 
   return (
     <AntTable
-      bordered
+      bordered={false}
       {...props}
       className={classNames(classes.customTable, props.className)}
     />

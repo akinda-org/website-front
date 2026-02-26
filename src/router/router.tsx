@@ -64,6 +64,10 @@ const NotificationSettings = lazy(
   () => import("../UI/pages/NotificationSettings")
 );
 const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
+const SubscriptionMatrix = lazy(() => import("../UI/pages/SubscriptionMatrix"));
+const PaymentDetails = lazy(() => import("../UI/pages/PaymentDetails"));
+const SubscriptionResult = lazy(() => import("../UI/pages/SubscriptionResult"));
+const Subscribe = lazy(() => import("../UI/pages/Subscribe"));
 const Academy = lazy(() => import("../UI/pages/Academy"));
 const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
 const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
@@ -81,6 +85,7 @@ const CreateArticleCategory = lazy(
   () => import("../UI/pages/CreateArticleCategory")
 );
 const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
+const Cards = lazy(() => import("../UI/pages/Cards"));
 const DashboardPage = lazy(() => import("../UI/pages/Dashboard"));
 
 // Dashboard and other components
@@ -98,6 +103,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <PublicPortfolio />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.SUBSCRIBE_PLAN_TYPE,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Subscribe />
           </Suspense>
         ),
       },
@@ -462,11 +475,37 @@ export const router = createBrowserRouter([
           {
             path: Paths.SUBSCRIPTIONS,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Subscriptions />
                 </Suspense>
               </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.SUBSCRIPTION_MATRIX,
+            element: (
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <SubscriptionMatrix />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
+          {
+            path: Paths.PAYMENT_DETAILS,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <PaymentDetails />
+              </Suspense>
+            ),
+          },
+          {
+            path: Paths.SUBSCRIPTION_RESULT,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <SubscriptionResult />
+              </Suspense>
             ),
           },
           {
@@ -644,6 +683,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<LoadingSpinner />}>
                 <PersonalInfo />
+              </Suspense>
+            ),
+          },
+          {
+            path: Paths.MY_CARDS,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <Cards />
               </Suspense>
             ),
           },

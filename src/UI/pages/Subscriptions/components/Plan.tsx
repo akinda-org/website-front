@@ -1,70 +1,52 @@
-import { useState } from "react";
-import { Input } from "../../../components/CustomAntdComponents/Input";
-import Select from "../../../components/CustomAntdComponents/Select";
 import styles from "./Plan.module.css";
+import { CheckCircleIcon } from "../../../../assets/icons";
 
-export const Plan = ({ name, price, period }: { name: string, price: number, period: "monthly" | "yearly" }) => {
-    const [mode, setMode] = useState<"read" | "edit">("read")
-    const [editPrice, setEditPrice] = useState<number>(price)
-    const [editPeriod, setEditPeriod] = useState<"monthly" | "yearly">(period)
+interface PlanProps {
+    name: string;
+    price: number;
+    period: "monthly" | "yearly";
+    buttonText?: string;
+    isCurrentPlan?: boolean;
+    onButtonClick?: () => void;
+}
 
-    const onEdit = () => {
-        setMode("edit")
+export const Plan = ({ name, price, period, buttonText = "Get started", isCurrentPlan = false, onButtonClick }: PlanProps) => {
+    const formatPrice = (price: number) => {
+        return new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+        }).format(price)
     }
 
-    const onSave = () => {
-        setMode("read")
+    // Determine button class based on text
+    const getButtonClassName = () => {
+        if (buttonText === "Current Plan") {
+            return `${styles.getStartedButton} ${styles.currentPlan}`
+        } else if (buttonText === "Downgrade") {
+            return `${styles.getStartedButton} ${styles.downgrade}`
+        } else if (buttonText === "Upgrade") {
+            return `${styles.getStartedButton} ${styles.upgrade}`
+        }
+        return styles.getStartedButton
     }
 
-    const onCancel = () => {
-        setMode("read")
-    }
-
-    if (mode === "edit")
-        return <div>
+    return (
+        <div>
             <div className={styles.title}>{name}</div>
-            <div className={styles.priceInput}>
-                <Input
-                    type="number"
-                    style={{ width: "100%", height: "44px" }}
-                    defaultValue={price}
-                    className={styles.priceInput}
-                    placeholder="Enter price"
-                    onChange={(event) => setEditPrice(Number(event.target.value) ?? 0)}
-                    value={editPrice}
-                />
-            </div>
-            <div className={styles.periodSelect}>
-                <Select
-                    style={{ width: "100%", height: "44px" }}
-                    defaultValue={period}
-                    className={styles.periodSelect}
-                    options={[
-                        { value: 'monthly', label: 'per month' },
-                        { value: 'yearly', label: 'per year' },
-                    ]}
-                    onChange={(value) => setEditPeriod(value as "monthly" | "yearly")}
-                    value={editPeriod}
-                />
-            </div>
-            <button className={styles.modeButton} onClick={onCancel}>
-                Cancel
-            </button>
-            <button className={styles.modeButton} onClick={onSave}>
-                Save
+            <div className={styles.price}>{formatPrice(price)}</div>
+            <div className={styles.period}>{period === "monthly" ? "per month" : "per year"}</div>
+            <button 
+                className={getButtonClassName()}
+                onClick={onButtonClick}
+                disabled={isCurrentPlan}
+            >
+                {buttonText === "Current Plan" && <CheckCircleIcon style={{ marginRight: "8px" }} />}
+                {buttonText}
             </button>
         </div>
-
-
-
-    return <div>
-        <div className={styles.title}>{name}</div>
-        <div className={styles.price}>${price}</div>
-        <div className={styles.period}>{period === "monthly" ? "per month" : "per year"}</div>
-        <button className={styles.modeButton} onClick={onEdit}>
-            Edit
-        </button>
-    </div>
+    )
 }
 
 export default Plan

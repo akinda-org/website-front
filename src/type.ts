@@ -62,7 +62,38 @@ export type User = {
   };
 };
 
-export type UserDetails = {
+/**
+ * Interface representing feature limits and availability for a user.
+ */
+export interface UserFeature {
+  enabled: boolean;
+  limit: number;
+  used: number;
+  remaining: number;
+}
+
+/**
+ * Interface representing the collection of all features for a user.
+ * The key is the feature name (string).
+ */
+export interface UserFeatures {
+  [featureName: string]: UserFeature;
+}
+
+/**
+ * Interface for client/user type.
+ */
+export interface ClientType {
+  id: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * Full details for a user, including role, client type, subscription info and feature access.
+ */
+export interface UserDetails {
   user: User;
   role: {
     id: string;
@@ -71,4 +102,8 @@ export type UserDetails = {
     created_at: string;
     updated_at: string;
   };
-};
+  client_type: ClientType;
+  has_pricing_plan: boolean;
+  remaining_days: number;
+  features: UserFeatures;
+}

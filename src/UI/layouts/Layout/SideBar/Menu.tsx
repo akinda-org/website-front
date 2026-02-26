@@ -9,6 +9,9 @@ export interface MenuItem {
   key: string;
   label: string;
   icon?: React.ReactNode;
+  /** External link - opens in new tab instead of routing */
+  external?: boolean;
+  href?: string | (() => string);
 }
 
 const useStyle = createUseStyles(() => ({
@@ -93,6 +96,29 @@ export const Menu = memo(
               )}
             </li>
           );
+
+          if (item.external && item.href) {
+            const url = typeof item.href === "function" ? item.href() : item.href;
+            return (
+              <a
+                key={item.key}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={classNames(
+                  isCollapsed ? classes.menuLinkCollapsed : classes.menuLink
+                )}
+              >
+                {isCollapsed ? (
+                  <Tooltip title={item.label} placement="right">
+                    {menuContent}
+                  </Tooltip>
+                ) : (
+                  menuContent
+                )}
+              </a>
+            );
+          }
 
           return (
             <NavLink
