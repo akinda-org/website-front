@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import { Header } from "./Header";
 import { Sidebar } from "./SideBar";
 import { SidebarProvider } from "./SideBar/SidebarContext";
+import { NotificationWebSocketProvider } from "./NotificationWebSocketProvider";
 
 const { Content } = AntLayout;
 
@@ -48,15 +49,17 @@ const LayoutContent = () => {
   const classes = useStyles();
 
   return (
-    <AntLayout className={classes.layout}>
-      <Sidebar />
-      <Content className={classes.content}>
-        <Header />
+    <NotificationWebSocketProvider>
+      <AntLayout className={classes.layout}>
+        <Sidebar />
+        <Content className={classes.content}>
+          <Header />
         <div className={classes.contentWrapper}>
           <Outlet />
         </div>
       </Content>
     </AntLayout>
+    </NotificationWebSocketProvider>
   );
 };
 
