@@ -3,7 +3,7 @@ import { getAccessToken, logout } from "./authService";
 // authService — утилита для работы с токенами (может хранить в памяти или cookie)
 
 const api = axios.create({
-  baseURL: "https://api.akinda.io/api/v1",
+  baseURL: "https://test-api.akinda.io/api/v1",
 });
 
 // 🔹 добавляем accessToken в каждый запрос
@@ -15,7 +15,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // 🔹 обработка ошибок
@@ -28,7 +28,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;
