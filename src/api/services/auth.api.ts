@@ -13,6 +13,8 @@ import type {
   ResetPasswordOtpResponse,
   GoogleAuthRequest,
   GoogleAuthResponse,
+  AppleAuthRequest,
+  AppleAuthResponse,
 } from "./auth.type";
 
 // Register user
@@ -78,5 +80,14 @@ export const googleAuth = async (
   data: GoogleAuthRequest
 ): Promise<GoogleAuthResponse> => {
   const response = await api.post<GoogleAuthResponse>("/auth/google", data);
+  return response.data;
+};
+
+// Apple authentication (sign-in/sign-up)
+// Backend endpoint: POST /auth/apple
+export const appleAuth = async (
+  data: AppleAuthRequest
+): Promise<AppleAuthResponse> => {
+  const response = await api.post<AppleAuthResponse>("/auth/apple", data);
   return response.data;
 };
