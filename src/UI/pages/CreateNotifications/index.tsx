@@ -1,7 +1,7 @@
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import { App, DatePicker, Divider, Flex, Form, TimePicker } from "antd";
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FormType } from "../../../type";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
@@ -31,6 +31,7 @@ function CreateNotifications() {
     formType === FormType.edit ? "Edit Notification" : "Create Notification";
 
   const [form] = Form.useForm();
+  const [editorData, setEditorData] = useState<string>("");
 
   // Fetch notification data for editing
   const { data: notificationResponse, isLoading: isLoadingNotification } =
@@ -124,10 +125,11 @@ function CreateNotifications() {
     return undefined;
   }, [isEdit, notificationResponse]);
 
-  // Set form values when data is loaded
+  // Set form values when data is loaded (including CKEditor description)
   useEffect(() => {
     if (initialValues) {
       form.setFieldsValue(initialValues);
+      setEditorData(initialValues.description || "");
     }
   }, [initialValues, form]);
 
@@ -212,6 +214,7 @@ function CreateNotifications() {
           <CKEditor
             /* @ts-ignore */
             editor={ClassicEditor}
+            data={editorData}
             config={{
               placeholder: "Write notification description...",
               toolbar: [
@@ -244,6 +247,7 @@ function CreateNotifications() {
             }}
             onChange={(_, editor) => {
               const data = editor.getData();
+              setEditorData(data);
               form.setFieldsValue({ description: data });
             }}
           />
