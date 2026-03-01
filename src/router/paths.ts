@@ -61,6 +61,7 @@ export const Paths = {
   SUMMARY: "/summary",
   SYMBOL: "/symbol/:symbol",
   AKINDA_AI: "/akinda_ai",
+  BACKTESTING: "/backtesting",
   ARTICLE_CATEGORIES: "/article-categories",
   ARTICLE_CATEGORIES_CREATE: "/article-categories/create",
   ARTICLE_CATEGORIES_CREATE_ID: "/article-categories/create/:id",
