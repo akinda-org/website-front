@@ -1,8 +1,6 @@
 import React from "react";
-import { DashboardStatsCard } from "../../../../components/DashboardStatsCard";
-import { RevenueTrendChart } from "../RevenueTrendChart";
-import { ArrowRightIcon } from "../../../../../assets/icons";
 import type { DashboardStats } from "../../../../../api/services/dashboard.type";
+import { DashboardStatsCard } from "../../../../components/DashboardStatsCard";
 import styles from "./index.module.css";
 
 interface SubscriptionsProps {
@@ -17,30 +15,34 @@ export const Subscriptions: React.FC<SubscriptionsProps> = ({ stats }) => {
     console.log("Info button clicked");
   };
 
-  const handleViewSubscriptions = () => {
-    console.log("View subscriptions clicked");
-  };
+  // const handleViewSubscriptions = () => {
+  //   console.log("View subscriptions clicked");
+  // };
 
   // Convert string values to numbers
-  const activeSubscriptions = parseInt(stats.pricingPlanStats.activeSubscriptions) || 0;
-  const totalSubscriptions = parseInt(stats.pricingPlanStats.totalSubscriptions) || 0;
-  const cancelledSubscriptions = parseInt(stats.pricingPlanStats.cancelledSubscriptions) || 0;
+  const activeSubscriptions =
+    parseInt(stats.pricingPlanStats.activeSubscriptions) || 0;
+  const totalSubscriptions =
+    parseInt(stats.pricingPlanStats.totalSubscriptions) || 0;
+  const cancelledSubscriptions =
+    parseInt(stats.pricingPlanStats.cancelledSubscriptions) || 0;
   const totalRevenue = stats.revenueStats.totalRevenue || 0;
 
   // Calculate churn rate
-  const churnRate = activeSubscriptions > 0
-    ? ((cancelledSubscriptions / activeSubscriptions) * 100).toFixed(1)
-    : "0.0";
+  const churnRate =
+    activeSubscriptions > 0
+      ? ((cancelledSubscriptions / activeSubscriptions) * 100).toFixed(1)
+      : "0.0";
 
   return (
     <div className={styles.section}>
       {/* Section Header */}
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Subscriptions</h2>
-        <button className={styles.viewDetailsButton} onClick={handleViewSubscriptions}>
+        {/* <button className={styles.viewDetailsButton} onClick={handleViewSubscriptions}>
           <span className={styles.viewDetailsText}>View subscriptions</span>
           <ArrowRightIcon />
-        </button>
+        </button> */}
       </div>
 
       {/* Stats Cards Grid */}
@@ -89,9 +91,9 @@ export const Subscriptions: React.FC<SubscriptionsProps> = ({ stats }) => {
       </div>
 
       {/* Revenue Trend Chart */}
-      <div className={styles.chartContainer}>
+      {/* <div className={styles.chartContainer}>
         <RevenueTrendChart stats={stats} />
-      </div>
+      </div> */}
     </div>
   );
 };
