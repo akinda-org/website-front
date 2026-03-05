@@ -1,8 +1,20 @@
 import { type TabsProps } from "antd";
-import { lazy, Suspense } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { useParams } from "react-router-dom";
 import { useQueryState } from "nuqs";
 import { RecommendCard } from "./components/RecommendCard";
 import { LoadingSpinner } from "../../../../../router/router";
+import { useTrackTabAccess } from "../../../../../api/services/tabs.hooks";
+import type { TabType } from "../../../../../api/services/tabs.type";
+import { is402Error } from "../../../../../api/utils/error.utils";
+import { LockDisplay } from "../../../../components/LockDisplay/LockDisplay";
 
 const Tabs = lazy(() => import("./components/Tabs"));
 const Summary = lazy(() => import("./components/Summary"));
@@ -16,7 +28,7 @@ const Earnings = lazy(() => import("./components/Earnings"));
 const Dividends = lazy(() => import("./components/Dividends"));
 const Peers = lazy(() => import("./components/Peers"));
 
-const items: TabsProps["items"] = [
+const baseItems: TabsProps["items"] = [
   {
     key: "1",
     label: "Summary",
@@ -109,16 +121,61 @@ const items: TabsProps["items"] = [
   },
 ];
 
+const TAB_KEY_TO_TYPE: Record<string, TabType> = {
+  "1": "summary",
+  "2": "analytic_rating",
+  "3": "financials",
+  "4": "valuation",
+  "5": "akinda_ranking",
+  "6": "swot_analyses",
+  "7": "ownership",
+  "8": "earnings",
+  "9": "dividends",
+  "10": "peers",
+};
+
 export default function TopHalalStockInfo() {
+  const { symbol = "" } = useParams<{ symbol: string }>();
   const [activeTab, setActiveTab] = useQueryState("tab", {
     defaultValue: "1",
     parse: (value) => value || "1",
     serialize: (value) => value,
   });
+  const { mutateAsync: trackTabAccess } = useTrackTabAccess();
+  const [showLockDisplay, setShowLockDisplay] = useState(false);
 
-  const onChange = (key: string) => {
-    setActiveTab(key);
-  };
+  const onChange = useCallback(
+    (key: string) => {
+      setActiveTab(key);
+    },
+    [setActiveTab],
+  );
+
+  useEffect(() => {
+    const tabType = TAB_KEY_TO_TYPE[activeTab];
+    if (tabType && symbol) {
+      trackTabAccess({ tabType, symbol }).catch((error) => {
+        if (is402Error(error)) {
+          setShowLockDisplay(true);
+        }
+      });
+    }
+  }, [activeTab, symbol, trackTabAccess]);
+
+  useEffect(() => {
+    setShowLockDisplay(false);
+  }, [symbol]);
+
+  const items = useMemo(() => {
+    if (!showLockDisplay) return baseItems;
+    return (
+      baseItems?.map((item) =>
+        item?.key === activeTab
+          ? { ...item, children: <LockDisplay status={402} height="400px" /> }
+          : item,
+      ) ?? []
+    );
+  }, [activeTab, showLockDisplay]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>

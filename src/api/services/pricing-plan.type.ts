@@ -84,6 +84,7 @@ export interface CreateFeatureRequest {
   category: string;
   type: string;
   default_value: string;
+  order?: number;
 }
 
 export interface UpdateFeatureRequest {

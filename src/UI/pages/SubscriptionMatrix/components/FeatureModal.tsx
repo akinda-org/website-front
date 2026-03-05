@@ -9,6 +9,7 @@ import {
   useCreateFeature,
   useDeleteFeature,
   useUpdateFeature,
+  useUpdateFeatureOrder,
 } from "../../../../api/services/pricing-plan.hooks";
 import type {
   Feature,
@@ -20,16 +21,19 @@ interface FeatureModalProps {
   open: boolean;
   onCancel: () => void;
   feature?: Feature | null;
+  nextOrder?: number;
 }
 
 export const FeatureModal: React.FC<FeatureModalProps> = ({
   open,
   onCancel,
   feature,
+  nextOrder = 0,
 }) => {
   const [form] = Form.useForm();
   const createMutation = useCreateFeature();
   const updateMutation = useUpdateFeature();
+  const updateFeatureOrderMutation = useUpdateFeatureOrder();
   const deleteMutation = useDeleteFeature();
   const [selectedType, setSelectedType] = useState<string>("boolean");
   const [isUnlimited, setIsUnlimited] = useState(false);
@@ -47,6 +51,7 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
       });
       setSelectedType("boolean");
     } else if (open) {
+      console.log("[FeatureModal] Open create mode - nextOrder:", nextOrder);
       form.resetFields();
       form.setFieldsValue({
         active: true,
@@ -101,14 +106,25 @@ export const FeatureModal: React.FC<FeatureModalProps> = ({
           category: values.category || "analytics",
           type: values.type,
           default_value: defaultValue,
+          order: nextOrder,
         };
-        await createMutation.mutateAsync(data);
+        console.log("[FeatureModal] Create feature - payload:", data);
+        console.log("[FeatureModal] Create feature - nextOrder (position at end):", nextOrder);
+        const created = await createMutation.mutateAsync(data);
+        console.log("[FeatureModal] Create feature - success, response:", created);
+        // Ensure feature is at the end (in case backend ignores order in create)
+        console.log("[FeatureModal] Update feature order - key:", values.key, "order:", nextOrder);
+        await updateFeatureOrderMutation.mutateAsync({
+          key: values.key,
+          data: { order: nextOrder },
+        });
+        console.log("[FeatureModal] Update feature order - success");
       }
 
       form.resetFields();
       onCancel();
     } catch (error) {
-      console.error("Validation failed:", error);
+      console.error("[FeatureModal] Create/update failed:", error);
     }
   };
 

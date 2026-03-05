@@ -1,6 +1,9 @@
 import { App } from "antd";
 import { useQueryState } from "nuqs";
 import React from "react";
+import { is402Error } from "../../../api/utils/error.utils";
+import { useShowUpgradeModal } from "../../../hooks/useShowUpgradeModal";
+import { UpgradeLimitModal } from "../../components/UpgradeLimitModal";
 import {
   useCreatePortfolioFolder,
   useCreatePortfolioStock,
@@ -26,6 +29,7 @@ interface PortfoliosContextValue {
   currentPortfolio?: PortfolioFolder;
   isLoading: boolean;
   isError: boolean;
+  is402Error: boolean;
   isEmpty: boolean;
   selectedPortfolioId?: string;
   setSelectedPortfolioId: (portfolioId?: string) => void;
@@ -38,7 +42,7 @@ interface PortfoliosContextValue {
   createPortfolio: (name: string) => Promise<PortfolioFolder | undefined>;
   updatePortfolio: (
     portfolioId: string,
-    name: string
+    name: string,
   ) => Promise<PortfolioFolder | undefined>;
   isCreatingPortfolio: boolean;
   isUpdatingPortfolio: boolean;
@@ -53,12 +57,12 @@ interface PortfoliosContextValue {
   stocksPagination?: PortfolioStocksPagination;
   stocksQuery: GetPortfolioStocksQuery;
   setStocksQuery: (
-    updater: (prev: GetPortfolioStocksQuery) => GetPortfolioStocksQuery
+    updater: (prev: GetPortfolioStocksQuery) => GetPortfolioStocksQuery,
   ) => void;
   isStocksLoading: boolean;
   isStocksError: boolean;
   addStocks: (
-    items: Array<{ ticker: string; quantity: number }>
+    items: Array<{ ticker: string; quantity: number }>,
   ) => Promise<void>;
   updateStock: (stockId: string, ticker: string) => Promise<void>;
   deleteStock: (stockId: string, ticker?: string) => Promise<void>;
@@ -76,6 +80,11 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const { user } = useAuth();
   const { message, modal } = App.useApp();
+  const {
+    showUpgradeModal,
+    isUpgradeModalOpen,
+    closeUpgradeModal,
+  } = useShowUpgradeModal();
   const [portfolioIdParam, setPortfolioIdParam] = useQueryState("portfolioId", {
     history: "replace",
     defaultValue: "",
@@ -95,14 +104,14 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const [portfolioToDelete, setPortfolioToDelete] =
     React.useState<PortfolioFolder | null>(null);
 
-  const { data, isLoading, isError } = usePortfolioFolders(
+  const { data, isLoading, isError, error } = usePortfolioFolders(
     {
       page: 1,
       limit: 50,
     },
     {
       enabled: !!user,
-    }
+    },
   );
   const {
     mutateAsync: createPortfolioMutation,
@@ -214,7 +223,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       setSelectedPortfolioId(portfolioId);
       setPortfolioIdParam(portfolioId ?? "");
     },
-    [setPortfolioIdParam]
+    [setPortfolioIdParam],
   );
 
   const upsertCustomPortfolio = React.useCallback(
@@ -224,12 +233,12 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         return [portfolio, ...withoutCurrent];
       });
     },
-    []
+    [],
   );
 
   const removeCustomPortfolio = React.useCallback((portfolioId: string) => {
     setCustomPortfolios((prev) =>
-      prev.filter((portfolio) => portfolio.id !== portfolioId)
+      prev.filter((portfolio) => portfolio.id !== portfolioId),
     );
   }, []);
 
@@ -238,7 +247,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       upsertCustomPortfolio(portfolio);
       updateSelectedPortfolioId(portfolio.id);
     },
-    [updateSelectedPortfolioId, upsertCustomPortfolio]
+    [updateSelectedPortfolioId, upsertCustomPortfolio],
   );
 
   const handlePortfolioUpdated = React.useCallback(
@@ -246,7 +255,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       upsertCustomPortfolio(portfolio);
       updateSelectedPortfolioId(portfolio.id);
     },
-    [updateSelectedPortfolioId, upsertCustomPortfolio]
+    [updateSelectedPortfolioId, upsertCustomPortfolio],
   );
 
   React.useEffect(() => {
@@ -286,6 +295,10 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         message.success("Portfolio created.");
         return undefined;
       } catch (error) {
+        if (is402Error(error)) {
+          showUpgradeModal();
+          throw error;
+        }
         const errorMessage =
           error instanceof Error
             ? error.message
@@ -294,7 +307,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         throw error;
       }
     },
-    [createPortfolioMutation, handlePortfolioCreated]
+    [createPortfolioMutation, handlePortfolioCreated, showUpgradeModal],
   );
 
   const updatePortfolio = React.useCallback(
@@ -322,7 +335,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         throw error;
       }
     },
-    [handlePortfolioUpdated, updatePortfolioMutation]
+    [handlePortfolioUpdated, updatePortfolioMutation],
   );
 
   const deletePortfolio = React.useCallback(
@@ -351,7 +364,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       removeCustomPortfolio,
       selectedPortfolioId,
       updateSelectedPortfolioId,
-    ]
+    ],
   );
 
   const addStocks = React.useCallback(
@@ -369,6 +382,10 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
             quantity: item.quantity,
           });
         } catch (error) {
+          if (is402Error(error)) {
+            showUpgradeModal();
+            throw error;
+          }
           const errorMessage =
             error instanceof Error ? error.message : "Failed to add stock.";
           message.error(errorMessage);
@@ -379,7 +396,12 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       await refetchStocks();
       message.success("Stocks added successfully.");
     },
-    [createPortfolioStockMutation, refetchStocks, selectedPortfolioId]
+    [
+      createPortfolioStockMutation,
+      refetchStocks,
+      selectedPortfolioId,
+      showUpgradeModal,
+    ],
   );
 
   const updateStock = React.useCallback(
@@ -395,7 +417,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         throw error;
       }
     },
-    [refetchStocks, updatePortfolioStockMutation]
+    [refetchStocks, updatePortfolioStockMutation],
   );
 
   const deleteStock = React.useCallback(
@@ -429,7 +451,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
             }),
       });
     },
-    [deletePortfolioStockMutation, refetchStocks, selectedPortfolioId]
+    [deletePortfolioStockMutation, refetchStocks, selectedPortfolioId],
   );
 
   const currentPortfolio = React.useMemo(() => {
@@ -446,6 +468,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       currentPortfolio,
       isLoading,
       isError,
+      is402Error: is402Error(error),
       isEmpty: !isLoading && portfolios.length === 0,
       selectedPortfolioId,
       setSelectedPortfolioId: updateSelectedPortfolioId,
@@ -484,6 +507,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       currentPortfolio,
       isLoading,
       isError,
+      error,
       selectedPortfolioId,
       updateSelectedPortfolioId,
       isCreateModalOpen,
@@ -512,12 +536,16 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       isAddingStock,
       isUpdatingStock,
       isDeletingStockMutation,
-    ]
+    ],
   );
 
   return (
     <PortfoliosContext.Provider value={value}>
       {children}
+      <UpgradeLimitModal
+        open={isUpgradeModalOpen}
+        onClose={closeUpgradeModal}
+      />
     </PortfoliosContext.Provider>
   );
 };
@@ -527,7 +555,7 @@ export const usePortfoliosContext = (): PortfoliosContextValue => {
 
   if (!context) {
     throw new Error(
-      "usePortfoliosContext must be used within a PortfoliosProvider"
+      "usePortfoliosContext must be used within a PortfoliosProvider",
     );
   }
 
