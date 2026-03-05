@@ -41,6 +41,7 @@ export interface GetStockAnalysesQuery {
   user_id?: string;
   category_id?: string;
   sector?: string;
+  from_stock_page?: boolean;
 }
 
 export interface CreateStockAnalysisRequest {

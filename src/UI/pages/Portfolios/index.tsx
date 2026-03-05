@@ -55,6 +55,7 @@ const PortfoliosContent: React.FC = () => {
     isStocksLoading,
     deleteStock,
     isLoading: isPortfoliosLoading,
+    is402Error,
   } = usePortfoliosContext();
 
   const { selectedPortfolioId } = usePortfoliosContext();
@@ -182,6 +183,10 @@ const PortfoliosContent: React.FC = () => {
 
   if (!user) {
     return <LockDisplay />;
+  }
+
+  if (is402Error) {
+    return <LockDisplay status={402} />;
   }
 
   if (isPortfoliosLoading) {

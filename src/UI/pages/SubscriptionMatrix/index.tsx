@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { Spin, Tooltip, Space, Table } from "antd";
-import { 
+import {
   PlusOutlined,
   CheckCircleOutlined,
   FontSizeOutlined,
@@ -71,35 +71,49 @@ const SubscriptionMatrix: React.FC = () => {
   const [sortedPlans, setSortedPlans] = useState(
     pricingPlansData
       ? [...pricingPlansData].sort((a, b) => a.plan.position - b.plan.position)
-      : []
+      : [],
   );
 
   // Update sorted plans when data changes
   useEffect(() => {
     if (pricingPlansData) {
-      console.log("[useEffect pricingPlansData] Received new data from server:");
+      console.log(
+        "[useEffect pricingPlansData] Received new data from server:",
+      );
       pricingPlansData.forEach((pd) => {
         console.log(`  Plan "${pd.plan.name}" (id: ${pd.plan.id}):`);
-        pd.feature_list?.forEach((f) => {
-          console.log(`    feature id: ${f.id}, key: "${f.feature_key}", title: "${f.feature_title}", value: "${f.value}"`);
+        pd.feature_list?.forEach((f, idx) => {
+          console.log(
+            `    [${idx}] order: ${f.order}, id: ${f.id}, key: "${f.feature_key}", title: "${f.feature_title}", value: "${f.value}"`,
+          );
         });
       });
-      setSortedPlans([...pricingPlansData].sort((a, b) => a.plan.position - b.plan.position));
+      setSortedPlans(
+        [...pricingPlansData].sort((a, b) => a.plan.position - b.plan.position),
+      );
     }
   }, [pricingPlansData]);
 
   // Extract unique features from all plans and sort by order
-  const allFeatures = sortedPlans.length > 0 && sortedPlans[0].feature_list 
-    ? sortedPlans[0].feature_list 
-    : [];
+  const allFeatures =
+    sortedPlans.length > 0 && sortedPlans[0].feature_list
+      ? sortedPlans[0].feature_list
+      : [];
   const [sortedFeatures, setSortedFeatures] = useState(
-    [...allFeatures].sort((a, b) => a.order - b.order)
+    [...allFeatures].sort((a, b) => a.order - b.order),
   );
 
   // Update sorted features when data changes
   useEffect(() => {
     if (sortedPlans.length > 0 && sortedPlans[0].feature_list) {
-      setSortedFeatures([...sortedPlans[0].feature_list].sort((a, b) => a.order - b.order));
+      const sorted = [...sortedPlans[0].feature_list].sort(
+        (a, b) => a.order - b.order,
+      );
+      console.log(
+        "[SubscriptionMatrix] sortedFeatures by order:",
+        sorted.map((f, i) => `[${i}] order=${f.order} key="${f.feature_key}"`),
+      );
+      setSortedFeatures(sorted);
     }
   }, [sortedPlans]);
 
@@ -139,7 +153,11 @@ const SubscriptionMatrix: React.FC = () => {
     setFeatureModalOpen(true);
   };
 
-  const handleCellSave = async (planId: number, featureId: number, newValue: string) => {
+  const handleCellSave = async (
+    planId: number,
+    featureId: number,
+    newValue: string,
+  ) => {
     const plan = sortedPlans.find((p) => p.plan.id === planId);
     if (!plan || !plan.feature_list) return;
 
@@ -152,7 +170,7 @@ const SubscriptionMatrix: React.FC = () => {
         return {
           ...p,
           feature_list: p.feature_list.map((f) =>
-            f.id === featureId ? { ...f, value: newValue } : f
+            f.id === featureId ? { ...f, value: newValue } : f,
           ),
         };
       }
@@ -166,10 +184,10 @@ const SubscriptionMatrix: React.FC = () => {
     }));
 
     try {
-    await updateFeaturesMutation.mutateAsync({
-      id: planId,
+      await updateFeaturesMutation.mutateAsync({
+        id: planId,
         data: { feature_list: updatedFeaturesForApi },
-    });
+      });
     } catch (error) {
       // Revert on error
       setSortedPlans(previousPlans);
@@ -228,7 +246,7 @@ const SubscriptionMatrix: React.FC = () => {
       activationConstraint: {
         distance: 1,
       },
-    })
+    }),
   );
 
   // Handle drag end for both columns and rows
@@ -237,29 +255,33 @@ const SubscriptionMatrix: React.FC = () => {
     console.log("Active ID:", active.id);
     console.log("Over ID:", over?.id);
     console.log("Active data:", active.data.current);
-    
+
     if (!over || active.id === over.id) {
       console.log("No valid drop target");
       return;
     }
 
-    const activeType = active.data.current?.type as "row" | "column" | undefined;
+    const activeType = active.data.current?.type as
+      | "row"
+      | "column"
+      | undefined;
     console.log("Active type:", activeType);
 
     if (activeType === "row") {
       // Handle feature row drag — use order as ID
       const activeOrder = Number(String(active.id).replace("feature-", ""));
       const overOrder = Number(String(over.id).replace("feature-", ""));
-      
+
       console.log("Feature orders - active:", activeOrder, "over:", overOrder);
-      console.log("All feature orders:", sortedFeatures.map(f => f.order));
-      
+      console.log(
+        "All feature orders:",
+        sortedFeatures.map((f) => f.order),
+      );
+
       const activeIndex = sortedFeatures.findIndex(
-        (f) => f.order === activeOrder
+        (f) => f.order === activeOrder,
       );
-      const overIndex = sortedFeatures.findIndex(
-        (f) => f.order === overOrder
-      );
+      const overIndex = sortedFeatures.findIndex((f) => f.order === overOrder);
 
       console.log("Indices - active:", activeIndex, "over:", overIndex);
 
@@ -290,13 +312,9 @@ const SubscriptionMatrix: React.FC = () => {
       // Handle plan column drag
       const activeId = Number(String(active.id).replace("plan-", ""));
       const overId = Number(String(over.id).replace("plan-", ""));
-      
-      const activeIndex = sortedPlans.findIndex(
-        (p) => p.plan.id === activeId
-      );
-      const overIndex = sortedPlans.findIndex(
-        (p) => p.plan.id === overId
-      );
+
+      const activeIndex = sortedPlans.findIndex((p) => p.plan.id === activeId);
+      const overIndex = sortedPlans.findIndex((p) => p.plan.id === overId);
 
       if (activeIndex === -1 || overIndex === -1) {
         return;
@@ -346,7 +364,15 @@ const SubscriptionMatrix: React.FC = () => {
           return (
             <div className={styles.featureRowActions}>
               <div className={styles.featureInfo}>
-                <div style={{ fontWeight: 600, color: "#414651", display: "flex", alignItems: "center", gap: 8 }}>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    color: "#414651",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                  }}
+                >
                   <Tooltip title={`Type: ${getFeatureTypeLabel(featureType)}`}>
                     {getFeatureTypeIcon(featureType)}
                   </Tooltip>
@@ -375,7 +401,8 @@ const SubscriptionMatrix: React.FC = () => {
           <div className={styles.planHeaderContent}>
             <div className={styles.planName}>{planData.plan.name}</div>
             <div className={styles.planPrice}>
-              {formatPrice(planData.plan.price)} / {formatDuration(planData.plan.duration)}
+              {formatPrice(planData.plan.price)} /{" "}
+              {formatDuration(planData.plan.duration)}
             </div>
             {planData.plan.popular && (
               <span className={`${styles.planBadge} ${styles.popularBadge}`}>
@@ -399,11 +426,11 @@ const SubscriptionMatrix: React.FC = () => {
         key: `plan-${planData.plan.id}`,
         align: "center",
         width: 180,
-        onHeaderCell: () => ({ "data-plan-id": planData.plan.id } as any),
+        onHeaderCell: () => ({ "data-plan-id": planData.plan.id }) as any,
         onCell: () => ({ id: `plan-${planData.plan.id}` }),
         render: (_: unknown, record: PricingPlanFeature) => {
           const featureValue = planData.feature_list?.find(
-            (f) => f.order === record.order
+            (f) => f.order === record.order,
           );
           const featureType = getFeatureType(record.type);
           const targetId = featureValue?.id ?? record.id;
@@ -426,7 +453,7 @@ const SubscriptionMatrix: React.FC = () => {
 
           if (featureType === "quota" || featureType === "limit") {
             const isUnlimited = rawValue.toLowerCase() === "unlimited";
-            const numVal = isUnlimited ? null : (Number(rawValue) || 0);
+            const numVal = isUnlimited ? null : Number(rawValue) || 0;
             return (
               <NumberValue
                 value={numVal}
@@ -465,7 +492,11 @@ const SubscriptionMatrix: React.FC = () => {
           <Button onClick={handleCreateFeature} icon={<PlusOutlined />}>
             Add Feature
           </Button>
-          <Button type="primary" onClick={handleCreatePlan} icon={<PlusOutlined />}>
+          <Button
+            type="primary"
+            onClick={handleCreatePlan}
+            icon={<PlusOutlined />}
+          >
             Add Pricing Plan
           </Button>
         </Space>
@@ -477,20 +508,24 @@ const SubscriptionMatrix: React.FC = () => {
           <div className={styles.emptyStateDescription}>
             Create your first pricing plan to get started
           </div>
-          <Button type="primary" onClick={handleCreatePlan} icon={<PlusOutlined />}>
+          <Button
+            type="primary"
+            onClick={handleCreatePlan}
+            icon={<PlusOutlined />}
+          >
             Create Pricing Plan
           </Button>
         </div>
       ) : (
         <div className={styles.matrixWrapper}>
-          <DndContext 
-            sensors={sensors} 
+          <DndContext
+            sensors={sensors}
             onDragStart={(event) => {
               console.log("=== Drag Start ===");
               console.log("Active ID:", event.active.id);
               console.log("Active data:", event.active.data.current);
             }}
-            onDragEnd={handleDragEnd} 
+            onDragEnd={handleDragEnd}
             collisionDetection={closestCenter}
           >
             <SortableContext
@@ -511,7 +546,10 @@ const SubscriptionMatrix: React.FC = () => {
                     scroll={{ x: "max-content", y: "calc(100vh - 400px)" }}
                     components={{
                       header: { cell: DraggableTableHeaderCell },
-                      body: { cell: DraggableTableBodyCell, row: DraggableTableRow },
+                      body: {
+                        cell: DraggableTableBodyCell,
+                        row: DraggableTableRow,
+                      },
                     }}
                   />
                 </SortableContext>
@@ -527,7 +565,10 @@ const SubscriptionMatrix: React.FC = () => {
                     opacity: 0.8,
                   }}
                 >
-                  {columns.find((col) => col.key === dragIndex.active)?.title as React.ReactNode}
+                  {
+                    columns.find((col) => col.key === dragIndex.active)
+                      ?.title as React.ReactNode
+                  }
                 </th>
               )}
             </DragOverlay>
@@ -551,10 +592,14 @@ const SubscriptionMatrix: React.FC = () => {
           setSelectedFeature(null);
         }}
         feature={selectedFeature}
+        nextOrder={
+          sortedFeatures.length === 0
+            ? 1
+            : Math.max(...sortedFeatures.map((f) => f.order)) + 1
+        }
       />
     </div>
   );
 };
 
 export default SubscriptionMatrix;
-

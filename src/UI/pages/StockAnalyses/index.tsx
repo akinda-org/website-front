@@ -27,6 +27,7 @@ import {
   showDataMonipulationButtonsByRole,
 } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
+import { is402Error } from "../../../api/utils/error.utils";
 
 /**
  * Returns Ant Design Tag color for common signal values.
@@ -38,7 +39,7 @@ export default function StockAnalyses() {
   const userRole = user?.role?.name;
 
   const showDataMonipulationButtons = showDataMonipulationButtonsByRole(
-    userRole || ""
+    userRole || "",
   );
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -60,8 +61,9 @@ export default function StockAnalyses() {
       page: currentPage,
       limit: pageSize,
       category_id: selectedCategory === "all" ? undefined : selectedCategory,
+      from_stock_page: selectedCategory === "all",
     },
-    { enabled: !!user }
+    { enabled: !!user },
   );
 
   const deleteStockAnalysisMutation = useDeleteStockAnalysis();
@@ -263,6 +265,10 @@ export default function StockAnalyses() {
     ? [...baseColumns, editActionColumn]
     : baseColumns;
 
+  if (error && is402Error(error)) {
+    return <LockDisplay status={402} />;
+  }
+
   if (error) {
     return <div>Error loading stock analyses: {error.message}</div>;
   }
@@ -272,7 +278,7 @@ export default function StockAnalyses() {
       (analysis: StockAnalysis) => ({
         ...analysis,
         key: analysis.id,
-      })
+      }),
     ) || [];
 
   if (!user) {

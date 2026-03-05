@@ -5,7 +5,7 @@ import type {
 } from "./top-halal-stocks.type";
 
 export const getTopHalalStocks = async (
-  query: GetTopHalalStocksQuery = {}
+  query: GetTopHalalStocksQuery = {},
 ): Promise<GetTopHalalStocksResponse> => {
   const params: Record<string, string | number> = {
     limit: query.limit ?? 10,
@@ -20,7 +20,7 @@ export const getTopHalalStocks = async (
     "/top-halal-stocks",
     {
       params,
-    }
+    },
   );
   return response.data;
 };
