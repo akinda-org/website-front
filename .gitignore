@@ -12,44 +12,18 @@ node_modules
 .node
 .node_modules
 node_modules
-
+dist
+build
+coverage
 .env
 .env.local
-.env.development
-.env.production
-.env.test
+.env.*.local
 .idea
+*.DS_Store
 .vscode
-.DS_Store
-coverage
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-*.tsbuildinfo
-*.swp
-*.swo
-*.orig
-*.bak
+public/static
 .cache
-/.pnp
-.pnp.js
-*.snap
-*.coverage
-cypress/videos/
-cypress/screenshots/
-test-results/
-# Optional build artifacts
+.next
 out
-build
-dist
-# Mac system files
-Thumbs.db
-# VSCode server workspace storage
-.workspace
-# Editor config
-.editorconfig
-# End-to-end testing cache
-.cypress_cache
-# Ant Design Pro runtime
-.ant-design-pro.cache
+.cypress
+storybook-static
