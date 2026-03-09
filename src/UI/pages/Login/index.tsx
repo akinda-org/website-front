@@ -1,12 +1,14 @@
 import { App, Checkbox, Divider, Form, Row, Typography } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { Color } from "../../../assets/colors";
 import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Paths } from "../../../router/paths";
+import { ArrowLeftIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
@@ -45,6 +47,8 @@ function Login() {
   const { login } = useAuth();
   const { message } = App.useApp();
   const classes = useStyles();
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [isLoading, setIsLoading] = useState(false);
   const {
     googleContainerRef,
@@ -76,9 +80,23 @@ function Login() {
     }
   };
 
+  const handleBackClick = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(Paths.HOME);
+    }
+  };
+
   return (
     <div>
       <div className={styles.authFormContainer}>
+        {isMobile && (
+          <div className={styles.mobileBackLink} onClick={handleBackClick}>
+            <ArrowLeftIcon />
+            <Typography.Text>Back</Typography.Text>
+          </div>
+        )}
         <AuthHeader
           title="Welcome Back"
           subtitle="Welcome back! Please enter your details."
