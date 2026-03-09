@@ -42,6 +42,9 @@ const ForgotPassword = lazy(() => import("../UI/pages/ForgotPassword"));
 const CheckYourEmail = lazy(() => import("../UI/pages/CheckYourEmail"));
 const SetNewPassword = lazy(() => import("../UI/pages/SetNewPassword"));
 const PasswordReset = lazy(() => import("../UI/pages/PasswordReset"));
+const GoogleExternalAuth = lazy(
+  () => import("../UI/pages/GoogleExternalAuth")
+);
 const PersonalInfo = lazy(() => import("../UI/pages/PersonalInfo"));
 const StockAnalyses = lazy(() => import("../UI/pages/StockAnalyses"));
 const TopHalalStock = lazy(() => import("../UI/pages/TopHalalStock"));
@@ -380,6 +383,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<LoadingSpinner />}>
                 <PasswordReset />
+              </Suspense>
+            ),
+          },
+          {
+            path: Paths.GOOGLE_EXTERNAL_AUTH,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <GoogleExternalAuth />
               </Suspense>
             ),
           },
