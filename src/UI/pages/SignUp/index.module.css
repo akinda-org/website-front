@@ -10,3 +10,17 @@
 .authFooter {
     text-align: center;
 }
+
+.mobileBackLink {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    cursor: pointer;
+}
+
+@media (min-width: 992px) {
+    .mobileBackLink {
+        display: none;
+    }
+}
