@@ -8,12 +8,13 @@ import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
 import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Paths } from "../../../router/paths";
+import { ArrowLeftIcon, AppleIcon, GoogleIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import styles from "./index.module.css";
-import { AppleIcon, GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   passwordChecks: {
@@ -65,6 +66,7 @@ export const SignUp = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const isMobile = useIsMobile();
   const [password, setPassword] = useState("");
   const { googleContainerRef, isGoogleLoading } = useGoogleAuthCustomButton();
   const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
@@ -112,6 +114,21 @@ export const SignUp = () => {
   return (
     <div>
       <div className={styles.authFormContainer}>
+        {isMobile && (
+          <div
+            className={styles.mobileBackLink}
+            onClick={() => {
+              if (window.history.length > 1) {
+                navigate(-1);
+              } else {
+                navigate(Paths.HOME);
+              }
+            }}
+          >
+            <ArrowLeftIcon />
+            <Typography.Text>Back</Typography.Text>
+          </div>
+        )}
         <AuthHeader title="Sign up" logo="/Logomark.png" isSignUp={true} />
         <Form
           className={styles.authForm}
