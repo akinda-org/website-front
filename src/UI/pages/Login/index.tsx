@@ -46,7 +46,12 @@ function Login() {
   const { message } = App.useApp();
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
-  const { googleContainerRef, isGoogleLoading } = useGoogleAuthCustomButton();
+  const {
+    googleContainerRef,
+    isGoogleLoading,
+    isWebView,
+    openGoogleSignInInBrowser,
+  } = useGoogleAuthCustomButton();
   const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
     mode: "signIn",
   });
@@ -143,18 +148,19 @@ function Login() {
           }}
         >
           <div style={{ position: "relative", width: "100%", height: 40 }}>
-            {/* Google button (реально кликается) */}
-            <div
-              ref={googleContainerRef}
-              className="originalGoogleButton"
-              style={{
-                position: "absolute",
-                inset: 0,
-                opacity: 0,
-                zIndex: 2,
-                pointerEvents: "auto",
-              }}
-            />
+            {!isWebView && (
+              <div
+                ref={googleContainerRef}
+                className="originalGoogleButton"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  opacity: 0,
+                  zIndex: 2,
+                  pointerEvents: "auto",
+                }}
+              />
+            )}
             <Button
               variant="outlined"
               block
@@ -162,6 +168,7 @@ function Login() {
               loading={isGoogleLoading}
               style={{ height: 40 }}
               icon={<GoogleIcon />}
+              onClick={isWebView ? openGoogleSignInInBrowser : undefined}
             >
               Sign in with Google
             </Button>
