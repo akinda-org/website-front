@@ -3,16 +3,37 @@ import { App } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../api/auth/AuthProvider";
 import { Paths } from "../router/paths";
-
-declare global {
-  interface Window {
-    google?: any;
-  }
-}
+import { APP_DEEP_LINK_SCHEME } from "../api/config";
 
 interface GoogleCredentialResponse {
   credential?: string;
 }
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (config: {
+            client_id: string;
+            callback: (res: GoogleCredentialResponse) => void;
+            use_fedcm_for_prompt?: boolean;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: { theme: string; size: string; width: number }
+          ) => void;
+        };
+      };
+    };
+    __FLUTTER_WEBVIEW__?: boolean;
+    __openGoogleSignInInBrowser__?: (url: string) => void;
+  }
+}
+
+const isWebView = (): boolean =>
+  window.__FLUTTER_WEBVIEW__ === true ||
+  typeof window.__openGoogleSignInInBrowser__ === "function";
 
 const GOOGLE_CLIENT_ID =
   "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
@@ -25,6 +46,8 @@ export const useGoogleAuthCustomButton = () => {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { googleAuth } = useAuth();
+
+  const webViewMode = isWebView();
 
   /** контейнер, в котором Google отрендерит кнопку */
   const googleContainerRef = useRef<HTMLDivElement | null>(null);
@@ -59,7 +82,7 @@ export const useGoogleAuthCustomButton = () => {
   /* ============== init SDK ============== */
 
   useEffect(() => {
-    if (!window.google || initializedRef.current) return;
+    if (webViewMode || !window.google || initializedRef.current) return;
 
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
@@ -69,19 +92,65 @@ export const useGoogleAuthCustomButton = () => {
 
     initializedRef.current = true;
     setReady(true);
-  }, [onGoogleSuccess]);
+  }, [onGoogleSuccess, webViewMode]);
 
   /* ============== render hidden button ============== */
 
   useEffect(() => {
-    if (!ready || !googleContainerRef.current || !window.google) return;
+    if (
+      webViewMode ||
+      !ready ||
+      !googleContainerRef.current ||
+      !window.google
+    )
+      return;
 
     window.google.accounts.id.renderButton(googleContainerRef.current, {
       theme: "outline",
       size: "large",
       width: 300,
     });
-  }, [ready]);
+  }, [ready, webViewMode]);
+
+  /* ============== WebView: receive token from Flutter ============== */
+
+  useEffect(() => {
+    const handleMessage = async (event: MessageEvent) => {
+      const data = event.data;
+      if (data?.type !== "GOOGLE_ID_TOKEN" || typeof data?.token !== "string")
+        return;
+      const token = data.token.trim();
+      if (!token) return;
+
+      try {
+        setLoading(true);
+        await googleAuth(token);
+        message.success("Signed in with Google");
+        navigate(Paths.HOME);
+      } catch (e) {
+        console.error(e);
+        message.error("Google sign-in failed");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [googleAuth, message, navigate]);
+
+  /* ============== WebView: open system browser for Google sign-in ============== */
+
+  const openGoogleSignInInBrowser = useCallback(() => {
+    if (loading) return;
+    const scheme = APP_DEEP_LINK_SCHEME || "akinda";
+    const url = `${window.location.origin}${Paths.GOOGLE_EXTERNAL_AUTH}?scheme=${encodeURIComponent(scheme)}`;
+    if (typeof window.__openGoogleSignInInBrowser__ === "function") {
+      window.__openGoogleSignInInBrowser__(url);
+    } else {
+      message.error("Opening browser is not supported");
+    }
+  }, [loading, message]);
 
   /* ============== public API ============== */
 
@@ -100,5 +169,7 @@ export const useGoogleAuthCustomButton = () => {
     triggerGoogleLogin,
     isGoogleReady: ready,
     isGoogleLoading: loading,
+    isWebView: webViewMode,
+    openGoogleSignInInBrowser,
   };
 };

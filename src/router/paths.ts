@@ -32,6 +32,7 @@ export const Paths = {
   VERIFY_EMAIL: "/verify-email",
   FORGOT_PASSWORD: "/forgot-password",
   CHECK_YOUREMAIL: "/check-your-email",
+  GOOGLE_EXTERNAL_AUTH: "/auth/google-external",
   SET_NEW_PASSWORD: "/set-new-password",
   PASSWORD_RESET: "/password-reset",
   PERSONAL_INFO: "/personal-info",
