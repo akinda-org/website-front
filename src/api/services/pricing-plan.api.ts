@@ -11,6 +11,7 @@ import type {
   UpdateFeatureOrderRequest,
   GetPricingPlanHistoryQuery,
   PricingPlanHistoryResponse,
+  PaymentInfoResponse,
 } from "./pricing-plan.type";
 
 // Pricing Plans API
@@ -203,5 +204,13 @@ export const getPricingPlanHistory = async (
     }
   );
   return response.data;
+};
+
+// Get payment info
+export const getPaymentInfo = async (): Promise<PaymentInfoResponse["data"]> => {
+  const response = await api.get<PaymentInfoResponse>(
+    "/pricing-plans/payment-info"
+  );
+  return response.data.data;
 };
 

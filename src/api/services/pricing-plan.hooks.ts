@@ -18,6 +18,7 @@ import {
   assignPricingPlan,
   cancelPricingPlan,
   getPricingPlanHistory,
+  getPaymentInfo,
 } from "./pricing-plan.api";
 import type {
   CreatePricingPlanRequest,
@@ -43,6 +44,7 @@ export const pricingPlanKeys = {
   history: () => [...pricingPlanKeys.all, "history"] as const,
   historyList: (query: GetPricingPlanHistoryQuery) =>
     [...pricingPlanKeys.history(), query] as const,
+  paymentInfo: () => [...pricingPlanKeys.all, "payment-info"] as const,
 };
 
 export const featureKeys = {
@@ -286,6 +288,7 @@ export const useCancelPricingPlan = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: pricingPlanKeys.lists() });
       queryClient.invalidateQueries({ queryKey: pricingPlanKeys.history() });
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.paymentInfo() });
       message.success("Subscription cancelled successfully");
     },
     onError: (error: any) => {
@@ -305,6 +308,14 @@ export const usePricingPlanHistory = (
   return useQuery({
     queryKey: pricingPlanKeys.historyList(query),
     queryFn: () => getPricingPlanHistory(query),
+  });
+};
+
+// Get payment info
+export const usePaymentInfo = () => {
+  return useQuery({
+    queryKey: pricingPlanKeys.paymentInfo(),
+    queryFn: getPaymentInfo,
   });
 };
 

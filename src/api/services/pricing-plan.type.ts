@@ -145,3 +145,45 @@ export interface PricingPlanHistoryResponse {
   success: boolean;
 }
 
+// Payment Info Types
+export interface PaymentInfoCurrentPlan {
+  duration: number;
+  id: number;
+  name: string;
+  price: number;
+  price_uzs: number;
+}
+
+export interface PaymentInfoNextPayment {
+  amount: number;
+  amount_uzs: number;
+  currency: string;
+  plan_name: string;
+  started_at: string;
+}
+
+export interface PaymentInfoPaymentDetails {
+  amount: number;
+  amount_uzs: number;
+  card_id: string | null;
+  currency: string;
+  payment_method: string | null;
+}
+
+export interface PaymentInfo {
+  auto_renew: boolean;
+  current_plan: PaymentInfoCurrentPlan;
+  first_plan_started_at: string;
+  last_plan_purchased_at: string;
+  next_payment: PaymentInfoNextPayment;
+  payment_details: PaymentInfoPaymentDetails;
+  plan_expires_at: string;
+  remaining_days: number;
+}
+
+export interface PaymentInfoResponse {
+  data: PaymentInfo;
+  success: boolean;
+  message: string;
+}
+
