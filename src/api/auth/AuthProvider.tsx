@@ -25,7 +25,7 @@ type AuthContextType = {
 };
 
 export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
+  undefined,
 );
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -145,7 +145,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         },
       };
 
-      // Create User & UserDetails structure
+      // Create User & UserDetails structure (auth API may not return full details; effect will fetch /users/:id/details)
       const userWithDetails: User & UserDetails = {
         ...convertedUser,
         user: convertedUser,
@@ -214,7 +214,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         },
       };
 
-      // Create User & UserDetails structure
+      // Create User & UserDetails structure (auth API may not return full details; effect will fetch /users/:id/details)
       const userWithDetails: User & UserDetails = {
         ...convertedUser,
         user: convertedUser,
@@ -311,7 +311,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     setTokenState(null);
     // user будет удалён из localStorage через useEffect
-    
+
     // Диспатчим событие для очистки Google SDK
     window.dispatchEvent(new Event("auth:logout"));
   };

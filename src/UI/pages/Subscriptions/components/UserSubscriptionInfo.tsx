@@ -5,11 +5,12 @@ import { useAuth } from "../../../../api/auth/AuthProvider";
 import {
   usePricingPlanHistory,
   useCancelPricingPlan,
+  usePaymentInfo,
 } from "../../../../api/services/pricing-plan.hooks";
 import type { PricingPlanHistoryItem } from "../../../../api/services/pricing-plan.type";
 import dayjs from "dayjs";
 import type { ColumnsType } from "antd/es/table";
-import InfoCard from "./InfoCard";
+import { PaymentInfoCards } from "./PaymentInfoCards";
 import Table from "../../../components/CustomAntdComponents/Table";
 import { BaseModal } from "../../../components/CustomAntdComponents/BaseModal/BaseModal";
 import { Button } from "../../../components/CustomAntdComponents/Button";
@@ -153,25 +154,6 @@ const useStyles = createUseStyles({
     lineHeight: "18px",
     border: "none",
   },
-  valueInfoCard: {
-    color: "var(--colors-foreground-fg-brand-primary-600, #7F56D9)",
-    /* Text sm/Medium */
-    fontFamily: "var(--Font-family-font-family-body, Inter)",
-    fontSize: "var(--Font-size-text-sm, 14px)",
-    fontStyle: "normal",
-    fontWeight: 500,
-    lineHeight: "var(--Line-height-text-sm, 20px)", /* 142.857% */
-  },
-  labelInfoCard: {
-    color: "var(--colors-text-text-tertiary-600, #535862)",
-    /* Text sm/Medium */
-    fontFamily: "var(--Font-family-font-family-body, Inter)",
-    fontSize: "var(--Font-size-text-sm, 14px)",
-    fontStyle: "normal",
-    fontWeight: 500,
-    lineHeight: "var(--Line-height-text-sm, 20px)", /* 142.857% */
-    marginBottom: "8px",
-  },
 });
 
 export const UserSubscriptionInfo = () => {
@@ -182,24 +164,26 @@ export const UserSubscriptionInfo = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Get user subscription history
-  const {
-    data: historyResponse,
-    isLoading: isLoadingHistory,
-  } = usePricingPlanHistory({
-    user_id: user?.id || user?.user?.id,
-    page: currentPage,
-    limit: pageSize,
-  });
+  // Get user subscription history and payment info
+  const { data: historyResponse, isLoading: isLoadingHistory } =
+    usePricingPlanHistory({
+      user_id: user?.id || user?.user?.id,
+      page: currentPage,
+      limit: pageSize,
+    });
+
+  const { data: paymentInfo, isLoading: isLoadingPaymentInfo } =
+    usePaymentInfo();
 
   const cancelPlanMutation = useCancelPricingPlan();
 
   const history = historyResponse?.data?.history || [];
-  const activeSubscription = history.find((item) => item.is_active);
+  const hasPaidPlan =
+    paymentInfo && paymentInfo.current_plan.price > 0 && paymentInfo.auto_renew;
 
   const handleCancelSubscription = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    
+
     if (!user?.id && !user?.user?.id) {
       message.error("User ID not found");
       return;
@@ -215,7 +199,7 @@ export const UserSubscriptionInfo = () => {
       });
       message.success("Subscription cancelled successfully");
       setIsCancelModalOpen(false);
-    } catch (error) {
+    } catch {
       // Error is handled by the mutation hook
     }
   };
@@ -231,11 +215,20 @@ export const UserSubscriptionInfo = () => {
       key: "pricing_plan_name",
       render: (name: string, record: PricingPlanHistoryItem) => (
         <div>
-          <div style={{ fontWeight: 600, color: "#181D27", fontSize: "14px", lineHeight: "20px" }}>
+          <div
+            style={{
+              fontWeight: 600,
+              color: "#181D27",
+              fontSize: "14px",
+              lineHeight: "20px",
+            }}
+          >
             {name}
           </div>
           {record.previous_pricing_plan_name && (
-            <div style={{ fontSize: "12px", color: "#717680", marginTop: "4px" }}>
+            <div
+              style={{ fontSize: "12px", color: "#717680", marginTop: "4px" }}
+            >
               From: {record.previous_pricing_plan_name}
             </div>
           )}
@@ -254,14 +247,14 @@ export const UserSubscriptionInfo = () => {
               action === "activated" || action === "renewed"
                 ? "#ECFDF3"
                 : action === "cancelled"
-                ? "#FEF3F2"
-                : "#F9FAFB",
+                  ? "#FEF3F2"
+                  : "#F9FAFB",
             color:
               action === "activated" || action === "renewed"
                 ? "#027A48"
                 : action === "cancelled"
-                ? "#B42318"
-                : "#414651",
+                  ? "#B42318"
+                  : "#414651",
           }}
         >
           {action}
@@ -290,11 +283,17 @@ export const UserSubscriptionInfo = () => {
     },
   ];
 
-  if (isLoadingHistory) {
+  if (isLoadingHistory || isLoadingPaymentInfo) {
     return (
       <div className={classes.container}>
         <Card className={classes.card}>
-          <div style={{ display: "flex", justifyContent: "center", padding: "32px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              padding: "32px",
+            }}
+          >
             <Spin size="large" />
           </div>
         </Card>
@@ -304,57 +303,45 @@ export const UserSubscriptionInfo = () => {
 
   return (
     <div className={classes.container}>
-      {activeSubscription && (
-        <div style={{marginTop:"30px", display:"grid", gap:"32px"}}>
-            <InfoCard title="Subscription" desc="Inflation is risking. Lock in a Multi Annual subscription now before prices go up">
-              <div className={classes.valueInfoCard}>Started: {dayjs(activeSubscription.created_at).format("MMM DD, YYYY")}</div>
-            </InfoCard>
-            <InfoCard title="Next Payment" desc="$239">
-              <div className={classes.valueInfoCard}>Started: {dayjs(activeSubscription.created_at).format("MMM DD, YYYY")}</div>
-            </InfoCard>
-            <InfoCard title="Payment Details" desc="$239">
-              <div>
-                <div className={classes.labelInfoCard}>Payment Method</div>
-                <div className={classes.valueInfoCard}>Visa *****4104</div>
-              </div>
-            </InfoCard>
-            <InfoCard onClick={handleCancelSubscription} title="Cancel Subscription" desc="If you cancel, your credit card will not be charged in the future.">
-                <div className={classes.valueInfoCard}>Cancel Subscription</div>
-            </InfoCard>
-        </div>
+      {paymentInfo && (
+        <PaymentInfoCards
+          paymentInfo={paymentInfo}
+          hasPaidPlan={!!hasPaidPlan}
+          onCancelSubscription={handleCancelSubscription}
+        />
       )}
 
       {history.length > 0 && (
-          <div className={classes.historySection}>
-            <Table
-              bordered
-              scroll={{ x: 600 }}
-              columns={columns}
-              dataSource={history}
-              rowKey="id"
-              loading={isLoadingHistory}
-              title={() => (
-                <div className={classes.historyTitle}>Billing History</div>
-              )}
-              pagination={{
-                current: currentPage,
-                pageSize: pageSize,
-                total: historyResponse?.data?.total || history.length,
-                showSizeChanger: true,
-                showQuickJumper: true,
-                showTotal: (total, range) =>
-                  `${range[0]}-${range[1]} of ${total} records`,
-                onChange: (page, size) => {
-                  setCurrentPage(page);
-                  setPageSize(size || 10);
-                },
-                onShowSizeChange: (_, size) => {
-                  setPageSize(size);
-                  setCurrentPage(1);
-                },
-              }}
-            />
-          </div>
+        <div className={classes.historySection}>
+          <Table
+            bordered
+            scroll={{ x: 600 }}
+            columns={columns}
+            dataSource={history}
+            rowKey="id"
+            loading={isLoadingHistory}
+            title={() => (
+              <div className={classes.historyTitle}>Billing History</div>
+            )}
+            pagination={{
+              current: currentPage,
+              pageSize: pageSize,
+              total: historyResponse?.data?.total || history.length,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total, range) =>
+                `${range[0]}-${range[1]} of ${total} records`,
+              onChange: (page, size) => {
+                setCurrentPage(page);
+                setPageSize(size || 10);
+              },
+              onShowSizeChange: (_, size) => {
+                setPageSize(size);
+                setCurrentPage(1);
+              },
+            }}
+          />
+        </div>
       )}
 
       <BaseModal
@@ -365,8 +352,13 @@ export const UserSubscriptionInfo = () => {
         width={480}
         loading={cancelPlanMutation.isPending}
         footer={
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
-            <Button onClick={handleCancelModalClose} disabled={cancelPlanMutation.isPending}>
+          <div
+            style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}
+          >
+            <Button
+              onClick={handleCancelModalClose}
+              disabled={cancelPlanMutation.isPending}
+            >
               Keep Subscription
             </Button>
             <Button
@@ -381,12 +373,19 @@ export const UserSubscriptionInfo = () => {
         }
       >
         <div style={{ padding: "24px 0" }}>
-          <p style={{ color: "#535862", fontSize: "14px", lineHeight: "20px", margin: 0 }}>
-            This action cannot be undone. Your subscription will remain active until the end of the current billing period.
+          <p
+            style={{
+              color: "#535862",
+              fontSize: "14px",
+              lineHeight: "20px",
+              margin: 0,
+            }}
+          >
+            This action cannot be undone. Your subscription will remain active
+            until the end of the current billing period.
           </p>
         </div>
       </BaseModal>
     </div>
   );
 };
-
