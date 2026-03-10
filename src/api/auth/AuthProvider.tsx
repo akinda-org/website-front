@@ -131,11 +131,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         },
       };
 
-      // Create User & UserDetails structure
+      // Create User & UserDetails structure (auth API may not return full details; effect will fetch /users/:id/details)
       const userWithDetails: User & UserDetails = {
         ...convertedUser,
         user: convertedUser,
         role: convertedUser.role,
+        client_type: {
+          id: convertedUser.client_type_id || "",
+          name: "",
+          created_at: "",
+          updated_at: "",
+        },
+        has_pricing_plan: false,
+        remaining_days: 0,
+        features: {},
       };
 
       setUser(userWithDetails);
@@ -191,11 +200,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         },
       };
 
-      // Create User & UserDetails structure
+      // Create User & UserDetails structure (auth API may not return full details; effect will fetch /users/:id/details)
       const userWithDetails: User & UserDetails = {
         ...convertedUser,
         user: convertedUser,
         role: convertedUser.role,
+        client_type: {
+          id: convertedUser.client_type_id || "",
+          name: "",
+          created_at: "",
+          updated_at: "",
+        },
+        has_pricing_plan: false,
+        remaining_days: 0,
+        features: {},
       };
 
       setUser(userWithDetails);
