@@ -210,6 +210,7 @@ export default function TopHalalStockTable() {
         key: item.symbol || "",
         symbol: item.symbol || "",
         ticket: item.symbol || "",
+        logoURL: companyProfile.logoURL,
         companyName: companyProfile?.companyName || "",
         company: companyProfile?.companyName || "",
         sector: companyProfile?.sector || "",
@@ -243,20 +244,18 @@ export default function TopHalalStockTable() {
 
   return (
     <>
+      <TopHalalStockTableTitle
+        selectedSector={selectedSector}
+        onSectorChange={(sector) => {
+          setSelectedSector(sector);
+          setCurrentPage(1);
+        }}
+      />
       <Table
         bordered
         scroll={{ x: 800 }}
         columns={columns}
         dataSource={tableData}
-        title={() => (
-          <TopHalalStockTableTitle
-            selectedSector={selectedSector}
-            onSectorChange={(sector) => {
-              setSelectedSector(sector);
-              setCurrentPage(1);
-            }}
-          />
-        )}
         loading={isLoading}
         pagination={{
           current: currentPage,

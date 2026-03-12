@@ -14,13 +14,14 @@ import { MobileSidebar } from "./MobileSidebar";
 
 const useStyle = createUseStyles(() => ({
   contentBlock: {
-    border: "1px solid #e8e8e8",
-    borderRadius: "20px",
+    border: "1px solid #E9EAEB",
+    borderRadius: "12px",
     height: "calc(100% - 8px)",
     width: "100%",
-    maxHeight: "932px",
     padding: "20px",
     overflow: "auto",
+    background: "#FFFFFF",
+    boxShadow: "0 1px 2px rgba(10, 13, 18, 0.05)",
   },
   logo: {
     marginBottom: "20px",
@@ -85,7 +86,7 @@ export const Sidebar = () => {
 
   return (
     <Sider
-      width={isCollapsed ? 80 : 300}
+      width={isCollapsed ? 80 : 260}
       theme="light"
       className={classNames(classes.sidebar, {
         [classes.collapsedSidebar]: isCollapsed,

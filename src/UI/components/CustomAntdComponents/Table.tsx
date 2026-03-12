@@ -25,16 +25,23 @@ const useStyles = createUseStyles({
       "& .ant-table-thead": {
         "& .ant-table-cell": {
           background: "white !important",
-          padding: "13px 24px !important",
+          padding: "12px 16px !important",
           color: Color.text.quaternary[500],
           fontWeight: "600",
           fontSize: "12px",
           border: "none",
+          whiteSpace: "nowrap",
         },
       },
       "& .ant-table-tbody": {
         "& .ant-table-cell": {
-          padding: "26px 24px !important",
+          padding: "6px 16px !important",
+        },
+        "& > tr:nth-child(odd) > td": {
+          backgroundColor: "#FFFFFF",
+        },
+        "& > tr:nth-child(even) > td": {
+          backgroundColor: "#FAFAFA",
         },
       },
       "& ant-table-row:last-child": {
@@ -66,12 +73,19 @@ const useStyles = createUseStyles({
           fontWeight: "600",
           fontSize: "11px",
           border: "none",
+          whiteSpace: "nowrap",
         },
       },
       "& .ant-table-tbody": {
         "& .ant-table-cell": {
           padding: "12px 12px !important",
           fontSize: "12px",
+        },
+        "& > tr:nth-child(odd) > td": {
+          backgroundColor: "#FFFFFF",
+        },
+        "& > tr:nth-child(even) > td": {
+          backgroundColor: "#FAFAFA",
         },
       },
       "& ant-table-row:last-child": {
@@ -94,7 +108,7 @@ export interface CustomTableProps<T> extends TableProps<T> {
  * @template T - Row data type.
  * @param props - Table props.
  */
-export function Table<T extends object = {}>(props: CustomTableProps<T>) {
+export function Table<T extends object>(props: CustomTableProps<T>) {
   const classes = useStyles();
 
   return (
