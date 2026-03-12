@@ -27,14 +27,21 @@ const useStyle = createUseStyles(() => ({
     padding: "8px 12px",
     borderRadius: "6px",
     marginBottom: "2px",
+<<<<<<< HEAD
     transition: "background-color 0.3s ease, color 0.3s ease",
+=======
+    transition: "background-color 0.3s ease",
+>>>>>>> 675c954d6 (feat: add logoURL field to FinancialAnalyticsCompanyProfile interface)
     color: Color.text.quaternary["500"],
     "&:hover": {
       color: Color.text.secondary["700"],
       backgroundColor: "#F5F5F5",
+<<<<<<< HEAD
       "& $menuItemIcon svg path": {
         stroke: Color.text.secondary["700"],
       },
+=======
+>>>>>>> 675c954d6 (feat: add logoURL field to FinancialAnalyticsCompanyProfile interface)
     },
   },
   menuLinkCollapsed: {
@@ -49,9 +56,12 @@ const useStyle = createUseStyles(() => ({
     "& $menuItemLabel": {
       fontWeight: 600,
     },
+<<<<<<< HEAD
     "& $menuItemIcon svg path": {
       stroke: Color.text.secondary["700"],
     },
+=======
+>>>>>>> 675c954d6 (feat: add logoURL field to FinancialAnalyticsCompanyProfile interface)
   },
   menuItem: {
     display: "flex",
