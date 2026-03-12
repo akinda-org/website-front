@@ -11,19 +11,20 @@ const { Content } = AntLayout;
 const useStyles = createUseStyles({
   layout: {
     padding: 0,
-    background: "#fff",
+    background: "#F9FAFB",
     position: "sticky",
     height: "100vh",
     overflow: "hidden",
   },
   content: {
     background: "#fff",
+    borderTopLeftRadius: 40,
     height: "100vh",
     overflowY: "auto",
     // transition: "margin-left 0.3s ease",
   },
   contentWrapper: {
-    padding: "32px",
+    padding: "24px 32px 48px",
     // animation: "$fadeIn 0.3s ease-in-out",
     "@media (max-width: 992px)": {
       padding: "16px",

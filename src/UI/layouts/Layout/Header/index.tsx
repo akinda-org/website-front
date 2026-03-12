@@ -1,5 +1,6 @@
 import { Layout } from "antd";
 import { createUseStyles } from "react-jss";
+import { useEffect, useRef, useState } from "react";
 import { Color } from "../../../../assets/colors";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
 import { ProfileMenu } from "./ProfileMenu";
@@ -39,11 +40,32 @@ const useStyles = createUseStyles({
     alignItems: "center",
     flex: 1,
   },
+  searchWrapper: {
+    position: "relative",
+    flex: 1,
+    maxWidth: 320,
+  },
+  shortcutHint: {
+    position: "absolute",
+    right: 10,
+    top: "50%",
+    transform: "translateY(-50%)",
+    padding: "2px 8px",
+    borderRadius: 6,
+    border: `1px solid ${Color.gray[200]}`,
+    backgroundColor: Color.gray[50],
+    fontSize: 12,
+    lineHeight: "18px",
+    color: Color.gray[500],
+    fontFamily:
+      '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    pointerEvents: "none",
+  },
   headerRight: {
     marginLeft: "auto",
     display: "flex",
     alignItems: "center",
-    gap: "16px",
+    gap: "20px",
   },
   avatar: {
     cursor: "pointer",
@@ -59,6 +81,8 @@ export const Header = () => {
   const { user } = useAuth();
   const classes = useStyles({ borderColor: Color.border.secondary });
   const navigate = useNavigate();
+  const searchContainerRef = useRef<HTMLDivElement | null>(null);
+  const [shortcutLabel, setShortcutLabel] = useState<string>("Ctrl K");
 
   const handleStockSelect = (symbol: string) => {
     navigate(PathGenerators.SYMBOL(symbol));
@@ -66,17 +90,60 @@ export const Header = () => {
 
   const isMobile = useIsMobile();
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const isMac =
+      typeof navigator !== "undefined" &&
+      navigator.platform.toUpperCase().includes("MAC");
+
+    setShortcutLabel(isMac ? "⌘ K" : "Ctrl K");
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const isMetaOrCtrl = isMac ? event.metaKey : event.ctrlKey;
+
+      if (
+        !isMetaOrCtrl ||
+        event.key.toLowerCase() !== "k" ||
+        // avoid stealing focus when typing in inputs/textareas
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement ||
+        (event.target as HTMLElement | null)?.isContentEditable
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const inputElement =
+        searchContainerRef.current?.querySelector<HTMLInputElement>("input");
+
+      if (inputElement) {
+        inputElement.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   return (
     !isMobile && (
       <AntdHeader className={classes.header}>
         <div className={classes.headerContent}>
           <div className={classes.headerLeft}>
-            <StockSearch
-              width="320px"
-              placeholder="Search stocks..."
-              onSelect={handleStockSelect}
-              className={classes.searchInput}
-            />
+            <div ref={searchContainerRef} className={classes.searchWrapper}>
+              <StockSearch
+                width="100%"
+                placeholder="Search stocks..."
+                onSelect={handleStockSelect}
+                className={classes.searchInput}
+              />
+              <div className={classes.shortcutHint}>{shortcutLabel}</div>
+            </div>
           </div>
           <div className={classes.headerRight}>
             {user ? (
