@@ -253,7 +253,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: Paths.ARTICLE_DETAIL_ID,
+        path: Paths.ARTICLE_DETAIL,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <ArticleDetail />
@@ -694,7 +694,7 @@ export const router = createBrowserRouter([
             ),
           },
           {
-            path: Paths.ARTICLE_DETAIL_ID,
+            path: Paths.ARTICLE_DETAIL,
             element: (
               <RoleRoute roles={["super-admin", "admin", "editor"]}>
                 <Suspense fallback={<LoadingSpinner />}>

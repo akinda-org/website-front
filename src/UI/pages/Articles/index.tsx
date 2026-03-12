@@ -121,6 +121,7 @@ export default function Articles() {
       body: article.body || "",
       status: "Published",
       createdAt: article.created_at || "",
+      slug: article.slug || "",
     }));
 
   // Handle pagination change for gallery view

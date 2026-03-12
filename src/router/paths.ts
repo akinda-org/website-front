@@ -1,5 +1,5 @@
 export const Paths = {
-  DASHBOARD:"/dashboard",
+  DASHBOARD: "/dashboard",
   HOME: "/",
   USERS: "/users",
   USERS_CREATE: "/users/create",
@@ -39,7 +39,7 @@ export const Paths = {
   PERSONAL_INFO: "/personal-info",
   REPORT_DETAIL_ID: "/report-detail/:id",
   EDIT_REPORT_ID: "/edit-report/:id",
-  ARTICLE_DETAIL_ID: "/article-detail/:id",
+  ARTICLE_DETAIL: "/article-detail/slug/:slug",
   WEBINAR_DETAIL_ID: "/webinar-detail/:id",
   CREATE_REPORT: "/create-report",
   CREATE_REPORT_ID: "/create-report/:id",
@@ -76,7 +76,7 @@ export const PathGenerators = {
     Paths.ADMIN_ROLES_DETAILS_ID.replace(":id", id),
   REPORT_DETAIL_ID: (id: string) => Paths.REPORT_DETAIL_ID.replace(":id", id),
   EDIT_REPORT_ID: (id: string) => Paths.EDIT_REPORT_ID.replace(":id", id),
-  ARTICLE_DETAIL_ID: (id: string) => Paths.ARTICLE_DETAIL_ID.replace(":id", id),
+  ARTICLE_DETAIL: (slug: string) => Paths.ARTICLE_DETAIL.replace(":slug", slug),
   WEBINAR_DETAIL_ID: (id: string) => Paths.WEBINAR_DETAIL_ID.replace(":id", id),
   NOTIFICATIONS_DETAIL_ID: (id: string) =>
     Paths.NOTIFICATIONS_DETAILS_ID.replace(":id", id),
