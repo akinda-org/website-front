@@ -9,6 +9,7 @@ export interface Article {
   body: string;
   status: string;
   createdAt: string;
+  slug: string;
 }
 
 // Category type for CategoryFilter
