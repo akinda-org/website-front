@@ -1,4 +1,5 @@
 export const Paths = {
+  DASHBOARD:"/dashboard",
   HOME: "/",
   USERS: "/users",
   USERS_CREATE: "/users/create",
@@ -31,6 +32,7 @@ export const Paths = {
   VERIFY_EMAIL: "/verify-email",
   FORGOT_PASSWORD: "/forgot-password",
   CHECK_YOUREMAIL: "/check-your-email",
+  GOOGLE_EXTERNAL_AUTH: "/auth/google-external",
   SET_NEW_PASSWORD: "/set-new-password",
   PASSWORD_RESET: "/password-reset",
   PERSONAL_INFO: "/personal-info",
@@ -60,6 +62,7 @@ export const Paths = {
   SUMMARY: "/summary",
   SYMBOL: "/symbol/:symbol",
   AKINDA_AI: "/akinda_ai",
+  BACKTESTING: "/backtesting",
   ARTICLE_CATEGORIES: "/article-categories",
   ARTICLE_CATEGORIES_CREATE: "/article-categories/create",
   ARTICLE_CATEGORIES_CREATE_ID: "/article-categories/create/:id",

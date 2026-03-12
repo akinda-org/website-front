@@ -11,6 +11,7 @@ import { useAuth } from "../../../../../api/auth/AuthProvider";
 import { ProfileMenu } from "../../Header/ProfileMenu";
 import { StockSearch } from "../../../../components/StockSearch";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
+import { NotificationsMenu } from "../../Header/NotificationsMenu";
 
 const useStyle = createUseStyles(() => ({
   header: {
@@ -69,6 +70,7 @@ export const MobileSidebar = () => {
           >
             <MenuIcon />
           </Button>
+          <NotificationsMenu />
           <ProfileMenu />
         </Flex>
       </Flex>
@@ -80,8 +82,8 @@ export const MobileSidebar = () => {
       >
         {menuItems[
           (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-        ]?.map((item) => (
-          <Menu items={item} />
+        ]?.map((item, index) => (
+          <Menu key={item[0]?.key || index} items={item} />
         ))}
         {!user && (
           <Flex gap={"8px"}>

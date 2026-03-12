@@ -6,13 +6,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
 import { Color } from "../../../assets/colors";
+import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Paths } from "../../../router/paths";
+import { ArrowLeftIcon, AppleIcon, GoogleIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import styles from "./index.module.css";
-import { GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   passwordChecks: {
@@ -64,15 +66,22 @@ export const SignUp = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const isMobile = useIsMobile();
   const [password, setPassword] = useState("");
   const {
     googleContainerRef,
     isGoogleLoading,
+    isWebView,
+    openGoogleSignInInBrowser,
   } = useGoogleAuthCustomButton();
+  const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
+    mode: "signUp",
+  });
   const hasMinLength = password.length >= 8;
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
   const hasUpperCase = /[A-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
+  const hasLowerCase = /[a-z]/.test(password);
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -92,16 +101,12 @@ export const SignUp = () => {
         message.success("Registration successful! Please verify your email.");
       } else {
         message.error(
-          response.error || "Registration failed. Please try again."
+          response.error || "Registration failed. Please try again.",
         );
       }
-    } catch (error: any) {
-      console.log("SALOK", error);
-
-      message.error(
-        error?.response?.data?.error || "Registration failed. Please try again."
-      );
+    } catch (error) {
       console.error("Registration error:", error);
+      message.error("Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -110,6 +115,21 @@ export const SignUp = () => {
   return (
     <div>
       <div className={styles.authFormContainer}>
+        {isMobile && (
+          <div
+            className={styles.mobileBackLink}
+            onClick={() => {
+              if (window.history.length > 1) {
+                navigate(-1);
+              } else {
+                navigate(Paths.HOME);
+              }
+            }}
+          >
+            <ArrowLeftIcon />
+            <Typography.Text>Back</Typography.Text>
+          </div>
+        )}
         <AuthHeader title="Sign up" logo="/Logomark.png" isSignUp={true} />
         <Form
           className={styles.authForm}
@@ -181,6 +201,14 @@ export const SignUp = () => {
             </div>
             <div
               className={classNames(classes.checkItem, {
+                [classes.valid]: hasLowerCase,
+                [classes.invalid]: !hasLowerCase,
+              })}
+            >
+              Must contain one lowercase letter
+            </div>
+            <div
+              className={classNames(classes.checkItem, {
                 [classes.valid]: hasNumber,
                 [classes.invalid]: !hasNumber,
               })}
@@ -198,7 +226,13 @@ export const SignUp = () => {
               loading={isLoading}
               disabled={
                 isLoading ||
-                !(hasMinLength && hasSpecialChar && hasUpperCase && hasNumber)
+                !(
+                  hasMinLength &&
+                  hasSpecialChar &&
+                  hasUpperCase &&
+                  hasNumber &&
+                  hasLowerCase
+                )
               }
             >
               {isLoading ? "Creating account..." : "Get started"}
@@ -208,30 +242,52 @@ export const SignUp = () => {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div style={{ position: "relative", width: "100%", height: 40, marginBottom: 20}}>
-          {/* Google button (реально кликается) */}
-          <div
-            ref={googleContainerRef}
-            className="originalGoogleButton"
-            style={{
-              position: "absolute",
-              inset: 0,
-              opacity: 0,
-              zIndex: 2,
-              pointerEvents: "auto",
-            }}
-          />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            marginBottom: "20px",
+          }}
+        >
+          <div style={{ position: "relative", width: "100%", height: 40 }}>
+            {!isWebView && (
+              <div
+                ref={googleContainerRef}
+                className="originalGoogleButton"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  opacity: 0,
+                  zIndex: 2,
+                  pointerEvents: "auto",
+                }}
+              />
+            )}
+            <Button
+              variant="outlined"
+              block
+              size="large"
+              loading={isGoogleLoading}
+              style={{ height: 40 }}
+              icon={<GoogleIcon />}
+              onClick={isWebView ? openGoogleSignInInBrowser : undefined}
+            >
+              Sign up with Google
+            </Button>
+          </div>
 
-          {/* Кастомная кнопка */}
           <Button
             variant="outlined"
             block
             size="large"
-            loading={isGoogleLoading}
-            style={{ height: 40, margin:"0 uato" }}
-            icon={<GoogleIcon/>}
+            loading={isAppleLoading}
+            disabled={isAppleLoading || !isAppleReady}
+            style={{ height: 40 }}
+            icon={<AppleIcon />}
+            onClick={handleAppleAuth}
           >
-            Sign up with Google
+            Sign up with Apple
           </Button>
         </div>
         <div className={styles.authFooter}>

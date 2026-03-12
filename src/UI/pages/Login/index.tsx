@@ -1,16 +1,19 @@
 import { App, Checkbox, Divider, Form, Row, Typography } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { Color } from "../../../assets/colors";
+import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Paths } from "../../../router/paths";
+import { ArrowLeftIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import styles from "./index.module.css";
-import { GoogleIcon } from "../../../assets/icons";
+import { AppleIcon, GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   secondaryText: {
@@ -44,11 +47,18 @@ function Login() {
   const { login } = useAuth();
   const { message } = App.useApp();
   const classes = useStyles();
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [isLoading, setIsLoading] = useState(false);
   const {
     googleContainerRef,
     isGoogleLoading,
+    isWebView,
+    openGoogleSignInInBrowser,
   } = useGoogleAuthCustomButton();
+  const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
+    mode: "signIn",
+  });
   const onFinish = async (values: { email: string; password: string }) => {
     try {
       setIsLoading(true);
@@ -63,16 +73,30 @@ function Login() {
       message.error(
         error?.response?.data?.message ||
           error?.message ||
-          "Login failed. Please check your credentials and try again."
+          "Login failed. Please check your credentials and try again.",
       );
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleBackClick = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(Paths.HOME);
+    }
+  };
+
   return (
     <div>
       <div className={styles.authFormContainer}>
+        {isMobile && (
+          <div className={styles.mobileBackLink} onClick={handleBackClick}>
+            <ArrowLeftIcon />
+            <Typography.Text>Back</Typography.Text>
+          </div>
+        )}
         <AuthHeader
           title="Welcome Back"
           subtitle="Welcome back! Please enter your details."
@@ -133,30 +157,52 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div style={{ position: "relative", width: "100%", height: 40, marginBottom: 20  }}>
-          {/* Google button (реально кликается) */}
-          <div
-            ref={googleContainerRef}
-            className="originalGoogleButton"
-            style={{
-              position: "absolute",
-              inset: 0,
-              opacity: 0,
-              zIndex: 2,
-              pointerEvents: "auto",
-            }}
-          />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            marginBottom: "20px",
+          }}
+        >
+          <div style={{ position: "relative", width: "100%", height: 40 }}>
+            {!isWebView && (
+              <div
+                ref={googleContainerRef}
+                className="originalGoogleButton"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  opacity: 0,
+                  zIndex: 2,
+                  pointerEvents: "auto",
+                }}
+              />
+            )}
+            <Button
+              variant="outlined"
+              block
+              size="large"
+              loading={isGoogleLoading}
+              style={{ height: 40 }}
+              icon={<GoogleIcon />}
+              onClick={isWebView ? openGoogleSignInInBrowser : undefined}
+            >
+              Sign in with Google
+            </Button>
+          </div>
 
-          {/* Кастомная кнопка */}
           <Button
             variant="outlined"
             block
             size="large"
-            loading={isGoogleLoading}
-            style={{ height: 40, margin:"0 uato" }}
-            icon={<GoogleIcon/>}
+            loading={isAppleLoading}
+            disabled={isAppleLoading || !isAppleReady}
+            style={{ height: 40 }}
+            icon={<AppleIcon />}
+            onClick={handleAppleAuth}
           >
-            Sign in with Google
+            Sign in with Apple
           </Button>
         </div>
 

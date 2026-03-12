@@ -8,6 +8,7 @@ import { Button } from "../../../components/CustomAntdComponents/Button";
 import { Link, useNavigate } from "react-router-dom";
 import { Paths, PathGenerators } from "../../../../router/paths";
 import { StockSearch } from "../../../components/StockSearch";
+import { NotificationsMenu } from "./NotificationsMenu";
 
 const { Header: AntdHeader } = Layout;
 
@@ -80,7 +81,7 @@ export const Header = () => {
           <div className={classes.headerRight}>
             {user ? (
               <>
-                {/* <NotificationsMenu /> */}
+                <NotificationsMenu />
                 <ProfileMenu />
               </>
             ) : (
