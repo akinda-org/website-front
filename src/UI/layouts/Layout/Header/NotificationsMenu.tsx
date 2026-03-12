@@ -170,7 +170,7 @@ const NotificationMenuContent = memo(() => {
     try {
       await markAllAsReadMutation.mutateAsync();
       message.success("All notifications marked as read");
-    } catch (error) {
+    } catch {
       message.error("Failed to mark all as read");
     }
   };
@@ -322,7 +322,7 @@ export const NotificationsMenu = () => {
           size="small"
           style={{ background: "#17B26A" }}
         >
-          <Button icon={<BellIcon className={classes.notificationIcon} />} />
+          <BellIcon className={classes.notificationIcon} />
         </Badge>
       </Popover>
     </>

@@ -2,7 +2,7 @@ import type { StockAnalysis } from "../../../../../api/services/stock-analysis.t
 
 // Helper function to parse numeric values for sorting
 export const parseNumericValue = (
-  value: string | number | undefined
+  value: string | number | undefined,
 ): number => {
   if (typeof value === "number") return value;
   if (!value || value === "-") return 0;
@@ -33,12 +33,13 @@ export type ExtendedStockAnalysis = StockAnalysis & {
   grade?: string;
   ranking?: string | number;
   halal_status?: string;
+  logoURL?: string;
 };
 
 // Sorters
 export const sortByMarketCap = (
   a: ExtendedStockAnalysis,
-  b: ExtendedStockAnalysis
+  b: ExtendedStockAnalysis,
 ): number => {
   const aValue = parseNumericValue(a.marketCap || a.market_cap);
   const bValue = parseNumericValue(b.marketCap || b.market_cap);
@@ -47,7 +48,7 @@ export const sortByMarketCap = (
 
 export const sortByPrice = (
   a: ExtendedStockAnalysis,
-  b: ExtendedStockAnalysis
+  b: ExtendedStockAnalysis,
 ): number => {
   const aValue = parseNumericValue(a.price);
   const bValue = parseNumericValue(b.price);
@@ -56,7 +57,7 @@ export const sortByPrice = (
 
 export const sortByRating = (
   a: ExtendedStockAnalysis,
-  b: ExtendedStockAnalysis
+  b: ExtendedStockAnalysis,
 ): number => {
   const aRating = a.consensus || a.grade || a.signal || "";
   const bRating = b.consensus || b.grade || b.signal || "";
@@ -65,7 +66,7 @@ export const sortByRating = (
 
 export const sortByRanking = (
   a: ExtendedStockAnalysis,
-  b: ExtendedStockAnalysis
+  b: ExtendedStockAnalysis,
 ): number => {
   const aValue = parseNumericValue(a.ranking);
   const bValue = parseNumericValue(b.ranking);
@@ -86,7 +87,7 @@ export const copyLinkToClipboard = async (
   },
   url?: string,
   successMessage: string = "Link copied to clipboard!",
-  errorMessage: string = "Failed to copy link"
+  errorMessage: string = "Failed to copy link",
 ): Promise<void> => {
   try {
     const urlToCopy = url || window.location.href;

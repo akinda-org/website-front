@@ -33,7 +33,7 @@ export default function TopHalalStockTable() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedSector, setSelectedSector] = useState<string | undefined>(
-    undefined
+    undefined,
   );
   const [selectedStock, setSelectedStock] =
     useState<ExtendedStockAnalysis | null>(null);
@@ -49,7 +49,7 @@ export default function TopHalalStockTable() {
       },
       {
         enabled: !!user,
-      }
+      },
     );
 
   const {
@@ -159,7 +159,7 @@ export default function TopHalalStockTable() {
 
   const columns = useMemo(
     () => (user ? [...baseColumns, actionColumn] : baseColumns),
-    [actionColumn, user]
+    [actionColumn, user],
   );
 
   // Transform data
@@ -200,6 +200,7 @@ export default function TopHalalStockTable() {
         key: item.symbol || "",
         symbol: item.symbol || "",
         ticket: item.symbol || "",
+        logoURL: companyProfile.logoURL,
         companyName: companyProfile?.companyName || "",
         company: companyProfile?.companyName || "",
         sector: companyProfile?.sector || "",
@@ -229,20 +230,18 @@ export default function TopHalalStockTable() {
 
   return (
     <>
+      <TopHalalStockTableTitle
+        selectedSector={selectedSector}
+        onSectorChange={(sector) => {
+          setSelectedSector(sector);
+          setCurrentPage(1);
+        }}
+      />
       <Table
         bordered
         scroll={{ x: 800 }}
         columns={columns}
         dataSource={tableData}
-        title={() => (
-          <TopHalalStockTableTitle
-            selectedSector={selectedSector}
-            onSectorChange={(sector) => {
-              setSelectedSector(sector);
-              setCurrentPage(1);
-            }}
-          />
-        )}
         loading={isLoading}
         pagination={{
           current: currentPage,
