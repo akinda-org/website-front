@@ -9,9 +9,6 @@ export interface MenuItem {
   key: string;
   label: string;
   icon?: React.ReactNode;
-  /** External link - opens in new tab instead of routing */
-  external?: boolean;
-  href?: string | (() => string);
 }
 
 const useStyle = createUseStyles(() => ({
@@ -27,21 +24,14 @@ const useStyle = createUseStyles(() => ({
     padding: "8px 12px",
     borderRadius: "6px",
     marginBottom: "2px",
-<<<<<<< HEAD
     transition: "background-color 0.3s ease, color 0.3s ease",
-=======
-    transition: "background-color 0.3s ease",
->>>>>>> 675c954d6 (feat: add logoURL field to FinancialAnalyticsCompanyProfile interface)
     color: Color.text.quaternary["500"],
     "&:hover": {
       color: Color.text.secondary["700"],
       backgroundColor: "#F5F5F5",
-<<<<<<< HEAD
       "& $menuItemIcon svg path": {
         stroke: Color.text.secondary["700"],
       },
-=======
->>>>>>> 675c954d6 (feat: add logoURL field to FinancialAnalyticsCompanyProfile interface)
     },
   },
   menuLinkCollapsed: {
@@ -56,12 +46,9 @@ const useStyle = createUseStyles(() => ({
     "& $menuItemLabel": {
       fontWeight: 600,
     },
-<<<<<<< HEAD
     "& $menuItemIcon svg path": {
       stroke: Color.text.secondary["700"],
     },
-=======
->>>>>>> 675c954d6 (feat: add logoURL field to FinancialAnalyticsCompanyProfile interface)
   },
   menuItem: {
     display: "flex",
@@ -118,29 +105,6 @@ export const Menu = memo(
             </li>
           );
 
-          if (item.external && item.href) {
-            const url = typeof item.href === "function" ? item.href() : item.href;
-            return (
-              <a
-                key={item.key}
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={classNames(
-                  isCollapsed ? classes.menuLinkCollapsed : classes.menuLink
-                )}
-              >
-                {isCollapsed ? (
-                  <Tooltip title={item.label} placement="right">
-                    {menuContent}
-                  </Tooltip>
-                ) : (
-                  menuContent
-                )}
-              </a>
-            );
-          }
-
           return (
             <NavLink
               to={item.key}
@@ -150,7 +114,7 @@ export const Menu = memo(
                   isCollapsed ? classes.menuLinkCollapsed : classes.menuLink,
                   {
                     [classes.menuLinkActive]: isActive,
-                  }
+                  },
                 )
               }
             >
@@ -166,5 +130,5 @@ export const Menu = memo(
         })}
       </ul>
     );
-  }
+  },
 );
