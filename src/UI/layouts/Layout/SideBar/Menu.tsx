@@ -24,11 +24,14 @@ const useStyle = createUseStyles(() => ({
     padding: "8px 12px",
     borderRadius: "6px",
     marginBottom: "2px",
-    transition: "background-color 0.3s ease",
+    transition: "background-color 0.3s ease, color 0.3s ease",
     color: Color.text.quaternary["500"],
     "&:hover": {
       color: Color.text.secondary["700"],
       backgroundColor: "#F5F5F5",
+      "& $menuItemIcon svg path": {
+        stroke: Color.text.secondary["700"],
+      },
     },
   },
   menuLinkCollapsed: {
@@ -42,6 +45,9 @@ const useStyle = createUseStyles(() => ({
     color: Color.text.secondary["700"],
     "& $menuItemLabel": {
       fontWeight: 600,
+    },
+    "& $menuItemIcon svg path": {
+      stroke: Color.text.secondary["700"],
     },
   },
   menuItem: {

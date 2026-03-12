@@ -14,6 +14,7 @@ import styles from "./TopHalalStockTable.module.css";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import { Input } from "../../../../components/CustomAntdComponents/Input";
 import { Select } from "../../../../components/CustomAntdComponents/Select";
+import { CustomPagination } from "../../../../components/CustomPagination/CustomPagination";
 import {
   useCreatePortfolioStock,
   usePortfolioFolders,
@@ -149,7 +150,7 @@ export default function TopHalalStockTable() {
       width: 60,
       render: (_: unknown, record: ExtendedStockAnalysis) => (
         <Button
-          type="text"
+          type="default"
           icon={<PlusOutlined />}
           onClick={() => handleOpenModal(record)}
         />
@@ -243,22 +244,19 @@ export default function TopHalalStockTable() {
         columns={columns}
         dataSource={tableData}
         loading={isLoading}
-        pagination={{
-          current: currentPage,
-          pageSize: pagination?.limit || pageSize,
-          total: totalCount,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} stock analyses`,
-          onChange: (page, size) => {
-            setCurrentPage(page);
-            setPageSize(size || 10);
-          },
-          onShowSizeChange: (_, size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+        pagination={false}
+      />
+
+      <CustomPagination
+        current={currentPage}
+        pageSize={pageSize}
+        total={totalCount}
+        onChange={(page) => {
+          setCurrentPage(page);
+        }}
+        onPageSizeChange={(nextPageSize) => {
+          setPageSize(nextPageSize);
+          setCurrentPage(1);
         }}
       />
 
