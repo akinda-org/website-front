@@ -76,6 +76,7 @@ export const SignUp = () => {
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
   const hasUpperCase = /[A-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
+  const hasLowerCase = /[a-z]/.test(password);
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -200,6 +201,14 @@ export const SignUp = () => {
             </div>
             <div
               className={classNames(classes.checkItem, {
+                [classes.valid]: hasLowerCase,
+                [classes.invalid]: !hasLowerCase,
+              })}
+            >
+              Must contain one lowercase letter
+            </div>
+            <div
+              className={classNames(classes.checkItem, {
                 [classes.valid]: hasNumber,
                 [classes.invalid]: !hasNumber,
               })}
@@ -217,7 +226,13 @@ export const SignUp = () => {
               loading={isLoading}
               disabled={
                 isLoading ||
-                !(hasMinLength && hasSpecialChar && hasUpperCase && hasNumber)
+                !(
+                  hasMinLength &&
+                  hasSpecialChar &&
+                  hasUpperCase &&
+                  hasNumber &&
+                  hasLowerCase
+                )
               }
             >
               {isLoading ? "Creating account..." : "Get started"}
