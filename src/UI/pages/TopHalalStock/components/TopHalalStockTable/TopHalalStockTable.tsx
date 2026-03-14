@@ -14,6 +14,7 @@ import styles from "./TopHalalStockTable.module.css";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import { Input } from "../../../../components/CustomAntdComponents/Input";
 import { Select } from "../../../../components/CustomAntdComponents/Select";
+import { CustomPagination } from "../../../../components/CustomPagination/CustomPagination";
 import {
   useCreatePortfolioStock,
   usePortfolioFolders,
@@ -159,7 +160,7 @@ export default function TopHalalStockTable() {
       width: 60,
       render: (_: unknown, record: ExtendedStockAnalysis) => (
         <Button
-          type="text"
+          type="default"
           icon={<PlusOutlined />}
           onClick={() => handleOpenModal(record)}
         />
@@ -210,6 +211,7 @@ export default function TopHalalStockTable() {
         key: item.symbol || "",
         symbol: item.symbol || "",
         ticket: item.symbol || "",
+        logoURL: companyProfile.logoURL,
         companyName: companyProfile?.companyName || "",
         company: companyProfile?.companyName || "",
         sector: companyProfile?.sector || "",
@@ -243,37 +245,32 @@ export default function TopHalalStockTable() {
 
   return (
     <>
+      <TopHalalStockTableTitle
+        selectedSector={selectedSector}
+        onSectorChange={(sector) => {
+          setSelectedSector(sector);
+          setCurrentPage(1);
+        }}
+      />
       <Table
         bordered
         scroll={{ x: 800 }}
         columns={columns}
         dataSource={tableData}
-        title={() => (
-          <TopHalalStockTableTitle
-            selectedSector={selectedSector}
-            onSectorChange={(sector) => {
-              setSelectedSector(sector);
-              setCurrentPage(1);
-            }}
-          />
-        )}
         loading={isLoading}
-        pagination={{
-          current: currentPage,
-          pageSize: pagination?.limit || pageSize,
-          total: totalCount,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} stock analyses`,
-          onChange: (page, size) => {
-            setCurrentPage(page);
-            setPageSize(size || 10);
-          },
-          onShowSizeChange: (_, size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+        pagination={false}
+      />
+
+      <CustomPagination
+        current={currentPage}
+        pageSize={pageSize}
+        total={totalCount}
+        onChange={(page) => {
+          setCurrentPage(page);
+        }}
+        onPageSizeChange={(nextPageSize) => {
+          setPageSize(nextPageSize);
+          setCurrentPage(1);
         }}
       />
 

@@ -1,5 +1,6 @@
 import { Flex } from "antd";
 import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
+import { Color } from "../../../../../assets/colors";
 
 const SECTOR_OPTIONS = [
   { value: "all", label: "All Sectors" },
@@ -52,44 +53,36 @@ export const TopHalalStockTableTitle: React.FC<
   // };
 
   return (
-    <div>
-      <Flex
-        justify="space-between"
-        align="center"
-        style={{ padding: "20px 24px" }}
-      >
-        Top Halal Stocks
-        {/* {!!showDataMonipulationButtons && (
-          <Button
-            size="large"
-            icon={<PlusOutlined />}
-            type="primary"
-            onClick={handleAddClick}
-          >
-            Add stock
-          </Button>
-        )} */}
-      </Flex>
-      <Flex
-        justify="end"
-        align="center"
-        style={{ padding: "12px 24px", background: "#F5F5F5" }}
-      >
-        <div style={{ flex: "0 0 150px" }}>
-          <CustomSelect
-            placeholder="All Sectors"
-            value={selectedSector || "all"}
-            onChange={handleSectorChange}
-            options={SECTOR_OPTIONS}
-          />
+    <Flex justify="space-between" style={{ marginBottom: 24 }} gap={24}>
+      <div style={{ flex: 1 }}>
+        <div
+          style={{
+            fontSize: 24,
+            fontWeight: 600,
+            color: "#181D27",
+            marginBottom: 4,
+          }}
+        >
+          Top Halal Stocks
         </div>
-      </Flex>
-
-      {/* <AddHalalStockModal
-        open={isModalOpen}
-        onCancel={handleModalCancel}
-        onDone={handleModalDone}
-      /> */}
-    </div>
+        <div
+          style={{
+            fontSize: 16,
+            color: Color.text.tertiary["600"],
+          }}
+        >
+          Browse top halal stocks screened for Shariah compliance. Compare
+          performance and valuation to find ethical investments.
+        </div>
+      </div>
+      <div style={{ minWidth: 180 }}>
+        <CustomSelect
+          placeholder="All Sectors"
+          value={selectedSector || "all"}
+          onChange={handleSectorChange}
+          options={SECTOR_OPTIONS}
+        />
+      </div>
+    </Flex>
   );
 };

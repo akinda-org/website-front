@@ -75,7 +75,7 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
       fixed: "right",
       render: (_: unknown, record: Article) => (
         <Space size="small">
-          <Link to={PathGenerators.ARTICLE_DETAIL_ID(record.id)}>
+          <Link to={PathGenerators.ARTICLE_DETAIL(record.id)}>
             <TableActionButton icon={<EyeOutlined />} title="View" />
           </Link>
           <Link to={PathGenerators.ARTICLES_CREATE_ID(record.id)}>
