@@ -1,6 +1,7 @@
 import { Spin } from "antd";
 import { lazy, Suspense } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { useIsMobile } from "../hooks/useIsMobile";
 import { AuthLayout } from "../UI/layouts/AuthLayout";
 import { CenteredLayout } from "../UI/layouts/CenteredLayout";
 import { Layout } from "../UI/layouts/Layout";
@@ -81,6 +82,17 @@ const CreateArticleCategory = lazy(
 );
 const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
 const DashboardPage = lazy(() => import("../UI/pages/Dashboard"));
+
+/** Renders Akinda AI on desktop; redirects to home on mobile. */
+const AkindaAiRoute = () => {
+  const isMobile = useIsMobile();
+  if (isMobile) return <Navigate to={Paths.HOME} replace />;
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <AkindaAi />
+    </Suspense>
+  );
+};
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
@@ -222,11 +234,7 @@ export const router = createBrowserRouter([
       },
       {
         path: Paths.AKINDA_AI,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <AkindaAi />
-          </Suspense>
-        ),
+        element: <AkindaAiRoute />,
       },
       {
         path: Paths.BACKTESTING,
@@ -281,14 +289,6 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <WebinarDetail />
-          </Suspense>
-        ),
-      },
-      {
-        path: Paths.AKINDA_AI,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <AkindaAi />
           </Suspense>
         ),
       },
