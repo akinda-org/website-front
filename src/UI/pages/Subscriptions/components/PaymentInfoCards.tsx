@@ -48,12 +48,6 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
 
   return (
     <div className={classes.container}>
-      <InfoCard title="Subscription">
-        <div className={classes.valueInfoCard}>
-          Started:{" "}
-          {dayjs(paymentInfo.first_plan_started_at).format("MMM DD, YYYY")}
-        </div>
-      </InfoCard>
       <InfoCard
         title="Next Payment"
         desc={formatAmount(
