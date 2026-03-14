@@ -28,7 +28,7 @@ const useStyles = createUseStyles({
   wrapper: {
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "end",
     padding: "12px 24px 16px",
     border: `1px solid ${Color.border.secondary}`,
     borderBottomLeftRadius: "8px",
@@ -223,24 +223,26 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
 
   return (
     <div className={classNames(classes.wrapper, className)}>
-      <div>
-        <CustomSelect
-          className={classes.selectWrapper}
-          value={String(pageSize)}
-          onChange={(value) => {
-            if (!value) return;
-            const nextSize = Number(value);
-            if (Number.isNaN(nextSize)) return;
-            if (onPageSizeChange) {
-              onPageSizeChange(nextSize);
-            }
-          }}
-          options={options.map((size) => ({
-            label: String(size),
-            value: String(size),
-          }))}
-        />
-      </div>
+      {onPageSizeChange && (
+        <div>
+          <CustomSelect
+            className={classes.selectWrapper}
+            value={String(pageSize)}
+            onChange={(value) => {
+              if (!value) return;
+              const nextSize = Number(value);
+              if (Number.isNaN(nextSize)) return;
+              if (onPageSizeChange) {
+                onPageSizeChange(nextSize);
+              }
+            }}
+            options={options.map((size) => ({
+              label: String(size),
+              value: String(size),
+            }))}
+          />
+        </div>
+      )}
       <div className={classes.paginationGroup}>
         {/* Previous Button */}
         <button

@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from "react";
 import { App, Form, InputNumber } from "antd";
 import { useNavigate } from "react-router-dom";
 import { PlusOutlined } from "@ant-design/icons";
+import { useQueryStates, parseAsInteger, parseAsString } from "nuqs";
 import { BriefCaseIcon } from "../../../../../assets/icons";
 import { useTopHalalStocks } from "../../../../../api/services/top-halal-stocks.hooks";
 import type { TopHalalStockData } from "../../../../../api/services/top-halal-stocks.type";
@@ -27,15 +28,26 @@ interface AddToPortfolioFormFields {
   quantity: number;
 }
 
+const HALAL_STOCK_TABLE_PARAMS = {
+  page: parseAsInteger.withDefault(1),
+  pageSize: parseAsInteger.withDefault(10),
+  sector: parseAsString.withDefault("all"),
+} as const;
+
 export default function TopHalalStockTable() {
   const { user } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [selectedSector, setSelectedSector] = useState<string | undefined>(
-    undefined,
+
+  const [tableParams, setTableParams] = useQueryStates(
+    HALAL_STOCK_TABLE_PARAMS,
   );
+
+  const currentPage = tableParams.page;
+  const pageSize = tableParams.pageSize;
+  const selectedSector =
+    tableParams.sector === "all" ? undefined : tableParams.sector;
+
   const [selectedStock, setSelectedStock] =
     useState<ExtendedStockAnalysis | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -76,11 +88,6 @@ export default function TopHalalStockTable() {
       form.resetFields();
     }
   }, [isModalOpen, form]);
-
-  // Reset to first page when sector changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedSector]);
 
   const handleOpenModal = (record: ExtendedStockAnalysis) => {
     setSelectedStock(record);
@@ -234,8 +241,10 @@ export default function TopHalalStockTable() {
       <TopHalalStockTableTitle
         selectedSector={selectedSector}
         onSectorChange={(sector) => {
-          setSelectedSector(sector);
-          setCurrentPage(1);
+          setTableParams({
+            sector: sector === undefined || sector === "all" ? "all" : sector,
+            page: 1,
+          });
         }}
       />
       <Table
@@ -252,11 +261,7 @@ export default function TopHalalStockTable() {
         pageSize={pageSize}
         total={totalCount}
         onChange={(page) => {
-          setCurrentPage(page);
-        }}
-        onPageSizeChange={(nextPageSize) => {
-          setPageSize(nextPageSize);
-          setCurrentPage(1);
+          setTableParams({ page });
         }}
       />
 
