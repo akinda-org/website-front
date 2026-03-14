@@ -61,7 +61,6 @@ export default function StockAnalyses() {
       page: currentPage,
       limit: pageSize,
       category_id: selectedCategory === "all" ? undefined : selectedCategory,
-      from_stock_page: selectedCategory === "all",
     },
     { enabled: !!user },
   );
@@ -265,11 +264,7 @@ export default function StockAnalyses() {
     ? [...baseColumns, editActionColumn]
     : baseColumns;
 
-  if (error && is402Error(error)) {
-    return <LockDisplay status={402} />;
-  }
-
-  if (error) {
+  if (error && !is402Error(error)) {
     return <div>Error loading stock analyses: {error.message}</div>;
   }
 
@@ -291,7 +286,13 @@ export default function StockAnalyses() {
         bordered
         scroll={{ x: 800 }}
         columns={columns}
-        dataSource={tableData}
+        dataSource={error && is402Error(error) ? [] : tableData}
+        locale={{
+          emptyText:
+            error && is402Error(error) ? (
+              <LockDisplay status={402} height="400px" />
+            ) : undefined,
+        }}
         title={() => (
           <StockAnalysesTableTitle
             last_updated={stockAnalysesResponse?.last_updated || ""}
