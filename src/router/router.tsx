@@ -1,7 +1,6 @@
 import { Spin } from "antd";
 import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
-import { READY_MADE_PORTFOLIO_HASH } from "../constants";
 import { AuthLayout } from "../UI/layouts/AuthLayout";
 import { CenteredLayout } from "../UI/layouts/CenteredLayout";
 import { Layout } from "../UI/layouts/Layout";
