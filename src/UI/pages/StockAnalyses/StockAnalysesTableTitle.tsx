@@ -14,13 +14,15 @@ import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/T
 
 export const StockAnalysesTableTitle = ({
   last_updated,
+  onAllTabClicked,
 }: {
   last_updated: string;
+  onAllTabClicked?: () => void;
 }) => {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = showDataMonipulationButtonsByRole(
-    userRole || ""
+    userRole || "",
   );
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -36,11 +38,18 @@ export const StockAnalysesTableTitle = ({
   };
 
   const handleCategoryChange = (categoryId: string) => {
+    if (categoryId === "all") {
+      onAllTabClicked?.();
+    }
     setSelectedCategory(categoryId === "all" ? "all" : categoryId);
   };
 
   const handleSelectChange = (value: string | undefined) => {
-    setSelectedCategory(value || "all");
+    const newValue = value || "all";
+    if (newValue === "all") {
+      onAllTabClicked?.();
+    }
+    setSelectedCategory(newValue);
   };
 
   const tabsItems = [

@@ -1,37 +1,34 @@
+import { App, Flex, Popconfirm } from "antd";
+import type { ColumnType } from "antd/es/table";
+import dayjs from "dayjs";
+import { useQueryState } from "nuqs";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../../api/auth/hooks";
+import {
+  useDeleteStockAnalysis,
+  useStockAnalyses,
+} from "../../../api/services/stock-analysis.hooks";
+import type {
+  GetStockAnalysesResponse,
+  StockAnalysis,
+} from "../../../api/services/stock-analysis.type";
+import { useStockCategories } from "../../../api/services/stock-category.hooks";
+import { is402Error } from "../../../api/utils/error.utils";
 import { Color } from "../../../assets/colors";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { PathGenerators } from "../../../router/paths";
 import Table from "../../components/CustomAntdComponents/Table";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
 import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
-import { StockAnalysesTableTitle } from "./StockAnalysesTableTitle";
-import { useAuth } from "../../../api/auth/hooks";
-import {
-  useStockAnalyses,
-  useDeleteStockAnalysis,
-} from "../../../api/services/stock-analysis.hooks";
-import type {
-  StockAnalysis,
-  GetStockAnalysesResponse,
-} from "../../../api/services/stock-analysis.type";
-import { useState } from "react";
-import { Flex, App, Popconfirm } from "antd";
-import type { ColumnType } from "antd/es/table";
-import dayjs from "dayjs";
-import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
-import { useQueryState } from "nuqs";
 import { Tag } from "../../components/Tag/Tag";
 import {
   getSignalTagColor,
   showDataMonipulationButtonsByRole,
 } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
-import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
-import { is402Error } from "../../../api/utils/error.utils";
-
-/**
- * Returns Ant Design Tag color for common signal values.
- */
+import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
+import { StockAnalysesTableTitle } from "./StockAnalysesTableTitle";
 
 export default function StockAnalyses() {
   const { message } = App.useApp();
@@ -47,10 +44,16 @@ export default function StockAnalyses() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAnalysis, setSelectedAnalysis] =
     useState<StockAnalysis | null>(null);
+  const [isClickedAll, setIsClickedAll] = useState(false);
 
-  const [selectedCategory] = useQueryState("category", {
+  const [selectedCategory, setSelectedCategory] = useQueryState("category", {
     defaultValue: "all",
   });
+
+  const { data: categoriesResponse } = useStockCategories();
+  const bigStocksId =
+    categoriesResponse?.data.find((c) => c.name === "Big Stocks")?.id ??
+    categoriesResponse?.data?.[0].id;
 
   const {
     data: stockAnalysesResponse,
@@ -61,9 +64,22 @@ export default function StockAnalyses() {
       page: currentPage,
       limit: pageSize,
       category_id: selectedCategory === "all" ? undefined : selectedCategory,
+      from_stock_list_page: true,
     },
     { enabled: !!user },
   );
+
+  useEffect(() => {
+    if (
+      error &&
+      is402Error(error) &&
+      !isClickedAll &&
+      selectedCategory === "all" &&
+      bigStocksId
+    ) {
+      setSelectedCategory(bigStocksId);
+    }
+  }, [error, isClickedAll, selectedCategory, bigStocksId, setSelectedCategory]);
 
   const deleteStockAnalysisMutation = useDeleteStockAnalysis();
 
@@ -296,6 +312,7 @@ export default function StockAnalyses() {
         title={() => (
           <StockAnalysesTableTitle
             last_updated={stockAnalysesResponse?.last_updated || ""}
+            onAllTabClicked={() => setIsClickedAll(true)}
           />
         )}
         loading={isLoading}
