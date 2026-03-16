@@ -13,6 +13,7 @@ import { RecommendCard } from "./components/RecommendCard";
 import { LoadingSpinner } from "../../../../../router/router";
 import { useTrackTabAccess } from "../../../../../api/services/tabs.hooks";
 import type { TabType } from "../../../../../api/services/tabs.type";
+import { setTabAccessToken } from "../../../../../api/auth/tabAccessTokenStore";
 import { is402Error } from "../../../../../api/utils/error.utils";
 import { LockDisplay } from "../../../../components/LockDisplay/LockDisplay";
 
@@ -143,6 +144,7 @@ export default function TopHalalStockInfo() {
   });
   const { mutateAsync: trackTabAccess } = useTrackTabAccess();
   const [showLockDisplay, setShowLockDisplay] = useState(false);
+  const [tokenReady, setTokenReady] = useState(false);
 
   const onChange = useCallback(
     (key: string) => {
@@ -152,30 +154,63 @@ export default function TopHalalStockInfo() {
   );
 
   useEffect(() => {
+    setTokenReady(false);
+  }, [activeTab, symbol]);
+
+  useEffect(() => {
     const tabType = TAB_KEY_TO_TYPE[activeTab];
     if (tabType && symbol) {
-      trackTabAccess({ tabType, symbol }).catch((error) => {
-        if (is402Error(error)) {
-          setShowLockDisplay(true);
-        }
-      });
+      console.debug("[TabAccess] trackTabAccess called", { tabType, symbol });
+      trackTabAccess({ tabType, symbol })
+        .then((response) => {
+          if (response?.data?.token) {
+            setTabAccessToken(response.data.token);
+            setTokenReady(true);
+            console.debug("[TabAccess] Token received", { remaining: response.data.remaining });
+          } else {
+            setTokenReady(true);
+            console.debug("[TabAccess] No token in response", response);
+          }
+        })
+        .catch((error) => {
+          console.debug("[TabAccess] trackTabAccess failed", error?.response?.status, error?.message);
+          setTokenReady(true);
+          if (is402Error(error)) {
+            setShowLockDisplay(true);
+          }
+        });
+    } else {
+      setTokenReady(true);
     }
   }, [activeTab, symbol, trackTabAccess]);
 
   useEffect(() => {
     setShowLockDisplay(false);
+    return () => {
+      console.debug("[TabAccess] Cleanup: clearing token (symbol changed or unmount)");
+      setTabAccessToken(null);
+    };
   }, [symbol]);
 
   const items = useMemo(() => {
-    if (!showLockDisplay) return baseItems;
-    return (
-      baseItems?.map((item) =>
+    if (!tokenReady) {
+      return baseItems?.map((item) =>
         item?.key === activeTab
-          ? { ...item, children: <LockDisplay status={402} height="400px" /> }
+          ? { ...item, children: <LoadingSpinner /> }
           : item,
-      ) ?? []
-    );
-  }, [activeTab, showLockDisplay]);
+      ) ?? [];
+    }
+    if (showLockDisplay) {
+      return (
+        baseItems?.map((item) =>
+          item?.key === activeTab
+            ? { ...item, children: <LockDisplay status={402} height="400px" /> }
+            : item,
+        ) ?? []
+      );
+    }
+    return baseItems;
+  }, [activeTab, showLockDisplay, tokenReady]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
