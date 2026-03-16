@@ -1,5 +1,6 @@
 import axios from "axios";
 import { getAccessToken, logout } from "./authService";
+import { getTabAccessToken } from "./tabAccessTokenStore";
 // authService — утилита для работы с токенами (может хранить в памяти или cookie)
 
 const api = axios.create({
@@ -12,6 +13,14 @@ api.interceptors.request.use(
     const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    const tabAccessToken = getTabAccessToken();
+    const isTabAccessRequest = config.url?.startsWith("/tabs/");
+    if (tabAccessToken && !isTabAccessRequest) {
+      config.headers["X-Tab-Access-Token"] = tabAccessToken;
+      console.debug("[TabAccess] X-Tab-Access-Token added to", config.method?.toUpperCase(), config.url);
+    } else if (isTabAccessRequest) {
+      console.debug("[TabAccess] Skipped token for trackTabAccess:", config.url);
     }
     return config;
   },
