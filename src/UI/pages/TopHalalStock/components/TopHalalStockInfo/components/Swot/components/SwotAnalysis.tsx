@@ -1,8 +1,17 @@
 import type { TabsProps } from "antd";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
+import {
+  getTabTokenEnabled,
+  setTabAccessToken,
+  setTabTokenEnabled,
+} from "../../../../../../../../api/auth/tabAccessTokenStore";
+import { useTrackTabAccess } from "../../../../../../../../api/services/tabs.hooks";
+import type { TrackTabAccessResponse } from "../../../../../../../../api/services/tabs.type";
+import { is402Error } from "../../../../../../../../api/utils/error.utils";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
+import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
 import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
@@ -145,13 +154,42 @@ type SwotCategory = "Strength" | "Weakness" | "Opportunity" | "Threats";
 export const SwotAnalysis = () => {
   const classes = useStyles();
   const isMobile = useIsMobile();
-  const { symbol } = useParams();
+  const { symbol = "" } = useParams<{ symbol: string }>();
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("Strength");
+  const { mutateAsync: trackTabAccess, isPending } = useTrackTabAccess();
+  const [hasToken, setHasToken] = useState(false);
+  const [showLockDisplay, setShowLockDisplay] = useState(false);
 
-  const { data: swotData, isLoading } = useSwotScore({
-    symbol: symbol || "",
-  });
+  useEffect(() => {
+    if (!symbol) return;
+
+    trackTabAccess({ tabType: "swot_analyses", symbol })
+      .then((response: TrackTabAccessResponse) => {
+        const token =
+          (response?.data as Record<string, unknown>)?.token ?? response?.data;
+        if (response?.success && token) {
+          setTabAccessToken(String(token));
+          setTabTokenEnabled(true);
+          setHasToken(true);
+        }
+      })
+      .catch((error: unknown) => {
+        if (is402Error(error)) {
+          setShowLockDisplay(true);
+        }
+      });
+
+    return () => {
+      setTabAccessToken(null);
+      setTabTokenEnabled(false);
+    };
+  }, [symbol, trackTabAccess]);
+
+  const { data: swotData, isLoading } = useSwotScore(
+    { symbol: symbol || "" },
+    { enabled: getTabTokenEnabled() }
+  );
 
   const categoryOptions: OptionType[] = useMemo(
     () => [
@@ -258,6 +296,21 @@ export const SwotAnalysis = () => {
   };
 
   const descriptions = getCategoryDescriptions(selectedCategory);
+
+  if (showLockDisplay) {
+    return <LockDisplay status={402} height="400px" />;
+  }
+
+  if (isPending || !hasToken) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>SWOT Analysis</h3>
+        </div>
+        <div className={classes.loading}>Loading...</div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
