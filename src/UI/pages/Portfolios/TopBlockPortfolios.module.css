@@ -1,27 +1,14 @@
 .container {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   width: 100%;
+  gap: 24px;
 }
 
 .leftSection {
   display: flex;
   flex-direction: column;
-}
-
-.gainInfo {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-  align-items: center;
-}
-
-.trendInfo {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  color: #079455;
 }
 
 .rightSection {
@@ -30,25 +17,104 @@
   align-items: center;
 }
 
-.select {
-  min-width: 200px;
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.titleSelect {
+  min-width: 220px;
+}
+
+.titleText {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #101828;
+}
+
+.dropdownTrigger {
+  width: 28px;
+  max-height: 28px;
+  padding: 4px 0;
+}
+
+.hiddenSelectWrapper {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.subtitle {
+  margin-top: 4px;
+  color: #717680;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.brokerBadge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #f2f4f7;
+  color: #414651;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconButtonsRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.iconButton :global(.ant-btn-icon) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconButton svg {
+  display: block;
+}
+
+.trashIcon svg,
+.trashIcon path {
+  color: #f04438 !important;
+  stroke: #f04438 !important;
+  fill: transparent !important;
 }
 
 @media (max-width: 1350px) {
   .container {
     display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 20px;
-    justify-content: stretch;
-  }
-
-  .rightSection {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    align-items: flex-start;
   }
 }
 
 @media (max-width: 768px) {
-  .rightSection {
+  .container {
     grid-template-columns: 1fr;
+  }
+
+  .leftSection {
+    align-items: flex-start;
+  }
+
+  .titleRow {
+    flex-wrap: wrap;
+  }
+
+  .iconButtonsRow {
+    justify-content: flex-start;
   }
 }
