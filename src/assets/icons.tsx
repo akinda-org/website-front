@@ -677,7 +677,7 @@ export const TrendUpIcon = (props: Partial<CustomIconComponentProps>) => (
 );
 
 export const MessageCheckSquareIcon = (
-  props: Partial<CustomIconComponentProps>
+  props: Partial<CustomIconComponentProps>,
 ) => <Icon component={MessageCheckSquare} {...props} />;
 
 export const CopyIcon = (props: Partial<CustomIconComponentProps>) => (
@@ -720,14 +720,14 @@ export const SearchIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={Search} {...props} />
 );
 export const LineChartUpSquareIcon = (
-  props: Partial<CustomIconComponentProps>
+  props: Partial<CustomIconComponentProps>,
 ) => <Icon component={LineChartUpSquare} {...props} />;
 
 export const BriefCaseIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={BriefCase} {...props} />
 );
 export const BarLineChartDottedIcon = (
-  props: Partial<CustomIconComponentProps>
+  props: Partial<CustomIconComponentProps>,
 ) => <Icon component={BarLineChartDotted} {...props} />;
 
 export const SertificateIcon = (props: Partial<CustomIconComponentProps>) => (
@@ -742,7 +742,7 @@ export const YoutubeIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={Youtube} {...props} />
 );
 export const BarChartSquareIcon = (
-  props: Partial<CustomIconComponentProps>
+  props: Partial<CustomIconComponentProps>,
 ) => <Icon component={BarChartSquare} {...props} />;
 
 export const UsersIcon = (props: Partial<CustomIconComponentProps>) => (
@@ -1183,4 +1183,47 @@ const ChevronDown = () => (
 
 export const ChevronDownIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={ChevronDown} {...props} />
+);
+
+export const ShareIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M7.15833 11.2584L12.85 14.575M12.8417 5.42502L7.15833 8.74169M17.5 4.16669C17.5 5.5474 16.3807 6.66669 15 6.66669C13.6193 6.66669 12.5 5.5474 12.5 4.16669C12.5 2.78598 13.6193 1.66669 15 1.66669C16.3807 1.66669 17.5 2.78598 17.5 4.16669ZM7.5 10C7.5 11.3807 6.38071 12.5 5 12.5C3.61929 12.5 2.5 11.3807 2.5 10C2.5 8.61931 3.61929 7.50002 5 7.50002C6.38071 7.50002 7.5 8.61931 7.5 10ZM17.5 15.8334C17.5 17.2141 16.3807 18.3334 15 18.3334C13.6193 18.3334 12.5 17.2141 12.5 15.8334C12.5 14.4526 13.6193 13.3334 15 13.3334C16.3807 13.3334 17.5 14.4526 17.5 15.8334Z"
+      stroke="#A4A7AE"
+      stroke-width="1.66667"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+);
+
+export const Edit2Icon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <g clip-path="url(#clip0_634_3890)">
+      <path
+        d="M9.16699 3.33332H5.66699C4.26686 3.33332 3.5668 3.33332 3.03202 3.6058C2.56161 3.84549 2.17916 4.22794 1.93948 4.69834C1.66699 5.23312 1.66699 5.93319 1.66699 7.33332V14.3333C1.66699 15.7335 1.66699 16.4335 1.93948 16.9683C2.17916 17.4387 2.56161 17.8212 3.03202 18.0608C3.5668 18.3333 4.26686 18.3333 5.66699 18.3333H12.667C14.0671 18.3333 14.7672 18.3333 15.302 18.0608C15.7724 17.8212 16.1548 17.4387 16.3945 16.9683C16.667 16.4335 16.667 15.7335 16.667 14.3333V10.8333M6.66697 13.3333H8.06242C8.47007 13.3333 8.6739 13.3333 8.86571 13.2873C9.03577 13.2464 9.19835 13.1791 9.34747 13.0877C9.51566 12.9847 9.65979 12.8405 9.94804 12.5523L17.917 4.58332C18.6073 3.89296 18.6073 2.77368 17.917 2.08332C17.2266 1.39296 16.1073 1.39296 15.417 2.08332L7.44802 10.0523C7.15977 10.3405 7.01564 10.4847 6.91257 10.6528C6.82119 10.802 6.75385 10.9645 6.71302 11.1346C6.66697 11.3264 6.66697 11.5302 6.66697 11.9379V13.3333Z"
+        stroke="#A4A7AE"
+        stroke-width="1.66667"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </g>
+    <defs>
+      <clipPath id="clip0_634_3890">
+        <rect width="20" height="20" fill="white" />
+      </clipPath>
+    </defs>
+  </svg>
 );

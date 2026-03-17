@@ -1,13 +1,16 @@
-import { Divider } from "antd";
+import { Avatar, Flex } from "antd";
 import type { ColumnType } from "antd/es/table";
-import dayjs from "dayjs";
 import React from "react";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import { TrashtIcon } from "../../../assets/icons";
+import { Color } from "../../../assets/colors";
 import Table from "../../components/CustomAntdComponents/Table";
+import { TextTableValue } from "../../components/TableValues/TextTableValue/TextTableValue";
 import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
+import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import ChartsBlock from "./ChartsBlock";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
+import { PortfolioStats } from "./components/PortfolioStats";
 import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
 import { LoadingSpinner } from "../../../router/router";
@@ -16,7 +19,6 @@ import { useAuth } from "../../../api/auth/hooks";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { Link } from "react-router-dom";
 import { Tag } from "../../components/Tag/Tag";
-import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 
 // Helper function to determine if value is positive or negative and return color
 const getValueColor = (value: string | number | undefined): string | null => {
@@ -64,26 +66,75 @@ const PortfoliosContent: React.FC = () => {
 
   const columns: ColumnType<PortfolioStock>[] = [
     {
-      title: "Ticker",
-      dataIndex: "ticker",
-      key: "ticker",
-      render: (ticker) => (
-        <Link to={`/symbol/${ticker}`}>
-          <div style={{ color: "#7F56D9" }}>{ticker || "-"}</div>
-        </Link>
-      ),
-    },
-    {
       title: "Company",
       dataIndex: "company",
       key: "company",
       ellipsis: true,
+      render: (_company: string, record: PortfolioStock) => {
+        const companyName = record.company || "-";
+        const symbol = record.ticker || "-";
+        const logoURL = (record as PortfolioStock & { logo_url?: string })
+          .logoURL;
+
+        return (
+          <Flex align="center" gap={12}>
+            <Avatar
+              src={logoURL}
+              style={{
+                width: 40,
+                minWidth: 40,
+                height: 40,
+                borderRadius: "50%",
+                border: "1px solid rgba(0,0,0,0.08)",
+              }}
+            >
+              {companyName.charAt(0)}
+            </Avatar>
+            <div>
+              <div
+                style={{
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Color.text.secondary["700"],
+                }}
+              >
+                {companyName}
+              </div>
+              <Link to={`/symbol/${symbol}`}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    color: Color.brand.secondary,
+                  }}
+                >
+                  {symbol}
+                </span>
+              </Link>
+            </div>
+          </Flex>
+        );
+      },
     },
     {
       title: "Sector",
       dataIndex: "sector",
       key: "sector",
       ellipsis: true,
+      render: (sector: string) => <TextTableValue text={sector || "-"} />,
+    },
+    {
+      dataIndex: "current_price",
+      key: "price",
+      title: "Price",
+      render: (price: number) => {
+        const displayText = price ? `$${price.toFixed(2)}` : "-";
+        const color = getValueColor(price);
+        return color ? (
+          <span style={{ color, fontWeight: "500" }}>{displayText}</span>
+        ) : (
+          <TextTableValue text={displayText} />
+        );
+      },
     },
     {
       title: "Quantity",
@@ -91,15 +142,9 @@ const PortfoliosContent: React.FC = () => {
       key: "quantity",
     },
     {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      render: (value: number) => `$${value?.toFixed(2)}`,
-    },
-    {
-      title: "Current Price",
-      dataIndex: "current_price",
-      key: "current_price",
+      title: "Value",
+      dataIndex: "value",
+      key: "value",
       render: (value: number) => `$${value?.toFixed(2)}`,
     },
     {
@@ -119,36 +164,41 @@ const PortfoliosContent: React.FC = () => {
       },
     },
     {
-      title: "Value",
-      dataIndex: "value",
-      key: "value",
-      render: (value: number) => `$${value?.toFixed(2)}`,
+      title: "Target Price",
+      dataIndex: "target_price",
+      key: "target_price",
+      render: (value: number | undefined) =>
+        typeof value === "number" ? `$${value.toFixed(2)}` : "-",
     },
     {
-      title: "Analyst Rating",
-      dataIndex: "analyst_rating",
-      key: "analyst_rating",
-      render: (rating: string) =>
-        rating ? (
-          <Tag color={getSignalTagColor(rating)}>
-            {rating
-              .replace(/-/g, " ")
-              .replace(/\b\w/g, (char: string) => char.toUpperCase())}
+      title: "Halal Status",
+      dataIndex: "halal_status",
+      key: "halal_status",
+      render: (halal_status: string | undefined) => {
+        if (!halal_status || halal_status === "-") {
+          return <TextTableValue text="-" />;
+        }
+        const statusLower = halal_status.toLowerCase();
+        const isHalal = statusLower === "halal";
+        return (
+          <Tag color={isHalal ? "#10B981" : "#EF4444"}>
+            {halal_status.charAt(0).toUpperCase() + halal_status.slice(1)}
           </Tag>
-        ) : (
-          <Tag>–</Tag>
-        ),
+        );
+      },
     },
     {
-      title: "Added",
-      dataIndex: "added_at",
-      key: "added_at",
-      render: (value: string) =>
-        value ? dayjs(value).format("DD-MM-YYYY") : "—",
+      title: "Ranking",
+      dataIndex: "ranking",
+      key: "ranking",
+      render: (ranking: string | number | undefined) => (
+        <TextTableValue text={ranking ? String(ranking) : "-"} />
+      ),
     },
     {
       key: "actions",
       fixed: "right",
+      width: 65,
       render: (_, record) => (
         <TableActionButton
           icon={<TrashtIcon />}
@@ -166,7 +216,7 @@ const PortfoliosContent: React.FC = () => {
         total: stocksPagination.total,
         showSizeChanger: true,
       }
-    : false;
+    : undefined;
 
   const handleTableChange = (paginationConfig: {
     current?: number;
@@ -199,26 +249,31 @@ const PortfoliosContent: React.FC = () => {
 
   return (
     <>
-      <TopBlockPortfolios analyticsResponse={analyticsResponse} />
-      <Divider />
+      <TopBlockPortfolios />
+      <PortfolioStats
+        analyticsData={analyticsResponse?.data}
+        isLoading={isLoading}
+      />
+      <ChartsBlock
+        analyticsResponse={analyticsResponse}
+        isLoading={isLoading}
+      />
       <Table
         bordered
         scroll={{ x: 1000 }}
         columns={columns}
         dataSource={stocks.map((stock) => ({ ...stock, key: stock.id }))}
         loading={isStocksLoading}
-        pagination={
-          pagination && {
-            ...pagination,
-            onChange: (page, pageSize) =>
-              handleTableChange({ current: page, pageSize }),
-          }
-        }
+        pagination={false}
       />
-      <ChartsBlock
-        analyticsResponse={analyticsResponse}
-        isLoading={isLoading}
-      />
+      {pagination && (
+        <CustomPagination
+          current={pagination.current}
+          pageSize={pagination.pageSize}
+          total={pagination.total}
+          onChange={(page) => handleTableChange({ current: page })}
+        />
+      )}
     </>
   );
 };
