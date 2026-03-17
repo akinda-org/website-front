@@ -1,5 +1,7 @@
+import type { UseQueryOptions } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { getOverallRank } from "./overall-rank.api";
+import type { GetOverallRankResponse } from "./overall-rank.type";
 
 // Query keys
 export const overallRankKeys = {
@@ -8,12 +10,19 @@ export const overallRankKeys = {
 };
 
 // Get overall rank by symbol query
-export const useOverallRank = (symbol: string) => {
+export const useOverallRank = (
+  symbol: string,
+  options?: Omit<
+    UseQueryOptions<GetOverallRankResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
   return useQuery({
     queryKey: overallRankKeys.detail(symbol),
     queryFn: () => getOverallRank(symbol),
-    enabled: !!symbol, // Only run if symbol is truthy
+    enabled: (options?.enabled ?? true) && !!symbol,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    ...options,
   });
 };
 
