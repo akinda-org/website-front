@@ -53,7 +53,9 @@ export default function Summary() {
   if (isPending || !hasToken) {
     return (
       <div className={styles.contentWrapper} style={{ minHeight: "400px" }}>
-        <div style={{ display: "flex", justifyContent: "center", padding: "40px" }}>
+        <div
+          style={{ display: "flex", justifyContent: "center", padding: "40px" }}
+        >
           Loading...
         </div>
       </div>

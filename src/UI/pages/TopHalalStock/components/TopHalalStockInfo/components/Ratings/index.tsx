@@ -57,7 +57,9 @@ export default function Ratings() {
   if (isPending || !hasToken) {
     return (
       <div className={styles.wrapper} style={{ minHeight: "400px" }}>
-        <div style={{ display: "flex", justifyContent: "center", padding: "40px" }}>
+        <div
+          style={{ display: "flex", justifyContent: "center", padding: "40px" }}
+        >
           Loading...
         </div>
       </div>
