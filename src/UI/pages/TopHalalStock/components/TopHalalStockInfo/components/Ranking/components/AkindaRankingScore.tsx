@@ -5,6 +5,7 @@ import { createUseStyles } from "react-jss";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
 import { ProgressBar } from "../../Summary/component";
+import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useOverallRank } from "../../../../../../../../api/services/overall-rank.hooks";
 import type { OverallRankItem } from "../../../../../../../../api/services/overall-rank.type";
 import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
@@ -156,7 +157,7 @@ export const AkindaRankingScore = () => {
     data: overallRankData,
     isLoading,
     error,
-  } = useOverallRank(symbol || "");
+  } = useOverallRank(symbol || "", { enabled: getTabTokenEnabled() });
 
   // Transform API data to table format
   const rankingData: RankingDataItem[] = React.useMemo(() => {

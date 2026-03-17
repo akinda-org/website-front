@@ -15,6 +15,7 @@ import {
   type LineChartData,
   type LineChartSeries,
 } from "../../../../../../../../components/Charts";
+import { getTabTokenEnabled } from "../../../../../../../../../api/auth/tabAccessTokenStore";
 import type { AnalystRatingItem } from "../../../../../../../../../api/services/financial-integration.type";
 import {
   useAnalystRating,
@@ -290,7 +291,7 @@ export const RecommendetTrends = () => {
 
   const { data, isLoading, error } = useAnalystRating(
     { symbol: symbol ?? "" },
-    { enabled: Boolean(symbol) }
+    { enabled: Boolean(symbol) && getTabTokenEnabled() }
   );
 
   const {
@@ -299,7 +300,7 @@ export const RecommendetTrends = () => {
     error: ratingDescriptionError,
   } = useAnalystRatingDescription(
     { symbol: symbol ?? "" },
-    { enabled: Boolean(symbol) }
+    { enabled: Boolean(symbol) && getTabTokenEnabled() }
   );
 
   const sortedData = React.useMemo(() => {

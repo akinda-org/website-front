@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import type { ColumnsType } from "antd/es/table";
 import { Table } from "../../../../../../../components/CustomAntdComponents/Table";
+import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useFinancialRatios } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { FinancialRatiosItem } from "../../../../../../../../api/services/financial-integration.type";
 import { createUseStyles } from "react-jss";
@@ -135,10 +136,10 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
   const classes = useStyles();
   const isMobile = useIsMobile();
 
-  const { data, isLoading, error } = useFinancialRatios({
-    symbol,
-    period,
-  });
+  const { data, isLoading, error } = useFinancialRatios(
+    { symbol, period },
+    { enabled: getTabTokenEnabled() }
+  );
 
   const tableData = useMemo(() => {
     if (!data?.data || !Array.isArray(data.data) || data.data.length === 0) {

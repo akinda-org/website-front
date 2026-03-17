@@ -1,6 +1,7 @@
 import { Typography } from "antd";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
+import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useKeyStats } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { ColumnType } from "antd/es/table";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
@@ -194,9 +195,10 @@ export const KeyStatsTable = () => {
   const classes = useCustomStyles();
   const { symbol } = useParams();
 
-  const { data: keyStatsResponse, isLoading } = useKeyStats({
-    symbol: symbol || "",
-  });
+  const { data: keyStatsResponse, isLoading } = useKeyStats(
+    { symbol: symbol || "" },
+    { enabled: getTabTokenEnabled() }
+  );
 
   const keyStatsData = keyStatsResponse?.data;
 

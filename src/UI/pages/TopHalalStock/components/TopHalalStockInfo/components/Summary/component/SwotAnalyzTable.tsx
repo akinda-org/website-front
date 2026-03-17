@@ -2,6 +2,7 @@ import { Typography, Segmented } from "antd";
 import { createUseStyles } from "react-jss";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
+import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
@@ -166,9 +167,10 @@ export const SwotAnalyzTable = () => {
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("strengths");
 
-  const { data: swotData, isLoading } = useSwotScore({
-    symbol: symbol || "",
-  });
+  const { data: swotData, isLoading } = useSwotScore(
+    { symbol: symbol || "" },
+    { enabled: getTabTokenEnabled() }
+  );
 
   const categoryOptions: OptionType[] = useMemo(
     () => [
