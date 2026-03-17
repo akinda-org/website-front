@@ -29,8 +29,10 @@ export default function Valuation() {
   useEffect(() => {
     if (!symbol) return;
 
+    let cancelled = false;
     trackTabAccess({ tabType: "valuation", symbol })
       .then((response: TrackTabAccessResponse) => {
+        if (cancelled) return;
         const token =
           (response?.data as Record<string, unknown>)?.token ?? response?.data;
         if (response?.success && token) {
@@ -40,12 +42,14 @@ export default function Valuation() {
         }
       })
       .catch((error: unknown) => {
+        if (cancelled) return;
         if (is402Error(error)) {
           setShowLockDisplay(true);
         }
       });
 
     return () => {
+      cancelled = true;
       setTabAccessToken(null);
       setTabTokenEnabled(false);
     };

@@ -164,8 +164,10 @@ export const SwotAnalysis = () => {
   useEffect(() => {
     if (!symbol) return;
 
+    let cancelled = false;
     trackTabAccess({ tabType: "swot_analyses", symbol })
       .then((response: TrackTabAccessResponse) => {
+        if (cancelled) return;
         const token =
           (response?.data as Record<string, unknown>)?.token ?? response?.data;
         if (response?.success && token) {
@@ -175,12 +177,14 @@ export const SwotAnalysis = () => {
         }
       })
       .catch((error: unknown) => {
+        if (cancelled) return;
         if (is402Error(error)) {
           setShowLockDisplay(true);
         }
       });
 
     return () => {
+      cancelled = true;
       setTabAccessToken(null);
       setTabTokenEnabled(false);
     };
