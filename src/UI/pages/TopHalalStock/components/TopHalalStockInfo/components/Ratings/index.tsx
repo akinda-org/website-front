@@ -1,17 +1,67 @@
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { RatingHistory } from "./components/RatingHistory";
-import { RecommendetTrends } from "./components/RecommendetTrends/RecommendetTrends";
-import styles from "./index.module.css";
+import {
+  setTabAccessToken,
+  setTabTokenEnabled,
+} from "../../../../../../../api/auth/tabAccessTokenStore";
+import { useTrackTabAccess } from "../../../../../../../api/services/tabs.hooks";
+import type { TrackTabAccessResponse } from "../../../../../../../api/services/tabs.type";
+import { is402Error } from "../../../../../../../api/utils/error.utils";
 import { useAuth } from "../../../../../../../api/auth/hooks";
 import { LockDisplay } from "../../../../../../components/LockDisplay/LockDisplay";
+import { RatingHistory } from "./components/RatingHistory";
+import { RecommendetTrends } from "./components/RecommendetTrends/RecommendetTrends";
 import { AmazonStockForecast } from "./components/AmazonStockForecast";
+import styles from "./index.module.css";
 
 export default function Ratings() {
   const { user } = useAuth();
-  const { symbol } = useParams();
+  const { symbol = "" } = useParams<{ symbol: string }>();
+  const { mutateAsync: trackTabAccess, isPending } = useTrackTabAccess();
+  const [hasToken, setHasToken] = useState(false);
+  const [showLockDisplay, setShowLockDisplay] = useState(false);
+
+  useEffect(() => {
+    if (!symbol) return;
+
+    trackTabAccess({ tabType: "analytic_rating", symbol })
+      .then((response: TrackTabAccessResponse) => {
+        const token =
+          (response?.data as Record<string, unknown>)?.token ?? response?.data;
+        if (response?.success && token) {
+          setTabAccessToken(String(token));
+          setTabTokenEnabled(true);
+          setHasToken(true);
+        }
+      })
+      .catch((error: unknown) => {
+        if (is402Error(error)) {
+          setShowLockDisplay(true);
+        }
+      });
+
+    return () => {
+      setTabAccessToken(null);
+      setTabTokenEnabled(false);
+    };
+  }, [symbol, trackTabAccess]);
 
   if (!user) {
     return <LockDisplay />;
+  }
+
+  if (showLockDisplay) {
+    return <LockDisplay status={402} height="400px" />;
+  }
+
+  if (isPending || !hasToken) {
+    return (
+      <div className={styles.wrapper} style={{ minHeight: "400px" }}>
+        <div style={{ display: "flex", justifyContent: "center", padding: "40px" }}>
+          Loading...
+        </div>
+      </div>
+    );
   }
 
   return (

@@ -6,6 +6,7 @@ import { Spin } from "antd";
 import type { DotProps } from "recharts";
 import type { ColumnsType } from "antd/es/table";
 import { Color } from "../../../../../../../../assets/colors";
+import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useStockAnalysis } from "../../../../../../../../api/services/financial-integration.hooks";
 import {
   LineChart,
@@ -153,7 +154,7 @@ export const AmazonStockForecast = () => {
 
   const { data, isLoading, error } = useStockAnalysis(
     { symbol: symbol.toUpperCase() },
-    { refetchOnWindowFocus: false }
+    { refetchOnWindowFocus: false, enabled: getTabTokenEnabled() }
   );
 
   const chartData = useMemo<LineChartData[]>(() => {

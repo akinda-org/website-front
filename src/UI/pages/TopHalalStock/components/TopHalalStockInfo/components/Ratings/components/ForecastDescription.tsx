@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { Spin } from "antd";
+import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useAnalystDescription } from "../../../../../../../../api/services/financial-integration.hooks";
 import styles from "./AmazonStockForecast.module.css";
 
@@ -26,7 +27,7 @@ export const ForecastDescription = () => {
 
   const { data, isLoading, error } = useAnalystDescription(
     { symbol: symbol.toUpperCase() },
-    { refetchOnWindowFocus: false }
+    { refetchOnWindowFocus: false, enabled: getTabTokenEnabled() }
   );
 
   const analystData = data?.data;

@@ -3,6 +3,7 @@ import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { createUseStyles } from "react-jss";
 
 import { Color } from "../../../../../../../../assets/colors";
+import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useAnalystRatingHistory } from "../../../../../../../../api/services/financial-integration.hooks";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 
@@ -224,7 +225,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
       limit: PAGE_SIZE,
     },
     {
-      enabled: Boolean(symbol),
+      enabled: Boolean(symbol) && getTabTokenEnabled(),
     }
   );
 
