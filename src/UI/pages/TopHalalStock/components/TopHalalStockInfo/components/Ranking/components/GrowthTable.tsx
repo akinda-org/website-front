@@ -135,11 +135,19 @@ const formatMetricName = (name: string): string => {
     .join(" ");
 };
 
-export const GrowthTable = () => {
+interface GrowthTableProps {
+  tabAccessToken?: string;
+}
+
+export const GrowthTable = ({
+  tabAccessToken,
+}: GrowthTableProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
 
-  const { data: growthData, isLoading, error } = useGrowthRank(symbol || "");
+  const { data: growthData, isLoading, error } = useGrowthRank(symbol || "", {
+    tabAccessToken,
+  });
 
   // Filter out the final growth score item and get only metrics
   const metrics =

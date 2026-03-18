@@ -51,15 +51,15 @@ export default function Ranking() {
       <AkindaRankingScore tabAccessToken={tabAccessToken} />
       <div className={styles.separateTwoContainer}>
         <div>
-          <ProfitabilityTable />
-          <GFValueTable />
-          <GrowthTable />
+          <ProfitabilityTable tabAccessToken={tabAccessToken} />
+          <GFValueTable tabAccessToken={tabAccessToken} />
+          <GrowthTable tabAccessToken={tabAccessToken} />
         </div>
         <div>
-          <LiquidityTable />
-          <FinancialStrengthTable />
-          <MomentumTable />
-          <DividendTable />
+          <LiquidityTable tabAccessToken={tabAccessToken} />
+          <FinancialStrengthTable tabAccessToken={tabAccessToken} />
+          <MomentumTable tabAccessToken={tabAccessToken} />
+          <DividendTable tabAccessToken={tabAccessToken} />
         </div>
       </div>
     </div>

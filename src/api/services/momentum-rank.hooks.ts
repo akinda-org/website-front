@@ -8,11 +8,17 @@ export const momentumRankKeys = {
 };
 
 // Get momentum rank by symbol query
-export const useMomentumRank = (symbol: string) => {
+export const useMomentumRank = (
+  symbol: string,
+  options?: { tabAccessToken?: string }
+) => {
+  const { tabAccessToken } = options ?? {};
   return useQuery({
     queryKey: momentumRankKeys.detail(symbol),
-    queryFn: () => getMomentumRank(symbol),
-    enabled: !!symbol, // Only run if symbol is truthy
+    queryFn: () => getMomentumRank(symbol, tabAccessToken),
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 };

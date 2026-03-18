@@ -9,11 +9,17 @@ export const financialStrengthRankKeys = {
 };
 
 // Get financial strength rank by symbol query
-export const useFinancialStrengthRank = (symbol: string) => {
+export const useFinancialStrengthRank = (
+  symbol: string,
+  options?: { tabAccessToken?: string }
+) => {
+  const { tabAccessToken } = options ?? {};
   return useQuery({
     queryKey: financialStrengthRankKeys.detail(symbol),
-    queryFn: () => getFinancialStrengthRank(symbol),
-    enabled: !!symbol, // Only run if symbol is truthy
+    queryFn: () => getFinancialStrengthRank(symbol, tabAccessToken),
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 };

@@ -8,11 +8,17 @@ export const growthRankKeys = {
 };
 
 // Get growth rank by symbol query
-export const useGrowthRank = (symbol: string) => {
+export const useGrowthRank = (
+  symbol: string,
+  options?: { tabAccessToken?: string }
+) => {
+  const { tabAccessToken } = options ?? {};
   return useQuery({
     queryKey: growthRankKeys.detail(symbol),
-    queryFn: () => getGrowthRank(symbol),
-    enabled: !!symbol, // Only run if symbol is truthy
+    queryFn: () => getGrowthRank(symbol, tabAccessToken),
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 };
