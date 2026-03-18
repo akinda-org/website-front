@@ -11,13 +11,18 @@ interface CompanyDetail {
   isLink?: boolean;
 }
 
-export const CompanyProfile = () => {
+interface CompanyProfileProps {
+  hasToken: boolean;
+}
+
+export const CompanyProfile = ({ hasToken }: CompanyProfileProps) => {
   const { symbol } = useParams();
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const { data: profileResponse, isLoading } = useCompanyProfile({
-    symbol: symbol || "",
-  });
+  const { data: profileResponse, isLoading } = useCompanyProfile(
+    { symbol: symbol || "" },
+    { enabled: hasToken }
+  );
 
   const profileData = profileResponse?.data;
 

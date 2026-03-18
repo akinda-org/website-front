@@ -5,7 +5,6 @@ import { createUseStyles } from "react-jss";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
 import { ProgressBar } from "../../Summary/component";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useOverallRank } from "../../../../../../../../api/services/overall-rank.hooks";
 import type { OverallRankItem } from "../../../../../../../../api/services/overall-rank.type";
 import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
@@ -148,7 +147,11 @@ interface RankingDataItem {
   color: string;
 }
 
-export const AkindaRankingScore = () => {
+interface AkindaRankingScoreProps {
+  hasToken: boolean;
+}
+
+export const AkindaRankingScore = ({ hasToken }: AkindaRankingScoreProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
   const { user } = useAuth();
@@ -157,7 +160,7 @@ export const AkindaRankingScore = () => {
     data: overallRankData,
     isLoading,
     error,
-  } = useOverallRank(symbol || "", { enabled: getTabTokenEnabled() });
+  } = useOverallRank(symbol || "", { enabled: hasToken });
 
   // Transform API data to table format
   const rankingData: RankingDataItem[] = React.useMemo(() => {

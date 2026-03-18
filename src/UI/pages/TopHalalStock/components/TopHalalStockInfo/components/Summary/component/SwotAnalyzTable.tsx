@@ -2,7 +2,6 @@ import { Typography, Segmented } from "antd";
 import { createUseStyles } from "react-jss";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
@@ -159,7 +158,11 @@ const useStyles = createUseStyles({
 
 type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
 
-export const SwotAnalyzTable = () => {
+interface SwotAnalyzTableProps {
+  hasToken: boolean;
+}
+
+export const SwotAnalyzTable = ({ hasToken }: SwotAnalyzTableProps) => {
   const { user } = useAuth();
   const classes = useStyles();
   const isMobile = useIsMobile();
@@ -169,7 +172,7 @@ export const SwotAnalyzTable = () => {
 
   const { data: swotData, isLoading } = useSwotScore(
     { symbol: symbol || "" },
-    { enabled: getTabTokenEnabled() }
+    { enabled: hasToken }
   );
 
   const categoryOptions: OptionType[] = useMemo(

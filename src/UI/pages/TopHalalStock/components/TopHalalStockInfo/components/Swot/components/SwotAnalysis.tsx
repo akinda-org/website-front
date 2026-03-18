@@ -1,14 +1,8 @@
 import type { TabsProps } from "antd";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
-import {
-  getTabTokenEnabled,
-  setTabAccessToken,
-  setTabTokenEnabled,
-} from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useTrackTabAccess } from "../../../../../../../../api/services/tabs.hooks";
-import type { TrackTabAccessResponse } from "../../../../../../../../api/services/tabs.type";
 import { is402Error } from "../../../../../../../../api/utils/error.utils";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
@@ -157,42 +151,21 @@ export const SwotAnalysis = () => {
   const { symbol = "" } = useParams<{ symbol: string }>();
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("Strength");
-  const { mutateAsync: trackTabAccess, isPending } = useTrackTabAccess();
-  const [hasToken, setHasToken] = useState(false);
-  const [showLockDisplay, setShowLockDisplay] = useState(false);
+  const tabType = "swot_analyses";
+  const {
+    data: tabData,
+    isLoading: isTabLoading,
+    error: tabError,
+  } = useTrackTabAccess(tabType, symbol);
 
-  useEffect(() => {
-    if (!symbol) return;
-
-    let cancelled = false;
-    trackTabAccess({ tabType: "swot_analyses", symbol })
-      .then((response: TrackTabAccessResponse) => {
-        if (cancelled) return;
-        const token =
-          (response?.data as Record<string, unknown>)?.token ?? response?.data;
-        if (response?.success && token) {
-          setTabAccessToken(String(token));
-          setTabTokenEnabled(true);
-          setHasToken(true);
-        }
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        if (is402Error(error)) {
-          setShowLockDisplay(true);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      setTabAccessToken(null);
-      setTabTokenEnabled(false);
-    };
-  }, [symbol, trackTabAccess]);
+  const token =
+    (tabData?.data as Record<string, unknown>)?.token ?? tabData?.data;
+  const hasToken = !!tabData?.success && !!token;
+  const showLockDisplay = tabError ? is402Error(tabError) : false;
 
   const { data: swotData, isLoading } = useSwotScore(
     { symbol: symbol || "" },
-    { enabled: getTabTokenEnabled() }
+    { enabled: hasToken },
   );
 
   const categoryOptions: OptionType[] = useMemo(
@@ -202,7 +175,7 @@ export const SwotAnalysis = () => {
       { label: "Opportunity", value: "Opportunity" },
       { label: "Threats", value: "Threats" },
     ],
-    []
+    [],
   );
 
   const handleCategoryChange = (value: string | undefined) => {
@@ -305,7 +278,7 @@ export const SwotAnalysis = () => {
     return <LockDisplay status={402} height="400px" />;
   }
 
-  if (isPending || !hasToken) {
+  if (isTabLoading || !hasToken) {
     return (
       <div className={classes.container}>
         <div className={classes.header}>

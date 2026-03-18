@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import type { ColumnsType } from "antd/es/table";
 import { Table } from "../../../../../../../components/CustomAntdComponents/Table";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useFinancialRatios } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { FinancialRatiosItem } from "../../../../../../../../api/services/financial-integration.type";
 import { createUseStyles } from "react-jss";
@@ -11,6 +10,7 @@ import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 interface ValuationRatiosProps {
   symbol: string;
   period?: string;
+  hasToken: boolean;
 }
 
 const useStyles = createUseStyles({
@@ -132,13 +132,14 @@ const ChartCell: React.FC<{
 export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
   symbol,
   period = "annual",
+  hasToken,
 }) => {
   const classes = useStyles();
   const isMobile = useIsMobile();
 
   const { data, isLoading, error } = useFinancialRatios(
     { symbol, period },
-    { enabled: getTabTokenEnabled() }
+    { enabled: hasToken }
   );
 
   const tableData = useMemo(() => {
