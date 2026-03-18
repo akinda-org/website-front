@@ -191,16 +191,17 @@ const formatVolume = (volume: number): string => {
 };
 
 interface KeyStatsTableProps {
-  hasToken: boolean;
+  tabAccessToken?: string;
 }
 
-export const KeyStatsTable = ({ hasToken }: KeyStatsTableProps) => {
+export const KeyStatsTable = ({
+  tabAccessToken,
+}: KeyStatsTableProps) => {
   const classes = useCustomStyles();
   const { symbol } = useParams();
 
   const { data: keyStatsResponse, isLoading } = useKeyStats(
-    { symbol: symbol || "" },
-    { enabled: hasToken }
+    { symbol: symbol || "", tabAccessToken }
   );
 
   const keyStatsData = keyStatsResponse?.data;

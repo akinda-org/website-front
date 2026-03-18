@@ -1020,6 +1020,7 @@ export interface SwotScoreData {
 
 export interface GetSwotScoreQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetSwotScoreResponse {
@@ -1050,6 +1051,7 @@ export interface KeyStatsData {
 
 export interface GetKeyStatsQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetKeyStatsResponse {
@@ -1103,6 +1105,7 @@ export interface CompanyProfileData {
 
 export interface GetCompanyProfileQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetCompanyProfileResponse {

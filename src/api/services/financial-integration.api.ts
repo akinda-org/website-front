@@ -402,12 +402,14 @@ export const getSecFilingsBySector = async (
 export const getSwotScore = async (
   query: GetSwotScoreQuery
 ): Promise<GetSwotScoreResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetSwotScoreResponse>(
     "/financial-integration/swot-score",
     {
-      params: {
-        symbol: query.symbol,
-      },
+      params: { symbol: params.symbol },
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;
@@ -417,12 +419,14 @@ export const getSwotScore = async (
 export const getKeyStats = async (
   query: GetKeyStatsQuery
 ): Promise<GetKeyStatsResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetKeyStatsResponse>(
     "/financial-integration/key-stats",
     {
-      params: {
-        symbol: query.symbol,
-      },
+      params: { symbol: params.symbol },
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;
@@ -449,12 +453,14 @@ export const getStockNews = async (
 export const getCompanyProfile = async (
   query: GetCompanyProfileQuery
 ): Promise<GetCompanyProfileResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetCompanyProfileResponse>(
     "/financial-integration/company-profile",
     {
-      params: {
-        symbol: query.symbol,
-      },
+      params: { symbol: params.symbol },
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;

@@ -159,10 +159,12 @@ const useStyles = createUseStyles({
 type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
 
 interface SwotAnalyzTableProps {
-  hasToken: boolean;
+  tabAccessToken?: string;
 }
 
-export const SwotAnalyzTable = ({ hasToken }: SwotAnalyzTableProps) => {
+export const SwotAnalyzTable = ({
+  tabAccessToken,
+}: SwotAnalyzTableProps) => {
   const { user } = useAuth();
   const classes = useStyles();
   const isMobile = useIsMobile();
@@ -170,10 +172,10 @@ export const SwotAnalyzTable = ({ hasToken }: SwotAnalyzTableProps) => {
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("strengths");
 
-  const { data: swotData, isLoading } = useSwotScore(
-    { symbol: symbol || "" },
-    { enabled: hasToken }
-  );
+  const { data: swotData, isLoading } = useSwotScore({
+    symbol: symbol || "",
+    tabAccessToken,
+  });
 
   const categoryOptions: OptionType[] = useMemo(
     () => [

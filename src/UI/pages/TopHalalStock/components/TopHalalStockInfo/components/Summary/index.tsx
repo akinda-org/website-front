@@ -34,23 +34,26 @@ export default function Summary() {
     );
   }
 
+  const tabAccessToken =
+    typeof token === "string" ? token : undefined;
+
   return (
     <div className={styles.contentWrapper}>
       <div className={styles.separateTwoContainer}>
         <TradingViewWidget symbol={symbol} />
-        <AkindaRankingScore hasToken={hasToken} />
+        <AkindaRankingScore tabAccessToken={tabAccessToken} />
       </div>
       <div className={styles.rankingContainer}>{/* <AmazonCharts /> */}</div>
       <div className={styles.separateTwoContainer}>
-        <KeyStatsTable hasToken={hasToken} />
-        <SwotAnalyzTable hasToken={hasToken} />
+        <KeyStatsTable tabAccessToken={tabAccessToken} />
+        <SwotAnalyzTable tabAccessToken={tabAccessToken} />
       </div>
       {/* <div className={styles.separateTwoContainer}>
         <AmznAnalisys />
         <AmznNews />
       </div> */}
       {/* <div className={styles.separateTwoContainer}> */}
-      <CompanyProfile hasToken={hasToken} />
+      <CompanyProfile tabAccessToken={tabAccessToken} />
       {/* <Fillings /> */}
       {/* </div> */}
     </div>

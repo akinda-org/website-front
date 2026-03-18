@@ -643,12 +643,13 @@ export const useSwotScore = (
     "queryKey" | "queryFn"
   >
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: swotScoreKeys.detail(symbol),
     queryFn: () => getSwotScore(query),
-    enabled: (options?.enabled ?? true) && Boolean(symbol),
+    enabled:
+      (options?.enabled ?? true) && Boolean(symbol) && Boolean(tabAccessToken),
     ...options,
   });
 };
@@ -665,12 +666,13 @@ export const useKeyStats = (
     "queryKey" | "queryFn"
   >
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: keyStatsKeys.detail(symbol),
     queryFn: () => getKeyStats(query),
-    enabled: (options?.enabled ?? true) && Boolean(symbol),
+    enabled:
+      (options?.enabled ?? true) && Boolean(symbol) && Boolean(tabAccessToken),
     ...options,
   });
 };
@@ -711,12 +713,15 @@ export const useCompanyProfile = (
     "queryKey" | "queryFn"
   >
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: companyProfileKeys.detail(symbol),
     queryFn: () => getCompanyProfile(query),
-    enabled: (options?.enabled ?? true) && Boolean(symbol),
+    enabled:
+      (options?.enabled ?? true) &&
+      Boolean(symbol) &&
+      Boolean(tabAccessToken),
     ...options,
   });
 };

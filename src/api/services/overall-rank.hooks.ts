@@ -12,17 +12,20 @@ export const overallRankKeys = {
 // Get overall rank by symbol query
 export const useOverallRank = (
   symbol: string,
-  options?: Omit<
+  options?: {
+    tabAccessToken?: string;
+  } & Omit<
     UseQueryOptions<GetOverallRankResponse, Error>,
     "queryKey" | "queryFn"
   >
 ) => {
+  const { tabAccessToken, ...queryOptions } = options ?? {};
   return useQuery({
     queryKey: overallRankKeys.detail(symbol),
-    queryFn: () => getOverallRank(symbol),
-    enabled: (options?.enabled ?? true) && !!symbol,
+    queryFn: () => getOverallRank(symbol, tabAccessToken),
+    enabled: (queryOptions?.enabled ?? true) && !!symbol && !!tabAccessToken,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-    ...options,
+    ...queryOptions,
   });
 };
 

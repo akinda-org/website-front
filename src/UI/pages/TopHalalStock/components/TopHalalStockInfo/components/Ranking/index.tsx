@@ -22,6 +22,8 @@ export default function Ranking() {
   const token =
     (data?.data as Record<string, unknown>)?.token ?? data?.data;
   const hasToken = !!data?.success && !!token;
+  const tabAccessToken =
+    typeof token === "string" ? token : undefined;
   const showLockDisplay = error ? is402Error(error) : false;
 
   if (!user) {
@@ -46,7 +48,7 @@ export default function Ranking() {
 
   return (
     <div className={styles.wrapper}>
-      <AkindaRankingScore hasToken={hasToken} />
+      <AkindaRankingScore tabAccessToken={tabAccessToken} />
       <div className={styles.separateTwoContainer}>
         <div>
           <ProfitabilityTable />

@@ -12,17 +12,19 @@ interface CompanyDetail {
 }
 
 interface CompanyProfileProps {
-  hasToken: boolean;
+  tabAccessToken?: string;
 }
 
-export const CompanyProfile = ({ hasToken }: CompanyProfileProps) => {
+export const CompanyProfile = ({
+  tabAccessToken,
+}: CompanyProfileProps) => {
   const { symbol } = useParams();
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const { data: profileResponse, isLoading } = useCompanyProfile(
-    { symbol: symbol || "" },
-    { enabled: hasToken }
-  );
+  const { data: profileResponse, isLoading } = useCompanyProfile({
+    symbol: symbol || "",
+    tabAccessToken,
+  });
 
   const profileData = profileResponse?.data;
 
