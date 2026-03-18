@@ -5,7 +5,6 @@ const api = axios.create({
   baseURL: "https://test-api.akinda.io/api/v1",
 });
 
-// 🔹 добавляем accessToken и X-Tab-Access-Token в каждый запрос
 api.interceptors.request.use(
   (config) => {
     const token = getAccessToken();
