@@ -1,0 +1,89 @@
+.wrapper {
+  margin-top: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e9eaeb;
+  padding: 24px; /* spacing-2xl */
+  min-height: 144px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px; /* spacing-2xl between title and value */
+}
+
+.infoIcon {
+  color: #a4a7ae;
+}
+
+.cardTitle {
+  font-size: 14px;
+  line-height: 20px;
+  color: #717680;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.mainValue {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: #101828;
+}
+
+.subValue {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #12b76a; /* match screenshot: green for "+N holdings" */
+}
+
+.changePositive {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #12b76a; /* percentage below value, left-aligned, green */
+}
+
+.changeNegative {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #f04438;
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wrapper {
+    margin-top: 16px;
+    margin-bottom: 16px;
+  }
+}
