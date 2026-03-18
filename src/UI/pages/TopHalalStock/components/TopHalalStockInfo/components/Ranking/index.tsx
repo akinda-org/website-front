@@ -19,11 +19,8 @@ export default function Ranking() {
   const tabType = "akinda_ranking";
   const { data, isLoading, error } = useTrackTabAccess(tabType, symbol);
 
-  const token =
-    (data?.data as Record<string, unknown>)?.token ?? data?.data;
-  const hasToken = !!data?.success && !!token;
-  const tabAccessToken =
-    typeof token === "string" ? token : undefined;
+  const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
+  const tabAccessToken = typeof token === "string" ? token : undefined;
   const showLockDisplay = error ? is402Error(error) : false;
 
   if (!user) {
@@ -34,7 +31,7 @@ export default function Ranking() {
     return <LockDisplay status={402} height="400px" />;
   }
 
-  if (isLoading || !hasToken) {
+  if (isLoading) {
     return (
       <div className={styles.wrapper} style={{ minHeight: "400px" }}>
         <div

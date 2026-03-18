@@ -75,111 +75,111 @@ import type {
 
 // Get income statement
 export const getIncomeStatement = async (
-  query: GetIncomeStatementQuery
+  query: GetIncomeStatementQuery,
 ): Promise<GetIncomeStatementResponse> => {
   const response = await api.get<GetIncomeStatementResponse>(
     "/financial-integration/income-statement",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get beneficial ownership
 export const getBeneficialOwnership = async (
-  query: GetBeneficialOwnershipQuery
+  query: GetBeneficialOwnershipQuery,
 ): Promise<GetBeneficialOwnershipResponse> => {
   const response = await api.get<GetBeneficialOwnershipResponse>(
     "/financial-integration/beneficial-ownership",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get historical price EOD
 export const getHistoricalPriceEod = async (
-  query: GetHistoricalPriceEodQuery
+  query: GetHistoricalPriceEodQuery,
 ): Promise<GetHistoricalPriceEodResponse> => {
   const response = await api.get<GetHistoricalPriceEodResponse>(
     "/financial-integration/historical-price-eod",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get bulk profile
 export const getBulkProfile = async (
-  payload: BulkProfileRequest
+  payload: BulkProfileRequest,
 ): Promise<BulkProfileResponse> => {
   const response = await api.post<BulkProfileResponse>(
     "/financial-analytics/bulk/profile",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get ranking score
 export const getRankingScore = async (
-  payload: RankingScoreRequest
+  payload: RankingScoreRequest,
 ): Promise<RankingScoreResponse> => {
   const response = await api.post<RankingScoreResponse>(
     "/financial-analytics/bulk/ranking-score",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get rating
 export const getRating = async (
-  payload: RatingRequest
+  payload: RatingRequest,
 ): Promise<RatingResponse> => {
   const response = await api.post<RatingResponse>(
     "/financial-analytics/bulk/rating",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get dividends bulk
 export const getDividendsBulk = async (
-  payload: DividendsBulkRequest
+  payload: DividendsBulkRequest,
 ): Promise<DividendsBulkResponse> => {
   const response = await api.post<DividendsBulkResponse>(
     "/financial-analytics/bulk/dividends",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get annualized return bulk
 export const getBulkAnnualizedReturn = async (
-  payload: BulkAnnualizedReturnRequest
+  payload: BulkAnnualizedReturnRequest,
 ): Promise<BulkAnnualizedReturnResponse> => {
   const response = await api.post<BulkAnnualizedReturnResponse>(
     "/financial-analytics/bulk/annualized-return",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get financial analytics by symbol
 export const getFinancialAnalytics = async (
-  query: GetFinancialAnalyticsQuery
+  query: GetFinancialAnalyticsQuery,
 ): Promise<GetFinancialAnalyticsResponse> => {
   const response = await api.get<GetFinancialAnalyticsResponse>(
-    `/financial-analytics/${encodeURIComponent(query.symbol)}`
+    `/financial-analytics/${encodeURIComponent(query.symbol)}`,
   );
   return response.data;
 };
 
 // Get financial analytics list
 export const getFinancialAnalyticsList = async (
-  query: GetFinancialAnalyticsListQuery = {}
+  query: GetFinancialAnalyticsListQuery = {},
 ): Promise<GetFinancialAnalyticsListResponse> => {
   const response = await api.get<GetFinancialAnalyticsListResponse>(
     "/financial-analytics",
@@ -188,99 +188,99 @@ export const getFinancialAnalyticsList = async (
         limit: query.limit ?? 0,
         offset: query.offset,
       },
-    }
+    },
   );
   return response.data;
 };
 
 // Get income statement bulk
 export const getBulkIncomeStatement = async (
-  payload: BulkIncomeStatementRequest
+  payload: BulkIncomeStatementRequest,
 ): Promise<BulkIncomeStatementResponse> => {
   const response = await api.post<BulkIncomeStatementResponse>(
     "/financial-analytics/bulk/income-statement",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get balance sheet bulk
 export const getBulkBalanceSheet = async (
-  payload: BulkBalanceSheetRequest
+  payload: BulkBalanceSheetRequest,
 ): Promise<BulkBalanceSheetResponse> => {
   const response = await api.post<BulkBalanceSheetResponse>(
     "/financial-analytics/bulk/balance-sheet",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get cash flow statement bulk
 export const getBulkCashFlowStatement = async (
-  payload: BulkCashFlowStatementRequest
+  payload: BulkCashFlowStatementRequest,
 ): Promise<BulkCashFlowStatementResponse> => {
   const response = await api.post<BulkCashFlowStatementResponse>(
     "/financial-analytics/bulk/cash-flow-statement",
-    payload
+    payload,
   );
   return response.data;
 };
 
 // Get insider trading
 export const getInsiderTrading = async (
-  query: GetInsiderTradingQuery
+  query: GetInsiderTradingQuery,
 ): Promise<GetInsiderTradingResponse> => {
   const response = await api.get<GetInsiderTradingResponse>(
     "/financial-integration/insider-trading",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get balance sheet
 export const getBalanceSheet = async (
-  query: GetBalanceSheetQuery
+  query: GetBalanceSheetQuery,
 ): Promise<GetBalanceSheetResponse> => {
   const response = await api.get<GetBalanceSheetResponse>(
     "/financial-integration/balance-sheet",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get cash flow statement
 export const getCashFlowStatement = async (
-  query: GetCashFlowStatementQuery
+  query: GetCashFlowStatementQuery,
 ): Promise<GetCashFlowStatementResponse> => {
   const response = await api.get<GetCashFlowStatementResponse>(
     "/financial-integration/cash-flow-statement",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get ratios
 export const getRatios = async (
-  query: GetRatiosQuery
+  query: GetRatiosQuery,
 ): Promise<GetRatiosResponse> => {
   const response = await api.get<GetRatiosResponse>(
     "/financial-integration/ratios",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get financial ratios
 export const getFinancialRatios = async (
-  query: GetFinancialRatiosQuery
+  query: GetFinancialRatiosQuery,
 ): Promise<GetFinancialRatiosResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetFinancialRatiosResponse>(
@@ -290,40 +290,40 @@ export const getFinancialRatios = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
 
 // Get earnings
 export const getEarnings = async (
-  query: GetEarningsQuery
+  query: GetEarningsQuery,
 ): Promise<GetEarningsResponse> => {
   const response = await api.get<GetEarningsResponse>(
     "/financial-integration/earnings",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get earnings call transcripts
 export const getEarningsCallTranscripts = async (
-  query: GetEarningsCallTranscriptQuery
+  query: GetEarningsCallTranscriptQuery,
 ): Promise<GetEarningsCallTranscriptResponse> => {
   const response = await api.get<GetEarningsCallTranscriptResponse>(
     "/financial-integration/earning-call-transcript",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get analyst rating
 export const getAnalystRating = async (
-  query: GetAnalystRatingQuery
+  query: GetAnalystRatingQuery,
 ): Promise<GetAnalystRatingResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystRatingResponse>(
@@ -333,14 +333,14 @@ export const getAnalystRating = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
 
 // Get analyst rating history
 export const getAnalystRatingHistory = async (
-  query: GetAnalystRatingHistoryQuery
+  query: GetAnalystRatingHistoryQuery,
 ): Promise<GetAnalystRatingHistoryResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystRatingHistoryResponse>(
@@ -350,39 +350,39 @@ export const getAnalystRatingHistory = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
 
 // Get dividend summary
 export const getDividendSummary = async (
-  query: GetDividendSummaryQuery
+  query: GetDividendSummaryQuery,
 ): Promise<GetDividendSummaryResponse> => {
   const response = await api.get<GetDividendSummaryResponse>(
     "/financial-integration/dividents-summary",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 // Get dividend history
 export const getDividendHistory = async (
-  query: GetDividendHistoryQuery
+  query: GetDividendHistoryQuery,
 ): Promise<GetDividendHistoryResponse> => {
   const response = await api.get<GetDividendHistoryResponse>(
     "/financial-integration/dividends",
     {
       params: query,
-    }
+    },
   );
   return response.data;
 };
 
 export const getMarginOfSafety = async (
-  query: GetMarginOfSafetyQuery
+  query: GetMarginOfSafetyQuery,
 ): Promise<GetMarginOfSafetyResponse> => {
   const { symbol, tabAccessToken } = query;
   const response = await api.get<GetMarginOfSafetyResponse>(
@@ -392,7 +392,7 @@ export const getMarginOfSafety = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
 
   return response.data;
@@ -400,7 +400,7 @@ export const getMarginOfSafety = async (
 
 // Get SEC filings by sector
 export const getSecFilingsBySector = async (
-  query: GetSecFilingsBySectorQuery
+  query: GetSecFilingsBySectorQuery,
 ): Promise<GetSecFilingsBySectorResponse> => {
   const response = await api.get<GetSecFilingsBySectorResponse>(
     "/financial-integration/sec-filings-by-sector",
@@ -409,14 +409,14 @@ export const getSecFilingsBySector = async (
         ticker: query.ticker,
         year: query.year,
       },
-    }
+    },
   );
   return response.data;
 };
 
 // Get SWOT score
 export const getSwotScore = async (
-  query: GetSwotScoreQuery
+  query: GetSwotScoreQuery,
 ): Promise<GetSwotScoreResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetSwotScoreResponse>(
@@ -426,14 +426,14 @@ export const getSwotScore = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
 
 // Get key stats
 export const getKeyStats = async (
-  query: GetKeyStatsQuery
+  query: GetKeyStatsQuery,
 ): Promise<GetKeyStatsResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetKeyStatsResponse>(
@@ -443,14 +443,14 @@ export const getKeyStats = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
 
 // Get stock news
 export const getStockNews = async (
-  query: GetStockNewsQuery
+  query: GetStockNewsQuery,
 ): Promise<GetStockNewsResponse> => {
   const response = await api.get<GetStockNewsResponse>(
     "/financial-integration/stock-news",
@@ -460,14 +460,14 @@ export const getStockNews = async (
         page: query.page ?? 0,
         limit: query.limit ?? 10,
       },
-    }
+    },
   );
   return response.data;
 };
 
 // Get company profile
 export const getCompanyProfile = async (
-  query: GetCompanyProfileQuery
+  query: GetCompanyProfileQuery,
 ): Promise<GetCompanyProfileResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetCompanyProfileResponse>(
@@ -477,7 +477,7 @@ export const getCompanyProfile = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
@@ -485,14 +485,14 @@ export const getCompanyProfile = async (
 // Get quotes
 export const getQuotes = async (): Promise<GetQuotesResponse> => {
   const response = await api.get<GetQuotesResponse>(
-    "/financial-integration/quotes"
+    "/financial-integration/quotes",
   );
   return response.data;
 };
 
 // Get historical dividends
 export const getHistoricalDividends = async (
-  query: GetHistoricalDividendsQuery
+  query: GetHistoricalDividendsQuery,
 ): Promise<GetHistoricalDividendsResponse> => {
   const response = await api.get<GetHistoricalDividendsResponse>(
     "/financial-integration/historical-dividends",
@@ -501,14 +501,14 @@ export const getHistoricalDividends = async (
         symbol: query.symbol,
         limit: query.limit,
       },
-    }
+    },
   );
   return response.data;
 };
 
 // Get historical sector performance
 export const getHistoricalSectorPerformance = async (
-  query: GetHistoricalSectorPerformanceQuery
+  query: GetHistoricalSectorPerformanceQuery,
 ): Promise<GetHistoricalSectorPerformanceResponse> => {
   const response = await api.get<GetHistoricalSectorPerformanceResponse>(
     "/financial-integration/historical-sector-performance",
@@ -518,14 +518,14 @@ export const getHistoricalSectorPerformance = async (
         from: query.from,
         to: query.to,
       },
-    }
+    },
   );
   return response.data;
 };
 
 // Get stock analysis
 export const getStockAnalysis = async (
-  query: GetStockAnalysisQuery
+  query: GetStockAnalysisQuery,
 ): Promise<GetStockAnalysisResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetStockAnalysisResponse>(
@@ -535,14 +535,14 @@ export const getStockAnalysis = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
 
 // Get analyst description
 export const getAnalystDescription = async (
-  query: GetAnalystDescriptionQuery
+  query: GetAnalystDescriptionQuery,
 ): Promise<GetAnalystDescriptionResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystDescriptionResponse>(
@@ -552,14 +552,14 @@ export const getAnalystDescription = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };
 
 // Get analyst rating description
 export const getAnalystRatingDescription = async (
-  query: GetAnalystRatingDescriptionQuery
+  query: GetAnalystRatingDescriptionQuery,
 ): Promise<GetAnalystRatingDescriptionResponse> => {
   const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystRatingDescriptionResponse>(
@@ -569,7 +569,7 @@ export const getAnalystRatingDescription = async (
       headers: tabAccessToken
         ? { "X-Tab-Access-Token": tabAccessToken }
         : undefined,
-    }
+    },
   );
   return response.data;
 };

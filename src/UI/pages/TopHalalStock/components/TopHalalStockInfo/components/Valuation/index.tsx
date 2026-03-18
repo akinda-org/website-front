@@ -15,8 +15,7 @@ export default function Valuation() {
 
   const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
   const hasToken = !!data?.success && !!token;
-  const tabAccessToken =
-    typeof token === "string" ? token : undefined;
+  const tabAccessToken = typeof token === "string" ? token : undefined;
   const showLockDisplay = error ? is402Error(error) : false;
 
   const { data: marginOfSafety } = useMarginOfSafety(
@@ -32,7 +31,7 @@ export default function Valuation() {
     return <LockDisplay status={402} height="400px" />;
   }
 
-  if (isLoading || !hasToken) {
+  if (isLoading) {
     return (
       <div
         style={{
@@ -55,7 +54,11 @@ export default function Valuation() {
         marginOfSafety={marginOfSafety?.data.marginOfSafety ?? 0}
         priceTarget={marginOfSafety?.data.targetPrice}
       />
-      <ValuationRatios symbol={symbol} period="annual" tabAccessToken={tabAccessToken} />
+      <ValuationRatios
+        symbol={symbol}
+        period="annual"
+        tabAccessToken={tabAccessToken}
+      />
     </>
   );
 }

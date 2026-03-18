@@ -160,9 +160,7 @@ export const SwotAnalysis = () => {
 
   const token =
     (tabData?.data as Record<string, unknown>)?.token ?? tabData?.data;
-  const hasToken = !!tabData?.success && !!token;
-  const tabAccessToken =
-    typeof token === "string" ? token : undefined;
+  const tabAccessToken = typeof token === "string" ? token : undefined;
   const showLockDisplay = tabError ? is402Error(tabError) : false;
 
   const { data: swotData, isLoading } = useSwotScore({
@@ -280,7 +278,7 @@ export const SwotAnalysis = () => {
     return <LockDisplay status={402} height="400px" />;
   }
 
-  if (isTabLoading || !hasToken) {
+  if (isTabLoading) {
     return (
       <div className={classes.container}>
         <div className={classes.header}>

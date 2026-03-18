@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { setTabToken } from "../auth/tabAccessTokenStore";
 import { trackTabAccess } from "./tabs.api";
 import type { TabType } from "./tabs.type";
+import { useAuth } from "../auth/AuthProvider";
 
 export const tabAccessKeys = {
   all: ["tab-access"] as const,
@@ -11,10 +12,12 @@ export const tabAccessKeys = {
 };
 
 export const useTrackTabAccess = (tabType: TabType, symbol: string) => {
+  const { user } = useAuth();
+
   const query = useQuery({
     queryKey: tabAccessKeys.detail(tabType, symbol),
     queryFn: () => trackTabAccess(tabType, symbol),
-    enabled: !!symbol && !!tabType,
+    enabled: !!symbol && !!tabType && !!user,
   });
 
   const { data } = query;
@@ -22,8 +25,7 @@ export const useTrackTabAccess = (tabType: TabType, symbol: string) => {
   useEffect(() => {
     if (!data?.success) return;
 
-    const token =
-      (data?.data as Record<string, unknown>)?.token ?? data?.data;
+    const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
     if (token) {
       setTabToken(String(token));
     }

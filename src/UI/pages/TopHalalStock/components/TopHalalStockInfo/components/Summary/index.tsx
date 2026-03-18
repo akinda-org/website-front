@@ -15,14 +15,13 @@ export default function Summary() {
   const { data, isLoading, error } = useTrackTabAccess(tabType, symbol);
 
   const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
-  const hasToken = !!data?.success && !!token;
   const showLockDisplay = error ? is402Error(error) : false;
 
   if (showLockDisplay) {
     return <LockDisplay status={402} height="400px" />;
   }
 
-  if (isLoading || !hasToken) {
+  if (isLoading) {
     return (
       <div className={styles.contentWrapper} style={{ minHeight: "400px" }}>
         <div
@@ -34,8 +33,7 @@ export default function Summary() {
     );
   }
 
-  const tabAccessToken =
-    typeof token === "string" ? token : undefined;
+  const tabAccessToken = typeof token === "string" ? token : undefined;
 
   return (
     <div className={styles.contentWrapper}>
