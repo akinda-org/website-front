@@ -299,10 +299,14 @@ export const useAnalystRating = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
     queryKey: financialIntegrationKeys.analystRating(query),
     queryFn: () => getAnalystRating(query),
-    enabled: (options?.enabled ?? true) && !!query.symbol,
+    enabled:
+      (options?.enabled ?? true) &&
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -315,16 +319,18 @@ export const useAnalystRatingHistory = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, page, limit, tabAccessToken } = query;
   return useQuery({
     queryKey: financialIntegrationKeys.analystRatingHistory(query),
     queryFn: () => getAnalystRatingHistory(query),
     enabled:
       (options?.enabled ?? true) &&
-      !!query.symbol &&
-      Number.isInteger(query.page) &&
-      query.page >= 0 &&
-      Number.isInteger(query.limit) &&
-      query.limit > 0,
+      !!symbol &&
+      Number.isInteger(page) &&
+      page >= 0 &&
+      Number.isInteger(limit) &&
+      limit > 0 &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -798,10 +804,13 @@ export const useStockAnalysis = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
     queryKey: stockAnalysisKeys.detail(query),
     queryFn: () => getStockAnalysis(query),
-    enabled: !!query.symbol,
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -820,10 +829,13 @@ export const useAnalystDescription = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
     queryKey: analystDescriptionKeys.detail(query),
     queryFn: () => getAnalystDescription(query),
-    enabled: !!query.symbol,
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -841,10 +853,14 @@ export const useAnalystRatingDescription = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
-    queryKey: analystRatingDescriptionKeys.detail(query.symbol),
+    queryKey: analystRatingDescriptionKeys.detail(symbol),
     queryFn: () => getAnalystRatingDescription(query),
-    enabled: (options?.enabled ?? true) && Boolean(query.symbol),
+    enabled:
+      (options?.enabled ?? true) &&
+      Boolean(symbol) &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };

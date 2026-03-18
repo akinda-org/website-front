@@ -321,10 +321,14 @@ export const getEarningsCallTranscripts = async (
 export const getAnalystRating = async (
   query: GetAnalystRatingQuery
 ): Promise<GetAnalystRatingResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystRatingResponse>(
     "/financial-integration/analyst-rating",
     {
-      params: query,
+      params,
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;
@@ -334,10 +338,14 @@ export const getAnalystRating = async (
 export const getAnalystRatingHistory = async (
   query: GetAnalystRatingHistoryQuery
 ): Promise<GetAnalystRatingHistoryResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystRatingHistoryResponse>(
     "/financial-integration/analyst-rating-history",
     {
-      params: query,
+      params,
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;
@@ -511,12 +519,14 @@ export const getHistoricalSectorPerformance = async (
 export const getStockAnalysis = async (
   query: GetStockAnalysisQuery
 ): Promise<GetStockAnalysisResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetStockAnalysisResponse>(
     "/financial-integration/stock-analysis",
     {
-      params: {
-        symbol: query.symbol,
-      },
+      params: { symbol: params.symbol },
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;
@@ -526,12 +536,14 @@ export const getStockAnalysis = async (
 export const getAnalystDescription = async (
   query: GetAnalystDescriptionQuery
 ): Promise<GetAnalystDescriptionResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystDescriptionResponse>(
     "/financial-integration/analyst-description",
     {
-      params: {
-        symbol: query.symbol,
-      },
+      params: { symbol: params.symbol },
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;
@@ -541,12 +553,14 @@ export const getAnalystDescription = async (
 export const getAnalystRatingDescription = async (
   query: GetAnalystRatingDescriptionQuery
 ): Promise<GetAnalystRatingDescriptionResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetAnalystRatingDescriptionResponse>(
     "/financial-integration/analyst-rating-description",
     {
-      params: {
-        symbol: query.symbol,
-      },
+      params: { symbol: params.symbol },
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;

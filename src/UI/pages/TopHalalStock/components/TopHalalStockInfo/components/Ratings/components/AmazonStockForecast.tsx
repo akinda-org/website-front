@@ -147,17 +147,19 @@ const CustomDotWithLabel = (props: CustomDotProps) => {
 };
 
 interface AmazonStockForecastProps {
-  hasToken: boolean;
+  tabAccessToken?: string;
 }
 
-export const AmazonStockForecast = ({ hasToken }: AmazonStockForecastProps) => {
+export const AmazonStockForecast = ({
+  tabAccessToken,
+}: AmazonStockForecastProps) => {
   const classes = useStyles();
   const isMobile = useIsMobile();
   const { symbol = "AMZN" } = useParams<{ symbol: string }>();
 
   const { data, isLoading, error } = useStockAnalysis(
-    { symbol: symbol.toUpperCase() },
-    { refetchOnWindowFocus: false, enabled: hasToken },
+    { symbol: symbol.toUpperCase(), tabAccessToken },
+    { refetchOnWindowFocus: false },
   );
 
   const chartData = useMemo<LineChartData[]>(() => {
@@ -574,7 +576,7 @@ export const AmazonStockForecast = ({ hasToken }: AmazonStockForecastProps) => {
           />
         </div>
       </div>
-      <ForecastDescription hasToken={hasToken} />
+      <ForecastDescription tabAccessToken={tabAccessToken} />
     </div>
   );
 };

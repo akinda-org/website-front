@@ -8,7 +8,7 @@ import Table from "../../../../../../../components/CustomAntdComponents/Table";
 
 interface RatingHistoryProps {
   symbol?: string;
-  hasToken: boolean;
+  tabAccessToken?: string;
 }
 
 interface RatingHistoryTableItem {
@@ -210,7 +210,7 @@ const mapRatingToStarValue = (rating: string): number => {
 
 export const RatingHistory: React.FC<RatingHistoryProps> = ({
   symbol = "AMZN",
-  hasToken,
+  tabAccessToken,
 }) => {
   const classes = useStyles();
   const [currentPage, setCurrentPage] = useState(1);
@@ -219,16 +219,12 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
     setCurrentPage(1);
   }, [symbol]);
 
-  const { data, isLoading, isFetching, error } = useAnalystRatingHistory(
-    {
-      symbol,
-      page: currentPage - 1,
-      limit: PAGE_SIZE,
-    },
-    {
-      enabled: Boolean(symbol) && hasToken,
-    }
-  );
+  const { data, isLoading, isFetching, error } = useAnalystRatingHistory({
+    symbol,
+    page: currentPage - 1,
+    limit: PAGE_SIZE,
+    tabAccessToken,
+  });
 
   const ratingHistoryResponse = data?.data ?? [];
 

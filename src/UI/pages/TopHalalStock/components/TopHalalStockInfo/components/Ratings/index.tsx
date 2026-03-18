@@ -17,6 +17,8 @@ export default function Ratings() {
   const token =
     (data?.data as Record<string, unknown>)?.token ?? data?.data;
   const hasToken = !!data?.success && !!token;
+  const tabAccessToken =
+    typeof token === "string" ? token : undefined;
   const showLockDisplay = error ? is402Error(error) : false;
 
   if (!user) {
@@ -41,9 +43,9 @@ export default function Ratings() {
 
   return (
     <div className={styles.wrapper}>
-      <AmazonStockForecast hasToken={hasToken} />
-      <RecommendetTrends hasToken={hasToken} />
-      <RatingHistory symbol={symbol} hasToken={hasToken} />
+      <AmazonStockForecast tabAccessToken={tabAccessToken} />
+      <RecommendetTrends tabAccessToken={tabAccessToken} />
+      <RatingHistory symbol={symbol} tabAccessToken={tabAccessToken} />
     </div>
   );
 }

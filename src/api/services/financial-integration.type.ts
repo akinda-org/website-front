@@ -492,6 +492,7 @@ export interface AnalystRatingItem {
 // Analyst rating query parameters
 export interface GetAnalystRatingQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 // Analyst rating response
@@ -522,6 +523,7 @@ export interface GetAnalystRatingHistoryQuery {
   symbol: string;
   page: number;
   limit: number;
+  tabAccessToken?: string;
 }
 
 // Analyst rating history response
@@ -1266,6 +1268,7 @@ export interface StockAnalysisPriceTargetConsensus {
 
 export interface GetStockAnalysisQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetStockAnalysisResponse {
@@ -1297,6 +1300,7 @@ export interface AnalystDescriptionData {
 
 export interface GetAnalystDescriptionQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetAnalystDescriptionResponse {
@@ -1309,6 +1313,7 @@ export interface GetAnalystDescriptionResponse {
 // Analyst rating description query parameters
 export interface GetAnalystRatingDescriptionQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 // Analyst rating description data

@@ -4,7 +4,7 @@ import { useAnalystDescription } from "../../../../../../../../api/services/fina
 import styles from "./AmazonStockForecast.module.css";
 
 interface ForecastDescriptionProps {
-  hasToken: boolean;
+  tabAccessToken?: string;
 }
 
 const getMeaningMarginSafety = (percentage: number) => {
@@ -25,12 +25,14 @@ const formatPercentage = (value: number): string => {
   return `${sign}${value.toFixed(2)}%`;
 };
 
-export const ForecastDescription = ({ hasToken }: ForecastDescriptionProps) => {
+export const ForecastDescription = ({
+  tabAccessToken,
+}: ForecastDescriptionProps) => {
   const { symbol = "AMZN" } = useParams<{ symbol: string }>();
 
   const { data, isLoading, error } = useAnalystDescription(
-    { symbol: symbol.toUpperCase() },
-    { refetchOnWindowFocus: false, enabled: hasToken }
+    { symbol: symbol.toUpperCase(), tabAccessToken },
+    { refetchOnWindowFocus: false }
   );
 
   const analystData = data?.data;

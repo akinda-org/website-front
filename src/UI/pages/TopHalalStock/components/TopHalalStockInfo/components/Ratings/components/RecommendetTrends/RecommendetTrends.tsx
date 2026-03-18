@@ -282,29 +282,31 @@ const buildTableData = (
 };
 
 interface RecommendetTrendsProps {
-  hasToken: boolean;
+  tabAccessToken?: string;
 }
 
-export const RecommendetTrends = ({ hasToken }: RecommendetTrendsProps) => {
+export const RecommendetTrends = ({
+  tabAccessToken,
+}: RecommendetTrendsProps) => {
   const classes = useStyles();
   const isMobile = useIsMobile();
   const [chartType, setChartType] = React.useState("Bar Chart");
   const [timeRange, setTimeRange] = React.useState("1 year");
   const { symbol } = useParams<{ symbol: string }>();
 
-  const { data, isLoading, error } = useAnalystRating(
-    { symbol: symbol ?? "" },
-    { enabled: Boolean(symbol) && hasToken },
-  );
+  const { data, isLoading, error } = useAnalystRating({
+    symbol: symbol ?? "",
+    tabAccessToken,
+  });
 
   const {
     data: ratingDescriptionData,
     isLoading: isRatingDescriptionLoading,
     error: ratingDescriptionError,
-  } = useAnalystRatingDescription(
-    { symbol: symbol ?? "" },
-    { enabled: Boolean(symbol) && hasToken },
-  );
+  } = useAnalystRatingDescription({
+    symbol: symbol ?? "",
+    tabAccessToken,
+  });
 
   const sortedData = React.useMemo(() => {
     if (!data?.data || !Array.isArray(data.data)) {
