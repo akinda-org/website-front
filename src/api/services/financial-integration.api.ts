@@ -282,10 +282,14 @@ export const getRatios = async (
 export const getFinancialRatios = async (
   query: GetFinancialRatiosQuery
 ): Promise<GetFinancialRatiosResponse> => {
+  const { tabAccessToken, ...params } = query;
   const response = await api.get<GetFinancialRatiosResponse>(
     "/financial-integration/financial-ratios",
     {
-      params: query,
+      params,
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
   return response.data;
@@ -377,13 +381,17 @@ export const getDividendHistory = async (
   return response.data;
 };
 
-export const getMarginOfSafety = async ({
-  symbol,
-}: GetMarginOfSafetyQuery): Promise<GetMarginOfSafetyResponse> => {
+export const getMarginOfSafety = async (
+  query: GetMarginOfSafetyQuery
+): Promise<GetMarginOfSafetyResponse> => {
+  const { symbol, tabAccessToken } = query;
   const response = await api.get<GetMarginOfSafetyResponse>(
     "/financial-integration/margin-of-safety",
     {
       params: { symbol },
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
     }
   );
 

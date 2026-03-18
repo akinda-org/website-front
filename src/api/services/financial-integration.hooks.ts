@@ -251,10 +251,15 @@ export const useFinancialRatios = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, period, tabAccessToken } = query;
   return useQuery({
     queryKey: financialIntegrationKeys.financialRatios(query),
     queryFn: () => getFinancialRatios(query),
-    enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    enabled:
+      (options?.enabled ?? true) &&
+      !!symbol &&
+      !!period &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -605,12 +610,15 @@ export const useMarginOfSafety = (
   query: GetMarginOfSafetyQuery,
   options?: { enabled?: boolean }
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: marginOfSafetyKeys.detail(symbol),
     queryFn: () => getMarginOfSafety(query),
-    enabled: options?.enabled !== false && Boolean(symbol),
+    enabled:
+      options?.enabled !== false &&
+      Boolean(symbol) &&
+      (tabAccessToken === undefined || !!tabAccessToken),
   });
 };
 

@@ -419,6 +419,7 @@ export interface FinancialRatiosItem {
 export interface GetFinancialRatiosQuery {
   symbol: string;
   period: string;
+  tabAccessToken?: string;
 }
 
 // Financial Ratios response
@@ -879,6 +880,7 @@ export interface GetFinancialAnalyticsListResponse {
 
 export interface GetMarginOfSafetyQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface MarginOfSafetyData {

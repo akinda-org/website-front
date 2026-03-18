@@ -15,10 +15,12 @@ export default function Valuation() {
 
   const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
   const hasToken = !!data?.success && !!token;
+  const tabAccessToken =
+    typeof token === "string" ? token : undefined;
   const showLockDisplay = error ? is402Error(error) : false;
 
   const { data: marginOfSafety } = useMarginOfSafety(
-    { symbol },
+    { symbol, tabAccessToken },
     { enabled: !!user && hasToken },
   );
 
@@ -53,7 +55,7 @@ export default function Valuation() {
         marginOfSafety={marginOfSafety?.data.marginOfSafety ?? 0}
         priceTarget={marginOfSafety?.data.targetPrice}
       />
-      <ValuationRatios symbol={symbol} period="annual" hasToken={hasToken} />
+      <ValuationRatios symbol={symbol} period="annual" tabAccessToken={tabAccessToken} />
     </>
   );
 }
