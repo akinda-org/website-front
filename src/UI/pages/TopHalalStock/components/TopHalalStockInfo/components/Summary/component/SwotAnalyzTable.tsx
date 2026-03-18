@@ -2,8 +2,8 @@ import { Typography, Segmented } from "antd";
 import { createUseStyles } from "react-jss";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
+import { is402Error } from "../../../../../../../../api/utils/error.utils";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
 import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
@@ -159,7 +159,13 @@ const useStyles = createUseStyles({
 
 type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
 
-export const SwotAnalyzTable = () => {
+interface SwotAnalyzTableProps {
+  tabAccessToken?: string;
+}
+
+export const SwotAnalyzTable = ({
+  tabAccessToken,
+}: SwotAnalyzTableProps) => {
   const { user } = useAuth();
   const classes = useStyles();
   const isMobile = useIsMobile();
@@ -167,10 +173,12 @@ export const SwotAnalyzTable = () => {
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("strengths");
 
-  const { data: swotData, isLoading } = useSwotScore(
-    { symbol: symbol || "" },
-    { enabled: getTabTokenEnabled() }
-  );
+  const { data: swotData, isLoading, error } = useSwotScore({
+    symbol: symbol || "",
+    tabAccessToken,
+  });
+
+  const showUpgradeDisplay = error ? is402Error(error) : false;
 
   const categoryOptions: OptionType[] = useMemo(
     () => [
@@ -243,6 +251,10 @@ export const SwotAnalyzTable = () => {
   const descriptions = getCategoryDescriptions(selectedCategory);
 
   if (!user) return <LockDisplay height="100%" />;
+
+  if (showUpgradeDisplay) {
+    return <LockDisplay status={402} height="100%" />;
+  }
 
   if (isLoading) {
     return (

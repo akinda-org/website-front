@@ -6,7 +6,6 @@ import { Spin } from "antd";
 import type { DotProps } from "recharts";
 import type { ColumnsType } from "antd/es/table";
 import { Color } from "../../../../../../../../assets/colors";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useStockAnalysis } from "../../../../../../../../api/services/financial-integration.hooks";
 import {
   LineChart,
@@ -147,14 +146,20 @@ const CustomDotWithLabel = (props: CustomDotProps) => {
   );
 };
 
-export const AmazonStockForecast = () => {
+interface AmazonStockForecastProps {
+  tabAccessToken?: string;
+}
+
+export const AmazonStockForecast = ({
+  tabAccessToken,
+}: AmazonStockForecastProps) => {
   const classes = useStyles();
   const isMobile = useIsMobile();
   const { symbol = "AMZN" } = useParams<{ symbol: string }>();
 
   const { data, isLoading, error } = useStockAnalysis(
-    { symbol: symbol.toUpperCase() },
-    { refetchOnWindowFocus: false, enabled: getTabTokenEnabled() }
+    { symbol: symbol.toUpperCase(), tabAccessToken },
+    { refetchOnWindowFocus: false },
   );
 
   const chartData = useMemo<LineChartData[]>(() => {
@@ -398,7 +403,7 @@ export const AmazonStockForecast = () => {
         },
       },
     ],
-    [classes.changeCell]
+    [classes.changeCell],
   );
 
   const displaySymbol = useMemo(() => {
@@ -571,7 +576,7 @@ export const AmazonStockForecast = () => {
           />
         </div>
       </div>
-      <ForecastDescription />
+      <ForecastDescription tabAccessToken={tabAccessToken} />
     </div>
   );
 };

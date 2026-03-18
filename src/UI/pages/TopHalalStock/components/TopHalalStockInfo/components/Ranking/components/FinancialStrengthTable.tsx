@@ -126,7 +126,13 @@ const formatMetricName = (name: string): string => {
     .join(" ");
 };
 
-export const FinancialStrengthTable = () => {
+interface FinancialStrengthTableProps {
+  tabAccessToken?: string;
+}
+
+export const FinancialStrengthTable = ({
+  tabAccessToken,
+}: FinancialStrengthTableProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
 
@@ -134,7 +140,7 @@ export const FinancialStrengthTable = () => {
     data: financialStrengthData,
     isLoading,
     error,
-  } = useFinancialStrengthRank(symbol || "");
+  } = useFinancialStrengthRank(symbol || "", { tabAccessToken });
 
   // Filter out the final financial strength score item and get only metrics
   const metrics =

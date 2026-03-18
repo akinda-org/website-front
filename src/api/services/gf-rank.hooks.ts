@@ -8,11 +8,17 @@ export const gfRankKeys = {
 };
 
 // Get GF rank by symbol query
-export const useGFRank = (symbol: string) => {
+export const useGFRank = (
+  symbol: string,
+  options?: { tabAccessToken?: string }
+) => {
+  const { tabAccessToken } = options ?? {};
   return useQuery({
     queryKey: gfRankKeys.detail(symbol),
-    queryFn: () => getGFRank(symbol),
-    enabled: !!symbol, // Only run if symbol is truthy
+    queryFn: () => getGFRank(symbol, tabAccessToken),
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 };

@@ -15,7 +15,6 @@ import {
   type LineChartData,
   type LineChartSeries,
 } from "../../../../../../../../components/Charts";
-import { getTabTokenEnabled } from "../../../../../../../../../api/auth/tabAccessTokenStore";
 import type { AnalystRatingItem } from "../../../../../../../../../api/services/financial-integration.type";
 import {
   useAnalystRating,
@@ -192,7 +191,7 @@ const sortByDateAsc = (a: AnalystRatingItem, b: AnalystRatingItem) =>
 
 const createChartData = (
   data: AnalystRatingItem[],
-  timeRange: string
+  timeRange: string,
 ): StackedBarData[] => {
   return data.map((item) => ({
     month: formatMonthLabel(item.date, timeRange),
@@ -243,7 +242,7 @@ const TABLE_RATINGS = [
 const buildTableData = (
   _data: AnalystRatingItem[], // ignore unused warning as requested
   monthLabels: string[],
-  monthToItem: Record<string, AnalystRatingItem>
+  monthToItem: Record<string, AnalystRatingItem>,
 ): TableRow[] => {
   const rows: TableRow[] = TABLE_RATINGS.map(({ key, label, accessor }) => {
     const row: TableRow = {
@@ -282,26 +281,32 @@ const buildTableData = (
   return rows;
 };
 
-export const RecommendetTrends = () => {
+interface RecommendetTrendsProps {
+  tabAccessToken?: string;
+}
+
+export const RecommendetTrends = ({
+  tabAccessToken,
+}: RecommendetTrendsProps) => {
   const classes = useStyles();
   const isMobile = useIsMobile();
   const [chartType, setChartType] = React.useState("Bar Chart");
   const [timeRange, setTimeRange] = React.useState("1 year");
   const { symbol } = useParams<{ symbol: string }>();
 
-  const { data, isLoading, error } = useAnalystRating(
-    { symbol: symbol ?? "" },
-    { enabled: Boolean(symbol) && getTabTokenEnabled() }
-  );
+  const { data, isLoading, error } = useAnalystRating({
+    symbol: symbol ?? "",
+    tabAccessToken,
+  });
 
   const {
     data: ratingDescriptionData,
     isLoading: isRatingDescriptionLoading,
     error: ratingDescriptionError,
-  } = useAnalystRatingDescription(
-    { symbol: symbol ?? "" },
-    { enabled: Boolean(symbol) && getTabTokenEnabled() }
-  );
+  } = useAnalystRatingDescription({
+    symbol: symbol ?? "",
+    tabAccessToken,
+  });
 
   const sortedData = React.useMemo(() => {
     if (!data?.data || !Array.isArray(data.data)) {
@@ -325,7 +330,7 @@ export const RecommendetTrends = () => {
 
   const chartData = React.useMemo(
     () => createChartData(limitedData, timeRange),
-    [limitedData, timeRange]
+    [limitedData, timeRange],
   );
 
   const latestSixMonthsData = React.useMemo(() => {
@@ -351,7 +356,7 @@ export const RecommendetTrends = () => {
   const tableData = React.useMemo(
     () =>
       buildTableData(latestSixMonthsData, tableMonthLabels, monthLabelToData),
-    [latestSixMonthsData, monthLabelToData, tableMonthLabels]
+    [latestSixMonthsData, monthLabelToData, tableMonthLabels],
   );
 
   const columns: ColumnsType<TableRow> = React.useMemo(() => {
