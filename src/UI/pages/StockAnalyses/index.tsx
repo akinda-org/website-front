@@ -44,16 +44,39 @@ export default function StockAnalyses() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAnalysis, setSelectedAnalysis] =
     useState<StockAnalysis | null>(null);
-  const [isClickedAll, setIsClickedAll] = useState(false);
 
   const [selectedCategory, setSelectedCategory] = useQueryState("category", {
     defaultValue: "all",
   });
 
-  const { data: categoriesResponse } = useStockCategories();
+  const [hasAutoSwitchedToBigStocks, setHasAutoSwitchedToBigStocks] =
+    useState(false);
+
+  const {
+    data: categoriesResponse,
+    isLoading: isCategoriesLoading,
+  } = useStockCategories();
+
   const bigStocksId =
     categoriesResponse?.data.find((c) => c.name === "Big Stocks")?.id ??
-    categoriesResponse?.data?.[0].id;
+    categoriesResponse?.data?.[0]?.id;
+
+  useEffect(() => {
+    // After categories are fetched, default to "Big Stocks" instead of "all".
+    if (isCategoriesLoading) return;
+    if (!bigStocksId) return;
+    if (hasAutoSwitchedToBigStocks) return;
+    if (selectedCategory === "all") {
+      setHasAutoSwitchedToBigStocks(true);
+      setSelectedCategory(bigStocksId);
+    }
+  }, [
+    bigStocksId,
+    hasAutoSwitchedToBigStocks,
+    isCategoriesLoading,
+    selectedCategory,
+    setSelectedCategory,
+  ]);
 
   const {
     data: stockAnalysesResponse,
@@ -66,20 +89,16 @@ export default function StockAnalyses() {
       category_id: selectedCategory === "all" ? undefined : selectedCategory,
       from_stock_list_page: true,
     },
-    { enabled: !!user },
+    {
+      // Avoid initial request with "all" when "Big Stocks" is available.
+      enabled:
+        !!user &&
+        !isCategoriesLoading &&
+        (selectedCategory !== "all" ||
+          hasAutoSwitchedToBigStocks ||
+          !bigStocksId),
+    },
   );
-
-  useEffect(() => {
-    if (
-      error &&
-      is402Error(error) &&
-      !isClickedAll &&
-      selectedCategory === "all" &&
-      bigStocksId
-    ) {
-      setSelectedCategory(bigStocksId);
-    }
-  }, [error, isClickedAll, selectedCategory, bigStocksId, setSelectedCategory]);
 
   const deleteStockAnalysisMutation = useDeleteStockAnalysis();
 
@@ -312,7 +331,6 @@ export default function StockAnalyses() {
         title={() => (
           <StockAnalysesTableTitle
             last_updated={stockAnalysesResponse?.last_updated || ""}
-            onAllTabClicked={() => setIsClickedAll(true)}
           />
         )}
         loading={isLoading}

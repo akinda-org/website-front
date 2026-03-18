@@ -56,9 +56,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
         )}
       >
         <div className={classes.valueInfoCard}>
-          {paymentInfo.next_payment.amount > 0
-            ? dayjs(paymentInfo.next_payment.started_at).format("MMM DD, YYYY")
-            : `Plan expires: ${dayjs(paymentInfo.plan_expires_at).format("MMM DD, YYYY")}`}
+          {`Plan expires: ${dayjs(paymentInfo.plan_expires_at).format("MMM DD, YYYY")}`}
         </div>
       </InfoCard>
       <InfoCard title="Payment Details">
