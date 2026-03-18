@@ -11,9 +11,11 @@ import {
   useCreatePortfolioStock,
   usePortfolioFolders,
 } from "../../../../../../api/services/portfolio.hooks";
+import { is402Error } from "../../../../../../api/utils/error.utils";
 import { Paths } from "../../../../../../router/paths";
 import styles from "./AddToWatchlistModal.module.css";
 import { useAuth } from "../../../../../../api/auth/AuthProvider";
+import { UpgradeLimitModal } from "../../../../../components/UpgradeLimitModal/UpgradeLimitModal";
 
 interface AddToWatchlistModalProps {
   open: boolean;
@@ -35,6 +37,7 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
   const [form] = Form.useForm<AddToWatchlistFormFields>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [isUpgradeLimitOpen, setIsUpgradeLimitOpen] = React.useState(false);
 
   const { data: portfoliosData, isLoading: isPortfoliosLoading } =
     usePortfolioFolders(
@@ -89,6 +92,11 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
 
       handleCancel();
     } catch (error) {
+      if (is402Error(error)) {
+        setIsUpgradeLimitOpen(true);
+        handleCancel();
+        return;
+      }
       if (error && typeof error === "object" && "errorFields" in error) {
         // Form validation errors are handled by Ant Design
         return;
@@ -112,114 +120,121 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
   };
 
   return (
-    <BaseModal
-      open={open}
-      onCancel={handleCancel}
-      width={400}
-      title="Add to Portfolio"
-      subtitle={`Add ${symbol.toUpperCase()} to your portfolio`}
-      icon={<BriefCaseIcon />}
-      footer={
-        <>
-          <Button onClick={handleCancel} className={styles["cancel-button"]}>
-            Cancel
-          </Button>
-          {hasPortfolios ? (
-            <Button
-              type="primary"
-              onClick={handleSubmit}
-              className={styles["done-button"]}
-              disabled={isAddingStock}
-              loading={isAddingStock}
-            >
-              Done
+    <>
+      <BaseModal
+        open={open}
+        onCancel={handleCancel}
+        width={400}
+        title="Add to Portfolio"
+        subtitle={`Add ${symbol.toUpperCase()} to your portfolio`}
+        icon={<BriefCaseIcon />}
+        footer={
+          <>
+            <Button onClick={handleCancel} className={styles["cancel-button"]}>
+              Cancel
             </Button>
-          ) : (
-            <Button
-              type="primary"
-              onClick={handleCreatePortfolio}
-              className={styles["done-button"]}
-              icon={<PlusOutlined />}
-              disabled={isPortfoliosLoading}
-            >
-              Create Portfolio
-            </Button>
-          )}
-        </>
-      }
-    >
-      <div className={styles["modal-content-wrapper"]}>
-        <Form
-          form={form}
-          layout="vertical"
-          className={styles["add-watchlist-form"]}
-          initialValues={{ portfolioId: undefined, quantity: undefined }}
-        >
-          <Form.Item
-            label="Symbol"
-            name="symbol"
-            initialValue={symbol.toUpperCase()}
+            {hasPortfolios ? (
+              <Button
+                type="primary"
+                onClick={handleSubmit}
+                className={styles["done-button"]}
+                disabled={isAddingStock}
+                loading={isAddingStock}
+              >
+                Done
+              </Button>
+            ) : (
+              <Button
+                type="primary"
+                onClick={handleCreatePortfolio}
+                className={styles["done-button"]}
+                icon={<PlusOutlined />}
+                disabled={isPortfoliosLoading}
+              >
+                Create Portfolio
+              </Button>
+            )}
+          </>
+        }
+      >
+        <div className={styles["modal-content-wrapper"]}>
+          <Form
+            form={form}
+            layout="vertical"
+            className={styles["add-watchlist-form"]}
+            initialValues={{ portfolioId: undefined, quantity: undefined }}
           >
-            <Input value={symbol.toUpperCase()} disabled />
-          </Form.Item>
+            <Form.Item
+              label="Symbol"
+              name="symbol"
+              initialValue={symbol.toUpperCase()}
+            >
+              <Input value={symbol.toUpperCase()} disabled />
+            </Form.Item>
 
-          {hasPortfolios ? (
-            <>
-              <Form.Item
-                label="Portfolio"
-                name="portfolioId"
-                rules={[{ required: true, message: "Portfolio is required" }]}
-              >
-                <Select
-                  placeholder="Select portfolio"
-                  loading={isPortfoliosLoading}
-                  notFoundContent={
-                    isPortfoliosLoading
-                      ? "Loading portfolios..."
-                      : "No portfolios found"
-                  }
-                  getPopupContainer={(triggerNode) =>
-                    triggerNode.parentElement || document.body
-                  }
+            {hasPortfolios ? (
+              <>
+                <Form.Item
+                  label="Portfolio"
+                  name="portfolioId"
+                  rules={[{ required: true, message: "Portfolio is required" }]}
                 >
-                  {portfolios.map((portfolio) => (
-                    <Select.Option key={portfolio.id} value={portfolio.id}>
-                      {portfolio.name}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
+                  <Select
+                    placeholder="Select portfolio"
+                    loading={isPortfoliosLoading}
+                    notFoundContent={
+                      isPortfoliosLoading
+                        ? "Loading portfolios..."
+                        : "No portfolios found"
+                    }
+                    getPopupContainer={(triggerNode) =>
+                      triggerNode.parentElement || document.body
+                    }
+                  >
+                    {portfolios.map((portfolio) => (
+                      <Select.Option key={portfolio.id} value={portfolio.id}>
+                        {portfolio.name}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
 
-              <Form.Item
-                label="Quantity"
-                name="quantity"
-                rules={[
-                  { required: true, message: "Quantity is required" },
-                  {
-                    type: "number",
-                    min: 1,
-                    message: "Quantity must be greater than 0",
-                    transform: (value) => (value === "" ? undefined : value),
-                  },
-                ]}
-              >
-                <InputNumber
-                  placeholder="Enter quantity"
-                  style={{ width: "100%" }}
-                  min={1}
-                  size="large"
-                  controls
-                />
-              </Form.Item>
-            </>
-          ) : (
-            <div className={styles["no-portfolios-message"]}>
-              <p>You don't have any portfolios yet.</p>
-              <p>Create a portfolio to add stocks to your watchlist.</p>
-            </div>
-          )}
-        </Form>
-      </div>
-    </BaseModal>
+                <Form.Item
+                  label="Quantity"
+                  name="quantity"
+                  rules={[
+                    { required: true, message: "Quantity is required" },
+                    {
+                      type: "number",
+                      min: 1,
+                      message: "Quantity must be greater than 0",
+                      transform: (value) => (value === "" ? undefined : value),
+                    },
+                  ]}
+                >
+                  <InputNumber
+                    placeholder="Enter quantity"
+                    style={{ width: "100%" }}
+                    min={1}
+                    size="large"
+                    controls
+                  />
+                </Form.Item>
+              </>
+            ) : (
+              <div className={styles["no-portfolios-message"]}>
+                <p>You don't have any portfolios yet.</p>
+                <p>Create a portfolio to add stocks to your watchlist.</p>
+              </div>
+            )}
+          </Form>
+        </div>
+      </BaseModal>
+
+      <UpgradeLimitModal
+        open={isUpgradeLimitOpen}
+        onClose={() => setIsUpgradeLimitOpen(false)}
+      />
+    </>
   );
 };

@@ -14,10 +14,8 @@ import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/T
 
 export const StockAnalysesTableTitle = ({
   last_updated,
-  onAllTabClicked,
 }: {
   last_updated: string;
-  onAllTabClicked?: () => void;
 }) => {
   const { user } = useAuth();
   const userRole = user?.role?.name;
@@ -31,24 +29,22 @@ export const StockAnalysesTableTitle = ({
     defaultValue: "all",
   });
 
-  const { data: categoriesResponse } = useStockCategories();
+  const { data: categoriesResponse, isLoading: isCategoriesLoading } =
+    useStockCategories();
+
+  const lastUpdatedDayJs = dayjs(last_updated);
+  const shouldShowLastUpdated = lastUpdatedDayJs.isValid();
 
   const handleAddClick = () => {
     navigate(Paths.CREATE_REPORT);
   };
 
   const handleCategoryChange = (categoryId: string) => {
-    if (categoryId === "all") {
-      onAllTabClicked?.();
-    }
     setSelectedCategory(categoryId === "all" ? "all" : categoryId);
   };
 
   const handleSelectChange = (value: string | undefined) => {
     const newValue = value || "all";
-    if (newValue === "all") {
-      onAllTabClicked?.();
-    }
     setSelectedCategory(newValue);
   };
 
@@ -79,32 +75,36 @@ export const StockAnalysesTableTitle = ({
       >
         <Flex align="start" gap={8} wrap>
           Stock Analyses
-          <Tag
-            style={{
-              padding: "2px 8px",
-              borderRadius: "9999px",
-              textTransform: "capitalize",
-            }}
-            color="purple"
-          >
-            Updated: {dayjs(last_updated).format("MMM DD, YYYY")}
-          </Tag>
+          {shouldShowLastUpdated ? (
+            <Tag
+              style={{
+                padding: "2px 8px",
+                borderRadius: "9999px",
+                textTransform: "capitalize",
+              }}
+              color="purple"
+            >
+              Updated: {lastUpdatedDayJs.format("MMM DD, YYYY")}
+            </Tag>
+          ) : null}
         </Flex>
         <Flex align="start" gap={16} wrap>
-          {isMobile ? (
-            <CustomSelect
-              value={selectedCategory}
-              onChange={handleSelectChange}
-              placeholder="Select category"
-              options={selectOptions}
-            />
-          ) : (
-            <Tabs
-              items={tabsItems}
-              activeKey={selectedCategory}
-              onChange={handleCategoryChange}
-            />
-          )}
+          {!isCategoriesLoading ? (
+            isMobile ? (
+              <CustomSelect
+                value={selectedCategory}
+                onChange={handleSelectChange}
+                placeholder="Select category"
+                options={selectOptions}
+              />
+            ) : (
+              <Tabs
+                items={tabsItems}
+                activeKey={selectedCategory}
+                onChange={handleCategoryChange}
+              />
+            )
+          ) : null}
           {!!showDataManipulationButtons && (
             <Button
               size="large"
