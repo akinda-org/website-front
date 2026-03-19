@@ -1,8 +1,10 @@
 import axios from "axios";
 import { getAccessToken, logout } from "./authService";
+import { API_BASE_URL } from "../config";
+// authService — утилита для работы с токенами (может хранить в памяти или cookie)
 
 const api = axios.create({
-  baseURL: "https://test-api.akinda.io/api/v1",
+  baseURL: API_BASE_URL,
 });
 
 api.interceptors.request.use(

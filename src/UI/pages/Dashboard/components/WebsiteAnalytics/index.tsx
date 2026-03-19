@@ -1,8 +1,6 @@
 import React from "react";
-import { DashboardStatsCard } from "../../../../components/DashboardStatsCard";
-import { VisitorsTrendChart } from "../VisitorsTrendChart";
-import { ArrowRightIcon } from "../../../../../assets/icons";
 import type { DashboardStats } from "../../../../../api/services/dashboard.type";
+import { DashboardStatsCard } from "../../../../components/DashboardStatsCard";
 import styles from "./index.module.css";
 
 interface WebsiteAnalyticsProps {
@@ -12,20 +10,22 @@ interface WebsiteAnalyticsProps {
 /**
  * WebsiteAnalytics component displays website analytics section with stats and chart
  */
-export const WebsiteAnalytics: React.FC<WebsiteAnalyticsProps> = ({ stats }) => {
+export const WebsiteAnalytics: React.FC<WebsiteAnalyticsProps> = ({
+  stats,
+}) => {
   const handleInfoClick = () => {
     console.log("Info button clicked");
   };
 
-  const handleViewDetails = () => {
-    console.log("View details clicked");
-  };
+  // const handleViewDetails = () => {
+  //   console.log("View details clicked");
+  // };
 
   // Convert string values to numbers
   const totalUsers = parseInt(stats.userStats.totalUsers) || 0;
   const activeUsers = parseInt(stats.userStats.activeUsers) || 0;
   const newUsers = parseInt(stats.userStats.newUsers) || 0;
-  
+
   // Calculate visitors (using total users + active users as proxy)
   const totalVisitors = totalUsers + activeUsers;
   const authorizedUsers = activeUsers;
@@ -36,10 +36,10 @@ export const WebsiteAnalytics: React.FC<WebsiteAnalyticsProps> = ({ stats }) => 
       {/* Section Header */}
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Website Analytics</h2>
-        <button className={styles.viewDetailsButton} onClick={handleViewDetails}>
+        {/* <button className={styles.viewDetailsButton} onClick={handleViewDetails}>
           <span className={styles.viewDetailsText}>View details</span>
           <ArrowRightIcon />
-        </button>
+        </button> */}
       </div>
 
       {/* Stats Cards Grid */}
@@ -80,9 +80,9 @@ export const WebsiteAnalytics: React.FC<WebsiteAnalyticsProps> = ({ stats }) => 
       </div>
 
       {/* Visitors Trend Chart */}
-      <div className={styles.chartContainer}>
+      {/* <div className={styles.chartContainer}>
         <VisitorsTrendChart stats={stats} />
-      </div>
+      </div> */}
     </div>
   );
 };
