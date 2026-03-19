@@ -71,6 +71,10 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
                 fontSize: 14,
                 fontWeight: 500,
                 color: Color.text.secondary["700"],
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: "155px",
               }}
             >
               {companyName}

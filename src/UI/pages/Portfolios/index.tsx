@@ -70,6 +70,7 @@ const PortfoliosContent: React.FC = () => {
       dataIndex: "company",
       key: "company",
       ellipsis: true,
+      width: 240,
       render: (_company: string, record: PortfolioStock) => {
         const companyName = record.company || "-";
         const symbol = record.ticker || "-";
@@ -96,6 +97,10 @@ const PortfoliosContent: React.FC = () => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Color.text.secondary["700"],
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  maxWidth: "155px",
                 }}
               >
                 {companyName}
