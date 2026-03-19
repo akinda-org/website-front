@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
+import { setupChunkErrorHandler } from "./utils/chunkErrorHandler";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "antd/dist/reset.css";
 import { AuthProvider } from "./api/auth/AuthProvider.tsx";
@@ -17,6 +18,19 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Handle chunk load errors before ErrorBoundary mounts
+setupChunkErrorHandler();
+
+// Clean cache-busting param from URL after reload
+if (
+  typeof window !== "undefined" &&
+  window.location.search.includes("_refresh=")
+) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("_refresh");
+  window.history.replaceState({}, "", url.pathname + url.search);
+}
 
 const rootElement = document.getElementById("root");
 

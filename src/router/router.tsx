@@ -1,5 +1,6 @@
 import { Spin } from "antd";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
 import { createBrowserRouter } from "react-router-dom";
 import { AuthLayout } from "../UI/layouts/AuthLayout";
 import { CenteredLayout } from "../UI/layouts/CenteredLayout";
@@ -24,67 +25,92 @@ export const LoadingSpinner = () => (
   </div>
 );
 
-// Lazy load auth-related pages
-const Login = lazy(() => import("../UI/pages/Login"));
-const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
-const Backtesting = lazy(() => import("../UI/pages/Backtesting"));
-const InvestingCalculator = lazy(
+// Lazy load pages with retry on chunk 404 (after deploy)
+const Login = lazyWithRetry(() => import("../UI/pages/Login"));
+const AkindaAi = lazyWithRetry(() => import("../UI/pages/AkindaAi"));
+const Backtesting = lazyWithRetry(() => import("../UI/pages/Backtesting"));
+const InvestingCalculator = lazyWithRetry(
   () => import("../UI/pages/InvestingCalculator")
 );
-const Home = lazy(() => import("../UI/pages/Home"));
-const Users = lazy(() => import("../UI/pages/Users"));
-const UsersCreate = lazy(() => import("../UI/pages/UsersCreate"));
-const AdminRolesCreate = lazy(() => import("../UI/pages/AdminRolesCreate"));
-const AdminRoles = lazy(() => import("../UI/pages/AdminRoles"));
-const SignUp = lazy(() => import("../UI/pages/SignUp"));
-const VerifyEmail = lazy(() => import("../UI/pages/VerifyEmail"));
-const ForgotPassword = lazy(() => import("../UI/pages/ForgotPassword"));
-const CheckYourEmail = lazy(() => import("../UI/pages/CheckYourEmail"));
-const SetNewPassword = lazy(() => import("../UI/pages/SetNewPassword"));
-const PasswordReset = lazy(() => import("../UI/pages/PasswordReset"));
-const GoogleExternalAuth = lazy(
+const Home = lazyWithRetry(() => import("../UI/pages/Home"));
+const Users = lazyWithRetry(() => import("../UI/pages/Users"));
+const UsersCreate = lazyWithRetry(() => import("../UI/pages/UsersCreate"));
+const AdminRolesCreate = lazyWithRetry(
+  () => import("../UI/pages/AdminRolesCreate")
+);
+const AdminRoles = lazyWithRetry(() => import("../UI/pages/AdminRoles"));
+const SignUp = lazyWithRetry(() => import("../UI/pages/SignUp"));
+const VerifyEmail = lazyWithRetry(() => import("../UI/pages/VerifyEmail"));
+const ForgotPassword = lazyWithRetry(
+  () => import("../UI/pages/ForgotPassword")
+);
+const CheckYourEmail = lazyWithRetry(
+  () => import("../UI/pages/CheckYourEmail")
+);
+const SetNewPassword = lazyWithRetry(
+  () => import("../UI/pages/SetNewPassword")
+);
+const PasswordReset = lazyWithRetry(() => import("../UI/pages/PasswordReset"));
+const GoogleExternalAuth = lazyWithRetry(
   () => import("../UI/pages/GoogleExternalAuth")
 );
-const PersonalInfo = lazy(() => import("../UI/pages/PersonalInfo"));
-const StockAnalyses = lazy(() => import("../UI/pages/StockAnalyses"));
-const TopHalalStock = lazy(() => import("../UI/pages/TopHalalStock"));
-const ReportDetail = lazy(() => import("../UI/pages/ReportDetail"));
-const WebinarDetail = lazy(() => import("../UI/pages/WebinarDetails"));
-const ArticleDetail = lazy(() => import("../UI/pages/ArticleDetails"));
-const CreateReport = lazy(() => import("../UI/pages/CreateStockAnalys"));
-const EditReport = lazy(() => import("../UI/pages/EditReport"));
-const Reports = lazy(() => import("../UI/pages/Reports"));
-const Finance = lazy(() => import("../UI/pages/Finance"));
-const Articles = lazy(() => import("../UI/pages/Articles"));
-const Webinars = lazy(() => import("../UI/pages/Webinar"));
-const CreateWebinar = lazy(() => import("../UI/pages/CreateWebinar"));
-const CreateArticle = lazy(() => import("../UI/pages/CreateArticle"));
-const Notifications = lazy(() => import("../UI/pages/Notifications"));
-const CreateNotifications = lazy(
+const PersonalInfo = lazyWithRetry(() => import("../UI/pages/PersonalInfo"));
+const StockAnalyses = lazyWithRetry(() => import("../UI/pages/StockAnalyses"));
+const TopHalalStock = lazyWithRetry(() => import("../UI/pages/TopHalalStock"));
+const ReportDetail = lazyWithRetry(() => import("../UI/pages/ReportDetail"));
+const WebinarDetail = lazyWithRetry(
+  () => import("../UI/pages/WebinarDetails")
+);
+const ArticleDetail = lazyWithRetry(
+  () => import("../UI/pages/ArticleDetails")
+);
+const CreateReport = lazyWithRetry(
+  () => import("../UI/pages/CreateStockAnalys")
+);
+const EditReport = lazyWithRetry(() => import("../UI/pages/EditReport"));
+const Reports = lazyWithRetry(() => import("../UI/pages/Reports"));
+const Finance = lazyWithRetry(() => import("../UI/pages/Finance"));
+const Articles = lazyWithRetry(() => import("../UI/pages/Articles"));
+const Webinars = lazyWithRetry(() => import("../UI/pages/Webinar"));
+const CreateWebinar = lazyWithRetry(
+  () => import("../UI/pages/CreateWebinar")
+);
+const CreateArticle = lazyWithRetry(
+  () => import("../UI/pages/CreateArticle")
+);
+const Notifications = lazyWithRetry(
+  () => import("../UI/pages/Notifications")
+);
+const CreateNotifications = lazyWithRetry(
   () => import("../UI/pages/CreateNotifications")
 );
-const NotificationSettings = lazy(
+const NotificationSettings = lazyWithRetry(
   () => import("../UI/pages/NotificationSettings")
 );
-const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
-const Academy = lazy(() => import("../UI/pages/Academy"));
-const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
-const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
-const MarketNews = lazy(() => import("../UI/pages/MarketNews"));
-const Summary = lazy(() => import("../UI/pages/Summary"));
-const NotFound = lazy(() => import("../UI/pages/NotFound"));
-const TopHalalStockInfo = lazy(
-  () =>
-    import(
-      "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
-    )
+const Subscriptions = lazyWithRetry(
+  () => import("../UI/pages/Subscriptions")
 );
-const ArticleCategories = lazy(() => import("../UI/pages/ArticleCategories"));
-const CreateArticleCategory = lazy(
+const Academy = lazyWithRetry(() => import("../UI/pages/Academy"));
+const Portfolios = lazyWithRetry(() => import("../UI/pages/Portfolios"));
+const CourseInfo = lazyWithRetry(() => import("../UI/pages/CourseInfo"));
+const MarketNews = lazyWithRetry(() => import("../UI/pages/MarketNews"));
+const Summary = lazyWithRetry(() => import("../UI/pages/Summary"));
+const NotFound = lazyWithRetry(() => import("../UI/pages/NotFound"));
+const TopHalalStockInfo = lazyWithRetry(() =>
+  import(
+    "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
+  )
+);
+const ArticleCategories = lazyWithRetry(
+  () => import("../UI/pages/ArticleCategories")
+);
+const CreateArticleCategory = lazyWithRetry(
   () => import("../UI/pages/CreateArticleCategory")
 );
-const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
-const DashboardPage = lazy(() => import("../UI/pages/Dashboard"));
+const PublicPortfolio = lazyWithRetry(
+  () => import("../UI/pages/PublicPortfolio")
+);
+const DashboardPage = lazyWithRetry(() => import("../UI/pages/Dashboard"));
 
 // Dashboard and other components
 const Profile = () => <>it is empty</>;
