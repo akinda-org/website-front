@@ -144,6 +144,8 @@ export interface PortfolioAnalyticsResponse {
     total_portfolio_value: number;
     change_percentage: number;
     sum_wallet: number;
+    today_profit_loss_amount: number;
+    today_profit_loss_percentage: number;
   };
 }
 

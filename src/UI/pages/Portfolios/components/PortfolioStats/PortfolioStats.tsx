@@ -20,23 +20,25 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
     return null;
   }
 
-  const { total_portfolio_value, change_percentage, sum_wallet } =
-    analyticsData || {
-      total_portfolio_value: 0,
-      change_percentage: 0,
-      sum_wallet: 0,
-    };
+  const {
+    total_portfolio_value,
+    change_percentage,
+    sum_wallet,
+    today_profit_loss_amount,
+    today_profit_loss_percentage,
+  } = analyticsData || {
+    total_portfolio_value: 0,
+    change_percentage: 0,
+    sum_wallet: 0,
+    today_profit_loss_amount: 0,
+    today_profit_loss_percentage: 0,
+  };
 
-  const investedValue = Math.max(total_portfolio_value - sum_wallet, 0);
-  const hasPortfolioValue = total_portfolio_value > 0;
+  const investedValue = sum_wallet;
 
   const totalPL = investedValue;
-  const hasWallet = sum_wallet > 0;
-  const totalPLPercent = hasWallet ? (totalPL / sum_wallet) * 100 : 0;
-
-  const todayChangeValue = hasPortfolioValue
-    ? (change_percentage / 100) * total_portfolio_value
-    : 0;
+  const hasWallet = change_percentage > 0;
+  const totalPLPercent = hasWallet ? change_percentage : 0;
 
   const isChangePositive = change_percentage >= 0;
 
@@ -90,7 +92,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                 formatCurrency(totalPL)
               )}
             </span>
-            {!isLoading && hasWallet && (
+            {!isLoading && (
               <span
                 className={
                   totalPL >= 0 ? styles.changePositive : styles.changeNegative
@@ -117,10 +119,10 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                   style={{ width: 80, height: 28 }}
                 />
               ) : (
-                formatCurrency(todayChangeValue)
+                formatCurrency(today_profit_loss_amount)
               )}
             </span>
-            {!isLoading && (
+            {!isLoading && today_profit_loss_percentage !== 0 && (
               <span
                 className={
                   isChangePositive
@@ -128,7 +130,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                     : styles.changeNegative
                 }
               >
-                {formatPercent(change_percentage ?? 0)}
+                {formatPercent(today_profit_loss_percentage ?? 0)}
               </span>
             )}
           </div>
