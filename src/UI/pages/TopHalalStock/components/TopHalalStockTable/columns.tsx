@@ -1,20 +1,17 @@
+import { Avatar, Flex } from "antd";
 import type { ColumnType } from "antd/es/table";
+import { Link } from "react-router-dom";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
 import { Color } from "../../../../../assets/colors";
+import { Tag } from "../../../../components/Tag/Tag";
+import { formatNumberWithSuffix } from "../TopHalalStockInfo/components/Ownership/utils";
 import {
   type ExtendedStockAnalysis,
   sortByMarketCap,
   sortByPrice,
-  sortByRating,
   sortByRanking,
 } from "./utils";
-import { Tag } from "../../../../components/Tag/Tag";
-import {
-  formatNumberWithSuffix,
-  getSignalTagColor,
-} from "../TopHalalStockInfo/components/Ownership/utils";
-import { Link } from "react-router-dom";
 
 // Helper function to determine if value is positive or negative and return color
 const getValueColor = (value: string | number | undefined): string | null => {
@@ -44,31 +41,54 @@ const getValueColor = (value: string | number | undefined): string | null => {
 
 export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
   {
-    title: "Ticker",
-    dataIndex: "symbol",
-    key: "symbol",
-    width: 80,
-    ellipsis: true,
-    render: (symbol: string, record: StockAnalysis) => (
-      <Link to={`/symbol/${symbol}`}>
-        <TextTableValue
-          color={Color.brand.solid}
-          text={symbol || record.ticket || "-"}
-        />
-      </Link>
-    ),
-  },
-  {
-    title: "Company name",
+    title: "Company",
     dataIndex: "companyName",
     key: "companyName",
     ellipsis: true,
-    width: 100,
-    render: (companyName: string, record: StockAnalysis) => (
-      <div title={companyName || record.company || "-"}>
-        {companyName || record.company || "-"}
-      </div>
-    ),
+    width: 240,
+    render: (_companyName: string, record: ExtendedStockAnalysis) => {
+      const companyName = record.company || record.companyName || "-";
+      const symbol = record.symbol || (record as StockAnalysis).ticket || "-";
+      const logoURL = record.logoURL;
+
+      return (
+        <Flex align="center" gap={12}>
+          <Avatar
+            src={logoURL}
+            style={{
+              width: 40,
+              minWidth: 40,
+              height: 40,
+              borderRadius: "50%",
+              border: "1px solid rgba(0,0,0,0.08)",
+            }}
+          >
+            {companyName.charAt(0)}
+          </Avatar>
+          <div>
+            <div
+              style={{
+                fontSize: 14,
+                fontWeight: 500,
+                color: Color.text.secondary["700"],
+              }}
+            >
+              {companyName}
+            </div>
+            <Link to={`/symbol/${symbol}`}>
+              <span
+                style={{
+                  fontSize: 12,
+                  color: Color.brand.secondary,
+                }}
+              >
+                {symbol}
+              </span>
+            </Link>
+          </div>
+        </Flex>
+      );
+    },
   },
   {
     title: "Sector",
@@ -76,31 +96,6 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     key: "sector",
     width: 110,
     render: (sector: string) => <TextTableValue text={sector || "-"} />,
-  },
-  {
-    title: "Halal Status",
-    dataIndex: "halal_status",
-    key: "halal_status",
-    width: 100,
-    render: (halal_status: string) => {
-      if (!halal_status || halal_status === "-") {
-        return <TextTableValue text="-" />;
-      }
-      const statusLower = halal_status.toLowerCase();
-      const isHalal = statusLower === "halal";
-      return (
-        <Tag color={isHalal ? "#10B981" : "#EF4444"}>
-          {halal_status.charAt(0).toUpperCase() + halal_status.slice(1)}
-        </Tag>
-      );
-    },
-  },
-  {
-    title: "Country",
-    dataIndex: "country",
-    key: "country",
-    width: 80,
-    render: (country: string) => <TextTableValue text={country || "-"} />,
   },
   {
     title: "Market cap",
@@ -123,21 +118,6 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
         "-";
 
       return <TextTableValue text={formatted} />;
-    },
-  },
-  {
-    title: "P/E",
-    dataIndex: "pe",
-    key: "pe",
-    width: 90,
-    render: (pe: string | number) => {
-      const displayText = pe ? String(pe) : "-";
-      const color = getValueColor(pe);
-      return color ? (
-        <span style={{ color, fontWeight: "500" }}>{displayText}</span>
-      ) : (
-        <TextTableValue text={displayText} />
-      );
     },
   },
   {
@@ -181,24 +161,35 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     ),
   },
   {
-    title: "Analysis rating",
-    dataIndex: "consensus",
-    key: "consensus",
-    sorter: sortByRating,
+    title: "P/E",
+    dataIndex: "pe",
+    key: "pe",
     width: 90,
-    render: (consensus: string, record: StockAnalysis) => {
-      // Try consensus first, then grade, then signal as fallback
-      const rating = consensus || (record as any).grade || record.signal || "-";
-      const signalValue =
-        record.signal || consensus || (record as any).grade || "";
-      return rating && rating !== "-" ? (
-        <Tag color={getSignalTagColor(signalValue)}>
-          {rating
-            .replace(/-/g, " ")
-            .replace(/\b\w/g, (char: string) => char.toUpperCase())}
-        </Tag>
+    render: (pe: string | number) => {
+      const displayText = pe ? String(pe) : "-";
+      const color = getValueColor(pe);
+      return color ? (
+        <span style={{ color, fontWeight: "500" }}>{displayText}</span>
       ) : (
-        <Tag>–</Tag>
+        <TextTableValue text={displayText} />
+      );
+    },
+  },
+  {
+    title: "Halal Status",
+    dataIndex: "halal_status",
+    key: "halal_status",
+    width: 100,
+    render: (halal_status: string) => {
+      if (!halal_status || halal_status === "-") {
+        return <TextTableValue text="-" />;
+      }
+      const statusLower = halal_status.toLowerCase();
+      const isHalal = statusLower === "halal";
+      return (
+        <Tag color={isHalal ? "#10B981" : "#EF4444"}>
+          {halal_status.charAt(0).toUpperCase() + halal_status.slice(1)}
+        </Tag>
       );
     },
   },

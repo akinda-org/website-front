@@ -99,6 +99,12 @@ export const portfoliosMenuItem = {
   icon: <BriefCaseIcon />,
 };
 
+export const readyMadePortfolioMenuItem = {
+  key: Paths.READY_MADE_PORTFOLIO,
+  label: "Ready made portfolio",
+  icon: <BriefCaseIcon />,
+};
+
 export const financeMenuItem = {
   key: Paths.FINANCE,
   label: "Finance",
@@ -223,6 +229,7 @@ export const menuItems = {
       stockReportMenuItem,
       topHalalStocksMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
     ],
     [financeMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
@@ -242,6 +249,7 @@ export const menuItems = {
       stockReportMenuItem,
       topHalalStocksMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
     ],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
@@ -254,6 +262,7 @@ export const menuItems = {
       stockReportMenuItem,
       topHalalStocksMenuItem,
       portfoliosMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
       articleCategoriesMenuItem,
     ],
@@ -267,6 +276,7 @@ export const menuItems = {
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
     ],
     [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
@@ -287,6 +297,7 @@ export const menuItems = {
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
     ],
     [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
@@ -298,6 +309,7 @@ export const menuItems = {
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
     ],
     [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],

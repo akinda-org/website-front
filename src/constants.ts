@@ -1,0 +1,2 @@
+export const READY_MADE_PORTFOLIO_HASH =
+  "b936d1f91643eaa1324084bae80c3fce949592382f858140dc3b2866ecc6a037" as const;

@@ -14,6 +14,7 @@ export const Paths = {
   STOCK_REPORT: "/stock-report",
   TOP_HALAL_STOCKS: "/top-halal-stocks",
   PORTFOLIOS: "/portfolios",
+  READY_MADE_PORTFOLIO: "/ready-made-portfolio",
   FINANCE: "/finance",
   ARTICLES: "/articles",
   ARTICLES_CREATE: "/articles-create",
