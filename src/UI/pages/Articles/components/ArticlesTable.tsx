@@ -6,17 +6,34 @@ import { EditIcon, TrashtIcon } from "../../../../assets/icons";
 import { PathGenerators } from "../../../../router/paths";
 import { Table } from "../../../components/CustomAntdComponents/Table";
 import { TableActionButton } from "../../../components/TableValues/TableActionButton/TableActionButton";
-import type { Article } from "../../../../api/services/article.type";
+import type {
+  Article,
+  Pagination,
+} from "../../../../api/services/article.type";
 import dayjs from "dayjs";
 
 interface ArticlesTableProps {
   articles: Article[];
+  loading?: boolean;
+  /** Server pagination metadata from GET /articles */
+  paginationMeta?: Pagination;
+  currentPage: number;
+  pageSize: number;
+  onPaginationChange: (page: number, pageSize: number) => void;
   onEdit: (record: Article) => void;
   onDelete: (record: Article) => void;
   onView: (record: Article) => void;
 }
 
-export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
+export function ArticlesTable({
+  articles,
+  loading,
+  paginationMeta,
+  currentPage,
+  pageSize,
+  onPaginationChange,
+  onDelete,
+}: ArticlesTableProps) {
   const columns: ColumnsType<Article> = [
     {
       title: "Title",
@@ -91,6 +108,8 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
     },
   ];
 
+  const total = paginationMeta?.total ?? 0;
+
   return (
     <div>
       <Table
@@ -98,11 +117,25 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
         dataSource={articles}
         rowKey="id"
         bordered
+        loading={loading}
         scroll={{ x: 1200 }}
         pagination={{
-          pageSize: 10,
+          current: currentPage,
+          pageSize,
+          total,
           showSizeChanger: true,
           showQuickJumper: true,
+          pageSizeOptions: [10, 20, 50],
+          showTotal: (totalCount, range) =>
+            `${range[0]}-${range[1]} of ${totalCount}`,
+          onChange: (page, nextPageSize) => {
+            const size = nextPageSize ?? pageSize;
+            if (size !== pageSize) {
+              onPaginationChange(1, size);
+            } else {
+              onPaginationChange(page, size);
+            }
+          },
         }}
       />
     </div>

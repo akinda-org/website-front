@@ -151,6 +151,11 @@ export default function Articles() {
         <div>
           <ArticlesTable
             articles={articlesForTable}
+            loading={isLoading}
+            paginationMeta={pagination}
+            currentPage={currentPage}
+            pageSize={pageSize}
+            onPaginationChange={handlePageChange}
             onEdit={handleEdit}
             onDelete={handleDeleteClick}
             onView={handleView}
