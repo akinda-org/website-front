@@ -37,8 +37,6 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
   const investedValue = sum_wallet;
 
   const totalPL = investedValue;
-  const hasWallet = change_percentage > 0;
-  const totalPLPercent = hasWallet ? change_percentage : 0;
 
   const isChangePositive = change_percentage >= 0;
 
@@ -95,11 +93,13 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
             {!isLoading && (
               <span
                 className={
-                  totalPL >= 0 ? styles.changePositive : styles.changeNegative
+                  change_percentage >= 0
+                    ? styles.changePositive
+                    : styles.changeNegative
                 }
               >
-                {totalPL >= 0 ? "+" : "-"}
-                {Math.abs(totalPLPercent)?.toFixed(2)}%
+                {change_percentage >= 0 ? "+" : "-"}
+                {Math.abs(change_percentage)?.toFixed(2)}%
               </span>
             )}
           </div>
@@ -153,9 +153,6 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                 stocks.length
               )}
             </span>
-            {!isLoading && (
-              <span className={styles.subValue}>+{stocks.length} holdings</span>
-            )}
           </div>
         </div>
       </div>
