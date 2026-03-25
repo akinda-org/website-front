@@ -21,9 +21,9 @@ export const getArticles = async (
 
 // Get article by ID
 export const getArticleById = async (
-  id: string
+  slug: string
 ): Promise<GetArticleResponse> => {
-  const response = await api.get<GetArticleResponse>(`/articles/${id}`);
+  const response = await api.get<GetArticleResponse>(`/articles/slug/${slug}`);
   return response.data;
 };
 

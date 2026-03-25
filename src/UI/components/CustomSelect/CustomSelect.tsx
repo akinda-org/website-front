@@ -19,6 +19,7 @@ interface CustomSelectProps {
   placeholder?: string;
   options: OptionType[];
   disabled?: boolean;
+  className?: string;
 }
 
 const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -27,6 +28,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   placeholder = "Выберите значение",
   options,
   disabled,
+  className,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [dropUp, setDropUp] = useState(false);
@@ -48,7 +50,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
       onChange?.(optionValue === value ? undefined : optionValue);
       setIsOpen(false);
     },
-    [value, onChange]
+    [value, onChange],
   );
 
   const handleToggleDropdown = useCallback(() => {
@@ -131,7 +133,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   }`;
 
   return (
-    <div className={styles.container} ref={containerRef}>
+    <div className={`${styles.container} ${className}`} ref={containerRef}>
       <div className={inputBoxClassName} onClick={handleToggleDropdown}>
         <div className={styles.valueWrapper}>{renderValue}</div>
         <span className={arrowClassName}>

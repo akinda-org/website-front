@@ -4,25 +4,27 @@ import { Outlet } from "react-router-dom";
 import { Header } from "./Header";
 import { Sidebar } from "./SideBar";
 import { SidebarProvider } from "./SideBar/SidebarContext";
+import { NotificationWebSocketProvider } from "./NotificationWebSocketProvider";
 
 const { Content } = AntLayout;
 
 const useStyles = createUseStyles({
   layout: {
     padding: 0,
-    background: "#fff",
+    background: "#F9FAFB",
     position: "sticky",
     height: "100vh",
     overflow: "hidden",
   },
   content: {
     background: "#fff",
+    borderTopLeftRadius: 40,
     height: "100vh",
     overflowY: "auto",
     // transition: "margin-left 0.3s ease",
   },
   contentWrapper: {
-    padding: "32px",
+    padding: "24px 32px 48px",
     // animation: "$fadeIn 0.3s ease-in-out",
     "@media (max-width: 992px)": {
       padding: "16px",
@@ -48,15 +50,17 @@ const LayoutContent = () => {
   const classes = useStyles();
 
   return (
-    <AntLayout className={classes.layout}>
-      <Sidebar />
-      <Content className={classes.content}>
-        <Header />
+    <NotificationWebSocketProvider>
+      <AntLayout className={classes.layout}>
+        <Sidebar />
+        <Content className={classes.content}>
+          <Header />
         <div className={classes.contentWrapper}>
           <Outlet />
         </div>
       </Content>
     </AntLayout>
+    </NotificationWebSocketProvider>
   );
 };
 

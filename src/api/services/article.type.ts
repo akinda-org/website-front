@@ -16,6 +16,7 @@ export interface Article {
   created_at: string;
   updated_at: string;
   categories: ArticleCategory[];
+  slug: string;
 }
 
 export interface Pagination {

@@ -14,20 +14,24 @@ export interface MenuItem {
 const useStyle = createUseStyles(() => ({
   menu: {
     "&:not(:last-child)": {
-      marginBottom: "8px",
-      paddingBottom: "8px",
+      marginBottom: "12px",
+      paddingBottom: "12px",
       borderBottom: `1px solid ${Color.border.secondary}`,
     },
   },
   menuLink: {
     display: "block",
-    padding: "11px",
-    borderRadius: "8px",
+    padding: "8px 12px",
+    borderRadius: "6px",
     marginBottom: "2px",
-    transition: "background-color 0.3s ease",
-    color: Color.text.secondary["700"],
+    transition: "background-color 0.3s ease, color 0.3s ease",
+    color: Color.text.quaternary["500"],
     "&:hover": {
-      color: Color.text.secaondaryHover,
+      color: Color.text.secondary["700"],
+      backgroundColor: "#F5F5F5",
+      "& $menuItemIcon svg path": {
+        stroke: Color.text.secondary["700"],
+      },
     },
   },
   menuLinkCollapsed: {
@@ -38,6 +42,13 @@ const useStyle = createUseStyles(() => ({
   },
   menuLinkActive: {
     background: "#F5F5F5",
+    color: Color.text.secondary["700"],
+    "& $menuItemLabel": {
+      fontWeight: 600,
+    },
+    "& $menuItemIcon svg path": {
+      stroke: Color.text.secondary["700"],
+    },
   },
   menuItem: {
     display: "flex",
@@ -57,7 +68,7 @@ const useStyle = createUseStyles(() => ({
   },
   menuItemLabel: {
     fontSize: "14px",
-    fontWeight: "bold",
+    fontWeight: 500,
   },
 }));
 

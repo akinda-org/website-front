@@ -822,6 +822,7 @@ export interface FinancialAnalyticsCompanyProfile {
   volume: string;
   website: string;
   zip: string;
+  logoURL: string;
 }
 
 export interface FinancialAnalyticsGradeConsensus {

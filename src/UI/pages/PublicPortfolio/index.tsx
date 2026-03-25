@@ -1,7 +1,7 @@
 import { Spin, Typography } from "antd";
 import type { ColumnType } from "antd/es/table";
 import dayjs from "dayjs";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { usePublicPortfolio } from "../../../api/services/portfolio.hooks";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import Table from "../../components/CustomAntdComponents/Table";
@@ -10,6 +10,8 @@ import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo
 import styles from "./index.module.css";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { useAuth } from "../../../api/auth/AuthProvider";
+import { READY_MADE_PORTFOLIO_HASH } from "../../../constants";
+import { Paths } from "../../../router/paths";
 
 const { Title, Text } = Typography;
 
@@ -40,8 +42,11 @@ const getValueColor = (value: string | number | undefined): string | null => {
 };
 
 export default function PublicPortfolio() {
-  const { hash } = useParams<{ hash: string }>();
-  const { data, isLoading, error } = usePublicPortfolio(hash);
+  const { hash } = useParams<{ hash?: string }>();
+  const pathname = useLocation().pathname;
+  const effectiveHash =
+    pathname === Paths.READY_MADE_PORTFOLIO ? READY_MADE_PORTFOLIO_HASH : hash;
+  const { data, isLoading, error } = usePublicPortfolio(effectiveHash);
 
   const columns: ColumnType<PortfolioStock>[] = [
     {

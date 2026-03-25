@@ -56,6 +56,7 @@ interface PortfoliosContextValue {
     updater: (prev: GetPortfolioStocksQuery) => GetPortfolioStocksQuery
   ) => void;
   isStocksLoading: boolean;
+  isStocksFetching: boolean;
   isStocksError: boolean;
   addStocks: (
     items: Array<{ ticker: string; quantity: number }>
@@ -127,6 +128,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const {
     data: stocksResponse,
     isLoading: isStocksLoading,
+    isFetching: isStocksFetching,
     isError: isStocksError,
     refetch: refetchStocks,
   } = usePortfolioStocks(stocksQuery, Boolean(stocksQuery.folder_id));
@@ -376,8 +378,8 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       }
 
-      await refetchStocks();
       message.success("Stocks added successfully.");
+      refetchStocks();
     },
     [createPortfolioStockMutation, refetchStocks, selectedPortfolioId]
   );
@@ -471,6 +473,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       setStocksQuery: (updater) =>
         setStocksQueryState((prev) => updater({ ...prev })),
       isStocksLoading,
+      isStocksFetching,
       isStocksError,
       addStocks,
       updateStock,
@@ -505,6 +508,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       stocksResponse,
       stocksQuery,
       isStocksLoading,
+      isStocksFetching,
       isStocksError,
       addStocks,
       updateStock,

@@ -53,13 +53,16 @@ const PortfoliosContent: React.FC = () => {
     stocksQuery,
     setStocksQuery,
     isStocksLoading,
+    isStocksFetching,
     deleteStock,
     isLoading: isPortfoliosLoading,
+    selectedPortfolioId,
   } = usePortfoliosContext();
-
-  const { selectedPortfolioId } = usePortfoliosContext();
-  const { data: analyticsResponse, isLoading } =
-    usePortfolioAnalytics(selectedPortfolioId);
+  const {
+    data: analyticsResponse,
+    isLoading: isAnalyticsLoading,
+    isFetching: isAnalyticsFetching,
+  } = usePortfolioAnalytics(selectedPortfolioId);
 
   const columns: ColumnType<PortfolioStock>[] = [
     {
@@ -201,7 +204,7 @@ const PortfoliosContent: React.FC = () => {
         scroll={{ x: 1000 }}
         columns={columns}
         dataSource={stocks.map((stock) => ({ ...stock, key: stock.id }))}
-        loading={isStocksLoading}
+        loading={isStocksLoading || isStocksFetching}
         pagination={
           pagination && {
             ...pagination,
@@ -212,7 +215,7 @@ const PortfoliosContent: React.FC = () => {
       />
       <ChartsBlock
         analyticsResponse={analyticsResponse}
-        isLoading={isLoading}
+        isLoading={isAnalyticsLoading || isAnalyticsFetching}
       />
     </>
   );
