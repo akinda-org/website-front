@@ -92,10 +92,10 @@ export function ArticlesTable({
       fixed: "right",
       render: (_: unknown, record: Article) => (
         <Space size="small">
-          <Link to={PathGenerators.ARTICLE_DETAIL(record.id)}>
+          <Link to={PathGenerators.ARTICLE_DETAIL(record.slug)}>
             <TableActionButton icon={<EyeOutlined />} title="View" />
           </Link>
-          <Link to={PathGenerators.ARTICLES_CREATE_ID(record.id)}>
+          <Link to={PathGenerators.ARTICLES_CREATE_ID(record.slug)}>
             <TableActionButton icon={<EditIcon />} title="Edit" />
           </Link>
           <TableActionButton
