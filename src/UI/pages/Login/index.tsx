@@ -45,14 +45,15 @@ function Login() {
   const { message } = App.useApp();
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
-  const {
-    googleContainerRef,
-    isGoogleLoading,
-  } = useGoogleAuthCustomButton();
-  const onFinish = async (values: { email: string; password: string }) => {
+  const { googleContainerRef, isGoogleLoading } = useGoogleAuthCustomButton();
+  const onFinish = async (values: {
+    email: string;
+    password: string;
+    remember_me?: boolean;
+  }) => {
     try {
       setIsLoading(true);
-      await login(values.email, values.password);
+      await login(values.email, values.password, Boolean(values.remember_me));
       message.success("Login successful! Welcome back!");
 
       // Небольшая задержка, чтобы пользователь успел увидеть сообщение
@@ -63,7 +64,7 @@ function Login() {
       message.error(
         error?.response?.data?.message ||
           error?.message ||
-          "Login failed. Please check your credentials and try again."
+          "Login failed. Please check your credentials and try again.",
       );
     } finally {
       setIsLoading(false);
@@ -108,7 +109,14 @@ function Login() {
 
           <Form.Item>
             <Row justify="space-between" align="middle">
-              <Checkbox>Remember for 30 days</Checkbox>
+              <Form.Item
+                name="remember_me"
+                valuePropName="checked"
+                noStyle
+                initialValue={false}
+              >
+                <Checkbox>Remember for 30 days</Checkbox>
+              </Form.Item>
               <Link to={Paths.FORGOT_PASSWORD}>
                 <Typography.Text className="linkText">
                   Forgot password
@@ -133,7 +141,14 @@ function Login() {
 
         <Divider className={classes.divider}>or</Divider>
 
-        <div style={{ position: "relative", width: "100%", height: 40, marginBottom: 20  }}>
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            height: 40,
+            marginBottom: 20,
+          }}
+        >
           {/* Google button (реально кликается) */}
           <div
             ref={googleContainerRef}
@@ -153,8 +168,8 @@ function Login() {
             block
             size="large"
             loading={isGoogleLoading}
-            style={{ height: 40, margin:"0 uato" }}
-            icon={<GoogleIcon/>}
+            style={{ height: 40, margin: "0 auto" }}
+            icon={<GoogleIcon />}
           >
             Sign in with Google
           </Button>

@@ -56,6 +56,8 @@ export interface RegisterRequest {
 export interface LoginRequest {
   login: string;
   password: string;
+  /** When true, backend issues longer-lived access (30d) and refresh (30d) tokens. */
+  remember_me?: boolean;
 }
 
 export interface ForgotPasswordRequest {

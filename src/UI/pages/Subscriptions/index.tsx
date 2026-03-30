@@ -8,7 +8,7 @@ import BooleanValue from "./components/BooleanValue";
 import NumberValue from "./components/NumberValue";
 import { usePricingPlans } from "../../../api/services/pricing-plan.hooks";
 import type { PricingPlanFeature } from "../../../api/services/pricing-plan.type";
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { PathGenerators } from "../../../router/paths";
 import { UserSubscriptionInfo } from "./components/UserSubscriptionInfo";
 
@@ -161,7 +161,9 @@ function Subscriptions() {
   }
 
   const plansCount = sortedPlans.length;
-  const gridColumns = `300px repeat(${plansCount}, 1fr)`;
+  const planGridStyle = {
+    "--plan-count": plansCount,
+  } as CSSProperties;
 
   // Helper function to get button text based on plan status
   const getButtonText = (planData: (typeof sortedPlans)[0]): string => {
@@ -194,7 +196,7 @@ function Subscriptions() {
       <Divider />
       <div
         className={styles.subscriptionPlans}
-        style={{ gridTemplateColumns: gridColumns }}
+        style={planGridStyle}
       >
         <div></div>
         {sortedPlans.map((planData) => {
@@ -233,7 +235,7 @@ function Subscriptions() {
                 <div
                   key={feature.feature_key}
                   className={styles.sectionRow}
-                  style={{ gridTemplateColumns: gridColumns }}
+                  style={planGridStyle}
                 >
                   <div className={styles.sectionRowTitle}>
                     {feature.feature_title}{" "}
@@ -281,7 +283,7 @@ function Subscriptions() {
       ))}
       <div
         className={styles.getStartedButtons}
-        style={{ gridTemplateColumns: gridColumns }}
+        style={planGridStyle}
       >
         <div></div>
         {sortedPlans.map((planData) => {

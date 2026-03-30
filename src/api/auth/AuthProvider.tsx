@@ -12,7 +12,11 @@ import { googleAuth as googleAuthApi } from "../services/auth.api";
 type AuthContextType = {
   user: (User & UserDetails) | null;
   token: string | null;
-  login: (login: string, password: string) => Promise<void>;
+  login: (
+    login: string,
+    password: string,
+    rememberMe?: boolean
+  ) => Promise<void>;
   register: (data: RegisterRequest) => Promise<AuthResponseRegister>;
   verifyEmail: (data: VerifyEmailRequest) => Promise<void>;
   googleAuth: (idToken: string) => Promise<void>;
@@ -62,8 +66,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [token]);
 
-  const login = async (login: string, password: string) => {
-    const res = await api.post("/auth/login", { login, password });
+  const login = async (
+    login: string,
+    password: string,
+    rememberMe = false
+  ) => {
+    const res = await api.post("/auth/login", {
+      login,
+      password,
+      remember_me: rememberMe,
+    });
 
     const { user } = res.data.data;
     const { token } = res.data.data.session;
