@@ -1,52 +1,70 @@
 import styles from "./Plan.module.css";
 import { CheckCircleIcon } from "../../../../assets/icons";
+import { ArrowRightOutlined } from "@ant-design/icons";
+import classNames from "classnames";
 
 interface PlanProps {
-    name: string;
-    price: number;
-    period: "monthly" | "yearly";
-    buttonText?: string;
-    isCurrentPlan?: boolean;
-    onButtonClick?: () => void;
+  name: string;
+  price: number;
+  period: "monthly" | "yearly";
+  buttonText?: string;
+  isCurrentPlan?: boolean;
+  onButtonClick?: () => void;
 }
 
-export const Plan = ({ name, price, period, buttonText = "Get started", isCurrentPlan = false, onButtonClick }: PlanProps) => {
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(price)
+export const Plan = ({
+  name,
+  price,
+  period,
+  buttonText = "Get started",
+  isCurrentPlan = false,
+  onButtonClick,
+}: PlanProps) => {
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 3,
+    }).format(price);
+  };
+
+  // Determine button class based on text
+  const getButtonClassName = () => {
+    if (buttonText === "Current Plan") {
+      return `${styles.getStartedButton} ${styles.currentPlan}`;
+    } else if (buttonText === "Downgrade") {
+      return `${styles.getStartedButton} ${styles.downgrade}`;
+    } else if (buttonText === "Upgrade") {
+      return `${styles.getStartedButton} ${styles.upgrade}`;
     }
+    return styles.getStartedButton;
+  };
 
-    // Determine button class based on text
-    const getButtonClassName = () => {
-        if (buttonText === "Current Plan") {
-            return `${styles.getStartedButton} ${styles.currentPlan}`
-        } else if (buttonText === "Downgrade") {
-            return `${styles.getStartedButton} ${styles.downgrade}`
-        } else if (buttonText === "Upgrade") {
-            return `${styles.getStartedButton} ${styles.upgrade}`
-        }
-        return styles.getStartedButton
-    }
+  return (
+    <div className={styles.root}>
+      <div className={styles.title}>{name}</div>
+      <div className={styles.price}>{formatPrice(price)}</div>
+      <div className={styles.period}>
+        {period === "monthly" ? "per month" : "per year"}
+      </div>
+      <button
+        className={getButtonClassName()}
+        onClick={onButtonClick}
+        disabled={isCurrentPlan}
+      >
+        {isCurrentPlan ? (
+          <CheckCircleIcon style={{ marginRight: "8px" }} />
+        ) : (
+          <ArrowRightOutlined
+            className={styles.ArrowRightOutlined}
+            style={{ color: " #D6BBFB" }}
+          />
+        )}
+        <span className={styles.buttonText}>{buttonText}</span>
+      </button>
+    </div>
+  );
+};
 
-    return (
-        <div>
-            <div className={styles.title}>{name}</div>
-            <div className={styles.price}>{formatPrice(price)}</div>
-            <div className={styles.period}>{period === "monthly" ? "per month" : "per year"}</div>
-            <button 
-                className={getButtonClassName()}
-                onClick={onButtonClick}
-                disabled={isCurrentPlan}
-            >
-                {buttonText === "Current Plan" && <CheckCircleIcon style={{ marginRight: "8px" }} />}
-                {buttonText}
-            </button>
-        </div>
-    )
-}
-
-export default Plan
+export default Plan;
