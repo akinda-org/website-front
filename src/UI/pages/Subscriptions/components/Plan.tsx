@@ -1,7 +1,6 @@
 import styles from "./Plan.module.css";
 import { CheckCircleIcon } from "../../../../assets/icons";
 import { ArrowRightOutlined } from "@ant-design/icons";
-import classNames from "classnames";
 
 interface PlanProps {
   name: string;
