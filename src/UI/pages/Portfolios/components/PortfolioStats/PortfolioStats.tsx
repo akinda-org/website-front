@@ -3,7 +3,6 @@ import { Skeleton } from "antd";
 import styles from "./PortfolioStats.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../../../api/services/portfolio.type";
 import { usePortfoliosContext } from "../../Portfolios.context";
-import { InfoCircleIcon } from "../../../../../assets/icons";
 
 interface PortfolioStatsProps {
   analyticsData?: PortfolioAnalyticsResponse["data"];
@@ -38,7 +37,8 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
 
   const totalPL = investedValue;
 
-  const isChangePositive = change_percentage >= 0;
+  const isTotalChangePositive = change_percentage >= 0;
+  const isTodayChangePositive = today_profit_loss_percentage >= 0;
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat("en-US", {
@@ -52,19 +52,16 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
 
   return (
     <section className={styles.wrapper} aria-label="Portfolio statistics">
-      <div className={styles.grid}>
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <span className={styles.cardTitle}>Portfolio</span>
-            <InfoCircleIcon className={styles.infoIcon} />
-          </div>
-          <div className={styles.cardBody}>
-            <span className={styles.mainValue}>
+      <div className={styles.metricGroup}>
+        <div className={styles.metricItem}>
+          <span className={styles.metricTitle}>Portfolio</span>
+          <div className={styles.metricContent}>
+            <span className={styles.metricValue}>
               {isLoading ? (
                 <Skeleton.Input
                   active
                   size="small"
-                  style={{ width: 80, height: 28 }}
+                  style={{ width: 96, height: 24 }}
                 />
               ) : (
                 formatCurrency(total_portfolio_value)
@@ -73,18 +70,15 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
           </div>
         </div>
 
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <span className={styles.cardTitle}>Total P/L</span>
-            <InfoCircleIcon className={styles.infoIcon} />
-          </div>
-          <div className={styles.cardBody}>
-            <span className={styles.mainValue}>
+        <div className={styles.metricItem}>
+          <span className={styles.metricTitle}>Total P/L</span>
+          <div className={styles.metricContent}>
+            <span className={styles.metricValue}>
               {isLoading ? (
                 <Skeleton.Input
                   active
                   size="small"
-                  style={{ width: 80, height: 28 }}
+                  style={{ width: 96, height: 24 }}
                 />
               ) : (
                 formatCurrency(totalPL)
@@ -93,9 +87,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
             {!isLoading && (
               <span
                 className={
-                  change_percentage >= 0
-                    ? styles.changePositive
-                    : styles.changeNegative
+                  isTotalChangePositive ? styles.metricPositive : styles.metricNegative
                 }
               >
                 {change_percentage >= 0 ? "+" : "-"}
@@ -105,18 +97,15 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
           </div>
         </div>
 
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <span className={styles.cardTitle}>Today Change</span>
-            <InfoCircleIcon className={styles.infoIcon} />
-          </div>
-          <div className={styles.cardBody}>
-            <span className={styles.mainValue}>
+        <div className={styles.metricItem}>
+          <span className={styles.metricTitle}>Today Change</span>
+          <div className={styles.metricContent}>
+            <span className={styles.metricValue}>
               {isLoading ? (
                 <Skeleton.Input
                   active
                   size="small"
-                  style={{ width: 80, height: 28 }}
+                  style={{ width: 96, height: 24 }}
                 />
               ) : (
                 formatCurrency(today_profit_loss_amount)
@@ -125,9 +114,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
             {!isLoading && today_profit_loss_percentage !== 0 && (
               <span
                 className={
-                  isChangePositive
-                    ? styles.changePositive
-                    : styles.changeNegative
+                  isTodayChangePositive ? styles.metricPositive : styles.metricNegative
                 }
               >
                 {formatPercent(today_profit_loss_percentage ?? 0)}
@@ -136,18 +123,15 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
           </div>
         </div>
 
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <span className={styles.cardTitle}>Total positions</span>
-            <InfoCircleIcon className={styles.infoIcon} />
-          </div>
-          <div className={styles.cardBody}>
-            <span className={styles.mainValue}>
+        <div className={styles.metricItem}>
+          <span className={styles.metricTitle}>Total positions</span>
+          <div className={styles.metricContent}>
+            <span className={styles.metricValue}>
               {isLoading ? (
                 <Skeleton.Input
                   active
                   size="small"
-                  style={{ width: 60, height: 28 }}
+                  style={{ width: 48, height: 24 }}
                 />
               ) : (
                 stocks.length
