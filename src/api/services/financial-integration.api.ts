@@ -71,6 +71,11 @@ import type {
   GetAnalystDescriptionResponse,
   GetAnalystRatingDescriptionQuery,
   GetAnalystRatingDescriptionResponse,
+  GetSnaptradeAccountHoldingsResponse,
+  GetSnaptradeAccountsResponse,
+  SnaptradeLoginResponse,
+  SnaptradeHolding,
+  SnaptradeAccount,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -543,5 +548,99 @@ export const getAnalystRatingDescription = async (
       },
     }
   );
+  return response.data;
+};
+
+const normalizeSnaptradeAccountsResponse = (
+  payload:
+    | GetSnaptradeAccountsResponse
+    | SnaptradeAccount[]
+    | SnaptradeAccount
+    | null
+    | undefined
+): GetSnaptradeAccountsResponse => {
+  if (payload && typeof payload === "object" && "data" in payload) {
+    const data = payload.data;
+
+    if (Array.isArray(data)) {
+      return payload as GetSnaptradeAccountsResponse;
+    }
+  }
+
+  if (Array.isArray(payload)) {
+    return {
+      success: true,
+      data: payload,
+      error: "",
+      message: "",
+    };
+  }
+
+  return {
+    success: true,
+    data: payload ? [payload] : [],
+    error: "",
+    message: "",
+  };
+};
+
+const normalizeSnaptradeHoldingsResponse = (
+  payload:
+    | GetSnaptradeAccountHoldingsResponse
+    | SnaptradeHolding[]
+    | SnaptradeHolding
+    | null
+    | undefined
+): GetSnaptradeAccountHoldingsResponse => {
+  if (payload && typeof payload === "object" && "data" in payload) {
+    const data = payload.data;
+
+    if (Array.isArray(data)) {
+      return payload as GetSnaptradeAccountHoldingsResponse;
+    }
+  }
+
+  if (Array.isArray(payload)) {
+    return {
+      success: true,
+      data: payload,
+      error: "",
+      message: "",
+    };
+  }
+
+  return {
+    success: true,
+    data: payload ? [payload] : [],
+    error: "",
+    message: "",
+  };
+};
+
+export const getSnaptradeAccounts = async (): Promise<GetSnaptradeAccountsResponse> => {
+  const response = await api.get<
+    GetSnaptradeAccountsResponse | SnaptradeAccount[] | SnaptradeAccount
+  >("/financial-integration/snaptrade/accounts");
+
+  return normalizeSnaptradeAccountsResponse(response.data);
+};
+
+export const getSnaptradeAccountHoldings = async (
+  accountId: string
+): Promise<GetSnaptradeAccountHoldingsResponse> => {
+  const response = await api.get<
+    | GetSnaptradeAccountHoldingsResponse
+    | SnaptradeHolding[]
+    | SnaptradeHolding
+  >(`/financial-integration/snaptrade/accounts/${accountId}/holdings`);
+
+  return normalizeSnaptradeHoldingsResponse(response.data);
+};
+
+export const getSnaptradeLoginLink = async (): Promise<SnaptradeLoginResponse> => {
+  const response = await api.post<SnaptradeLoginResponse>(
+    "/financial-integration/snaptrade/login"
+  );
+
   return response.data;
 };

@@ -1338,3 +1338,46 @@ export interface GetAnalystRatingDescriptionResponse {
   message: string;
   success: boolean;
 }
+
+export interface SnaptradeAccount {
+  access_level: "private" | "public" | string;
+  created_at: string;
+  id: string;
+  name: string;
+  user_id: string;
+}
+
+export interface GetSnaptradeAccountsResponse {
+  data: SnaptradeAccount[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface SnaptradeHolding {
+  change: number;
+  company: string;
+  current_price: number;
+  halal_status?: string;
+  id: string;
+  price: number;
+  quantity: number;
+  sector: string;
+  ticker: string;
+  user_id: string;
+  value: number;
+}
+
+export interface GetSnaptradeAccountHoldingsResponse {
+  data: SnaptradeHolding[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface SnaptradeLoginResponse {
+  data: string;
+  error: string;
+  message: string;
+  success: boolean;
+}
