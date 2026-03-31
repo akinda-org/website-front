@@ -33,6 +33,7 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
   const hasCurrentPortfolio = Boolean(currentPortfolio);
   const currentPortfolioName = currentSelectionName ?? "My Portfolio 2025";
   const isBrokerAccountActive = activeSelectionType === "account";
+  const isBrokerBadge = currentSelectionBadge === "Broker";
 
   if (isEmpty) {
     return (
@@ -70,7 +71,11 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
             />
           </div>
           {currentSelectionBadge && (
-            <span className={styles.brokerBadge}>{currentSelectionBadge}</span>
+            <span
+              className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
+            >
+              {currentSelectionBadge}
+            </span>
           )}
         </div>
         <p className={styles.subtitle}>
@@ -81,33 +86,39 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
       <CreateModal />
       <DeletePortfolioModal />
       <div className={styles.rightSection}>
-        <Button
-          icon={<PlusOutlined />}
-          size="large"
-          type="primary"
-          block
-          onClick={onAddSymbol}
-          disabled={!hasCurrentPortfolio}
-        >
-          Add Symbol
-        </Button>
+        {!isBrokerAccountActive && (
+          <Button
+            icon={<PlusOutlined />}
+            size="large"
+            type="primary"
+            block
+            onClick={onAddSymbol}
+            disabled={!hasCurrentPortfolio}
+          >
+            Add Symbol
+          </Button>
+        )}
         <div className={styles.iconButtonsRow}>
-          <Button
-            icon={<ShareIcon />}
-            size="large"
-            className={styles.iconButton}
-            onClick={() => setIsShareModalOpen(true)}
-            disabled={!hasCurrentPortfolio}
-          />
-          <Button
-            icon={<Edit2Icon />}
-            onClick={() =>
-              currentPortfolio && openUpdateModal(currentPortfolio)
-            }
-            size="large"
-            className={styles.iconButton}
-            disabled={!hasCurrentPortfolio}
-          />
+          {!isBrokerAccountActive && (
+            <Button
+              icon={<ShareIcon />}
+              size="large"
+              className={styles.iconButton}
+              onClick={() => setIsShareModalOpen(true)}
+              disabled={!hasCurrentPortfolio}
+            />
+          )}
+          {!isBrokerAccountActive && (
+            <Button
+              icon={<Edit2Icon />}
+              onClick={() =>
+                currentPortfolio && openUpdateModal(currentPortfolio)
+              }
+              size="large"
+              className={styles.iconButton}
+              disabled={!hasCurrentPortfolio}
+            />
+          )}
           <Button
             icon={<TrashtIcon />}
             onClick={() =>
@@ -116,7 +127,7 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
             size="large"
             danger
             className={`${styles.iconButton} ${styles.trashIcon}`}
-            disabled={!hasCurrentPortfolio}
+            disabled={!hasCurrentPortfolio && !isBrokerAccountActive}
           />
         </div>
       </div>
