@@ -142,10 +142,8 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   } = useSnaptradeAccounts({
     enabled: !!user,
   });
-  const {
-    mutateAsync: connectBrokerMutation,
-    isPending: isConnectingBroker,
-  } = useSnaptradeLogin();
+  const { mutateAsync: connectBrokerMutation, isPending: isConnectingBroker } =
+    useSnaptradeLogin();
   const {
     mutateAsync: createPortfolioMutation,
     isPending: isCreatingPortfolio,
@@ -305,7 +303,6 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const updateSelectedAccountId = React.useCallback(
     (accountId?: string) => {
       setSelectedAccountId(accountId);
-      setSelectedPortfolioId(undefined);
       setAccountIdParam(accountId ?? "");
       setPortfolioIdParam("");
     },
@@ -588,7 +585,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const currentSelectionName = currentAccount?.name ?? currentPortfolio?.name;
   const currentSelectionBadge =
-    activeSelectionType === "account" ? "Manual broker" : undefined;
+    activeSelectionType === "account" ? "Broker" : undefined;
 
   const value = React.useMemo<PortfoliosContextValue>(
     () => ({
