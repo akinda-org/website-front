@@ -98,9 +98,7 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
       className={`${styles.portfolioSelect} ${className}`}
       size={size}
       open={open}
-      {...(open === undefined
-        ? { onDropdownVisibleChange: onOpenChange }
-        : { onDropdownVisibleChange: onOpenChange })}
+      onDropdownVisibleChange={onOpenChange}
       value={
         selectedAccountId
           ? `${ACCOUNT_OPTION_PREFIX}${selectedAccountId}`
@@ -127,7 +125,7 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
           <div className={styles.optionContent}>
             <span className={styles.optionText}>{account.name}</span>
             <span className={`${styles.badge} ${styles.accountBadge}`}>
-              Manual broker
+              Broker
             </span>
           </div>
         </Select.Option>
