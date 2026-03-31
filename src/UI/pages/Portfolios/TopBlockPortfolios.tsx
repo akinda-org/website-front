@@ -1,24 +1,50 @@
 import { Edit2Icon, ShareIcon, TrashtIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { DownOutlined, PlusOutlined } from "@ant-design/icons";
-import { useState } from "react";
+import React, { useState } from "react";
 import { usePortfoliosContext } from "./Portfolios.context";
 import styles from "./TopBlockPortfolios.module.css";
-import { AddSymbolModal } from "./AddSymbolModal";
 import { PortfolioSelect } from "./components/PortfolioSelect";
 import { CreateModal } from "./CreateModal";
 import { DeletePortfolioModal } from "./DeletePortfolioModal";
 import { SharePortfolioModal } from "./SharePortfolioModal";
+import { Flex } from "antd";
 
-export const TopBlockPortfolios = () => {
-  const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = useState(false);
+interface TopBlockPortfoliosProps {
+  isEmpty: boolean;
+  onAddSymbol: () => void;
+}
+
+export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
+  isEmpty,
+  onAddSymbol,
+}) => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isPortfolioSelectOpen, setIsPortfolioSelectOpen] = useState(false);
-  const { openUpdateModal, openDeleteModal, currentPortfolio } =
-    usePortfoliosContext();
+  const {
+    openUpdateModal,
+    openDeleteModal,
+    currentPortfolio,
+    currentSelectionName,
+    currentSelectionBadge,
+    activeSelectionType,
+  } = usePortfoliosContext();
 
   const hasCurrentPortfolio = Boolean(currentPortfolio);
-  const currentPortfolioName = currentPortfolio?.name ?? "My Portfolio 2025";
+  const currentPortfolioName = currentSelectionName ?? "My Portfolio 2025";
+  const isBrokerAccountActive = activeSelectionType === "account";
+
+  if (isEmpty) {
+    return (
+      <Flex vertical gap={4}>
+        <span className={styles.titleText}>My portfolio</span>
+        <p className={styles.subtitle}>
+          Manage your personal halal investments, holdings, and compliance
+          status in one secure dashboard.
+        </p>
+      </Flex>
+    );
+  }
 
   return (
     <div className={styles.container}>
@@ -43,7 +69,9 @@ export const TopBlockPortfolios = () => {
               onOpenChange={setIsPortfolioSelectOpen}
             />
           </div>
-          {/* <span className={styles.brokerBadge}>Broker name</span> */}
+          {currentSelectionBadge && (
+            <span className={styles.brokerBadge}>{currentSelectionBadge}</span>
+          )}
         </div>
         <p className={styles.subtitle}>
           Manage your personal halal investments, holdings, and compliance
@@ -58,7 +86,7 @@ export const TopBlockPortfolios = () => {
           size="large"
           type="primary"
           block
-          onClick={() => setIsAddSymbolModalOpen(true)}
+          onClick={onAddSymbol}
           disabled={!hasCurrentPortfolio}
         >
           Add Symbol
@@ -69,6 +97,7 @@ export const TopBlockPortfolios = () => {
             size="large"
             className={styles.iconButton}
             onClick={() => setIsShareModalOpen(true)}
+            disabled={!hasCurrentPortfolio}
           />
           <Button
             icon={<Edit2Icon />}
@@ -91,14 +120,12 @@ export const TopBlockPortfolios = () => {
           />
         </div>
       </div>
-      <AddSymbolModal
-        isAddSymbolModalOpen={isAddSymbolModalOpen}
-        setIsAddSymbolModalOpen={setIsAddSymbolModalOpen}
-      />
-      <SharePortfolioModal
-        open={isShareModalOpen}
-        onCancel={() => setIsShareModalOpen(false)}
-      />
+      {!isBrokerAccountActive && (
+        <SharePortfolioModal
+          open={isShareModalOpen}
+          onCancel={() => setIsShareModalOpen(false)}
+        />
+      )}
     </div>
   );
 };

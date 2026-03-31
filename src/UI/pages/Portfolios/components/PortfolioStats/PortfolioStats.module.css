@@ -2,84 +2,99 @@
   margin-top: 24px;
 }
 
-.grid {
+.metricGroup {
+  background-color: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e9eaeb;
-  padding: 24px; /* spacing-2xl */
-  min-height: 144px;
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
-.cardHeader {
+.metricItem {
+  background-color: #ffffff;
+  border-right: 1px solid #e9eaeb;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 24px; /* spacing-2xl between title and value */
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 16px;
 }
 
-.infoIcon {
-  color: #a4a7ae;
+.metricItem:last-child {
+  border-right: none;
 }
 
-.cardTitle {
+.metricTitle {
   font-size: 14px;
   line-height: 20px;
-  color: #717680;
+  font-weight: 600;
+  color: #414651;
 }
 
-.cardBody {
+.metricContent {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
 }
 
-.mainValue {
-  font-size: 24px;
-  line-height: 32px;
+.metricValue {
+  font-size: 20px;
+  line-height: 30px;
   font-weight: 600;
-  color: #101828;
+  color: #181d27;
 }
 
-.subValue {
+.metricPositive {
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: #12b76a; /* match screenshot: green for "+N holdings" */
+  color: #079455;
 }
 
-.changePositive {
+.metricNegative {
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: #12b76a; /* percentage below value, left-aligned, green */
-}
-
-.changeNegative {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  color: #f04438;
+  color: #d92d20;
 }
 
 @media (max-width: 1024px) {
-  .grid {
+  .metricGroup {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metricItem {
+    border-bottom: 1px solid #e9eaeb;
+  }
+
+  .metricItem:nth-child(2n) {
+    border-right: none;
+  }
+
+  .metricItem:nth-last-child(-n + 2) {
+    border-bottom: none;
   }
 }
 
 @media (max-width: 640px) {
-  .grid {
+  .metricGroup {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .metricItem {
+    border-right: none;
+  }
+
+  .metricItem:not(:last-child) {
+    border-bottom: 1px solid #e9eaeb;
+  }
+
+  .metricItem:last-child {
+    border-bottom: none;
   }
 
   .wrapper {
