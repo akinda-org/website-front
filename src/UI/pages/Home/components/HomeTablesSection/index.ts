@@ -1,2 +1,0 @@
-export { HomeTablesSection } from "./HomeTablesSection";
-
