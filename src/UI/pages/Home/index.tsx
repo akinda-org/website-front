@@ -1,17 +1,22 @@
-import { HomeHero } from "./components/HomeHero";
-import { HomeTablesSection } from "./components/HomeTablesSection";
-import { OneDayPerfomance } from "./components/OneDayPerfomance/OneDayPerfomance";
-import { QuotesCards } from "./components/QuotesCards/QuotesCards";
-import styles from "./Home.module.css";
+import {
+  FeatureShowcase,
+  LandingFaq,
+  MarketingHero,
+  MediaRecognition,
+  PromoBanner,
+  TrustedBrokers,
+} from "./components/landing";
+import landingStyles from "./components/landing/Landing.module.css";
 
 export default function Home() {
   return (
-    <div className={styles.container}>
-      <QuotesCards />
-      <HomeHero />
-      <HomeTablesSection />
-      <OneDayPerfomance />
-      {/*  */}
+    <div className={landingStyles.shell}>
+      <PromoBanner />
+      <MarketingHero />
+      <TrustedBrokers />
+      <FeatureShowcase />
+      <MediaRecognition />
+      <LandingFaq />
     </div>
   );
 }
