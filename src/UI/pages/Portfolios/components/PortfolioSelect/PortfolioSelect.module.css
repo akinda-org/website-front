@@ -27,7 +27,6 @@
 
 .selectDropdown {
   padding: 0 !important;
-  transform: translateY(-10px);
 }
 
 .selectDropdown :global(.ant-select-dropdown) {
@@ -97,7 +96,7 @@
 
 .dropdown :global(.ant-select-item-option),
 .selectDropdown :global(.ant-select-item-option) {
-  padding: 8px 10px !important;
+  padding: 2px 10px !important;
   border-radius: 0;
   margin: 0;
 }
@@ -133,7 +132,8 @@
   transition: background-color 0.2s ease;
 }
 
-.dropdown :global(.ant-select-item-option-active:not(.ant-select-item-option-disabled))
+.dropdown
+  :global(.ant-select-item-option-active:not(.ant-select-item-option-disabled))
   .optionContent,
 .selectDropdown
   :global(.ant-select-item-option-active:not(.ant-select-item-option-disabled))
@@ -190,7 +190,9 @@
 }
 
 .dropdown :global(.ant-select-item-option-selected) .optionContent::after,
-.selectDropdown :global(.ant-select-item-option-selected) .optionContent::after {
+.selectDropdown
+  :global(.ant-select-item-option-selected)
+  .optionContent::after {
   content: "";
   position: absolute;
   right: 12px;
