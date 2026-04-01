@@ -3,10 +3,16 @@ import type { GetOverallRankResponse } from "./overall-rank.type";
 
 // Get overall rank by symbol
 export const getOverallRank = async (
-  symbol: string
+  symbol: string,
+  tabAccessToken?: string
 ): Promise<GetOverallRankResponse> => {
   const response = await api.get<GetOverallRankResponse>(
-    `/overall-rank/${symbol}`
+    `/overall-rank/${symbol}`,
+    {
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
+    }
   );
   return response.data;
 };

@@ -1,4 +1,10 @@
-import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationOptions,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
 import {
   getIncomeStatement,
   getBalanceSheet,
@@ -36,6 +42,9 @@ import {
   getStockAnalysis,
   getAnalystDescription,
   getAnalystRatingDescription,
+  getSnaptradeAccountHoldings,
+  getSnaptradeAccounts,
+  getSnaptradeLoginLink,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -108,6 +117,9 @@ import type {
   GetAnalystDescriptionResponse,
   GetAnalystRatingDescriptionQuery,
   GetAnalystRatingDescriptionResponse,
+  GetSnaptradeAccountHoldingsResponse,
+  GetSnaptradeAccountsResponse,
+  SnaptradeLoginResponse,
 } from "./financial-integration.type";
 
 // Query keys
@@ -177,6 +189,10 @@ export const financialIntegrationKeys = {
       "financial-analytics-list",
       query,
     ] as const,
+  snaptradeAccounts: () =>
+    [...financialIntegrationKeys.all, "snaptrade-accounts"] as const,
+  snaptradeAccountHoldings: (accountId: string) =>
+    [...financialIntegrationKeys.all, "snaptrade-account-holdings", accountId] as const,
 };
 
 // Get income statement query
@@ -207,6 +223,54 @@ export const useBalanceSheet = (
     queryKey: financialIntegrationKeys.balanceSheet(query),
     queryFn: () => getBalanceSheet(query),
     enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    ...options,
+  });
+};
+
+export const useSnaptradeAccounts = (
+  options?: Omit<
+    UseQueryOptions<GetSnaptradeAccountsResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.snaptradeAccounts(),
+    queryFn: getSnaptradeAccounts,
+    ...options,
+  });
+};
+
+export const useSnaptradeAccountHoldings = (
+  accountId: string | undefined,
+  options?: Omit<
+    UseQueryOptions<GetSnaptradeAccountHoldingsResponse, Error>,
+    "queryKey" | "queryFn"
+  >
+) => {
+  return useQuery({
+    queryKey: financialIntegrationKeys.snaptradeAccountHoldings(accountId || ""),
+    queryFn: () => getSnaptradeAccountHoldings(accountId!),
+    enabled: (options?.enabled ?? true) && !!accountId,
+    ...options,
+  });
+};
+
+export const useSnaptradeLogin = (
+  options?: Omit<
+    UseMutationOptions<SnaptradeLoginResponse, Error, void>,
+    "mutationFn"
+  >
+) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => getSnaptradeLoginLink(),
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({
+        queryKey: financialIntegrationKeys.snaptradeAccounts(),
+      });
+      options?.onSuccess?.(...args);
+    },
     ...options,
   });
 };
@@ -251,10 +315,15 @@ export const useFinancialRatios = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, period, tabAccessToken } = query;
   return useQuery({
     queryKey: financialIntegrationKeys.financialRatios(query),
     queryFn: () => getFinancialRatios(query),
-    enabled: (options?.enabled ?? true) && !!query.symbol && !!query.period,
+    enabled:
+      (options?.enabled ?? true) &&
+      !!symbol &&
+      !!period &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -299,10 +368,14 @@ export const useAnalystRating = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
     queryKey: financialIntegrationKeys.analystRating(query),
     queryFn: () => getAnalystRating(query),
-    enabled: (options?.enabled ?? true) && !!query.symbol,
+    enabled:
+      (options?.enabled ?? true) &&
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -315,16 +388,18 @@ export const useAnalystRatingHistory = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, page, limit, tabAccessToken } = query;
   return useQuery({
     queryKey: financialIntegrationKeys.analystRatingHistory(query),
     queryFn: () => getAnalystRatingHistory(query),
     enabled:
       (options?.enabled ?? true) &&
-      !!query.symbol &&
-      Number.isInteger(query.page) &&
-      query.page >= 0 &&
-      Number.isInteger(query.limit) &&
-      query.limit > 0,
+      !!symbol &&
+      Number.isInteger(page) &&
+      page >= 0 &&
+      Number.isInteger(limit) &&
+      limit > 0 &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -599,12 +674,15 @@ export const useMarginOfSafety = (
   query: GetMarginOfSafetyQuery,
   options?: { enabled?: boolean }
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: marginOfSafetyKeys.detail(symbol),
     queryFn: () => getMarginOfSafety(query),
-    enabled: options?.enabled !== false && Boolean(symbol),
+    enabled:
+      options?.enabled !== false &&
+      Boolean(symbol) &&
+      (tabAccessToken === undefined || !!tabAccessToken),
   });
 };
 
@@ -643,12 +721,13 @@ export const useSwotScore = (
     "queryKey" | "queryFn"
   >
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: swotScoreKeys.detail(symbol),
     queryFn: () => getSwotScore(query),
-    enabled: (options?.enabled ?? true) && Boolean(symbol),
+    enabled:
+      (options?.enabled ?? true) && Boolean(symbol) && Boolean(tabAccessToken),
     ...options,
   });
 };
@@ -665,12 +744,13 @@ export const useKeyStats = (
     "queryKey" | "queryFn"
   >
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: keyStatsKeys.detail(symbol),
     queryFn: () => getKeyStats(query),
-    enabled: (options?.enabled ?? true) && Boolean(symbol),
+    enabled:
+      (options?.enabled ?? true) && Boolean(symbol) && Boolean(tabAccessToken),
     ...options,
   });
 };
@@ -711,12 +791,15 @@ export const useCompanyProfile = (
     "queryKey" | "queryFn"
   >
 ) => {
-  const { symbol } = query;
+  const { symbol, tabAccessToken } = query;
 
   return useQuery({
     queryKey: companyProfileKeys.detail(symbol),
     queryFn: () => getCompanyProfile(query),
-    enabled: (options?.enabled ?? true) && Boolean(symbol),
+    enabled:
+      (options?.enabled ?? true) &&
+      Boolean(symbol) &&
+      Boolean(tabAccessToken),
     ...options,
   });
 };
@@ -793,10 +876,13 @@ export const useStockAnalysis = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
     queryKey: stockAnalysisKeys.detail(query),
     queryFn: () => getStockAnalysis(query),
-    enabled: !!query.symbol,
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -815,10 +901,13 @@ export const useAnalystDescription = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
     queryKey: analystDescriptionKeys.detail(query),
     queryFn: () => getAnalystDescription(query),
-    enabled: !!query.symbol,
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };
@@ -836,10 +925,14 @@ export const useAnalystRatingDescription = (
     "queryKey" | "queryFn"
   >
 ) => {
+  const { symbol, tabAccessToken } = query;
   return useQuery({
-    queryKey: analystRatingDescriptionKeys.detail(query.symbol),
+    queryKey: analystRatingDescriptionKeys.detail(symbol),
     queryFn: () => getAnalystRatingDescription(query),
-    enabled: (options?.enabled ?? true) && Boolean(query.symbol),
+    enabled:
+      (options?.enabled ?? true) &&
+      Boolean(symbol) &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     ...options,
   });
 };

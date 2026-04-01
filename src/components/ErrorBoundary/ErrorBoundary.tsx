@@ -29,19 +29,24 @@ export class ErrorBoundary extends Component<Props, State> {
     };
   }
 
-  static getDerivedStateFromError(error: Error): Partial<State> {
-    // Check if this is a chunk loading error
-    const isChunkError =
-      error.message.includes("Failed to fetch dynamically imported module") ||
-      error.message.includes("Loading chunk") ||
-      error.message.includes("Loading CSS chunk") ||
-      error.name === "ChunkLoadError" ||
-      error.message.includes("ChunkLoadError");
+  static isChunkLoadError(error: Error): boolean {
+    const message = error.message.toLowerCase();
+    return (
+      message.includes("failed to fetch dynamically imported module") ||
+      message.includes("loading chunk") ||
+      message.includes("loading css chunk") ||
+      message.includes("chunkloaderror") ||
+      message.includes("importing a module script failed") ||
+      message.includes("error loading dynamically imported module") ||
+      error.name === "ChunkLoadError"
+    );
+  }
 
+  static getDerivedStateFromError(error: Error): Partial<State> {
     return {
       hasError: true,
       error,
-      isChunkError,
+      isChunkError: ErrorBoundary.isChunkLoadError(error),
     };
   }
 
@@ -54,30 +59,27 @@ export class ErrorBoundary extends Component<Props, State> {
       errorInfo,
     });
 
-    // If it's a chunk error, automatically reload after a short delay
-    const isChunkError =
-      error.message.includes("Failed to fetch dynamically imported module") ||
-      error.message.includes("Loading chunk") ||
-      error.message.includes("Loading CSS chunk") ||
-      error.name === "ChunkLoadError" ||
-      error.message.includes("ChunkLoadError");
-
-    if (isChunkError) {
+    if (ErrorBoundary.isChunkLoadError(error)) {
       console.warn("Chunk loading error detected. Reloading page...");
 
       // Clear caches before reload
       if ("caches" in window) {
         caches.keys().then((names) => {
-          names.forEach((name) => {
-            caches.delete(name);
-          });
+          names.forEach((name) => caches.delete(name));
         });
       }
 
-      // Reload after a short delay to show error message
+      // Force full reload with cache busting for index.html
       setTimeout(() => {
-        window.location.reload();
-      }, 2000);
+        const separator = window.location.search ? "&" : "?";
+        window.location.href =
+          window.location.origin +
+          window.location.pathname +
+          window.location.search +
+          separator +
+          "_refresh=" +
+          Date.now();
+      }, 1500);
     }
   }
 

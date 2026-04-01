@@ -36,7 +36,6 @@ const formatAmount = (amount: number, currency: string) => {
 
 interface PaymentInfoCardsProps {
   paymentInfo: PaymentInfo;
-  hasPaidPlan: boolean;
   onCancelSubscription: (e?: React.MouseEvent) => void;
 }
 
@@ -45,22 +44,23 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
   onCancelSubscription,
 }) => {
   const classes = useStyles();
+  const isPaidPlan = paymentInfo.current_plan.price > 0;
 
   return (
     <div className={classes.container}>
-      <InfoCard
-        title="Next Payment"
-        desc={formatAmount(
-          paymentInfo.next_payment.amount,
-          paymentInfo.next_payment.currency,
-        )}
-      >
-        <div className={classes.valueInfoCard}>
-          {paymentInfo.next_payment.amount > 0
-            ? dayjs(paymentInfo.next_payment.started_at).format("MMM DD, YYYY")
-            : `Plan expires: ${dayjs(paymentInfo.plan_expires_at).format("MMM DD, YYYY")}`}
-        </div>
-      </InfoCard>
+      {isPaidPlan && (
+        <InfoCard
+          title="Next Payment"
+          desc={formatAmount(
+            paymentInfo.next_payment.amount,
+            paymentInfo.next_payment.currency,
+          )}
+        >
+          <div className={classes.valueInfoCard}>
+            {`Plan expires: ${dayjs(paymentInfo.plan_expires_at).format("MMM DD, YYYY")}`}
+          </div>
+        </InfoCard>
+      )}
       <InfoCard title="Payment Details">
         <div>
           <div className={classes.labelInfoCard}>Payment Method</div>
@@ -71,13 +71,15 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
         </div>
       </InfoCard>
 
-      <InfoCard
-        onClick={onCancelSubscription}
-        title="Cancel Subscription"
-        desc="If you cancel, your credit card will not be charged in the future."
-      >
-        <div className={classes.valueInfoCard}>Cancel Subscription</div>
-      </InfoCard>
+      {isPaidPlan && (
+        <InfoCard
+          onClick={onCancelSubscription}
+          title="Cancel Subscription"
+          desc="If you cancel, your credit card will not be charged in the future."
+        >
+          <div className={classes.valueInfoCard}>Cancel Subscription</div>
+        </InfoCard>
+      )}
     </div>
   );
 };

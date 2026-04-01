@@ -10,6 +10,7 @@ import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 interface ValuationRatiosProps {
   symbol: string;
   period?: string;
+  tabAccessToken?: string;
 }
 
 const useStyles = createUseStyles({
@@ -72,7 +73,7 @@ const formatPercentage = (value: number | null | undefined): string => {
 
 // Calculate Earnings Yield: 1 / priceToEarningsRatio
 const calculateEarningsYield = (
-  priceToEarningsRatio: number | null | undefined
+  priceToEarningsRatio: number | null | undefined,
 ): number | null => {
   if (
     priceToEarningsRatio === null ||
@@ -131,6 +132,7 @@ const ChartCell: React.FC<{
 export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
   symbol,
   period = "annual",
+  tabAccessToken,
 }) => {
   const classes = useStyles();
   const isMobile = useIsMobile();
@@ -138,6 +140,7 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
   const { data, isLoading, error } = useFinancialRatios({
     symbol,
     period,
+    tabAccessToken,
   });
 
   const tableData = useMemo(() => {
@@ -340,10 +343,13 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
         key: metric.key,
         metric: metric.label,
         chart: values,
-        ...latestData.reduce((acc, item, index) => {
-          acc[`year${index + 1}`] = metric.getValue(item);
-          return acc;
-        }, {} as Record<string, string>),
+        ...latestData.reduce(
+          (acc, item, index) => {
+            acc[`year${index + 1}`] = metric.getValue(item);
+            return acc;
+          },
+          {} as Record<string, string>,
+        ),
       };
     });
   }, [data]);

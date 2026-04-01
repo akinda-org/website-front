@@ -190,13 +190,19 @@ const formatVolume = (volume: number): string => {
   return `${volume?.toFixed(2)} shs`;
 };
 
-export const KeyStatsTable = () => {
+interface KeyStatsTableProps {
+  tabAccessToken?: string;
+}
+
+export const KeyStatsTable = ({
+  tabAccessToken,
+}: KeyStatsTableProps) => {
   const classes = useCustomStyles();
   const { symbol } = useParams();
 
-  const { data: keyStatsResponse, isLoading } = useKeyStats({
-    symbol: symbol || "",
-  });
+  const { data: keyStatsResponse, isLoading } = useKeyStats(
+    { symbol: symbol || "", tabAccessToken }
+  );
 
   const keyStatsData = keyStatsResponse?.data;
 

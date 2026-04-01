@@ -1,9 +1,8 @@
-import React, { useState } from "react";
-import { DatePicker, Dropdown, Button } from "antd";
-import type { MenuProps } from "antd";
+import { Button, DatePicker, Dropdown } from "antd";
 import dayjs, { Dayjs } from "dayjs";
-import { useQueryStates, parseAsString } from "nuqs";
-import { CalendarIcon, ChevronDownIcon, FilterLinesIcon } from "../../../assets/icons";
+import { parseAsString, useQueryStates } from "nuqs";
+import React, { useState } from "react";
+import { CalendarIcon } from "../../../assets/icons";
 import styles from "./index.module.css";
 
 const { RangePicker } = DatePicker;
@@ -16,7 +15,9 @@ interface DashboardFilterProps {
  * DashboardFilter component for filtering dashboard data
  * Uses nuqs for URL state management to persist filters across navigation
  */
-export const DashboardFilter: React.FC<DashboardFilterProps> = ({ onFiltersChange }) => {
+export const DashboardFilter: React.FC<DashboardFilterProps> = ({
+  onFiltersChange,
+}) => {
   const [filterState, setFilterState] = useQueryStates({
     filter: parseAsString.withDefault("month"),
     start_date: parseAsString,
@@ -27,12 +28,14 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({ onFiltersChang
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
   // Parse dates from URL
-  const startDate = filterState.start_date ? dayjs(filterState.start_date) : null;
+  const startDate = filterState.start_date
+    ? dayjs(filterState.start_date)
+    : null;
   const endDate = filterState.end_date ? dayjs(filterState.end_date) : null;
 
   // Handle date range change
   const handleDateRangeChange = (
-    dates: [Dayjs | null, Dayjs | null] | null
+    dates: [Dayjs | null, Dayjs | null] | null,
   ) => {
     if (dates && dates[0] && dates[1]) {
       setFilterState({
@@ -61,7 +64,7 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({ onFiltersChang
     if (filterState.filter === "daterange" && startDate && endDate) {
       return `Date: Custom (${startDate.format("MMM D")} - ${endDate.format("MMM D")})`;
     }
-    
+
     switch (filterState.filter) {
       case "today":
         return "Date: Today";
@@ -77,20 +80,20 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({ onFiltersChang
   };
 
   // Get display text for compare filter
-  const getCompareDisplayText = () => {
-    switch (filterState.compare) {
-      case "none":
-        return "Compare: None";
-      case "previous_period":
-        return "Compare: Previous Period";
-      case "previous_year":
-        return "Compare: Previous Year";
-      case "custom":
-        return "Compare: Custom";
-      default:
-        return "Compare: Previous Period";
-    }
-  };
+  // const getCompareDisplayText = () => {
+  //   switch (filterState.compare) {
+  //     case "none":
+  //       return "Compare: None";
+  //     case "previous_period":
+  //       return "Compare: Previous Period";
+  //     case "previous_year":
+  //       return "Compare: Previous Year";
+  //     case "custom":
+  //       return "Compare: Custom";
+  //     default:
+  //       return "Compare: Previous Period";
+  //   }
+  // };
 
   // Date picker dropdown content
   const datePickerContent = (
@@ -135,32 +138,32 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({ onFiltersChang
   );
 
   // Compare dropdown menu
-  const compareMenuItems: MenuProps["items"] = [
-    {
-      key: "none",
-      label: "None",
-      onClick: () => {
-        setFilterState({ compare: "none" });
-        onFiltersChange?.();
-      },
-    },
-    {
-      key: "previous_period",
-      label: "Previous Period",
-      onClick: () => {
-        setFilterState({ compare: "previous_period" });
-        onFiltersChange?.();
-      },
-    },
-    {
-      key: "previous_year",
-      label: "Previous Year",
-      onClick: () => {
-        setFilterState({ compare: "previous_year" });
-        onFiltersChange?.();
-      },
-    },
-  ];
+  // const compareMenuItems: MenuProps["items"] = [
+  //   {
+  //     key: "none",
+  //     label: "None",
+  //     onClick: () => {
+  //       setFilterState({ compare: "none" });
+  //       onFiltersChange?.();
+  //     },
+  //   },
+  //   {
+  //     key: "previous_period",
+  //     label: "Previous Period",
+  //     onClick: () => {
+  //       setFilterState({ compare: "previous_period" });
+  //       onFiltersChange?.();
+  //     },
+  //   },
+  //   {
+  //     key: "previous_year",
+  //     label: "Previous Year",
+  //     onClick: () => {
+  //       setFilterState({ compare: "previous_year" });
+  //       onFiltersChange?.();
+  //     },
+  //   },
+  // ];
 
   return (
     <div className={styles.container}>
@@ -178,7 +181,7 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({ onFiltersChang
       </Dropdown>
 
       {/* Compare Filter */}
-      <Dropdown
+      {/* <Dropdown
         menu={{ items: compareMenuItems, selectedKeys: [filterState.compare] }}
         trigger={["click"]}
         placement="bottomLeft"
@@ -187,13 +190,12 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({ onFiltersChang
           {getCompareDisplayText()}
           <ChevronDownIcon />
         </Button>
-      </Dropdown>
+      </Dropdown> */}
 
       {/* Additional Filters Button */}
-      <Button className={styles.filterButton} icon={<FilterLinesIcon />}>
+      {/* <Button className={styles.filterButton} icon={<FilterLinesIcon />}>
         Filters
-      </Button>
+      </Button> */}
     </div>
   );
 };
-

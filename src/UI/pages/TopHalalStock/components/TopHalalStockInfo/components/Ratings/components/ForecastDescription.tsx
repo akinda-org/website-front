@@ -3,6 +3,10 @@ import { Spin } from "antd";
 import { useAnalystDescription } from "../../../../../../../../api/services/financial-integration.hooks";
 import styles from "./AmazonStockForecast.module.css";
 
+interface ForecastDescriptionProps {
+  tabAccessToken?: string;
+}
+
 const getMeaningMarginSafety = (percentage: number) => {
   if (percentage >= 30) return "strong_undervalued"; // ≥ +30%
   if (percentage >= 10 && percentage < 30) return "undervalued"; // +10% — +30%
@@ -21,11 +25,13 @@ const formatPercentage = (value: number): string => {
   return `${sign}${value.toFixed(2)}%`;
 };
 
-export const ForecastDescription = () => {
+export const ForecastDescription = ({
+  tabAccessToken,
+}: ForecastDescriptionProps) => {
   const { symbol = "AMZN" } = useParams<{ symbol: string }>();
 
   const { data, isLoading, error } = useAnalystDescription(
-    { symbol: symbol.toUpperCase() },
+    { symbol: symbol.toUpperCase(), tabAccessToken },
     { refetchOnWindowFocus: false }
   );
 

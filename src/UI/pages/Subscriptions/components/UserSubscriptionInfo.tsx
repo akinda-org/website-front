@@ -178,8 +178,6 @@ export const UserSubscriptionInfo = () => {
   const cancelPlanMutation = useCancelPricingPlan();
 
   const history = historyResponse?.data?.history || [];
-  const hasPaidPlan =
-    paymentInfo && paymentInfo.current_plan.price > 0 && paymentInfo.auto_renew;
 
   const handleCancelSubscription = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -306,7 +304,6 @@ export const UserSubscriptionInfo = () => {
       {paymentInfo && (
         <PaymentInfoCards
           paymentInfo={paymentInfo}
-          hasPaidPlan={!!hasPaidPlan}
           onCancelSubscription={handleCancelSubscription}
         />
       )}

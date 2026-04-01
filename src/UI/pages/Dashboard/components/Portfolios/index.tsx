@@ -1,7 +1,7 @@
 import React from "react";
 import { DashboardStatsCard } from "../../../../components/DashboardStatsCard";
-import { PortfoliosTrendCharts } from "../PortfoliosTrendCharts";
-import { ArrowRightIcon } from "../../../../../assets/icons";
+// import { PortfoliosTrendCharts } from "../PortfoliosTrendCharts";
+// import { ArrowRightIcon } from "../../../../../assets/icons";
 import type { DashboardStats } from "../../../../../api/services/dashboard.type";
 import styles from "./index.module.css";
 
@@ -17,19 +17,25 @@ export const Portfolios: React.FC<PortfoliosProps> = ({ stats }) => {
     console.log("Info button clicked");
   };
 
-  const handleViewPortfolios = () => {
-    console.log("View portfolios clicked");
-  };
+  // const handleViewPortfolios = () => {
+  //   console.log("View portfolios clicked");
+  // };
 
   // Convert string values to numbers
-  const totalUsersWithPortfolios = parseInt(stats.portfolioStats.totalUsersWithPortfolios) || 0;
-  const usersWithBrokerIntegration = parseInt(stats.portfolioStats.usersWithBrokerIntegration) || 0;
-  const totalIntegratedPortfoliosValue = stats.portfolioStats.totalIntegratedPortfoliosValue || 0;
+  const totalUsersWithPortfolios =
+    parseInt(stats.portfolioStats.totalUsersWithPortfolios) || 0;
+  const usersWithBrokerIntegration =
+    parseInt(stats.portfolioStats.usersWithBrokerIntegration) || 0;
+  const totalIntegratedPortfoliosValue =
+    stats.portfolioStats.totalIntegratedPortfoliosValue || 0;
 
   // Calculate integrated vs manual percentage
-  const integratedPercentage = totalUsersWithPortfolios > 0
-    ? Math.round((usersWithBrokerIntegration / totalUsersWithPortfolios) * 100)
-    : 0;
+  const integratedPercentage =
+    totalUsersWithPortfolios > 0
+      ? Math.round(
+          (usersWithBrokerIntegration / totalUsersWithPortfolios) * 100,
+        )
+      : 0;
   const manualPercentage = 100 - integratedPercentage;
 
   // Format portfolio value
@@ -47,10 +53,10 @@ export const Portfolios: React.FC<PortfoliosProps> = ({ stats }) => {
       {/* Section Header */}
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Portfolios</h2>
-        <button className={styles.viewDetailsButton} onClick={handleViewPortfolios}>
+        {/* <button className={styles.viewDetailsButton} onClick={handleViewPortfolios}>
           <span className={styles.viewDetailsText}>View portfolios</span>
           <ArrowRightIcon />
-        </button>
+        </button> */}
       </div>
 
       {/* Stats Cards Grid */}
@@ -91,9 +97,9 @@ export const Portfolios: React.FC<PortfoliosProps> = ({ stats }) => {
       </div>
 
       {/* Trend Charts */}
-      <div className={styles.chartsContainer}>
+      {/* <div className={styles.chartsContainer}>
         <PortfoliosTrendCharts stats={stats} />
-      </div>
+      </div> */}
     </div>
   );
 };

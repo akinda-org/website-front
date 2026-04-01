@@ -1,24 +1,48 @@
 import { useParams } from "react-router-dom";
-import { RatingHistory } from "./components/RatingHistory";
-import { RecommendetTrends } from "./components/RecommendetTrends/RecommendetTrends";
-import styles from "./index.module.css";
+import { useTrackTabAccess } from "../../../../../../../api/services/tabs.hooks";
+import { is402Error } from "../../../../../../../api/utils/error.utils";
 import { useAuth } from "../../../../../../../api/auth/hooks";
 import { LockDisplay } from "../../../../../../components/LockDisplay/LockDisplay";
+import { RatingHistory } from "./components/RatingHistory";
+import { RecommendetTrends } from "./components/RecommendetTrends/RecommendetTrends";
 import { AmazonStockForecast } from "./components/AmazonStockForecast";
+import styles from "./index.module.css";
 
 export default function Ratings() {
   const { user } = useAuth();
-  const { symbol } = useParams();
+  const { symbol = "" } = useParams<{ symbol: string }>();
+  const tabType = "analytic_rating";
+  const { data, isLoading, error } = useTrackTabAccess(tabType, symbol);
+
+  const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
+  const tabAccessToken = typeof token === "string" ? token : undefined;
+  const showLockDisplay = error ? is402Error(error) : false;
 
   if (!user) {
     return <LockDisplay />;
   }
 
+  if (showLockDisplay) {
+    return <LockDisplay status={402} height="400px" />;
+  }
+
+  if (isLoading) {
+    return (
+      <div className={styles.wrapper} style={{ minHeight: "400px" }}>
+        <div
+          style={{ display: "flex", justifyContent: "center", padding: "40px" }}
+        >
+          Loading...
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.wrapper}>
-      <AmazonStockForecast />
-      <RecommendetTrends />
-      <RatingHistory symbol={symbol} />
+      <AmazonStockForecast tabAccessToken={tabAccessToken} />
+      <RecommendetTrends tabAccessToken={tabAccessToken} />
+      <RatingHistory symbol={symbol} tabAccessToken={tabAccessToken} />
     </div>
   );
 }

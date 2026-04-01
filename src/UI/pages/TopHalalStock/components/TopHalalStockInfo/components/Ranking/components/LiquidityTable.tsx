@@ -100,7 +100,13 @@ const formatMetricName = (name: string): string => {
     .join(" ");
 };
 
-export const LiquidityTable = () => {
+interface LiquidityTableProps {
+  tabAccessToken?: string;
+}
+
+export const LiquidityTable = ({
+  tabAccessToken,
+}: LiquidityTableProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
 
@@ -108,7 +114,7 @@ export const LiquidityTable = () => {
     data: liquidityData,
     isLoading,
     error,
-  } = useLiquidityRank(symbol || "");
+  } = useLiquidityRank(symbol || "", { tabAccessToken });
 
   // Filter out the final liquidity score item and get only metrics
   const metrics =

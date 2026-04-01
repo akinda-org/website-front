@@ -126,11 +126,19 @@ const formatMetricName = (name: string): string => {
     .join(" ");
 };
 
-export const GFValueTable = () => {
+interface GFValueTableProps {
+  tabAccessToken?: string;
+}
+
+export const GFValueTable = ({
+  tabAccessToken,
+}: GFValueTableProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
 
-  const { data: gfData, isLoading, error } = useGFRank(symbol || "");
+  const { data: gfData, isLoading, error } = useGFRank(symbol || "", {
+    tabAccessToken,
+  });
 
   // Filter out the final gf score item and get only metrics
   const metrics =

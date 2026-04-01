@@ -419,6 +419,7 @@ export interface FinancialRatiosItem {
 export interface GetFinancialRatiosQuery {
   symbol: string;
   period: string;
+  tabAccessToken?: string;
 }
 
 // Financial Ratios response
@@ -492,6 +493,7 @@ export interface AnalystRatingItem {
 // Analyst rating query parameters
 export interface GetAnalystRatingQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 // Analyst rating response
@@ -522,6 +524,7 @@ export interface GetAnalystRatingHistoryQuery {
   symbol: string;
   page: number;
   limit: number;
+  tabAccessToken?: string;
 }
 
 // Analyst rating history response
@@ -878,6 +881,7 @@ export interface GetFinancialAnalyticsListResponse {
 
 export interface GetMarginOfSafetyQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface MarginOfSafetyData {
@@ -1021,6 +1025,7 @@ export interface SwotScoreData {
 
 export interface GetSwotScoreQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetSwotScoreResponse {
@@ -1051,6 +1056,7 @@ export interface KeyStatsData {
 
 export interface GetKeyStatsQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetKeyStatsResponse {
@@ -1104,6 +1110,7 @@ export interface CompanyProfileData {
 
 export interface GetCompanyProfileQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetCompanyProfileResponse {
@@ -1264,6 +1271,7 @@ export interface StockAnalysisPriceTargetConsensus {
 
 export interface GetStockAnalysisQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetStockAnalysisResponse {
@@ -1295,6 +1303,7 @@ export interface AnalystDescriptionData {
 
 export interface GetAnalystDescriptionQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 export interface GetAnalystDescriptionResponse {
@@ -1307,6 +1316,7 @@ export interface GetAnalystDescriptionResponse {
 // Analyst rating description query parameters
 export interface GetAnalystRatingDescriptionQuery {
   symbol: string;
+  tabAccessToken?: string;
 }
 
 // Analyst rating description data
@@ -1334,6 +1344,49 @@ export interface AnalystRatingDescriptionData {
 // Analyst rating description response
 export interface GetAnalystRatingDescriptionResponse {
   data: AnalystRatingDescriptionData;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface SnaptradeAccount {
+  access_level: "private" | "public" | string;
+  created_at: string;
+  id: string;
+  name: string;
+  user_id: string;
+}
+
+export interface GetSnaptradeAccountsResponse {
+  data: SnaptradeAccount[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface SnaptradeHolding {
+  change: number;
+  company: string;
+  current_price: number;
+  halal_status?: string;
+  id: string;
+  price: number;
+  quantity: number;
+  sector: string;
+  ticker: string;
+  user_id: string;
+  value: number;
+}
+
+export interface GetSnaptradeAccountHoldingsResponse {
+  data: SnaptradeHolding[];
+  error: string;
+  message: string;
+  success: boolean;
+}
+
+export interface SnaptradeLoginResponse {
+  data: string;
   error: string;
   message: string;
   success: boolean;

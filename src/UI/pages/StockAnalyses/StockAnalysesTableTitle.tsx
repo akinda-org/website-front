@@ -20,7 +20,7 @@ export const StockAnalysesTableTitle = ({
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = showDataMonipulationButtonsByRole(
-    userRole || ""
+    userRole || "",
   );
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -29,7 +29,11 @@ export const StockAnalysesTableTitle = ({
     defaultValue: "all",
   });
 
-  const { data: categoriesResponse } = useStockCategories();
+  const { data: categoriesResponse, isLoading: isCategoriesLoading } =
+    useStockCategories();
+
+  const lastUpdatedDayJs = dayjs(last_updated);
+  const shouldShowLastUpdated = lastUpdatedDayJs.isValid();
 
   const handleAddClick = () => {
     navigate(Paths.CREATE_REPORT);
@@ -40,7 +44,8 @@ export const StockAnalysesTableTitle = ({
   };
 
   const handleSelectChange = (value: string | undefined) => {
-    setSelectedCategory(value || "all");
+    const newValue = value || "all";
+    setSelectedCategory(newValue);
   };
 
   const tabsItems = [
@@ -70,32 +75,36 @@ export const StockAnalysesTableTitle = ({
       >
         <Flex align="start" gap={8} wrap>
           Stock Analyses
-          <Tag
-            style={{
-              padding: "2px 8px",
-              borderRadius: "9999px",
-              textTransform: "capitalize",
-            }}
-            color="purple"
-          >
-            Updated: {dayjs(last_updated).format("MMM DD, YYYY")}
-          </Tag>
+          {shouldShowLastUpdated ? (
+            <Tag
+              style={{
+                padding: "2px 8px",
+                borderRadius: "9999px",
+                textTransform: "capitalize",
+              }}
+              color="purple"
+            >
+              Updated: {lastUpdatedDayJs.format("MMM DD, YYYY")}
+            </Tag>
+          ) : null}
         </Flex>
         <Flex align="start" gap={16} wrap>
-          {isMobile ? (
-            <CustomSelect
-              value={selectedCategory}
-              onChange={handleSelectChange}
-              placeholder="Select category"
-              options={selectOptions}
-            />
-          ) : (
-            <Tabs
-              items={tabsItems}
-              activeKey={selectedCategory}
-              onChange={handleCategoryChange}
-            />
-          )}
+          {!isCategoriesLoading ? (
+            isMobile ? (
+              <CustomSelect
+                value={selectedCategory}
+                onChange={handleSelectChange}
+                placeholder="Select category"
+                options={selectOptions}
+              />
+            ) : (
+              <Tabs
+                items={tabsItems}
+                activeKey={selectedCategory}
+                onChange={handleCategoryChange}
+              />
+            )
+          ) : null}
           {!!showDataManipulationButtons && (
             <Button
               size="large"
