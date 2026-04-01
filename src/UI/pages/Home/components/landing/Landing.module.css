@@ -1,0 +1,1026 @@
+/* Shell breaks out of layout content padding for full-bleed sections */
+.shell {
+  margin: -24px -32px -48px;
+  padding-bottom: 48px;
+  width: calc(100% + 64px);
+  max-width: none;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background: #fff;
+}
+
+@media (max-width: 992px) {
+  .shell {
+    margin: -16px;
+    width: calc(100% + 32px);
+    padding-bottom: 32px;
+  }
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: 32px;
+  padding-right: 32px;
+  box-sizing: border-box;
+}
+
+.innerWide {
+  max-width: 1136px;
+  margin: 0 auto;
+  padding-left: 32px;
+  padding-right: 32px;
+  box-sizing: border-box;
+}
+
+/* Promo carousel (Figma 655:48471 / 655:48472) */
+.promoCarouselWrap {
+  width: 100%;
+}
+
+.promoCarouselViewport {
+  position: relative;
+  max-width: 1136px;
+  margin: 0 auto;
+  border-radius: 32px;
+  overflow: hidden;
+  background: #101828;
+}
+
+.promoSlidesStack {
+  position: relative;
+  min-height: 300px;
+}
+
+.promoSlideLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.55s ease-in-out,
+    visibility 0.55s ease-in-out;
+  border-radius: 32px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.promoSlideLayerActive {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.promoSlide1 {
+  position: relative;
+  min-height: 300px;
+  height: 100%;
+  background-color: #4a20b0;
+  border-radius: 32px;
+}
+
+.promoSlide1Inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 32px 48px;
+  min-height: 300px;
+  box-sizing: border-box;
+}
+
+.promoSlide1LeftCol {
+  flex: 1 1 0;
+  max-width: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.promoSlide1RightCol {
+  flex: 0 1 50%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 50%;
+  /* Keeps mockup off the bottom edge of the purple frame (padding is inside the flex item) */
+  padding-top: 16px;
+  padding-bottom: 28px;
+  box-sizing: border-box;
+}
+
+.promoHeadlineSlide1 {
+  margin: 0;
+  max-width: 525px;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 600;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.promoSlide2 {
+  position: relative;
+  min-height: 300px;
+  height: 100%;
+}
+
+.promoSlide2Bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 32px;
+}
+
+.promoSlide2Inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 300px;
+  padding: 40px 48px;
+  box-sizing: border-box;
+}
+
+.promoSlide2Copy {
+  flex: 1;
+  min-width: min(100%, 280px);
+  max-width: 525px;
+}
+
+.promoHeadlineSlide2 {
+  margin: 0 0 24px;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 600;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #6941c6;
+}
+
+.promoSlide2Cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  max-width: 100%;
+  width: 248px;
+  padding: 12px 18px;
+  box-sizing: border-box;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: #fff;
+  text-decoration: none;
+  background: #7f56d9;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05);
+  transition: background 0.2s ease, filter 0.2s ease;
+}
+
+.promoSlide2Cta:hover {
+  color: #fff;
+  background: #6941c6;
+  filter: brightness(1.02);
+}
+
+.promoSlide2Art {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  max-width: min(100%, 420px);
+  margin-left: auto;
+  filter: drop-shadow(0 4px 16px rgba(10, 13, 18, 0.1));
+}
+
+.promoSlide2Art img {
+  display: block;
+  width: 100%;
+  max-width: 358px;
+  height: auto;
+  object-fit: contain;
+}
+
+.promoDots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.promoDot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #d0d5dd;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.promoDot:hover {
+  background: #98a2b3;
+}
+
+.promoDotActive {
+  background: #6941c6;
+  transform: scale(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promoSlideLayer {
+    transition: opacity 0.01s linear;
+  }
+
+  .promoDot {
+    transition: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .promoSlide1Inner {
+    flex-wrap: wrap;
+    padding: 28px 24px;
+    min-height: 0;
+    gap: 24px;
+  }
+
+  .promoSlide1LeftCol {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .promoSlide1RightCol {
+    flex: 1 1 100%;
+    max-width: 100%;
+    justify-content: center;
+    align-items: center;
+    padding-top: 8px;
+    padding-bottom: 20px;
+  }
+
+  .promoPhonesComposite {
+    max-height: 220px;
+  }
+
+  .promoSlide2Inner {
+    padding: 28px 20px;
+    min-height: 280px;
+  }
+
+  .promoSlidesStack {
+    min-height: 280px;
+  }
+
+  .promoSlide2Inner {
+    flex-direction: column;
+  }
+
+  .promoSlide2Art {
+    max-width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .promoSlide2Art img {
+    max-width: min(100%, 320px);
+  }
+}
+
+/* Promo banner (slide 1 phones + badges) */
+.promo {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 200px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.promoInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 48px;
+  min-height: 200px;
+}
+
+.promoTitle {
+  margin: 0;
+  max-width: 525px;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 600;
+  font-size: clamp(22px, 4vw, 30px);
+  line-height: 38px;
+  color: #fff;
+}
+
+.promoPhonesComposite {
+  display: block;
+  height: auto;
+  width: auto;
+  max-height: 272px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: right center;
+  filter: drop-shadow(12px 12px 24px rgba(16, 24, 40, 0.2));
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.promoStoreBadgeLink {
+  display: inline-flex;
+  line-height: 0;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: opacity 0.2s ease;
+}
+
+.promoStoreBadgeLink:hover {
+  opacity: 0.92;
+}
+
+.promoStoreBadgeLink img {
+  display: block;
+  height: 44px;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Marketing hero */
+.heroBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  padding: 24px 0 8px;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #181d27;
+  max-width: 900px;
+}
+
+.heroSubtitle {
+  margin: 0;
+  max-width: 720px;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 28px;
+  color: #181d27;
+}
+
+.heroSearchWrap {
+  position: relative;
+  width: 100%;
+  max-width: 428px;
+}
+
+.heroSearchWrap :global(.ant-input) {
+  padding-right: 52px;
+}
+
+.heroSearchShortcut {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #e9eaeb;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #717680;
+  pointer-events: none;
+  z-index: 2;
+  background: #fff;
+}
+
+/* Trusted brokers — infinite marquee */
+.brokersSection {
+  padding: 64px 0 64px;
+}
+
+.brokersLabel {
+  margin: 0 0 46px;
+  text-align: center;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: #6941c6;
+}
+
+.brokersMarqueeViewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  /* Fade logos in/out at edges: transparent → opaque → transparent */
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.brokersMarqueeTrack {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  align-items: center;
+  will-change: transform;
+  animation: brokersMarqueeScroll 65s linear infinite;
+}
+
+/* padding-right matches gap so the seam between clone A and B equals spacing between logos */
+.brokersMarqueeGroup {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 64px;
+  padding-right: 64px;
+  box-sizing: border-box;
+}
+
+@keyframes brokersMarqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.brokerLogoWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.brokerLogo {
+  height: 40px;
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+}
+
+.brokerLogoTall {
+  height: 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brokersMarqueeViewport {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .brokersMarqueeTrack {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px 40px;
+    row-gap: 24px;
+  }
+
+  .brokersMarqueeGroup {
+    display: contents;
+  }
+
+  .brokersMarqueeGroup[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* Features */
+.featuresStack {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  padding-bottom: 64px;
+}
+
+.featureRow {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .featureRow {
+    flex-direction: row;
+    gap: 48px;
+    align-items: center;
+    min-height: 250px;
+  }
+
+  .featureRowReverse {
+    flex-direction: row-reverse;
+  }
+}
+
+.featureText {
+  flex: 1;
+  min-width: 0;
+}
+
+.featureIconWrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 28px;
+  background: #f4ebff;
+  border: 8px solid #f9f5ff;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #6941c6;
+  margin-bottom: 8px;
+}
+
+.featureHeading {
+  margin: 0 0 16px;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.4;
+  color: #101828;
+}
+
+.featureBody {
+  margin: 0 0 16px;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  color: #475467;
+}
+
+.featureVisual {
+  flex: 1;
+  min-height: 220px;
+  min-width: 0;
+  border-radius: 0;
+  background: #fafafa;
+  overflow: hidden;
+  position: relative;
+}
+
+.featureVisual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.featureVisualImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.featureLearnMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: #6941c6;
+  text-decoration: none;
+}
+
+.featureLearnMore:hover {
+  color: #7f56d9;
+}
+
+.topHalalVisual {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-height: 220px;
+  background: transparent;
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  .topHalalVisual {
+    justify-content: flex-start;
+  }
+}
+
+/* (topHalalVisualInner/topHalalBadge removed — using provided composite image) */
+
+/* MyPortfolio — 3:2 frame + single screen mock */
+.portfolioVisual {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-height: 280px;
+  background: transparent;
+  overflow: visible;
+}
+
+.portfolioMockFrame {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 455px);
+  aspect-ratio: 455 / 305;
+  border: 4px solid #181d27;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fafafa;
+  flex-shrink: 0;
+  margin-top: clamp(12px, 4vw, 32px);
+}
+
+@media (min-width: 900px) {
+  .portfolioVisual {
+    justify-content: flex-end;
+    padding-right: 8px;
+  }
+}
+
+.aiVisual {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+@media (min-width: 900px) {
+  .aiVisual {
+    justify-content: flex-start;
+  }
+}
+
+.aiVisual .aiVisualAsset {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 520px);
+  max-height: 280px;
+  object-fit: contain;
+  object-position: center left;
+}
+
+/* Media — Figma 709:76263 */
+.mediaSection {
+  background: #fafafa;
+  padding: 48px 0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.mediaInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+  box-sizing: border-box;
+}
+
+.mediaHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.mediaBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: #f9f5ff;
+  border: 1px solid #e9d7fe;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6941c6;
+}
+
+.mediaHeading {
+  margin: 0;
+  text-align: center;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 600;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.4;
+  color: #101828;
+}
+
+.mediaLogos {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 32px;
+  width: 100%;
+}
+
+.mediaRowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 16px;
+  width: 100%;
+}
+
+.mediaRowBottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 24px 64px;
+  width: 100%;
+}
+
+.mediaSlot {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.mediaSlotYahoo {
+  width: 283px;
+  max-width: 100%;
+}
+
+.mediaSlotGlobe {
+  width: 348px;
+  max-width: 100%;
+}
+
+.mediaSlotDigital {
+  width: 300px;
+  max-width: 100%;
+}
+
+.mediaSlotBusinesswire {
+  width: 214px;
+  max-width: 100%;
+}
+
+.mediaSlotBarchart {
+  width: 185px;
+  max-width: 100%;
+}
+
+.mediaLogoImg {
+  display: block;
+  width: 100%;
+  height: 40px;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 900px) {
+  .mediaRowTop {
+    justify-content: center;
+  }
+
+  .mediaSlotYahoo,
+  .mediaSlotGlobe,
+  .mediaSlotDigital {
+    width: min(100%, 320px);
+  }
+}
+
+@media (max-width: 768px) {
+  .mediaInner {
+    gap: 48px;
+  }
+
+  .mediaRowBottom {
+    gap: 24px 40px;
+  }
+}
+
+/* FAQ */
+.faqSection {
+  padding: 96px 32px 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.faqHeading {
+  margin: 0 0 20px;
+  text-align: center;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.4;
+  color: #181d27;
+}
+
+.faqSub {
+  margin: 0 auto 48px;
+  max-width: 768px;
+  text-align: center;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-size: 20px;
+  line-height: 30px;
+  color: #535862;
+}
+
+.faqCollapse {
+  max-width: 768px;
+  margin: 0 auto;
+  background: transparent;
+}
+
+.faqCollapse :global(.ant-collapse-item) {
+  border-top: 1px solid #e9eaeb !important;
+}
+
+.faqCollapse :global(.ant-collapse-header) {
+  padding: 24px 0 !important;
+  align-items: flex-start !important;
+}
+
+.faqCollapse :global(.ant-collapse-content-box) {
+  padding: 0 0 16px !important;
+}
+
+.faqQuestion {
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 28px;
+  color: #181d27;
+}
+
+.faqAnswer {
+  margin: 0;
+  font-family:
+    "Inter",
+    system-ui,
+    sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  color: #535862;
+}
+
+.halalAnalysisVisual {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.halalAnalysisVisual img {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: center;
+}
