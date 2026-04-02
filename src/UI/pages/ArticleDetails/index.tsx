@@ -6,10 +6,10 @@ import { useParams } from "react-router-dom";
 import { useArticle } from "../../../api/services/article.hooks";
 
 export default function ArticleDetails() {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
 
   // Fetch article data
-  const { data: articleResponse, isLoading, error } = useArticle(id || "");
+  const { data: articleResponse, isLoading, error } = useArticle(slug || "");
 
   const article = articleResponse?.data.article;
 

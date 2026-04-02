@@ -2,6 +2,7 @@ import React from "react";
 import { createUseStyles } from "react-jss";
 import classNames from "classnames";
 import { Color } from "../../../assets/colors";
+import CustomSelect from "../CustomSelect/CustomSelect";
 
 /**
  * CustomPagination component props
@@ -13,6 +14,10 @@ interface CustomPaginationProps {
   total: number;
   /** Number of items per page */
   pageSize: number;
+  /** Available options for rows per page */
+  pageSizeOptions?: number[];
+  /** Callback when page size changes */
+  onPageSizeChange?: (pageSize: number) => void;
   /** Callback when page changes */
   onChange: (page: number) => void;
   /** Additional CSS class */
@@ -22,10 +27,13 @@ interface CustomPaginationProps {
 const useStyles = createUseStyles({
   wrapper: {
     display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-    justifyContent: "center",
-    padding: "20px 24px 16px",
+    alignItems: "center",
+    justifyContent: "end",
+    padding: "12px 24px 16px",
+    border: `1px solid ${Color.border.secondary}`,
+    borderBottomLeftRadius: "8px",
+    borderBottomRightRadius: "8px",
+    borderTop: "none",
   },
   paginationGroup: {
     display: "flex",
@@ -73,7 +81,7 @@ const useStyles = createUseStyles({
     paddingRight: "16px",
     color: Color.text.secondary[700],
 
-    background:"white",
+    background: "white",
   },
   nextButton: {
     extend: "prevNextButton",
@@ -94,6 +102,9 @@ const useStyles = createUseStyles({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+  },
+  selectWrapper: {
+    minWidth: "109px !important",
   },
 });
 
@@ -142,7 +153,10 @@ const ArrowRightIcon: React.FC = () => (
 /**
  * Generate pagination items with smart ellipsis
  */
-const getPaginationItems = (current: number, total: number): (number | string)[] => {
+const getPaginationItems = (
+  current: number,
+  total: number,
+): (number | string)[] => {
   const items: (number | string)[] = [];
   const showEllipsis = total > 7;
 
@@ -185,12 +199,15 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
   current,
   total,
   pageSize,
+  pageSizeOptions,
+  onPageSizeChange,
   onChange,
   className,
 }) => {
   const classes = useStyles();
 
   const totalPages = Math.ceil(total / pageSize);
+  const options = pageSizeOptions ?? [10, 20, 50];
 
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages || page === current) {
@@ -206,6 +223,26 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
 
   return (
     <div className={classNames(classes.wrapper, className)}>
+      {onPageSizeChange && (
+        <div>
+          <CustomSelect
+            className={classes.selectWrapper}
+            value={String(pageSize)}
+            onChange={(value) => {
+              if (!value) return;
+              const nextSize = Number(value);
+              if (Number.isNaN(nextSize)) return;
+              if (onPageSizeChange) {
+                onPageSizeChange(nextSize);
+              }
+            }}
+            options={options.map((size) => ({
+              label: String(size),
+              value: String(size),
+            }))}
+          />
+        </div>
+      )}
       <div className={classes.paginationGroup}>
         {/* Previous Button */}
         <button
@@ -272,4 +309,3 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
     </div>
   );
 };
-

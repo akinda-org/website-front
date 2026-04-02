@@ -1,4 +1,3 @@
-import { Spin } from "antd";
 import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { AuthLayout } from "../UI/layouts/AuthLayout";
@@ -8,27 +7,20 @@ import { Paths } from "./paths";
 import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
-
-export const LoadingSpinner = () => (
-  <div
-    style={{
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      minHeight: "300px",
-    }}
-  >
-    <Spin size="large">
-      <div style={{ width: 0, height: 0 }} /> {/* чтобы tip отобразился */}
-    </Spin>
-  </div>
-);
+import {
+  AkindaAiRoute,
+  LoadingSpinner,
+  Profile,
+  StockReport,
+  SupportTickets,
+  WebsiteAnalytics,
+} from "./router.components";
 
 // Lazy load auth-related pages
 const Login = lazy(() => import("../UI/pages/Login"));
-const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
+const Backtesting = lazy(() => import("../UI/pages/Backtesting"));
 const InvestingCalculator = lazy(
-  () => import("../UI/pages/InvestingCalculator")
+  () => import("../UI/pages/InvestingCalculator"),
 );
 const Home = lazy(() => import("../UI/pages/Home"));
 const Users = lazy(() => import("../UI/pages/Users"));
@@ -41,6 +33,7 @@ const ForgotPassword = lazy(() => import("../UI/pages/ForgotPassword"));
 const CheckYourEmail = lazy(() => import("../UI/pages/CheckYourEmail"));
 const SetNewPassword = lazy(() => import("../UI/pages/SetNewPassword"));
 const PasswordReset = lazy(() => import("../UI/pages/PasswordReset"));
+const GoogleExternalAuth = lazy(() => import("../UI/pages/GoogleExternalAuth"));
 const PersonalInfo = lazy(() => import("../UI/pages/PersonalInfo"));
 const StockAnalyses = lazy(() => import("../UI/pages/StockAnalyses"));
 const TopHalalStock = lazy(() => import("../UI/pages/TopHalalStock"));
@@ -57,10 +50,10 @@ const CreateWebinar = lazy(() => import("../UI/pages/CreateWebinar"));
 const CreateArticle = lazy(() => import("../UI/pages/CreateArticle"));
 const Notifications = lazy(() => import("../UI/pages/Notifications"));
 const CreateNotifications = lazy(
-  () => import("../UI/pages/CreateNotifications")
+  () => import("../UI/pages/CreateNotifications"),
 );
 const NotificationSettings = lazy(
-  () => import("../UI/pages/NotificationSettings")
+  () => import("../UI/pages/NotificationSettings"),
 );
 const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
 const SubscriptionMatrix = lazy(() => import("../UI/pages/SubscriptionMatrix"));
@@ -75,22 +68,15 @@ const Summary = lazy(() => import("../UI/pages/Summary"));
 const NotFound = lazy(() => import("../UI/pages/NotFound"));
 const TopHalalStockInfo = lazy(
   () =>
-    import(
-      "../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"
-    )
+    import("../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"),
 );
 const ArticleCategories = lazy(() => import("../UI/pages/ArticleCategories"));
 const CreateArticleCategory = lazy(
-  () => import("../UI/pages/CreateArticleCategory")
+  () => import("../UI/pages/CreateArticleCategory"),
 );
 const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
 const Cards = lazy(() => import("../UI/pages/Cards"));
-
-// Dashboard and other components
-const Profile = () => <>it is empty</>;
-const WebsiteAnalytics = () => <>it is empty</>;
-const StockReport = () => <>it is empty</>;
-const SupportTickets = () => <>it is empty</>;
+const DashboardPage = lazy(() => import("../UI/pages/Dashboard"));
 
 export const router = createBrowserRouter([
   {
@@ -201,6 +187,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: Paths.READY_MADE_PORTFOLIO,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <PublicPortfolio />
+          </Suspense>
+        ),
+      },
+      {
         path: Paths.PORTFOLIO_BACKTESTING,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
@@ -225,6 +219,18 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: Paths.AKINDA_AI,
+        element: <AkindaAiRoute />,
+      },
+      {
+        path: Paths.BACKTESTING,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Backtesting />
+          </Suspense>
+        ),
+      },
+      {
         path: Paths.ARTICLES,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
@@ -233,7 +239,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: Paths.ARTICLE_DETAIL_ID,
+        path: Paths.ARTICLE_DETAIL,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <ArticleDetail />
@@ -273,10 +279,10 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: Paths.AKINDA_AI,
+        path: Paths.BACKTESTING,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
-            <AkindaAi />
+            <Backtesting />
           </Suspense>
         ),
       },
@@ -357,6 +363,14 @@ export const router = createBrowserRouter([
               </Suspense>
             ),
           },
+          {
+            path: Paths.GOOGLE_EXTERNAL_AUTH,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <GoogleExternalAuth />
+              </Suspense>
+            ),
+          },
         ],
       },
     ],
@@ -367,6 +381,16 @@ export const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
+          {
+            path: Paths.DASHBOARD,
+            element: (
+              <RoleRoute roles={["super-admin"]}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <DashboardPage />
+                </Suspense>
+              </RoleRoute>
+            ),
+          },
           {
             path: Paths.USERS,
             element: (
@@ -690,7 +714,7 @@ export const router = createBrowserRouter([
             ),
           },
           {
-            path: Paths.ARTICLE_DETAIL_ID,
+            path: Paths.ARTICLE_DETAIL,
             element: (
               <RoleRoute roles={["super-admin", "admin", "editor"]}>
                 <Suspense fallback={<LoadingSpinner />}>
@@ -825,7 +849,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-
   {
     path: Paths.NOT_FOUND,
     element: (

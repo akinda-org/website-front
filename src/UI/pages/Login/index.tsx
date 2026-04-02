@@ -1,16 +1,20 @@
 import { App, Checkbox, Divider, Form, Row, Typography } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { Color } from "../../../assets/colors";
+import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Paths } from "../../../router/paths";
+import { ArrowLeftIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { AuthHeader } from "../../layouts/AuthLayout/AuthHeader/AuthHeader";
 import styles from "./index.module.css";
-import { GoogleIcon } from "../../../assets/icons";
+import { AppleIcon, GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   secondaryText: {
@@ -44,13 +48,26 @@ function Login() {
   const { login } = useAuth();
   const { message } = App.useApp();
   const classes = useStyles();
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [isLoading, setIsLoading] = useState(false);
-  const { googleContainerRef, isGoogleLoading } = useGoogleAuthCustomButton();
-  const onFinish = async (values: {
+  const {
+    googleContainerRef,
+    isGoogleLoading,
+    isWebView,
+    openGoogleSignInInBrowser,
+  } = useGoogleAuthCustomButton();
+  const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
+    mode: "signIn",
+  });
+
+  interface LoginFormValues {
     email: string;
     password: string;
     remember_me?: boolean;
-  }) => {
+  }
+
+  const onFinish = async (values: LoginFormValues) => {
     try {
       setIsLoading(true);
       await login(values.email, values.password, Boolean(values.remember_me));
@@ -60,20 +77,41 @@ function Login() {
       setTimeout(() => {
         // Перенаправление произойдет автоматически через PublicRoute
       }, 1000);
-    } catch (error: any) {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Login failed. Please check your credentials and try again.",
-      );
+    } catch (error: unknown) {
+      const fallbackMessage =
+        "Login failed. Please check your credentials and try again.";
+
+      if (axios.isAxiosError(error)) {
+        const serverMessage = (error.response?.data as { message?: string } | undefined)
+          ?.message;
+        message.error(serverMessage || error.message || fallbackMessage);
+      } else if (error instanceof Error) {
+        message.error(error.message || fallbackMessage);
+      } else {
+        message.error(fallbackMessage);
+      }
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleBackClick = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(Paths.HOME);
     }
   };
 
   return (
     <div>
       <div className={styles.authFormContainer}>
+        {isMobile && (
+          <div className={styles.mobileBackLink} onClick={handleBackClick}>
+            <ArrowLeftIcon />
+            <Typography.Text>Back</Typography.Text>
+          </div>
+        )}
         <AuthHeader
           title="Welcome Back"
           subtitle="Welcome back! Please enter your details."
@@ -143,35 +181,50 @@ function Login() {
 
         <div
           style={{
-            position: "relative",
-            width: "100%",
-            height: 40,
-            marginBottom: 20,
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            marginBottom: "20px",
           }}
         >
-          {/* Google button (реально кликается) */}
-          <div
-            ref={googleContainerRef}
-            className="originalGoogleButton"
-            style={{
-              position: "absolute",
-              inset: 0,
-              opacity: 0,
-              zIndex: 2,
-              pointerEvents: "auto",
-            }}
-          />
+          <div style={{ position: "relative", width: "100%", height: 40 }}>
+            {!isWebView && (
+              <div
+                ref={googleContainerRef}
+                className="originalGoogleButton"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  opacity: 0,
+                  zIndex: 2,
+                  pointerEvents: "auto",
+                }}
+              />
+            )}
+            <Button
+              variant="outlined"
+              block
+              size="large"
+              loading={isGoogleLoading}
+              style={{ height: 40 }}
+              icon={<GoogleIcon />}
+              onClick={isWebView ? openGoogleSignInInBrowser : undefined}
+            >
+              Sign in with Google
+            </Button>
+          </div>
 
-          {/* Кастомная кнопка */}
           <Button
             variant="outlined"
             block
             size="large"
-            loading={isGoogleLoading}
-            style={{ height: 40, margin: "0 auto" }}
-            icon={<GoogleIcon />}
+            loading={isAppleLoading}
+            disabled={isAppleLoading || !isAppleReady}
+            style={{ height: 40 }}
+            icon={<AppleIcon />}
+            onClick={handleAppleAuth}
           >
-            Sign in with Google
+            Sign in with Apple
           </Button>
         </div>
 

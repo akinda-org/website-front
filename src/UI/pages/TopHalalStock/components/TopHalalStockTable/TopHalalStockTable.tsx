@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from "react";
 import { App, Form, InputNumber } from "antd";
 import { useNavigate } from "react-router-dom";
 import { PlusOutlined } from "@ant-design/icons";
+import { useQueryStates, parseAsInteger, parseAsString } from "nuqs";
 import { BriefCaseIcon } from "../../../../../assets/icons";
 import { useTopHalalStocks } from "../../../../../api/services/top-halal-stocks.hooks";
 import type { TopHalalStockData } from "../../../../../api/services/top-halal-stocks.type";
@@ -14,6 +15,7 @@ import styles from "./TopHalalStockTable.module.css";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import { Input } from "../../../../components/CustomAntdComponents/Input";
 import { Select } from "../../../../components/CustomAntdComponents/Select";
+import { CustomPagination } from "../../../../components/CustomPagination/CustomPagination";
 import {
   useCreatePortfolioStock,
   usePortfolioFolders,
@@ -30,17 +32,28 @@ interface AddToPortfolioFormFields {
   quantity: number;
 }
 
+const HALAL_STOCK_TABLE_PARAMS = {
+  page: parseAsInteger.withDefault(1),
+  pageSize: parseAsInteger.withDefault(10),
+  sector: parseAsString.withDefault("all"),
+} as const;
+
 export default function TopHalalStockTable() {
   const { user } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { showUpgradeModal, isUpgradeModalOpen, closeUpgradeModal } =
     useShowUpgradeModal();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [selectedSector, setSelectedSector] = useState<string | undefined>(
-    undefined,
+
+  const [tableParams, setTableParams] = useQueryStates(
+    HALAL_STOCK_TABLE_PARAMS,
   );
+
+  const currentPage = tableParams.page;
+  const pageSize = tableParams.pageSize;
+  const selectedSector =
+    tableParams.sector === "all" ? undefined : tableParams.sector;
+
   const [selectedStock, setSelectedStock] =
     useState<ExtendedStockAnalysis | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -81,11 +94,6 @@ export default function TopHalalStockTable() {
       form.resetFields();
     }
   }, [isModalOpen, form]);
-
-  // Reset to first page when sector changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedSector]);
 
   const handleOpenModal = (record: ExtendedStockAnalysis) => {
     setSelectedStock(record);
@@ -159,7 +167,7 @@ export default function TopHalalStockTable() {
       width: 60,
       render: (_: unknown, record: ExtendedStockAnalysis) => (
         <Button
-          type="text"
+          type="default"
           icon={<PlusOutlined />}
           onClick={() => handleOpenModal(record)}
         />
@@ -210,6 +218,7 @@ export default function TopHalalStockTable() {
         key: item.symbol || "",
         symbol: item.symbol || "",
         ticket: item.symbol || "",
+        logoURL: companyProfile.logoURL,
         companyName: companyProfile?.companyName || "",
         company: companyProfile?.companyName || "",
         sector: companyProfile?.sector || "",
@@ -243,37 +252,30 @@ export default function TopHalalStockTable() {
 
   return (
     <>
+      <TopHalalStockTableTitle
+        selectedSector={selectedSector}
+        onSectorChange={(sector) => {
+          setTableParams({
+            sector: sector === undefined || sector === "all" ? "all" : sector,
+            page: 1,
+          });
+        }}
+      />
       <Table
         bordered
         scroll={{ x: 800 }}
         columns={columns}
         dataSource={tableData}
-        title={() => (
-          <TopHalalStockTableTitle
-            selectedSector={selectedSector}
-            onSectorChange={(sector) => {
-              setSelectedSector(sector);
-              setCurrentPage(1);
-            }}
-          />
-        )}
         loading={isLoading}
-        pagination={{
-          current: currentPage,
-          pageSize: pagination?.limit || pageSize,
-          total: totalCount,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} stock analyses`,
-          onChange: (page, size) => {
-            setCurrentPage(page);
-            setPageSize(size || 10);
-          },
-          onShowSizeChange: (_, size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+        pagination={false}
+      />
+
+      <CustomPagination
+        current={currentPage}
+        pageSize={pageSize}
+        total={totalCount}
+        onChange={(page) => {
+          setTableParams({ page });
         }}
       />
 

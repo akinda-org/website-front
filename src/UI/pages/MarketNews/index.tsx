@@ -1,144 +1,30 @@
-import { Divider, Flex } from "antd";
-import { useState } from "react";
-import { ArticleCard } from "../../components/ArticleCard/ArticleCard";
-import { CategoriesList } from "../../components/CategoriesList/CategoriesList";
-import Select from "../../components/CustomAntdComponents/Select";
+import { Divider, Flex, Spin } from "antd";
+import { useQueryState } from "nuqs";
+import { NewsCard } from "../../components/NewsCard/NewsCard";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
-import type { Article } from "../Articles/types";
+import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
+import { useNewsList } from "../../../api/services/news.hooks";
 import styles from "./index.module.css";
 
-const categories = [
-  {
-    id: "all",
-    name: "View all",
-  },
-  {
-    id: "2",
-    name: "Finance Fundamentals",
-  },
-  {
-    id: "3",
-    name: "Stock Screening",
-  },
-  {
-    id: "4",
-    name: "Strategies",
-  },
-  {
-    id: "5",
-    name: "Instruments",
-  },
-  {
-    id: "6",
-    name: "Risk Management",
-  },
-  {
-    id: "7",
-    name: "Case Studies",
-  },
-];
+const LIMIT = 10;
 
-const articles: Article[] = [
-  {
-    id: "1",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Strategies"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Fundamentals"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "3",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Risk Management"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "4",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Instruments"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "5",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Strategies"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "6",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Fundamentals"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "7",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Risk Management"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "8",
-    title:
-      "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: ["Instruments"],
-    image: "/Image.png",
-    readTime: "5 min read",
-    author: "Author",
-    body: "",
-    status: "Published",
-    createdAt: new Date().toISOString(),
-  },
-];
+export default function MarketNews() {
+  const [pageParam, setPageParam] = useQueryState("page", {
+    defaultValue: "1",
+    history: "push",
+  });
 
-export default function Articles() {
-  const [activeCategory, setActiveCategory] = useState(categories[0].name);
+  const page = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
+
+  const { data: newsResponse, isLoading } = useNewsList({
+    page,
+    limit: LIMIT,
+  });
+
+  const handlePageChange = (newPage: number) => {
+    setPageParam(newPage === 1 ? null : String(newPage));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div>
@@ -146,39 +32,38 @@ export default function Articles() {
         <PageTitle withoutMb>Market News</PageTitle>
       </Flex>
       <Divider className={styles.divider} />
-      <Select
-        value={activeCategory}
-        onChange={(value) => {
-          setActiveCategory(value);
-        }}
-        className={styles.categoriesSelect}
-      >
-        {categories.map((categorie) => (
-          <Select.Option value={categorie.name}>{categorie.name}</Select.Option>
-        ))}
-      </Select>
       <div className={styles.body}>
-        <aside className={styles.left}>
-          <CategoriesList
-            categories={categories}
-            activeCategory={activeCategory}
-            setActiveCategory={setActiveCategory}
-            title="News Categories"
-          />
-        </aside>
-
         <aside className={styles.right}>
-          <div className={styles.cards}>
-            {articles
-              .filter(
-                (article) =>
-                  activeCategory === "View all" ||
-                  article.category.includes(activeCategory)
-              )
-              .map((article) => (
-                <ArticleCard key={article.id} article={article} />
-              ))}
-          </div>
+          {isLoading ? (
+            <div className={styles.loadingContainer}>
+              <Spin size="large" />
+            </div>
+          ) : (
+            <>
+              <div className={styles.cards}>
+                {newsResponse?.data && newsResponse.data.length > 0 ? (
+                  newsResponse.data.map((news) => (
+                    <NewsCard key={news.id} news={news} />
+                  ))
+                ) : (
+                  <div className={styles.emptyState}>
+                    No news available at the moment.
+                  </div>
+                )}
+              </div>
+              {newsResponse?.pagination &&
+                newsResponse.pagination.total_pages > 1 && (
+                  <div className={styles.pagination}>
+                    <CustomPagination
+                      current={page}
+                      total={newsResponse.pagination.total}
+                      pageSize={LIMIT}
+                      onChange={handlePageChange}
+                    />
+                  </div>
+                )}
+            </>
+          )}
         </aside>
       </div>
     </div>

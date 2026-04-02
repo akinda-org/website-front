@@ -121,6 +121,7 @@ export default function Articles() {
       body: article.body || "",
       status: "Published",
       createdAt: article.created_at || "",
+      slug: article.slug || "",
     }));
 
   // Handle pagination change for gallery view
@@ -151,6 +152,11 @@ export default function Articles() {
         <div>
           <ArticlesTable
             articles={articlesForTable}
+            loading={isLoading}
+            paginationMeta={pagination}
+            currentPage={currentPage}
+            pageSize={pageSize}
+            onPaginationChange={handlePageChange}
             onEdit={handleEdit}
             onDelete={handleDeleteClick}
             onView={handleView}

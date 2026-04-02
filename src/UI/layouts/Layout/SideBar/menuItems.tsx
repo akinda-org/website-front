@@ -46,7 +46,7 @@ const CategoryIcon = () => <Icon component={FolderIcon} />;
 
 // Super Admin Menu Items
 export const dashboardMenuItem = {
-  key: Paths.HOME,
+  key: Paths.DASHBOARD,
   label: "Dashboard",
   icon: <BarChartSquareIcon />,
 };
@@ -102,6 +102,12 @@ export const topHalalStocksMenuItem = {
 export const portfoliosMenuItem = {
   key: Paths.PORTFOLIOS,
   label: "Portfolios (pre-made)",
+  icon: <BriefCaseIcon />,
+};
+
+export const readyMadePortfolioMenuItem = {
+  key: Paths.READY_MADE_PORTFOLIO,
+  label: "Ready made portfolio",
   icon: <BriefCaseIcon />,
 };
 
@@ -207,10 +213,18 @@ export const akindaAiMenuItem = {
   icon: <BeakerIcon />,
 };
 
+export const backtestingMenuItem = {
+  key: Paths.BACKTESTING,
+  label: "Backtesting",
+  icon: <BeakerIcon />,
+};
+
 export const menuItems = {
   "super-admin": [
     [
+      homeMenuItem,
       dashboardMenuItem,
+      marketNewsMenuItem,
       usersMenuItem,
       adminRolesMenuItem,
       subscriptionsMenuItem,
@@ -222,15 +236,17 @@ export const menuItems = {
       stockReportMenuItem,
       topHalalStocksMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
     ],
     [financeMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   admin: [
     [
       dashboardMenuItem,
+      marketNewsMenuItem,
       usersMenuItem,
       subscriptionsMenuItem,
       websiteAnalyticsMenuItem,
@@ -240,56 +256,70 @@ export const menuItems = {
       stockReportMenuItem,
       topHalalStocksMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
     ],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   editor: [
     [
       stockAnalysesMenuItem,
+      marketNewsMenuItem,
       stockReportMenuItem,
       topHalalStocksMenuItem,
       portfoliosMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
       articleCategoriesMenuItem,
     ],
     [articlesMenuItem, articleCategoriesMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   analitik: [
     [
       homeMenuItem,
+      marketNewsMenuItem,
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   support: [
-    [academyMenuItem, supportTicketsMenuItem, usersMenuItem],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [
+      academyMenuItem,
+      marketNewsMenuItem,
+      supportTicketsMenuItem,
+      usersMenuItem,
+    ],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   user: [
     [
       homeMenuItem,
+      marketNewsMenuItem,
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
       subscriptionsMenuItem
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   unauthorized: [
     [
       homeMenuItem,
+      marketNewsMenuItem,
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
+      readyMadePortfolioMenuItem,
       articlesMenuItem,
     ],
-    [akindaAiMenuItem, investingCalculatorMenuItem],
+    [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
 };

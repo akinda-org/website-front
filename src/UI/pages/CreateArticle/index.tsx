@@ -24,9 +24,9 @@ import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 function CreateArticle() {
   const { message } = App.useApp();
-  const { id } = useParams();
+  const { id: routeParam } = useParams();
   const navigate = useNavigate();
-  const isEdit = id != undefined;
+  const isEdit = routeParam !== undefined;
   const formType = isEdit ? FormType.edit : FormType.create;
   const PageTitleText =
     formType === FormType.edit ? "Edit  Article" : "Create  Article";
@@ -35,7 +35,7 @@ function CreateArticle() {
 
   // Fetch article data for editing
   const { data: articleResponse, isLoading: isLoadingArticle } = useArticle(
-    id || ""
+    routeParam || ""
   );
 
   // Fetch article categories
@@ -57,7 +57,13 @@ function CreateArticle() {
     try {
       const images = data.coverImage ? [data.coverImage] : [];
 
-      if (isEdit && id) {
+      if (isEdit) {
+        const articleIdForUpdate = articleResponse?.data?.article?.id;
+        if (!articleIdForUpdate) {
+          message.error("Article data is not loaded yet");
+          return;
+        }
+
         const updateData: UpdateArticleRequest = {
           title: data.title,
           author: data.author,
@@ -65,10 +71,13 @@ function CreateArticle() {
           category_ids: data.category_ids || [],
           images: images,
           read_time: Number(data.read_time) || 5,
-          id,
+          id: articleIdForUpdate,
         };
 
-        await updateArticleMutation.mutateAsync({ id, data: updateData });
+        await updateArticleMutation.mutateAsync({
+          id: articleIdForUpdate,
+          data: updateData,
+        });
         message.success("Article updated successfully");
         navigate(Paths.ARTICLES);
       } else {

@@ -18,7 +18,7 @@ export const articleKeys = {
   lists: () => [...articleKeys.all, "list"] as const,
   list: (query: GetArticlesQuery) => [...articleKeys.lists(), query] as const,
   details: () => [...articleKeys.all, "detail"] as const,
-  detail: (id: string) => [...articleKeys.details(), id] as const,
+  detail: (slug: string) => [...articleKeys.details(), slug] as const,
 };
 
 // Get articles list query
@@ -29,12 +29,12 @@ export const useArticles = (query: GetArticlesQuery = {}) => {
   });
 };
 
-// Get article by ID query
-export const useArticle = (id: string) => {
+// Get article by slug query
+export const useArticle = (slug: string) => {
   return useQuery({
-    queryKey: articleKeys.detail(id),
-    queryFn: () => getArticleById(id),
-    enabled: !!id, // Only run if id is truthy
+    queryKey: articleKeys.detail(slug),
+    queryFn: () => getArticleById(slug),
+    enabled: !!slug,
   });
 };
 
@@ -67,10 +67,9 @@ export const useUpdateArticle = () => {
       data: Omit<UpdateArticleRequest, "id">;
     }) => updateArticle({ id, data }),
     onSuccess: (_, variables) => {
-      // Invalidate specific article detail
-      queryClient.invalidateQueries({
-        queryKey: articleKeys.detail(variables.id),
-      });
+      // Detail queries are keyed by slug, while update uses id.
+      // Invalidate all detail entries to keep cache consistent.
+      queryClient.invalidateQueries({ queryKey: articleKeys.details() });
       // Invalidate articles list queries
       queryClient.invalidateQueries({ queryKey: articleKeys.lists() });
     },

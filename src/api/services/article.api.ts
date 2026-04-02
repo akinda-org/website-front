@@ -19,11 +19,11 @@ export const getArticles = async (
   return response.data;
 };
 
-// Get article by ID
+// Get article by slug
 export const getArticleById = async (
-  id: string
+  slug: string
 ): Promise<GetArticleResponse> => {
-  const response = await api.get<GetArticleResponse>(`/articles/${id}`);
+  const response = await api.get<GetArticleResponse>(`/articles/slug/${slug}`);
   return response.data;
 };
 
