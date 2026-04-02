@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import { RecommendCard } from "./components/RecommendCard";
-import { LoadingSpinner } from "../../../../../router/router";
+import { LoadingSpinner } from "../../../../../router/LoadingSpinner";
 
 const Tabs = lazy(() => import("./components/Tabs"));
 const Summary = lazy(() => import("./components/Summary"));
