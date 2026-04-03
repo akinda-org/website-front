@@ -1,5 +1,8 @@
 .portfolioSelect {
-  width: 100%;
+  position: relative;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(640px, calc(100vw - 32px));
 }
 
 .dropdown {
@@ -15,6 +18,17 @@
   max-width: 100%;
 }
 
+.customDropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(640px, calc(100vw - 32px));
+  margin-top: 4px;
+}
+
 .dropdownMenu {
   max-height: 256px;
   overflow-y: auto;
@@ -25,12 +39,13 @@
   padding: 0 0 8px;
 }
 
-.selectDropdown {
-  padding: 0 !important;
-}
-
-.selectDropdown :global(.ant-select-dropdown) {
-  padding: 0 !important;
+.infoState {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+  font-family: "Inter", sans-serif;
 }
 
 .dropdownHeader {
@@ -86,41 +101,6 @@
   font-family: "Inter", sans-serif;
 }
 
-.dropdown :global(.ant-select-item),
-.selectDropdown :global(.ant-select-item) {
-  padding: 1px 6px !important;
-  border-radius: 0;
-  margin: 0;
-  transition: background-color 0.2s ease;
-}
-
-.dropdown :global(.ant-select-item-option),
-.selectDropdown :global(.ant-select-item-option) {
-  padding: 2px 10px !important;
-  border-radius: 0;
-  margin: 0;
-}
-
-.dropdown :global(.ant-select-item:hover),
-.selectDropdown :global(.ant-select-item:hover) {
-  background-color: transparent !important;
-}
-
-.dropdown :global(.ant-select-item-option:hover),
-.selectDropdown :global(.ant-select-item-option:hover) {
-  background-color: transparent !important;
-}
-
-.dropdown :global(.ant-select-item-option-selected),
-.selectDropdown :global(.ant-select-item-option-selected) {
-  background-color: transparent !important;
-}
-
-.dropdown :global(.ant-select-item-option-content),
-.selectDropdown :global(.ant-select-item-option-content) {
-  overflow: visible;
-}
-
 .optionContent {
   display: flex;
   flex-direction: column;
@@ -132,14 +112,18 @@
   transition: background-color 0.2s ease;
 }
 
-.dropdown
-  :global(.ant-select-item-option-active:not(.ant-select-item-option-disabled))
-  .optionContent,
-.selectDropdown
-  :global(.ant-select-item-option-active:not(.ant-select-item-option-disabled))
-  .optionContent,
-.dropdown :global(.ant-select-item-option-selected) .optionContent,
-.selectDropdown :global(.ant-select-item-option-selected) .optionContent {
+.optionButton {
+  display: block;
+  width: 100%;
+  padding: 2px 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionButton:hover .optionContent,
+.optionButtonSelected .optionContent {
   background-color: #fafafa;
 }
 
@@ -179,20 +163,11 @@
   border-color: #e9eaeb;
 }
 
-.dropdown :global(.ant-select-item-option-selected),
-.selectDropdown :global(.ant-select-item-option-selected) {
-  position: relative;
-}
-
-.dropdown :global(.ant-select-item-option-selected) .optionContent,
-.selectDropdown :global(.ant-select-item-option-selected) .optionContent {
+.optionButtonSelected .optionContent {
   padding-right: 40px;
 }
 
-.dropdown :global(.ant-select-item-option-selected) .optionContent::after,
-.selectDropdown
-  :global(.ant-select-item-option-selected)
-  .optionContent::after {
+.optionButtonSelected .optionContent::after {
   content: "";
   position: absolute;
   right: 12px;
