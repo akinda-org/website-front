@@ -21,6 +21,7 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
 }) => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isPortfolioSelectOpen, setIsPortfolioSelectOpen] = useState(false);
+  const dropdownTriggerRef = React.useRef<HTMLDivElement | null>(null);
   const {
     openUpdateModal,
     openDeleteModal,
@@ -52,22 +53,24 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
       <div className={styles.leftSection}>
         <div className={styles.titleRow}>
           <span className={styles.titleText}>{currentPortfolioName}</span>
-          <Button
-            type="default"
-            size="small"
-            className={styles.dropdownTrigger}
-            onClick={() =>
-              setIsPortfolioSelectOpen((prevIsOpen) => !prevIsOpen)
-            }
-          >
-            <DownOutlined />
-          </Button>
+          <div ref={dropdownTriggerRef}>
+            <Button
+              type="default"
+              size="small"
+              className={styles.dropdownTrigger}
+              onClick={() =>
+                setIsPortfolioSelectOpen((prevIsOpen) => !prevIsOpen)
+              }
+            >
+              <DownOutlined />
+            </Button>
+          </div>
           <div className={styles.hiddenSelectWrapper}>
             <PortfolioSelect
               className={styles.titleSelect}
-              size="large"
               open={isPortfolioSelectOpen}
               onOpenChange={setIsPortfolioSelectOpen}
+              triggerRef={dropdownTriggerRef}
             />
           </div>
           {currentSelectionBadge && (

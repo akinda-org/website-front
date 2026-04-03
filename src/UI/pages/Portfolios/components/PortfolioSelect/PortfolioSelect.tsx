@@ -1,26 +1,22 @@
 import React from "react";
 import { LinkOutlined, PlusOutlined } from "@ant-design/icons";
-import type { SelectProps } from "antd";
-import Select from "../../../../components/CustomAntdComponents/Select";
 import { usePortfoliosContext } from "../../Portfolios.context";
 import styles from "./PortfolioSelect.module.css";
 
 interface PortfolioSelectProps {
   className?: string;
-  size?: "small" | "middle" | "large";
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  getPopupContainer?: SelectProps["getPopupContainer"];
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
 const ACCOUNT_OPTION_PREFIX = "account:";
 
 export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
   className = "",
-  size = "large",
-  open,
+  open = false,
   onOpenChange,
-  getPopupContainer,
+  triggerRef,
 }) => {
   const {
     portfolios,
@@ -34,6 +30,29 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
     isLoading,
     isError,
   } = usePortfoliosContext();
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+
+  const options = React.useMemo(
+    () => [
+      ...accounts.map((account) => ({
+        value: `${ACCOUNT_OPTION_PREFIX}${account.id}`,
+        name: account.name,
+        badge: "Broker",
+        isAccount: true,
+      })),
+      ...portfolios.map((portfolio) => ({
+        value: portfolio.id,
+        name: portfolio.name,
+        badge: "Manual",
+        isAccount: false,
+      })),
+    ],
+    [accounts, portfolios],
+  );
+
+  const selectedValue = selectedAccountId
+    ? `${ACCOUNT_OPTION_PREFIX}${selectedAccountId}`
+    : selectedPortfolioId;
 
   const handleChange = React.useCallback(
     (value: string) => {
@@ -59,11 +78,81 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
     onOpenChange?.(false);
   }, [onOpenChange, openConnectBrokerModal]);
 
-  const dropdownRender = React.useCallback(
-    (menu: React.ReactNode) => (
-      <div className={styles.dropdown}>
+  React.useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const targetNode = event.target as Node;
+
+      if (containerRef.current?.contains(targetNode)) {
+        return;
+      }
+
+      if (triggerRef?.current?.contains(targetNode)) {
+        return;
+      }
+
+      onOpenChange?.(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [onOpenChange, open, triggerRef]);
+
+  const optionListContent = React.useMemo(() => {
+    if (isLoading) {
+      return (
+        <div className={styles.infoState}>Loading portfolios...</div>
+      );
+    }
+
+    if (options.length === 0) {
+      return (
+        <div className={styles.infoState}>
+          {isError
+            ? "Unable to load portfolios"
+            : "No portfolios or broker accounts available"}
+        </div>
+      );
+    }
+
+    return options.map((option) => {
+      const isSelected = option.value === selectedValue;
+
+      return (
+        <button
+          key={option.value}
+          type="button"
+          role="option"
+          aria-selected={isSelected}
+          className={`${styles.optionButton} ${isSelected ? styles.optionButtonSelected : ""}`}
+          onClick={() => handleChange(option.value)}
+        >
+          <div className={styles.optionContent}>
+            <span className={styles.optionText}>{option.name}</span>
+            <span
+              className={`${styles.badge} ${option.isAccount ? styles.accountBadge : styles.portfolioBadge}`}
+            >
+              {option.badge}
+            </span>
+          </div>
+        </button>
+      );
+    });
+  }, [handleChange, isError, isLoading, options, selectedValue]);
+
+  const dropdownContent = React.useMemo(
+    () => (
+      <div className={`${styles.dropdown} ${styles.customDropdown}`}>
         <div className={styles.dropdownHeader}>Your portfolios</div>
-        <div className={styles.dropdownMenu}>{menu}</div>
+        <div className={styles.dropdownMenu} role="listbox">
+          {optionListContent}
+        </div>
         <div className={styles.divider} />
         <div className={styles.dropdownHeader}>Add portfolio</div>
         <div className={styles.actionGroup}>
@@ -90,56 +179,12 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
         </div>
       </div>
     ),
-    [handleConnectBrokerClick, handleNewPortfolioClick],
+    [handleConnectBrokerClick, handleNewPortfolioClick, optionListContent],
   );
 
   return (
-    <Select
-      className={`${styles.portfolioSelect} ${className}`}
-      size={size}
-      open={open}
-      onDropdownVisibleChange={onOpenChange}
-      value={
-        selectedAccountId
-          ? `${ACCOUNT_OPTION_PREFIX}${selectedAccountId}`
-          : selectedPortfolioId
-      }
-      onChange={handleChange}
-      loading={isLoading}
-      status={isError ? "error" : undefined}
-      placeholder="Select portfolio"
-      notFoundContent={
-        isLoading
-          ? "Loading portfolios..."
-          : "No portfolios or broker accounts available"
-      }
-      getPopupContainer={getPopupContainer ?? (() => document.body)}
-      dropdownRender={dropdownRender}
-      dropdownClassName={styles.selectDropdown}
-    >
-      {accounts.map((account) => (
-        <Select.Option
-          key={`${ACCOUNT_OPTION_PREFIX}${account.id}`}
-          value={`${ACCOUNT_OPTION_PREFIX}${account.id}`}
-        >
-          <div className={styles.optionContent}>
-            <span className={styles.optionText}>{account.name}</span>
-            <span className={`${styles.badge} ${styles.accountBadge}`}>
-              Broker
-            </span>
-          </div>
-        </Select.Option>
-      ))}
-      {portfolios.map((portfolio) => (
-        <Select.Option key={portfolio.id} value={portfolio.id}>
-          <div className={styles.optionContent}>
-            <span className={styles.optionText}>{portfolio.name}</span>
-            <span className={`${styles.badge} ${styles.portfolioBadge}`}>
-              Manual
-            </span>
-          </div>
-        </Select.Option>
-      ))}
-    </Select>
+    <div ref={containerRef} className={`${styles.portfolioSelect} ${className}`}>
+      {open ? dropdownContent : null}
+    </div>
   );
 };
