@@ -59,10 +59,14 @@ function Login() {
   const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
     mode: "signIn",
   });
-  const onFinish = async (values: { email: string; password: string }) => {
+  const onFinish = async (values: {
+    email: string;
+    password: string;
+    remember_me?: boolean;
+  }) => {
     try {
       setIsLoading(true);
-      await login(values.email, values.password);
+      await login(values.email, values.password, Boolean(values.remember_me));
       message.success("Login successful! Welcome back!");
 
       // Небольшая задержка, чтобы пользователь успел увидеть сообщение
@@ -132,7 +136,14 @@ function Login() {
 
           <Form.Item>
             <Row justify="space-between" align="middle">
-              <Checkbox>Remember for 30 days</Checkbox>
+              <Form.Item
+                name="remember_me"
+                valuePropName="checked"
+                noStyle
+                initialValue={false}
+              >
+                <Checkbox>Remember for 30 days</Checkbox>
+              </Form.Item>
               <Link to={Paths.FORGOT_PASSWORD}>
                 <Typography.Text className="linkText">
                   Forgot password

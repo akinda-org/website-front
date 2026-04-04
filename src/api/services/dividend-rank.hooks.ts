@@ -8,11 +8,17 @@ export const dividendRankKeys = {
 };
 
 // Get dividend rank by symbol query
-export const useDividendRank = (symbol: string) => {
+export const useDividendRank = (
+  symbol: string,
+  options?: { tabAccessToken?: string }
+) => {
+  const { tabAccessToken } = options ?? {};
   return useQuery({
     queryKey: dividendRankKeys.detail(symbol),
-    queryFn: () => getDividendRank(symbol),
-    enabled: !!symbol, // Only run if symbol is truthy
+    queryFn: () => getDividendRank(symbol, tabAccessToken),
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 };

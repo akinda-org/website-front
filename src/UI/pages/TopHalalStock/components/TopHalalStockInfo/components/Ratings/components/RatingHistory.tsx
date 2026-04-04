@@ -3,12 +3,12 @@ import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { createUseStyles } from "react-jss";
 
 import { Color } from "../../../../../../../../assets/colors";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useAnalystRatingHistory } from "../../../../../../../../api/services/financial-integration.hooks";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 
 interface RatingHistoryProps {
   symbol?: string;
+  tabAccessToken?: string;
 }
 
 interface RatingHistoryTableItem {
@@ -210,6 +210,7 @@ const mapRatingToStarValue = (rating: string): number => {
 
 export const RatingHistory: React.FC<RatingHistoryProps> = ({
   symbol = "AMZN",
+  tabAccessToken,
 }) => {
   const classes = useStyles();
   const [currentPage, setCurrentPage] = useState(1);
@@ -218,16 +219,12 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
     setCurrentPage(1);
   }, [symbol]);
 
-  const { data, isLoading, isFetching, error } = useAnalystRatingHistory(
-    {
-      symbol,
-      page: currentPage - 1,
-      limit: PAGE_SIZE,
-    },
-    {
-      enabled: Boolean(symbol) && getTabTokenEnabled(),
-    }
-  );
+  const { data, isLoading, isFetching, error } = useAnalystRatingHistory({
+    symbol,
+    page: currentPage - 1,
+    limit: PAGE_SIZE,
+    tabAccessToken,
+  });
 
   const ratingHistoryResponse = data?.data ?? [];
 

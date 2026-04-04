@@ -8,11 +8,17 @@ export const liquidityRankKeys = {
 };
 
 // Get liquidity rank by symbol query
-export const useLiquidityRank = (symbol: string) => {
+export const useLiquidityRank = (
+  symbol: string,
+  options?: { tabAccessToken?: string }
+) => {
+  const { tabAccessToken } = options ?? {};
   return useQuery({
     queryKey: liquidityRankKeys.detail(symbol),
-    queryFn: () => getLiquidityRank(symbol),
-    enabled: !!symbol, // Only run if symbol is truthy
+    queryFn: () => getLiquidityRank(symbol, tabAccessToken),
+    enabled:
+      !!symbol &&
+      (tabAccessToken === undefined || !!tabAccessToken),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 };

@@ -1,24 +1,17 @@
 import axios from "axios";
 import { getAccessToken, logout } from "./authService";
-import { getTabAccessToken, getTabTokenEnabled } from "./tabAccessTokenStore";
+import { API_BASE_URL } from "../config";
+// authService — утилита для работы с токенами (может хранить в памяти или cookie)
 
 const api = axios.create({
-  baseURL: "https://test-api.akinda.io/api/v1",
+  baseURL: API_BASE_URL,
 });
 
-// 🔹 добавляем accessToken и X-Tab-Access-Token в каждый запрос
 api.interceptors.request.use(
   (config) => {
     const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    if (getTabTokenEnabled()) {
-      const tabToken = getTabAccessToken();
-      if (tabToken) {
-        config.headers["X-Tab-Access-Token"] = tabToken;
-      }
     }
 
     return config;

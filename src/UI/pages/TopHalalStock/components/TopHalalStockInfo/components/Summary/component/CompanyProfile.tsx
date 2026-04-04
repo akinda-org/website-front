@@ -11,12 +11,19 @@ interface CompanyDetail {
   isLink?: boolean;
 }
 
-export const CompanyProfile = () => {
+interface CompanyProfileProps {
+  tabAccessToken?: string;
+}
+
+export const CompanyProfile = ({
+  tabAccessToken,
+}: CompanyProfileProps) => {
   const { symbol } = useParams();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const { data: profileResponse, isLoading } = useCompanyProfile({
     symbol: symbol || "",
+    tabAccessToken,
   });
 
   const profileData = profileResponse?.data;

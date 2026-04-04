@@ -68,7 +68,12 @@ export const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false);
   const isMobile = useIsMobile();
   const [password, setPassword] = useState("");
-  const { googleContainerRef, isGoogleLoading } = useGoogleAuthCustomButton();
+  const {
+    googleContainerRef,
+    isGoogleLoading,
+    isWebView,
+    openGoogleSignInInBrowser,
+  } = useGoogleAuthCustomButton();
   const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
     mode: "signUp",
   });
@@ -99,14 +104,9 @@ export const SignUp = () => {
           response.error || "Registration failed. Please try again.",
         );
       }
-    } catch (error: any) {
-      console.log("SALOK", error);
-
-      message.error(
-        error?.response?.data?.error ||
-          "Registration failed. Please try again.",
-      );
+    } catch (error) {
       console.error("Registration error:", error);
+      message.error("Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -251,18 +251,19 @@ export const SignUp = () => {
           }}
         >
           <div style={{ position: "relative", width: "100%", height: 40 }}>
-            {/* Google button (реально кликается) */}
-            <div
-              ref={googleContainerRef}
-              className="originalGoogleButton"
-              style={{
-                position: "absolute",
-                inset: 0,
-                opacity: 0,
-                zIndex: 2,
-                pointerEvents: "auto",
-              }}
-            />
+            {!isWebView && (
+              <div
+                ref={googleContainerRef}
+                className="originalGoogleButton"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  opacity: 0,
+                  zIndex: 2,
+                  pointerEvents: "auto",
+                }}
+              />
+            )}
             <Button
               variant="outlined"
               block
@@ -270,6 +271,7 @@ export const SignUp = () => {
               loading={isGoogleLoading}
               style={{ height: 40 }}
               icon={<GoogleIcon />}
+              onClick={isWebView ? openGoogleSignInInBrowser : undefined}
             >
               Sign up with Google
             </Button>

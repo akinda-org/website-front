@@ -155,7 +155,13 @@ const formatMetricName = (name: string): string => {
     .join(" ");
 };
 
-export const MomentumTable = () => {
+interface MomentumTableProps {
+  tabAccessToken?: string;
+}
+
+export const MomentumTable = ({
+  tabAccessToken,
+}: MomentumTableProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
 
@@ -163,7 +169,7 @@ export const MomentumTable = () => {
     data: momentumData,
     isLoading,
     error,
-  } = useMomentumRank(symbol || "");
+  } = useMomentumRank(symbol || "", { tabAccessToken });
 
   // Filter out the final momentum score item and get only metrics
   const metrics =

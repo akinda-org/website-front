@@ -1,7 +1,6 @@
 import { Typography } from "antd";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useKeyStats } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { ColumnType } from "antd/es/table";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
@@ -191,13 +190,18 @@ const formatVolume = (volume: number): string => {
   return `${volume?.toFixed(2)} shs`;
 };
 
-export const KeyStatsTable = () => {
+interface KeyStatsTableProps {
+  tabAccessToken?: string;
+}
+
+export const KeyStatsTable = ({
+  tabAccessToken,
+}: KeyStatsTableProps) => {
   const classes = useCustomStyles();
   const { symbol } = useParams();
 
   const { data: keyStatsResponse, isLoading } = useKeyStats(
-    { symbol: symbol || "" },
-    { enabled: getTabTokenEnabled() }
+    { symbol: symbol || "", tabAccessToken }
   );
 
   const keyStatsData = keyStatsResponse?.data;

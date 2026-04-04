@@ -1,8 +1,11 @@
 import { useParams } from "react-router-dom";
 import { Spin } from "antd";
-import { getTabTokenEnabled } from "../../../../../../../../api/auth/tabAccessTokenStore";
 import { useAnalystDescription } from "../../../../../../../../api/services/financial-integration.hooks";
 import styles from "./AmazonStockForecast.module.css";
+
+interface ForecastDescriptionProps {
+  tabAccessToken?: string;
+}
 
 const getMeaningMarginSafety = (percentage: number) => {
   if (percentage >= 30) return "strong_undervalued"; // ≥ +30%
@@ -22,12 +25,14 @@ const formatPercentage = (value: number): string => {
   return `${sign}${value.toFixed(2)}%`;
 };
 
-export const ForecastDescription = () => {
+export const ForecastDescription = ({
+  tabAccessToken,
+}: ForecastDescriptionProps) => {
   const { symbol = "AMZN" } = useParams<{ symbol: string }>();
 
   const { data, isLoading, error } = useAnalystDescription(
-    { symbol: symbol.toUpperCase() },
-    { refetchOnWindowFocus: false, enabled: getTabTokenEnabled() }
+    { symbol: symbol.toUpperCase(), tabAccessToken },
+    { refetchOnWindowFocus: false }
   );
 
   const analystData = data?.data;
