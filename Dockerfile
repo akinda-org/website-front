@@ -1,5 +1,5 @@
 # Multi-stage build for Vite React.js application
-FROM node:20-alpine AS base
+FROM node:20.19.0-alpine AS base
 
 WORKDIR /app
 
@@ -24,7 +24,7 @@ COPY . .
 RUN npm run build:ci
 
 # Production stage - serve static files with Node.js
-FROM node:20-alpine AS production
+FROM node:20.19.0-alpine AS production
 
 WORKDIR /app
 
