@@ -18,6 +18,7 @@ const queryClient = new QueryClient({
     },
   },
 });
+// test indexing on deploy
 
 // Handle chunk load errors before ErrorBoundary mounts
 setupChunkErrorHandler();
@@ -53,5 +54,5 @@ root.render(
         </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>
-  </StrictMode>
+  </StrictMode>,
 );
