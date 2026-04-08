@@ -138,7 +138,7 @@ export const PromoBanner: React.FC = () => {
                   </div>
                   <div className={styles.promoSlideArt} aria-hidden>
                     <img
-                      className={styles.promoSlideArtImg}
+                      className={`${styles.promoSlideArtImg} ${styles.promoSlide2ArtImg}`}
                       src={HomeStaticAssets.promoSlide2Stocklist}
                       alt=""
                       loading="lazy"
