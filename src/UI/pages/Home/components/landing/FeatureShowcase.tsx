@@ -35,7 +35,7 @@ export const FeatureShowcase: React.FC = () => {
               <ArrowRightOutlined />
             </Link>
           </div>
-          <div className={styles.halalAnalysisVisual}>
+          <div className={styles.featureVisualWrap}>
             <img
               className={styles.featureVisualImage}
               src={HomeStaticAssets.featureShowcase.halalStocksAnalysis}
@@ -45,15 +45,7 @@ export const FeatureShowcase: React.FC = () => {
           </div>
         </div>
 
-        <div className={styles.featureRow}>
-          <div className={styles.topHalalVisual}>
-            <img
-              className={styles.featureVisualImage}
-              src={HomeStaticAssets.featureShowcase.topHalal}
-              alt="Top halal stocks preview"
-              loading="lazy"
-            />
-          </div>
+        <div className={`${styles.featureRow} ${styles.featureRowReverse}`}>
           <div className={styles.featureText}>
             <div className={styles.featureIconWrap}>
               <MobileOutlined />
@@ -73,6 +65,14 @@ export const FeatureShowcase: React.FC = () => {
               <ArrowRightOutlined />
             </Link>
           </div>
+          <div className={styles.featureVisualWrap}>
+            <img
+              className={styles.featureVisualImage}
+              src={HomeStaticAssets.featureShowcase.topHalal}
+              alt="Top halal stocks preview"
+              loading="lazy"
+            />
+          </div>
         </div>
 
         <div className={styles.featureRow}>
@@ -91,30 +91,17 @@ export const FeatureShowcase: React.FC = () => {
               <ArrowRightOutlined />
             </Link>
           </div>
-          <div className={styles.portfolioVisual}>
-            <div
-              role="img"
-              aria-label="My Portfolio 2025 dashboard preview"
-            >
-              <img
-                className={styles.featureVisualImage}
-                src={HomeStaticAssets.featureShowcase.myPortfolio}
-                alt=""
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.featureRow}>
-          <div className={styles.aiVisual}>
+          <div className={styles.featureVisualWrap}>
             <img
               className={styles.featureVisualImage}
-              src={HomeStaticAssets.featureShowcase.akindaAi}
-              alt="Akinda AI preview"
+              src={HomeStaticAssets.featureShowcase.myPortfolio}
+              alt="My Portfolio 2025 dashboard preview"
               loading="lazy"
             />
           </div>
+        </div>
+
+        <div className={`${styles.featureRow} ${styles.featureRowReverse}`}>
           <div className={styles.featureText}>
             <div className={styles.featureIconWrap}>
               <ExperimentOutlined />
@@ -129,6 +116,14 @@ export const FeatureShowcase: React.FC = () => {
               Learn More
               <ArrowRightOutlined />
             </Link>
+          </div>
+          <div className={styles.featureVisualWrap}>
+            <img
+              className={styles.featureVisualImage}
+              src={HomeStaticAssets.featureShowcase.akindaAi}
+              alt="Akinda AI preview"
+              loading="lazy"
+            />
           </div>
         </div>
       </div>
