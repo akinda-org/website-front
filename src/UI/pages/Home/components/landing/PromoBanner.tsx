@@ -1,18 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Paths } from "../../../../../router/paths";
-import { FigmaHomeAssets, HomeStaticAssets } from "../../figmaAssets";
+import {
+  APP_STORE_URL,
+  HomeStaticAssets,
+  PLAY_STORE_URL,
+} from "../../figmaAssets";
 import styles from "./Landing.module.css";
-
-const APP_STORE_URL =
-  "https://apps.apple.com/us/app/akinda/id6759177972";
-const PLAY_STORE_URL =
-  "https://play.google.com/store/apps/details?id=io.invest.akinda_invest_mobile";
 
 const SLIDE_COUNT = 2;
 const AUTO_PLAY_MS = 5000;
-
-const assets = FigmaHomeAssets.promoCarousel;
 
 export const PromoBanner: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -52,14 +49,21 @@ export const PromoBanner: React.FC = () => {
       >
         <div className={styles.promoCarouselViewport}>
           <div className={styles.promoSlidesStack}>
+            {/* Slide 1 — App download promo */}
             <div
               className={`${styles.promoSlideLayer} ${activeIndex === 0 ? styles.promoSlideLayerActive : ""}`}
               aria-hidden={activeIndex !== 0}
             >
-              <div className={styles.promoSlide1}>
-                <div className={styles.promoSlide1Inner}>
-                  <div className={styles.promoSlide1LeftCol}>
-                    <p className={styles.promoHeadlineSlide1}>
+              <div className={styles.promoSlide}>
+                <img
+                  className={styles.promoSlideBg}
+                  src={HomeStaticAssets.promoSlide1Bg}
+                  alt=""
+                  decoding="async"
+                />
+                <div className={styles.promoSlideInner}>
+                  <div className={styles.promoSlideCopy}>
+                    <p className={styles.promoHeadline1}>
                       Use the app for halal stock screening anytime
                     </p>
                     <div className={styles.badgeRow}>
@@ -95,9 +99,9 @@ export const PromoBanner: React.FC = () => {
                       </a>
                     </div>
                   </div>
-                  <div className={styles.promoSlide1RightCol} aria-hidden>
+                  <div className={styles.promoSlideArt} aria-hidden>
                     <img
-                      className={styles.promoPhonesComposite}
+                      className={styles.promoSlideArtImg}
                       src={HomeStaticAssets.promoSlide1Phones}
                       alt=""
                       decoding="async"
@@ -107,20 +111,21 @@ export const PromoBanner: React.FC = () => {
               </div>
             </div>
 
+            {/* Slide 2 — Halal stocks CTA */}
             <div
               className={`${styles.promoSlideLayer} ${activeIndex === 1 ? styles.promoSlideLayerActive : ""}`}
               aria-hidden={activeIndex !== 1}
             >
-              <div className={styles.promoSlide2}>
-                <div
-                  className={styles.promoSlide2Bg}
-                  style={{
-                    backgroundImage: `url(${assets.slide2.background})`,
-                  }}
+              <div className={styles.promoSlide}>
+                <img
+                  className={styles.promoSlideBg}
+                  src={HomeStaticAssets.promoSlide2Bg}
+                  alt=""
+                  decoding="async"
                 />
-                <div className={styles.promoSlide2Inner}>
-                  <div className={styles.promoSlide2Copy}>
-                    <p className={styles.promoHeadlineSlide2}>
+                <div className={styles.promoSlideInner}>
+                  <div className={styles.promoSlideCopy}>
+                    <p className={styles.promoHeadline2}>
                       Instantly check the halal status of 10 000+ Stocks
                     </p>
                     <Link
@@ -131,9 +136,10 @@ export const PromoBanner: React.FC = () => {
                       Check Halal Stocks
                     </Link>
                   </div>
-                  <div className={styles.promoSlide2Art}>
+                  <div className={styles.promoSlideArt} aria-hidden>
                     <img
-                      src={assets.slide2.stockListArt}
+                      className={styles.promoSlideArtImg}
+                      src={HomeStaticAssets.promoSlide2Stocklist}
                       alt=""
                       loading="lazy"
                     />

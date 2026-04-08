@@ -4,8 +4,14 @@
 export const HomeStaticAssets = {
   appStoreBadge: "/home/mobile-app-store-badge.png",
   googlePlayBadge: "/home/mobile-google-play-badge.png",
+  /** Slide 1 promo — purple gradient background */
+  promoSlide1Bg: "/home/promo-slide1-bg.png",
   /** Slide 1 promo — overlapping phone mockups (transparent PNG) */
   promoSlide1Phones: "/home/promo-slide1-phones.png",
+  /** Slide 2 promo — green-yellow gradient background */
+  promoSlide2Bg: "/home/promo-slide2-bg.png",
+  /** Slide 2 promo — stock list card art */
+  promoSlide2Stocklist: "/home/promo-slide2-stocklist.png",
   /** Akinda AI feature — icon + headline composite */
   akindaAiSection: "/home/akinda-ai-section.png",
   /** Feature showcase visuals (provided exports) */
@@ -23,9 +29,37 @@ export const HomeStaticAssets = {
     businesswire: "/home/media-businesswire.png",
     barchart: "/home/media-barchart.png",
   },
+  /** Trusted broker logos (Figma 731:57026) */
+  brokers: [
+    "/home/broker-01.png",
+    "/home/broker-02.png",
+    "/home/broker-03.png",
+    "/home/broker-04.png",
+    "/home/broker-05.png",
+    "/home/broker-06.png",
+    "/home/broker-07.png",
+    "/home/broker-08.png",
+    "/home/broker-09.png",
+  ],
   /** MyPortfolio — 3:2 screen mock (design export) */
   portfolioScreen: "/home/portfolio-screen-mock.png",
+  /** Footer (Figma 706:64646) */
+  footerLogo: "/home/footer-logo.svg",
+  footerSocial: {
+    x: "/home/footer-social-x.svg",
+    linkedin: "/home/footer-social-li.svg",
+    facebook: "/home/footer-social-fb.svg",
+    instagram: "/home/footer-social-ig.svg",
+    youtube: "/home/footer-social-yt.svg",
+    reddit: "/home/footer-social-reddit.svg",
+  },
 } as const;
+
+/** App store listing URLs (shared by promo + footer). */
+export const APP_STORE_URL =
+  "https://apps.apple.com/us/app/akinda/id6759177972";
+export const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=io.invest.akinda_invest_mobile";
 
 export const FigmaHomeAssets = {
   /** Promo carousel — node 655:48471 & 655:48472 */

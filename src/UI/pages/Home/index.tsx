@@ -1,6 +1,7 @@
 import {
   FeatureShowcase,
   LandingFaq,
+  LandingFooter,
   MarketingHero,
   MediaRecognition,
   PromoBanner,
@@ -17,6 +18,7 @@ export default function Home() {
       <FeatureShowcase />
       <MediaRecognition />
       <LandingFaq />
+      <LandingFooter />
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import { Layout as AntLayout } from "antd";
 import { createUseStyles } from "react-jss";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { Paths } from "../../../router/paths";
 import { Header } from "./Header";
 import { Sidebar } from "./SideBar";
 import { SidebarProvider } from "./SideBar/SidebarContext";
 import { NotificationWebSocketProvider } from "./NotificationWebSocketProvider";
+import { Footer } from "./Footer";
 
 const { Content } = AntLayout;
 
@@ -58,6 +60,8 @@ const useStyles = createUseStyles({
 
 const LayoutContent = () => {
   const classes = useStyles();
+  const { pathname } = useLocation();
+  const showLayoutFooter = pathname !== Paths.HOME;
 
   return (
     <NotificationWebSocketProvider>
@@ -73,6 +77,7 @@ const LayoutContent = () => {
             </Content>
           </AntLayout>
         </div>
+        {showLayoutFooter && <Footer />}
       </div>
     </NotificationWebSocketProvider>
   );
