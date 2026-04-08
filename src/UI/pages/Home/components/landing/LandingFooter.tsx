@@ -28,31 +28,20 @@ const FOOTER_NAV = [
 ] as const;
 
 const SOCIAL_LINKS: { href: string; icon: string; label: string }[] = [
-  { href: "https://x.com/akindaio", icon: HomeStaticAssets.footerSocial.x, label: "X" },
   {
-    href: "https://www.linkedin.com/company/akinda",
+    href: "https://www.linkedin.com/company/akindaio",
     icon: HomeStaticAssets.footerSocial.linkedin,
     label: "LinkedIn",
   },
   {
-    href: "https://www.facebook.com/akinda.io",
-    icon: HomeStaticAssets.footerSocial.facebook,
-    label: "Facebook",
-  },
-  {
-    href: "https://www.instagram.com/akinda.io",
+    href: "https://www.instagram.com/akinda.io?igsh=MTNzd2ZkbTF5b3E1YQ==",
     icon: HomeStaticAssets.footerSocial.instagram,
     label: "Instagram",
   },
   {
-    href: "https://www.youtube.com/@akindaio",
-    icon: HomeStaticAssets.footerSocial.youtube,
-    label: "YouTube",
-  },
-  {
-    href: "https://www.reddit.com/r/akinda",
-    icon: HomeStaticAssets.footerSocial.reddit,
-    label: "Reddit",
+    href: "https://t.me/akindaio",
+    icon: HomeStaticAssets.footerSocial.telegram,
+    label: "Telegram",
   },
 ];
 
@@ -220,7 +209,12 @@ export const LandingFooter = () => {
                 rel="noopener noreferrer"
                 aria-label={label}
               >
-                <img src={icon} alt="" width={24} height={24} />
+                <img
+                  src={icon}
+                  alt=""
+                  width={label === "Telegram" ? 28 : 24}
+                  height={label === "Telegram" ? 28 : 24}
+                />
               </a>
             ))}
           </div>
