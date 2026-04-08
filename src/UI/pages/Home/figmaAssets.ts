@@ -52,6 +52,7 @@ export const HomeStaticAssets = {
     instagram: "/home/footer-social-ig.svg",
     youtube: "/home/footer-social-yt.svg",
     reddit: "/home/footer-social-reddit.svg",
+    telegram: "/home/footer-social-tg.svg",
   },
 } as const;
 
