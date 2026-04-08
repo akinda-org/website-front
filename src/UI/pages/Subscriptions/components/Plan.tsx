@@ -8,6 +8,7 @@ interface PlanProps {
   period: "monthly" | "yearly";
   buttonText?: string;
   isCurrentPlan?: boolean;
+  hideButton?: boolean;
   onButtonClick?: () => void;
 }
 
@@ -17,6 +18,7 @@ export const Plan = ({
   period,
   buttonText = "Get started",
   isCurrentPlan = false,
+  hideButton = false,
   onButtonClick,
 }: PlanProps) => {
   const formatPrice = (price: number) => {
@@ -47,21 +49,23 @@ export const Plan = ({
       <div className={styles.period}>
         {period === "monthly" ? "per month" : "per year"}
       </div>
-      <button
-        className={getButtonClassName()}
-        onClick={onButtonClick}
-        disabled={isCurrentPlan}
-      >
-        {isCurrentPlan ? (
-          <CheckCircleIcon style={{ marginRight: "8px" }} />
-        ) : (
-          <ArrowRightOutlined
-            className={styles.ArrowRightOutlined}
-            style={{ color: " #D6BBFB" }}
-          />
-        )}
-        <span className={styles.buttonText}>{buttonText}</span>
-      </button>
+      {!hideButton && (
+        <button
+          className={getButtonClassName()}
+          onClick={onButtonClick}
+          disabled={isCurrentPlan}
+        >
+          {isCurrentPlan ? (
+            <CheckCircleIcon style={{ marginRight: "8px" }} />
+          ) : (
+            <ArrowRightOutlined
+              className={styles.ArrowRightOutlined}
+              style={{ color: " #D6BBFB" }}
+            />
+          )}
+          <span className={styles.buttonText}>{buttonText}</span>
+        </button>
+      )}
     </div>
   );
 };
