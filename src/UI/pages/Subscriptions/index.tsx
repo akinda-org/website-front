@@ -208,6 +208,8 @@ function Subscriptions() {
                 : "monthly";
           const buttonText = getButtonText(planData);
           const isCurrentPlan = planData.plan.user_activated === true;
+          const shouldHideButton =
+            planData.plan.name === "Free" && buttonText === "Downgrade";
 
           return (
             <Plan
@@ -217,6 +219,7 @@ function Subscriptions() {
               period={period}
               buttonText={buttonText}
               isCurrentPlan={isCurrentPlan}
+              hideButton={shouldHideButton}
               onButtonClick={() => {
                 if (!isCurrentPlan) {
                   navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id));
@@ -289,6 +292,8 @@ function Subscriptions() {
         {sortedPlans.map((planData) => {
           const buttonText = getButtonText(planData);
           const isCurrentPlan = planData.plan.user_activated === true;
+          const shouldHideButton =
+            planData.plan.name === "Free" && buttonText === "Downgrade";
 
           // Determine button class based on text
           const getButtonClassName = () => {
@@ -301,6 +306,10 @@ function Subscriptions() {
             }
             return styles.getStartedButton;
           };
+
+          if (shouldHideButton) {
+            return <div key={planData.plan.id} />;
+          }
 
           return (
             <button
