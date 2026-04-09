@@ -10,7 +10,7 @@ import ChartsBlock from "./ChartsBlock";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
 import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
-import { LoadingSpinner } from "../../../router/router";
+import { LoadingSpinner } from "../../../router/LoadingSpinner";
 import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
 import { useAuth } from "../../../api/auth/hooks";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
@@ -56,6 +56,7 @@ const PortfoliosContent: React.FC = () => {
     isStocksFetching,
     deleteStock,
     isLoading: isPortfoliosLoading,
+    is402Error,
     selectedPortfolioId,
   } = usePortfoliosContext();
   const {
@@ -185,6 +186,10 @@ const PortfoliosContent: React.FC = () => {
 
   if (!user) {
     return <LockDisplay />;
+  }
+
+  if (is402Error) {
+    return <LockDisplay status={402} />;
   }
 
   if (isPortfoliosLoading) {

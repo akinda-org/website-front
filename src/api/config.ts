@@ -3,7 +3,7 @@
  * WebSocket uses the same base URL as REST API (https -> wss).
  */
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ?? "https://api.akinda.io/api/v1";
+  import.meta.env.VITE_API_URL ?? "https://test-api.akinda.io/api/v1";
 
 /** Apple Sign In redirect URI. Override via VITE_APPLE_REDIRECT_URI env var. */
 export const APPLE_REDIRECT_URI =

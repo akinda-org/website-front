@@ -41,6 +41,9 @@ export interface GetStockAnalysesQuery {
   user_id?: string;
   category_id?: string;
   sector?: string;
+  from_stock_page?: boolean;
+  /** Set to true when accessing from stock list page 'All' tab to enforce feature access check (investor_stock_analyses) */
+  from_stock_list_page?: boolean;
 }
 
 export interface CreateStockAnalysisRequest {

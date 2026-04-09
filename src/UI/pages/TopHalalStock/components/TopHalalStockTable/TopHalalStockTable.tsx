@@ -22,6 +22,10 @@ import {
 } from "../../../../../api/services/portfolio.hooks";
 import { Paths } from "../../../../../router/paths";
 import { useAuth } from "../../../../../api/auth/AuthProvider";
+import { LockDisplay } from "../../../../components/LockDisplay/LockDisplay";
+import { UpgradeLimitModal } from "../../../../components/UpgradeLimitModal";
+import { is402Error } from "../../../../../api/utils/error.utils";
+import { useShowUpgradeModal } from "../../../../../hooks/useShowUpgradeModal";
 
 interface AddToPortfolioFormFields {
   portfolioId: string;
@@ -38,6 +42,8 @@ export default function TopHalalStockTable() {
   const { user } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
+  const { showUpgradeModal, isUpgradeModalOpen, closeUpgradeModal } =
+    useShowUpgradeModal();
 
   const [tableParams, setTableParams] = useQueryStates(
     HALAL_STOCK_TABLE_PARAMS,
@@ -137,6 +143,10 @@ export default function TopHalalStockTable() {
         // Form validation errors are handled by Ant Design
         return;
       }
+      if (is402Error(error)) {
+        showUpgradeModal();
+        return;
+      }
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -231,6 +241,10 @@ export default function TopHalalStockTable() {
   // Get pagination data from API response
   const pagination = topHalalStocksResponse?.pagination;
   const totalCount = pagination?.total || 0;
+
+  if (error && is402Error(error)) {
+    return <LockDisplay status={402} />;
+  }
 
   if (error) {
     return <div>Error loading stock analyses: {error.message}</div>;
@@ -406,6 +420,11 @@ export default function TopHalalStockTable() {
           </div>
         </BaseModal>
       )}
+
+      <UpgradeLimitModal
+        open={isUpgradeModalOpen}
+        onClose={closeUpgradeModal}
+      />
     </>
   );
 }

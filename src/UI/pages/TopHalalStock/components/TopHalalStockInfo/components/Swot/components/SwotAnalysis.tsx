@@ -2,7 +2,10 @@ import type { TabsProps } from "antd";
 import { useMemo, useState } from "react";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
+import { useTrackTabAccess } from "../../../../../../../../api/services/tabs.hooks";
+import { is402Error } from "../../../../../../../../api/utils/error.utils";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
+import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
 import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
@@ -145,12 +148,24 @@ type SwotCategory = "Strength" | "Weakness" | "Opportunity" | "Threats";
 export const SwotAnalysis = () => {
   const classes = useStyles();
   const isMobile = useIsMobile();
-  const { symbol } = useParams();
+  const { symbol = "" } = useParams<{ symbol: string }>();
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("Strength");
+  const tabType = "swot_analyses";
+  const {
+    data: tabData,
+    isLoading: isTabLoading,
+    error: tabError,
+  } = useTrackTabAccess(tabType, symbol);
+
+  const token =
+    (tabData?.data as Record<string, unknown>)?.token ?? tabData?.data;
+  const tabAccessToken = typeof token === "string" ? token : undefined;
+  const showLockDisplay = tabError ? is402Error(tabError) : false;
 
   const { data: swotData, isLoading } = useSwotScore({
     symbol: symbol || "",
+    tabAccessToken,
   });
 
   const categoryOptions: OptionType[] = useMemo(
@@ -160,7 +175,7 @@ export const SwotAnalysis = () => {
       { label: "Opportunity", value: "Opportunity" },
       { label: "Threats", value: "Threats" },
     ],
-    []
+    [],
   );
 
   const handleCategoryChange = (value: string | undefined) => {
@@ -258,6 +273,21 @@ export const SwotAnalysis = () => {
   };
 
   const descriptions = getCategoryDescriptions(selectedCategory);
+
+  if (showLockDisplay) {
+    return <LockDisplay status={402} height="400px" />;
+  }
+
+  if (isTabLoading) {
+    return (
+      <div className={classes.container}>
+        <div className={classes.header}>
+          <h3 className={classes.title}>SWOT Analysis</h3>
+        </div>
+        <div className={classes.loading}>Loading...</div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

@@ -3,10 +3,16 @@ import type { GetFinancialStrengthRankResponse } from "./financial-strength-rank
 
 // Get financial strength rank by symbol
 export const getFinancialStrengthRank = async (
-  symbol: string
+  symbol: string,
+  tabAccessToken?: string
 ): Promise<GetFinancialStrengthRankResponse> => {
   const response = await api.get<GetFinancialStrengthRankResponse>(
-    `/financial-strength-rank/${symbol}`
+    `/financial-strength-rank/${symbol}`,
+    {
+      headers: tabAccessToken
+        ? { "X-Tab-Access-Token": tabAccessToken }
+        : undefined,
+    }
   );
   return response.data;
 };

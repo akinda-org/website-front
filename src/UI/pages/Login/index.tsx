@@ -2,6 +2,7 @@ import { App, Checkbox, Divider, Form, Row, Typography } from "antd";
 import { useState } from "react";
 import { createUseStyles } from "react-jss";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { Color } from "../../../assets/colors";
 import { useAppleAuth } from "../../../hooks/useAppleAuth";
@@ -59,22 +60,36 @@ function Login() {
   const { handleAppleAuth, isAppleLoading, isAppleReady } = useAppleAuth({
     mode: "signIn",
   });
-  const onFinish = async (values: { email: string; password: string }) => {
+
+  interface LoginFormValues {
+    email: string;
+    password: string;
+    remember_me?: boolean;
+  }
+
+  const onFinish = async (values: LoginFormValues) => {
     try {
       setIsLoading(true);
-      await login(values.email, values.password);
+      await login(values.email, values.password, Boolean(values.remember_me));
       message.success("Login successful! Welcome back!");
 
       // Небольшая задержка, чтобы пользователь успел увидеть сообщение
       setTimeout(() => {
         // Перенаправление произойдет автоматически через PublicRoute
       }, 1000);
-    } catch (error: any) {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Login failed. Please check your credentials and try again.",
-      );
+    } catch (error: unknown) {
+      const fallbackMessage =
+        "Login failed. Please check your credentials and try again.";
+
+      if (axios.isAxiosError(error)) {
+        const serverMessage = (error.response?.data as { message?: string } | undefined)
+          ?.message;
+        message.error(serverMessage || error.message || fallbackMessage);
+      } else if (error instanceof Error) {
+        message.error(error.message || fallbackMessage);
+      } else {
+        message.error(fallbackMessage);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -132,7 +147,14 @@ function Login() {
 
           <Form.Item>
             <Row justify="space-between" align="middle">
-              <Checkbox>Remember for 30 days</Checkbox>
+              <Form.Item
+                name="remember_me"
+                valuePropName="checked"
+                noStyle
+                initialValue={false}
+              >
+                <Checkbox>Remember for 30 days</Checkbox>
+              </Form.Item>
               <Link to={Paths.FORGOT_PASSWORD}>
                 <Typography.Text className="linkText">
                   Forgot password

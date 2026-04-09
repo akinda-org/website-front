@@ -128,7 +128,13 @@ const formatMetricName = (name: string): string => {
     .join(" ");
 };
 
-export const DividendTable = () => {
+interface DividendTableProps {
+  tabAccessToken?: string;
+}
+
+export const DividendTable = ({
+  tabAccessToken,
+}: DividendTableProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
 
@@ -136,7 +142,7 @@ export const DividendTable = () => {
     data: dividendData,
     isLoading,
     error,
-  } = useDividendRank(symbol || "");
+  } = useDividendRank(symbol || "", { tabAccessToken });
 
   // Filter out the final dividend score item and get only metrics
   const metrics =

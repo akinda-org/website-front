@@ -14,6 +14,7 @@ import type {
   MyTicketsMenuItem,
   MyCoursesMenuItem,
   MyPortfolioMenuItem,
+  MyCardsMenuItem,
 } from "./links";
 import { MenuItems } from "./links";
 import { Link } from "react-router-dom";
@@ -26,7 +27,8 @@ type MenuItem =
   | typeof NotificationSettingsMenuItem
   | typeof MyTicketsMenuItem
   | typeof MyCoursesMenuItem
-  | typeof MyPortfolioMenuItem;
+  | typeof MyPortfolioMenuItem
+  | typeof MyCardsMenuItem;
 
 const useStyles = createUseStyles({
   myPopover: {},

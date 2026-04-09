@@ -964,6 +964,63 @@ export const GoogleIcon = () => (
   </svg>
 );
 
+export const CreditCardIcon = (props: Partial<CustomIconComponentProps>) => (
+  <Icon
+    component={() => (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M1.66667 6.66667C1.66667 5.5621 2.5621 4.66667 3.66667 4.66667H16.3333C17.4379 4.66667 18.3333 5.5621 18.3333 6.66667V13.3333C18.3333 14.4379 17.4379 15.3333 16.3333 15.3333H3.66667C2.5621 15.3333 1.66667 14.4379 1.66667 13.3333V6.66667Z"
+          stroke="#A4A7AE"
+          strokeWidth="1.67"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M1.66667 8.33333H18.3333"
+          stroke="#A4A7AE"
+          strokeWidth="1.67"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M5 12.5H7.5"
+          stroke="#A4A7AE"
+          strokeWidth="1.67"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )}
+    {...props}
+  />
+);
+
+
+
+const CheckCircle = () => (
+  <svg
+    width="19"
+    height="19"
+    viewBox="0 0 19 19"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M5.41536 9.16683L7.91536 11.6668L12.9154 6.66683M17.4987 9.16683C17.4987 13.7692 13.7677 17.5002 9.16536 17.5002C4.56299 17.5002 0.832031 13.7692 0.832031 9.16683C0.832031 4.56446 4.56299 0.833496 9.16536 0.833496C13.7677 0.833496 17.4987 4.56446 17.4987 9.16683Z"
+      stroke="#A4A7AE"
+      strokeWidth="1.66667"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 
 // Arrow Up Icon
 const ArrowUp = () => (
@@ -983,6 +1040,10 @@ const ArrowUp = () => (
     />
   </svg>
 );
+
+export const CheckCircleIcon = (props: Partial<CustomIconComponentProps>) => (
+  <Icon component={CheckCircle} {...props} />
+)
 
 export const ArrowUpIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={ArrowUp} {...props} />

@@ -66,7 +66,7 @@ export const useUpdateArticle = () => {
       id: string;
       data: Omit<UpdateArticleRequest, "id">;
     }) => updateArticle({ id, data }),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       // Detail queries are keyed by slug, while update uses id.
       // Invalidate all detail entries to keep cache consistent.
       queryClient.invalidateQueries({ queryKey: articleKeys.details() });

@@ -1,0 +1,38 @@
+.icon {
+  font-size: 24px;
+  color: #7f56d9;
+}
+
+.cancel-button {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  background: #ffffff;
+  color: #24292f;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.cancel-button:hover {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #24292f;
+}
+
+.upgrade-button {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: #7f56d9;
+  border: 1px solid #7f56d9;
+  color: #ffffff;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.upgrade-button:hover {
+  background: #6941c6;
+  border-color: #6941c6;
+  color: #ffffff;
+}

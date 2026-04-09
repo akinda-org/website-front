@@ -115,7 +115,13 @@ const formatMetricName = (name: string): string => {
     .join(" ");
 };
 
-export const ProfitabilityTable = () => {
+interface ProfitabilityTableProps {
+  tabAccessToken?: string;
+}
+
+export const ProfitabilityTable = ({
+  tabAccessToken,
+}: ProfitabilityTableProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
 
@@ -123,7 +129,7 @@ export const ProfitabilityTable = () => {
     data: profitabilityData,
     isLoading,
     error,
-  } = useProfitabilityRank(symbol || "");
+  } = useProfitabilityRank(symbol || "", { tabAccessToken });
 
   // Filter out the final profitability score item and get only metrics
   const metrics =

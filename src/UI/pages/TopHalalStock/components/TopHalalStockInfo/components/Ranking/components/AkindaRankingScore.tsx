@@ -147,7 +147,13 @@ interface RankingDataItem {
   color: string;
 }
 
-export const AkindaRankingScore = () => {
+interface AkindaRankingScoreProps {
+  tabAccessToken?: string;
+}
+
+export const AkindaRankingScore = ({
+  tabAccessToken,
+}: AkindaRankingScoreProps) => {
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
   const { user } = useAuth();
@@ -156,7 +162,7 @@ export const AkindaRankingScore = () => {
     data: overallRankData,
     isLoading,
     error,
-  } = useOverallRank(symbol || "");
+  } = useOverallRank(symbol || "", { tabAccessToken });
 
   // Transform API data to table format
   const rankingData: RankingDataItem[] = React.useMemo(() => {

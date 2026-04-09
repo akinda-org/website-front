@@ -2,6 +2,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { FormType } from "../../../type";
 import { Form, App } from "antd";
+import { is402Error } from "../../../api/utils/error.utils";
+import { useShowUpgradeModal } from "../../../hooks/useShowUpgradeModal";
+import { UpgradeLimitModal } from "../../components/UpgradeLimitModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import Select from "../../components/CustomAntdComponents/Select";
@@ -27,6 +30,11 @@ function CreateStockAnalys() {
   const { message } = App.useApp();
   const { id } = useParams();
   const navigate = useNavigate();
+  const {
+    showUpgradeModal,
+    isUpgradeModalOpen,
+    closeUpgradeModal,
+  } = useShowUpgradeModal();
   const isEdit = id != undefined;
   const formType = isEdit ? FormType.edit : FormType.create;
   const PageTitleText =
@@ -120,6 +128,10 @@ function CreateStockAnalys() {
         navigate("/stock-analyses");
       }
     } catch (error) {
+      if (is402Error(error)) {
+        showUpgradeModal();
+        return;
+      }
       message.error(
         isEdit
           ? "Failed to update stock analysis"
@@ -290,6 +302,11 @@ function CreateStockAnalys() {
           </Button>
         </Form.Item>
       </Form>
+
+      <UpgradeLimitModal
+        open={isUpgradeModalOpen}
+        onClose={closeUpgradeModal}
+      />
     </div>
   );
 }

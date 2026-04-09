@@ -107,7 +107,7 @@ export const DividendsTable = () => {
 
     return data.data.map((item) => {
       // Get the most recent dividend (first item in array, or latest by date)
-      const latestDividend = item.dividends[0];
+      const latestDividend = item?.dividends?.[0];
       return {
         symbol: item.symbol,
         dividend: latestDividend,
