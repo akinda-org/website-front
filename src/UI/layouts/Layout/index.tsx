@@ -1,31 +1,43 @@
 import { Layout as AntLayout } from "antd";
 import { createUseStyles } from "react-jss";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { Paths } from "../../../router/paths";
 import { Header } from "./Header";
 import { Sidebar } from "./SideBar";
 import { SidebarProvider } from "./SideBar/SidebarContext";
 import { NotificationWebSocketProvider } from "./NotificationWebSocketProvider";
+import { Footer } from "./Footer";
 
 const { Content } = AntLayout;
 
 const useStyles = createUseStyles({
+  layoutWrapper: {
+    display: "flex",
+    flexDirection: "column",
+    minHeight: "100vh",
+    background: "#F9FAFB",
+  },
+  mainRow: {
+    display: "flex",
+    flex: 1,
+    minHeight: 0,
+  },
   layout: {
     padding: 0,
-    background: "#F9FAFB",
-    position: "sticky",
-    height: "100vh",
-    overflow: "hidden",
+    flex: 1,
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
   },
   content: {
     background: "#fff",
     borderTopLeftRadius: 40,
-    height: "100vh",
+    flex: 1,
+    minHeight: 0,
     overflowY: "auto",
-    // transition: "margin-left 0.3s ease",
   },
   contentWrapper: {
     padding: "24px 32px 48px",
-    // animation: "$fadeIn 0.3s ease-in-out",
     "@media (max-width: 992px)": {
       padding: "16px",
     },
@@ -48,18 +60,25 @@ const useStyles = createUseStyles({
 
 const LayoutContent = () => {
   const classes = useStyles();
+  const { pathname } = useLocation();
+  const showLayoutFooter = pathname !== Paths.HOME;
 
   return (
     <NotificationWebSocketProvider>
-      <AntLayout className={classes.layout}>
-        <Sidebar />
-        <Content className={classes.content}>
-          <Header />
-        <div className={classes.contentWrapper}>
-          <Outlet />
+      <div className={classes.layoutWrapper}>
+        <div className={classes.mainRow}>
+          <AntLayout className={classes.layout}>
+            <Sidebar />
+            <Content className={classes.content}>
+              <Header />
+              <div className={classes.contentWrapper}>
+                <Outlet />
+              </div>
+            </Content>
+          </AntLayout>
         </div>
-      </Content>
-    </AntLayout>
+        {showLayoutFooter && <Footer />}
+      </div>
     </NotificationWebSocketProvider>
   );
 };
