@@ -1,30 +1,24 @@
-import { App, Form, Radio, Spin, Typography } from "antd";
+import { App, Radio, Spin, Typography } from "antd";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import { Input } from "../../components/CustomAntdComponents/Input";
-import { useCards, cardKeys } from "../../../api/services/card.hooks";
+import { useCards } from "../../../api/services/card.hooks";
 import { useBuyPricingPlan } from "../../../api/services/pricing-plan.hooks";
 import { usePricingPlan } from "../../../api/services/pricing-plan.hooks";
-// Using Click API methods: createCardToken and confirmCardToken from click.api.ts
-import { useCreateCardToken, useConfirmCardToken } from "../../../api/services/click.hooks";
-import { useQueryClient } from "@tanstack/react-query";
 import type { Card } from "../../../api/services/card.type";
 import { Paths } from "../../../router/paths";
-import OTPForm from "./components/OTPForm";
+import AddPaymentMethodModal from "./components/AddPaymentMethodModal";
 import styles from "./index.module.css";
 
 const { Title, Text } = Typography;
 
-type PaymentStep = "card-selection" | "add-card" | "otp" | "processing";
+type PaymentStep = "card-selection" | "processing";
 
 function PaymentDetails() {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { planId: planIdParam } = useParams<{ planId: string }>();
-  const [form] = Form.useForm();
-  const queryClient = useQueryClient();
 
   const planId = planIdParam ? parseInt(planIdParam, 10) : undefined;
   const { data: plan, isLoading: isPlanLoading } = usePricingPlan(
@@ -32,19 +26,12 @@ function PaymentDetails() {
   );
   const { data: cards, isLoading: isCardsLoading } = useCards();
   const buyPlanMutation = useBuyPricingPlan();
-  const createCardTokenMutation = useCreateCardToken();
-  const confirmCardTokenMutation = useConfirmCardToken();
 
   const [step, setStep] = useState<PaymentStep>("card-selection");
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [newCardToken, setNewCardToken] = useState<string | null>(null);
-  const [verificationId, setVerificationId] = useState<string | null>(null);
   const [phoneNumber, setPhoneNumber] = useState<string>("");
-  const [, setPendingCardData] = useState<{
-    card_name: string;
-    card_number: string;
-    expire_date: string;
-  } | null>(null);
+  const [addPaymentModalOpen, setAddPaymentModalOpen] = useState(false);
 
   useEffect(() => {
     if (!planId) {
@@ -61,91 +48,22 @@ function PaymentDetails() {
       } else {
         setSelectedCardId(cards[0].id);
       }
-    } else if (cards && cards.length === 0) {
-      setStep("add-card");
     }
   }, [cards]);
 
-  const handleAddCard = async (values: {
-    card_name: string;
-    card_number: string;
-    expire_date: string;
-  }) => {
-    try {
-      // Remove spaces from card number
-      const cardNumberWithoutSpaces = values.card_number.replace(/\s/g, "");
-      
-      // Convert expire_date from MM/YY to MMYY format
-      const expireDateFormatted = values.expire_date.replace("/", "");
-
-      // Create card token via Click API (using createCardToken from click.api.ts)
-      const tokenResponse = await createCardTokenMutation.mutateAsync({
-        card_number: cardNumberWithoutSpaces,
-        expire_date: expireDateFormatted,
-        temporary: 0,
-      });
-
-      if (tokenResponse.data.error_code !== 0) {
-        message.error(
-          tokenResponse.data.error_note || "Failed to create card token"
-        );
-        return;
-      }
-
-      // Save verification data
-      setVerificationId(tokenResponse.data.verification_id);
-      setPhoneNumber(tokenResponse.data.phone_number || "");
-      setPendingCardData(values);
-      
-      // Move to OTP step
-      setStep("otp");
-    } catch (error) {
-      console.error("Failed to create card token:", error);
-      // Error is already handled by the mutation's onError
-    }
+  const handleCardAdded = (cardToken: string, phone: string) => {
+    setNewCardToken(cardToken);
+    setPhoneNumber(phone);
+    setAddPaymentModalOpen(false);
+    message.success("Card verified successfully!");
   };
 
-  const handleOTPSubmit = async (otp: string) => {
-    if (!verificationId) {
-      message.error("Verification ID is missing. Please try adding the card again.");
-      return;
-    }
-
-    try {
-      // Confirm card token via Click API (using confirmCardToken from click.api.ts)
-      const confirmResponse = await confirmCardTokenMutation.mutateAsync({
-        sms_code: otp,
-        verification_id: verificationId,
-      });
-
-      if (confirmResponse.data.error_code !== 0) {
-        message.error(
-          confirmResponse.data.error_note || "Failed to confirm card token"
-        );
-        return;
-      }
-
-      // Save the confirmed token for subscription activation
-      setNewCardToken(confirmResponse.data.eps_id);
-      
-      // Invalidate cards cache to refresh the list
-      queryClient.invalidateQueries({ queryKey: cardKeys.lists() });
-      
-      // Clear pending data
-      setPendingCardData(null);
-      setVerificationId(null);
-
-      // Return to card selection
-      setStep("card-selection");
-      message.success("Card verified successfully!");
-    } catch (error) {
-      console.error("OTP verification or card creation failed:", error);
-      // Error is already handled by the mutations' onError
-    }
+  const handleStripeCardAdded = () => {
+    setAddPaymentModalOpen(false);
+    message.success("Card added successfully!");
   };
 
   const handleActivateSubscription = async () => {
-    
     if (!planId) {
       message.error("Missing required information");
       return;
@@ -181,11 +99,12 @@ function PaymentDetails() {
           planName: plan?.plan.name,
         },
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       setStep("card-selection");
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
       message.error(
-        error?.response?.data?.message ||
-          error?.message ||
+        err?.response?.data?.message ||
+          err?.message ||
           "Failed to activate subscription"
       );
     }
@@ -293,7 +212,7 @@ function PaymentDetails() {
 
           <Button
             type="default"
-            onClick={() => setStep("add-card")}
+            onClick={() => setAddPaymentModalOpen(true)}
             className={styles.addCardButton}
           >
             + Add New Card
@@ -304,137 +223,21 @@ function PaymentDetails() {
             size="large"
             block
             onClick={handleActivateSubscription}
-            disabled={!selectedCardId}
+            disabled={!selectedCardId && !newCardToken}
             className={styles.activateButton}
           >
             Activate Subscription
           </Button>
         </div>
       )}
-
-      {step === "add-card" && (
-        <div className={styles.addCardForm}>
-          <Title level={5}>Add New Card</Title>
-
-          <Form
-            form={form}
-            layout="vertical"
-            onFinish={handleAddCard}
-            className={styles.form}
-          >
-            <Form.Item
-              name="card_name"
-              label="Cardholder Name"
-              rules={[
-                { required: true, message: "Please enter cardholder name!" },
-              ]}
-            >
-              <Input placeholder="Enter cardholder name" />
-            </Form.Item>
-
-            <Form.Item
-              name="card_number"
-              label="Card Number"
-              rules={[
-                { required: true, message: "Please enter card number!" },
-                {
-                  validator: (_, value) => {
-                    if (!value) {
-                      return Promise.reject(
-                        new Error("Please enter card number!")
-                      );
-                    }
-                    const digitsOnly = value.replace(/\s/g, "");
-                    if (digitsOnly.length < 13 || digitsOnly.length > 19) {
-                      return Promise.reject(
-                        new Error("Card number must be between 13 and 19 digits!")
-                      );
-                    }
-                    if (!/^\d+$/.test(digitsOnly)) {
-                      return Promise.reject(
-                        new Error("Card number must contain only digits!")
-                      );
-                    }
-                    return Promise.resolve();
-                  },
-                },
-              ]}
-            >
-              <Input
-                placeholder="1234 5678 9012 3456"
-                maxLength={23} // 19 digits + 4 spaces
-                onChange={(e) => {
-                  // Format card number with spaces
-                  const value = e.target.value.replace(/\s/g, "");
-                  const formatted = value.match(/.{1,4}/g)?.join(" ") || value;
-                  form.setFieldValue("card_number", formatted);
-                }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="expire_date"
-              label="Expiry Date"
-              rules={[
-                { required: true, message: "Please enter expiry date!" },
-                {
-                  pattern: /^(0[1-9]|1[0-2])\/\d{2}$/,
-                  message: "Please enter a valid expiry date (MM/YY)!",
-                },
-              ]}
-            >
-              <Input
-                placeholder="MM/YY"
-                maxLength={5}
-                onChange={(e) => {
-                  // Format expiry date
-                  let value = e.target.value.replace(/\D/g, "");
-                  if (value.length >= 2) {
-                    value = value.slice(0, 2) + "/" + value.slice(2, 4);
-                  }
-                  form.setFieldValue("expire_date", value);
-                }}
-              />
-            </Form.Item>
-
-            <Form.Item>
-              <div className={styles.formButtons}>
-                <Button
-                  type="default"
-                  size="large"
-                  onClick={() => {
-                    form.resetFields();
-                    setStep("card-selection");
-                  }}
-                  disabled={createCardTokenMutation.isPending}
-                  className={styles.backButton}
-                >
-                  Back
-                </Button>
-                <Button
-                  type="primary"
-                  size="large"
-                  htmlType="submit"
-                  loading={createCardTokenMutation.isPending}
-                  className={styles.submitButton}
-                >
-                  Add Card
-                </Button>
-              </div>
-            </Form.Item>
-          </Form>
-        </div>
-      )}
-
-      {step === "otp" && (
-        <div className={styles.otpContainer}>
-          <OTPForm
-            onSuccess={handleOTPSubmit}
-            onCancel={() => setStep("card-selection")}
-          />
-        </div>
-      )}
       </div>
+
+      <AddPaymentMethodModal
+        open={addPaymentModalOpen}
+        onCancel={() => setAddPaymentModalOpen(false)}
+        onCardAdded={handleCardAdded}
+        onStripeCardAdded={handleStripeCardAdded}
+      />
     </div>
   );
 }
