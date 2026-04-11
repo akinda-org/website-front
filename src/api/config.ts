@@ -3,7 +3,7 @@
  * WebSocket uses the same base URL as REST API (https -> wss).
  */
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ?? "https://test-api.akinda.io/api/v1";
+  import.meta.env.VITE_API_URL ?? "https://api.akinda.io/api/v1";
 
 /** Apple Sign In redirect URI. Override via VITE_APPLE_REDIRECT_URI env var. */
 export const APPLE_REDIRECT_URI =
@@ -17,6 +17,11 @@ export const APPLE_REDIRECT_URI =
 /** Deep link scheme for app callback (e.g. akinda). Used by WebView Google Sign-In redirect. */
 export const APP_DEEP_LINK_SCHEME =
   import.meta.env.VITE_APP_DEEP_LINK_SCHEME ?? "akinda";
+
+/** Stripe publishable key. Override via VITE_STRIPE_PUBLISHABLE_KEY env var. */
+export const STRIPE_PUBLISHABLE_KEY =
+  import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ??
+  "pk_test_51Nzw6wA8Bu9Sfv7SCvntml0BJRU7UJx0mLxhAhiZ8tfq9VcIdKZwrNlyxtPIntKLlAf2pbSsiazo94FC2grQjrBu00KD9wjDDU";
 
 export const getWebSocketUrl = (path: string, token: string): string => {
   const wsBase = API_BASE_URL.replace(/^https:\/\//, "wss://");

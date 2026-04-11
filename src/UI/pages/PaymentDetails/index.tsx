@@ -9,7 +9,6 @@ import { usePricingPlan } from "../../../api/services/pricing-plan.hooks";
 import type { Card } from "../../../api/services/card.type";
 import { Paths } from "../../../router/paths";
 import AddPaymentMethodModal from "./components/AddPaymentMethodModal";
-import StripeCheckoutModal from "./components/StripeCheckoutModal";
 import styles from "./index.module.css";
 
 const { Title, Text } = Typography;
@@ -33,7 +32,6 @@ function PaymentDetails() {
   const [newCardToken, setNewCardToken] = useState<string | null>(null);
   const [phoneNumber, setPhoneNumber] = useState<string>("");
   const [addPaymentModalOpen, setAddPaymentModalOpen] = useState(false);
-  const [stripeModalOpen, setStripeModalOpen] = useState(false);
 
   useEffect(() => {
     if (!planId) {
@@ -60,9 +58,9 @@ function PaymentDetails() {
     message.success("Card verified successfully!");
   };
 
-  const handleInternationalCardSelect = () => {
+  const handleStripeCardAdded = () => {
     setAddPaymentModalOpen(false);
-    setStripeModalOpen(true);
+    message.success("Card added successfully!");
   };
 
   const handleActivateSubscription = async () => {
@@ -238,12 +236,7 @@ function PaymentDetails() {
         open={addPaymentModalOpen}
         onCancel={() => setAddPaymentModalOpen(false)}
         onCardAdded={handleCardAdded}
-        onInternationalCardSelect={handleInternationalCardSelect}
-      />
-
-      <StripeCheckoutModal
-        open={stripeModalOpen}
-        onCancel={() => setStripeModalOpen(false)}
+        onStripeCardAdded={handleStripeCardAdded}
       />
     </div>
   );
