@@ -1,12 +1,10 @@
 import { Layout as AntLayout } from "antd";
 import { createUseStyles } from "react-jss";
-import { Outlet, useLocation } from "react-router-dom";
-import { Paths } from "../../../router/paths";
+import { Outlet } from "react-router-dom";
 import { Header } from "./Header";
 import { Sidebar } from "./SideBar";
 import { SidebarProvider } from "./SideBar/SidebarContext";
 import { NotificationWebSocketProvider } from "./NotificationWebSocketProvider";
-import { Footer } from "./Footer";
 
 const { Content } = AntLayout;
 
@@ -14,8 +12,9 @@ const useStyles = createUseStyles({
   layoutWrapper: {
     display: "flex",
     flexDirection: "column",
-    minHeight: "100vh",
-    background: "#F9FAFB",
+    height: "100vh",
+    overflow: "hidden",
+    background: "#FFFFFF",
   },
   mainRow: {
     display: "flex",
@@ -27,14 +26,16 @@ const useStyles = createUseStyles({
     flex: 1,
     minWidth: 0,
     display: "flex",
-    flexDirection: "column",
+    flexDirection: "row",
+    background: "#FFFFFF",
   },
   content: {
     background: "#fff",
-    borderTopLeftRadius: 40,
     flex: 1,
     minHeight: 0,
     overflowY: "auto",
+    display: "flex",
+    flexDirection: "column",
   },
   contentWrapper: {
     padding: "24px 32px 48px",
@@ -60,8 +61,6 @@ const useStyles = createUseStyles({
 
 const LayoutContent = () => {
   const classes = useStyles();
-  const { pathname } = useLocation();
-  const showLayoutFooter = pathname !== Paths.HOME;
 
   return (
     <NotificationWebSocketProvider>
@@ -77,7 +76,6 @@ const LayoutContent = () => {
             </Content>
           </AntLayout>
         </div>
-        {showLayoutFooter && <Footer />}
       </div>
     </NotificationWebSocketProvider>
   );
