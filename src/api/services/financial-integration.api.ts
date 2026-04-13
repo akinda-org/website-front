@@ -588,17 +588,43 @@ const normalizeSnaptradeAccountsResponse = (
     | undefined
 ): GetSnaptradeAccountsResponse => {
   if (payload && typeof payload === "object" && "data" in payload) {
-    const data = payload.data;
+    const envelope = payload as GetSnaptradeAccountsResponse;
+    const { data } = envelope;
 
     if (Array.isArray(data)) {
-      return payload as GetSnaptradeAccountsResponse;
+      return envelope;
     }
+
+    return {
+      success: envelope.success ?? true,
+      data: data == null ? [] : [data as SnaptradeAccount],
+      error: envelope.error ?? "",
+      message: envelope.message ?? "",
+    };
   }
 
   if (Array.isArray(payload)) {
+    const [only] = payload;
+
+    if (
+      payload.length === 1 &&
+      only &&
+      typeof only === "object" &&
+      "data" in only &&
+      !(
+        "id" in only &&
+        "name" in only &&
+        typeof (only as SnaptradeAccount).id === "string"
+      )
+    ) {
+      return normalizeSnaptradeAccountsResponse(
+        only as GetSnaptradeAccountsResponse,
+      );
+    }
+
     return {
       success: true,
-      data: payload,
+      data: payload as SnaptradeAccount[],
       error: "",
       message: "",
     };
@@ -606,7 +632,7 @@ const normalizeSnaptradeAccountsResponse = (
 
   return {
     success: true,
-    data: payload ? [payload] : [],
+    data: payload ? [payload as SnaptradeAccount] : [],
     error: "",
     message: "",
   };
@@ -621,17 +647,43 @@ const normalizeSnaptradeHoldingsResponse = (
     | undefined
 ): GetSnaptradeAccountHoldingsResponse => {
   if (payload && typeof payload === "object" && "data" in payload) {
-    const data = payload.data;
+    const envelope = payload as GetSnaptradeAccountHoldingsResponse;
+    const { data } = envelope;
 
     if (Array.isArray(data)) {
-      return payload as GetSnaptradeAccountHoldingsResponse;
+      return envelope;
     }
+
+    return {
+      success: envelope.success ?? true,
+      data: data == null ? [] : [data as SnaptradeHolding],
+      error: envelope.error ?? "",
+      message: envelope.message ?? "",
+    };
   }
 
   if (Array.isArray(payload)) {
+    const [only] = payload;
+
+    if (
+      payload.length === 1 &&
+      only &&
+      typeof only === "object" &&
+      "data" in only &&
+      !(
+        "id" in only &&
+        "ticker" in only &&
+        typeof (only as SnaptradeHolding).id === "string"
+      )
+    ) {
+      return normalizeSnaptradeHoldingsResponse(
+        only as GetSnaptradeAccountHoldingsResponse,
+      );
+    }
+
     return {
       success: true,
-      data: payload,
+      data: payload as SnaptradeHolding[],
       error: "",
       message: "",
     };
@@ -639,7 +691,7 @@ const normalizeSnaptradeHoldingsResponse = (
 
   return {
     success: true,
-    data: payload ? [payload] : [],
+    data: payload ? [payload as SnaptradeHolding] : [],
     error: "",
     message: "",
   };

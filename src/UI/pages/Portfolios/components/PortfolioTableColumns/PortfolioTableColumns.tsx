@@ -7,11 +7,12 @@ import { TextTableValue } from "../../../../components/TableValues/TextTableValu
 import { TableActionButton } from "../../../../components/TableValues/TableActionButton/TableActionButton";
 import { Tag } from "../../../../components/Tag/Tag";
 import { Link } from "react-router-dom";
+import { getSignalTagColor } from "../../../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 
 interface GetPortfolioColumnsParams {
   onDeleteStock: (
     stockId: string,
-    ticker?: PortfolioStock["ticker"]
+    ticker?: PortfolioStock["ticker"],
   ) => void | Promise<void>;
   showActions?: boolean;
 }
@@ -69,6 +70,7 @@ export const getPortfolioColumns = ({
           </Avatar>
           <div>
             <div
+              title={companyName}
               style={{
                 fontSize: 14,
                 fontWeight: 500,
@@ -101,12 +103,28 @@ export const getPortfolioColumns = ({
     dataIndex: "sector",
     key: "sector",
     ellipsis: true,
-    render: (sector: string) => <TextTableValue text={sector || "-"} />,
+    render: (sector: string) => {
+      const text = sector || "-";
+      return (
+        <div
+          title={text}
+          style={{
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            color: Color.text.tertiary[600],
+          }}
+        >
+          {text}
+        </div>
+      );
+    },
   },
   {
     dataIndex: "current_price",
     key: "price",
     title: "Price",
+    align: "right",
     render: (price: number) => {
       const displayText = price ? `$${price.toFixed(2)}` : "-";
       const color = getValueColor(price);
@@ -122,17 +140,20 @@ export const getPortfolioColumns = ({
     title: "Quantity",
     dataIndex: "quantity",
     key: "quantity",
+    align: "right",
   },
   {
     title: "Value",
     dataIndex: "value",
     key: "value",
+    align: "right",
     render: (value: number) => `$${value?.toFixed(2)}`,
   },
   {
     title: "Change",
     dataIndex: "change",
     key: "change",
+    align: "right",
     render: (value: number) => {
       const numValue = value ?? 0;
       const displayText = `${numValue.toFixed(2)}%`;
@@ -146,16 +167,37 @@ export const getPortfolioColumns = ({
     },
   },
   {
-    title: "Target Price",
-    dataIndex: "target_price",
+    title: "Analyst Rating",
+    dataIndex: "analyst_rating",
+    width: 120,
     key: "target_price",
-    render: (value: number | undefined) =>
-      typeof value === "number" ? `$${value.toFixed(2)}` : "-",
+    render: (rating: string | undefined) => {
+      if (!rating || rating.trim() === "" || rating === "-") {
+        return (
+          <Flex justify="flex-end" align="center">
+            <TextTableValue text="-" />
+          </Flex>
+        );
+      }
+
+      const label = rating
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (char: string) => char.toUpperCase());
+
+      return (
+        <Flex justify="center">
+          <Tag color={getSignalTagColor(rating)} style={{ marginInlineEnd: 0 }}>
+            {label}
+          </Tag>
+        </Flex>
+      );
+    },
   },
   {
     title: "Halal Status",
     dataIndex: "halal_status",
     key: "halal_status",
+    align: "center",
     render: (halalStatus: string | undefined) => {
       if (!halalStatus || halalStatus === "-") {
         return <TextTableValue text="-" />;
@@ -165,16 +207,22 @@ export const getPortfolioColumns = ({
       const isHalal = statusLower === "halal";
 
       return (
-        <Tag color={isHalal ? "#10B981" : "#EF4444"}>
-          {halalStatus.charAt(0).toUpperCase() + halalStatus.slice(1)}
-        </Tag>
+        <Flex justify="center">
+          <Tag
+            color={isHalal ? "#10B981" : "#EF4444"}
+            style={{ marginInlineEnd: 0 }}
+          >
+            {halalStatus.charAt(0).toUpperCase() + halalStatus.slice(1)}
+          </Tag>
+        </Flex>
       );
     },
   },
   {
     title: "Ranking",
-    dataIndex: "ranking",
+    dataIndex: "akinda_score",
     key: "ranking",
+    align: "right",
     render: (ranking: string | number | undefined) => (
       <TextTableValue text={ranking ? String(ranking) : "-"} />
     ),
@@ -184,6 +232,7 @@ export const getPortfolioColumns = ({
         {
           key: "actions",
           fixed: "right",
+          align: "right",
           width: 65,
           render: (_, record) => (
             <TableActionButton

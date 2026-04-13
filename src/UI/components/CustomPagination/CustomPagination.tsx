@@ -13,7 +13,7 @@ interface CustomPaginationProps {
   /** Total number of items */
   total: number;
   /** Number of items per page */
-  pageSize: number;
+  pageSize?: number;
   /** Available options for rows per page */
   pageSizeOptions?: number[];
   /** Callback when page size changes */
@@ -206,7 +206,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
 }) => {
   const classes = useStyles();
 
-  const totalPages = Math.ceil(total / pageSize);
+  const totalPages = pageSize ? Math.ceil(total / pageSize) : total;
   const options = pageSizeOptions ?? [10, 20, 50];
 
   const handlePageChange = (page: number) => {
@@ -224,22 +224,24 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
   return (
     <div className={classNames(classes.wrapper, className)}>
       <div>
-        <CustomSelect
-          className={classes.selectWrapper}
-          value={String(pageSize)}
-          onChange={(value) => {
-            if (!value) return;
-            const nextSize = Number(value);
-            if (Number.isNaN(nextSize)) return;
-            if (onPageSizeChange) {
-              onPageSizeChange(nextSize);
-            }
-          }}
-          options={options.map((size) => ({
-            label: String(size),
-            value: String(size),
-          }))}
-        />
+        {pageSize && (
+          <CustomSelect
+            className={classes.selectWrapper}
+            value={String(pageSize)}
+            onChange={(value) => {
+              if (!value) return;
+              const nextSize = Number(value);
+              if (Number.isNaN(nextSize)) return;
+              if (onPageSizeChange) {
+                onPageSizeChange(nextSize);
+              }
+            }}
+            options={options.map((size) => ({
+              label: String(size),
+              value: String(size),
+            }))}
+          />
+        )}
       </div>
       <div className={classes.paginationGroup}>
         {/* Previous Button */}
