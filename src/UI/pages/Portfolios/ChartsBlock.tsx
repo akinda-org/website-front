@@ -31,13 +31,24 @@ const COLORS = [
   "#9ca3af",
 ];
 
+interface CustomLegendPayloadItem {
+  value: string;
+  color?: string;
+  percentage: number;
+}
+
+/**
+ * Format percentage value with 2 decimal places
+ */
+const formatPercentage = (value: number): string => {
+  return `${Number(value).toFixed(2)}%`;
+};
+
 // We keep this loosely typed to avoid conflicts between
 // Legend and DefaultLegendContent prop types in Recharts.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const renderLegend = (props: any) => {
-  const payload = props?.payload as
-    | { value: string; color?: string }[]
-    | undefined;
+  const payload = props?.payload as CustomLegendPayloadItem[] | undefined;
 
   if (!payload || payload.length === 0) {
     return null;
@@ -51,18 +62,13 @@ const renderLegend = (props: any) => {
             className={styles.legendBullet}
             style={{ backgroundColor: entry.color || "#000" }}
           />
-          <span className={styles.legendLabel}>{entry.value}</span>
+          <span className={styles.legendLabel}>
+            {entry.value} ({formatPercentage(entry.percentage)})
+          </span>
         </li>
       ))}
     </ul>
   );
-};
-
-/**
- * Format percentage value with 2 decimal places
- */
-const formatPercentage = (value: number): string => {
-  return `${Number(value).toFixed(2)}%`;
 };
 
 export default function ChartsBlock({
@@ -109,6 +115,7 @@ export default function ChartsBlock({
       ? sectorData.map((item, index) => ({
           value: item.name,
           color: COLORS[index % COLORS.length],
+          percentage: item.value,
         }))
       : [];
 
@@ -117,6 +124,7 @@ export default function ChartsBlock({
       ? industryData.map((item, index) => ({
           value: item.name,
           color: COLORS[index % COLORS.length],
+          percentage: item.value,
         }))
       : [];
 

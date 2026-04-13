@@ -8,7 +8,7 @@
   flex-direction: column;
   align-items: stretch;
   justify-content: center;
-  min-height: min(727px, calc(100vh - 200px));
+  min-height: min(397px, calc(100vh - 200px));
   padding: 64px 24px;
   border: 1px solid #e9eaeb;
   border-radius: 12px;
