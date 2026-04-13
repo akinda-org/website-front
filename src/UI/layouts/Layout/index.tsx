@@ -12,9 +12,14 @@ const useStyles = createUseStyles({
   layoutWrapper: {
     display: "flex",
     flexDirection: "column",
-    height: "100vh",
+    height: "100dvh",
     overflow: "hidden",
     background: "#FFFFFF",
+    paddingTop: "env(safe-area-inset-top)",
+    paddingBottom: "env(safe-area-inset-bottom)",
+    "@supports not (height: 100dvh)": {
+      height: "100vh",
+    },
   },
   mainRow: {
     display: "flex",
@@ -28,6 +33,9 @@ const useStyles = createUseStyles({
     display: "flex",
     flexDirection: "row",
     background: "#FFFFFF",
+    "@media (max-width: 992px)": {
+      flexDirection: "column",
+    },
   },
   content: {
     background: "#fff",
@@ -41,6 +49,7 @@ const useStyles = createUseStyles({
     padding: "24px 32px 48px",
     "@media (max-width: 992px)": {
       padding: "16px",
+      paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
     },
   },
   "@keyframes fadeIn": {
