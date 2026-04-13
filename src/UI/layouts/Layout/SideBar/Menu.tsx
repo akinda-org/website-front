@@ -24,6 +24,7 @@ const useStyle = createUseStyles(() => ({
     padding: "8px 12px",
     borderRadius: "6px",
     marginBottom: "2px",
+    minHeight: "44px",
     transition: "background-color 0.3s ease, color 0.3s ease",
     color: Color.text.quaternary["500"],
     "&:hover": {
@@ -39,6 +40,7 @@ const useStyle = createUseStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
     padding: "11px 8px",
+    minHeight: "44px",
   },
   menuLinkActive: {
     background: "#F5F5F5",
