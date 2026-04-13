@@ -8,15 +8,12 @@ import { PortfolioSelect } from "./components/PortfolioSelect";
 import { CreateModal } from "./CreateModal";
 import { DeletePortfolioModal } from "./DeletePortfolioModal";
 import { SharePortfolioModal } from "./SharePortfolioModal";
-import { Flex } from "antd";
 
 interface TopBlockPortfoliosProps {
-  isEmpty: boolean;
   onAddSymbol: () => void;
 }
 
 export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
-  isEmpty,
   onAddSymbol,
 }) => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -35,18 +32,6 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
   const currentPortfolioName = currentSelectionName ?? "My Portfolio 2025";
   const isBrokerAccountActive = activeSelectionType === "account";
   const isBrokerBadge = currentSelectionBadge === "Broker";
-
-  if (isEmpty) {
-    return (
-      <Flex vertical gap={4}>
-        <span className={styles.titleText}>My portfolio</span>
-        <p className={styles.subtitle}>
-          Manage your personal halal investments, holdings, and compliance
-          status in one secure dashboard.
-        </p>
-      </Flex>
-    );
-  }
 
   return (
     <div className={styles.container}>

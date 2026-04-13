@@ -43,7 +43,7 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
       ...portfolios.map((portfolio) => ({
         value: portfolio.id,
         name: portfolio.name,
-        badge: "Manual",
+        badge: "",
         isAccount: false,
       })),
     ],
@@ -106,9 +106,7 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
 
   const optionListContent = React.useMemo(() => {
     if (isLoading) {
-      return (
-        <div className={styles.infoState}>Loading portfolios...</div>
-      );
+      return <div className={styles.infoState}>Loading portfolios...</div>;
     }
 
     if (options.length === 0) {
@@ -135,11 +133,13 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
         >
           <div className={styles.optionContent}>
             <span className={styles.optionText}>{option.name}</span>
-            <span
-              className={`${styles.badge} ${option.isAccount ? styles.accountBadge : styles.portfolioBadge}`}
-            >
-              {option.badge}
-            </span>
+            {option?.badge && (
+              <span
+                className={`${styles.badge} ${option.isAccount ? styles.accountBadge : styles.portfolioBadge}`}
+              >
+                {option.badge}
+              </span>
+            )}
           </div>
         </button>
       );
@@ -183,7 +183,10 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
   );
 
   return (
-    <div ref={containerRef} className={`${styles.portfolioSelect} ${className}`}>
+    <div
+      ref={containerRef}
+      className={`${styles.portfolioSelect} ${className}`}
+    >
       {open ? dropdownContent : null}
     </div>
   );
