@@ -26,7 +26,7 @@
   width: max-content;
   min-width: 100%;
   max-width: min(640px, calc(100vw - 32px));
-  margin-top: 4px;
+  margin-top: 26px;
 }
 
 .dropdownMenu {

@@ -13,7 +13,7 @@ interface CustomPaginationProps {
   /** Total number of items */
   total: number;
   /** Number of items per page */
-  pageSize: number;
+  pageSize?: number;
   /** Available options for rows per page */
   pageSizeOptions?: number[];
   /** Callback when page size changes */
@@ -206,7 +206,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
 }) => {
   const classes = useStyles();
 
-  const totalPages = Math.ceil(total / pageSize);
+  const totalPages = pageSize ? Math.ceil(total / pageSize) : total;
   const options = pageSizeOptions ?? [10, 20, 50];
 
   const handlePageChange = (page: number) => {
@@ -223,8 +223,8 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
 
   return (
     <div className={classNames(classes.wrapper, className)}>
-      {onPageSizeChange && (
-        <div>
+      <div>
+        {pageSize && (
           <CustomSelect
             className={classes.selectWrapper}
             value={String(pageSize)}
@@ -241,8 +241,8 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
               value: String(size),
             }))}
           />
-        </div>
-      )}
+        )}
+      </div>
       <div className={classes.paginationGroup}>
         {/* Previous Button */}
         <button

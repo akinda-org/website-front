@@ -125,10 +125,7 @@ const PortfoliosContent: React.FC = () => {
 
   return (
     <>
-      <TopBlockPortfolios
-        isEmpty={isEmpty}
-        onAddSymbol={() => setIsAddSymbolModalOpen(true)}
-      />
+      <TopBlockPortfolios onAddSymbol={() => setIsAddSymbolModalOpen(true)} />
       <>
         {isEmpty ? (
           <EmptyPortfolioState />
@@ -160,7 +157,6 @@ const PortfoliosContent: React.FC = () => {
                 {!isBrokerAccountActive && pagination && (
                   <CustomPagination
                     current={pagination.current}
-                    pageSize={pagination.pageSize}
                     total={pagination.total}
                     onChange={(page) => handleTableChange({ current: page })}
                   />
