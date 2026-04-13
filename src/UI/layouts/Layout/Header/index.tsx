@@ -20,11 +20,12 @@ interface StyleProps {
 const useStyles = createUseStyles({
   header: {
     position: "sticky",
-    top: "0",
-    zIndex: 3,
+    top: 0,
+    zIndex: 50,
     background: "#fff",
     borderBottom: (props: StyleProps) => `1px solid ${props.borderColor}`,
     height: "72px",
+    flexShrink: 0,
     display: "flex",
     alignItems: "center",
     gap: "16px",
