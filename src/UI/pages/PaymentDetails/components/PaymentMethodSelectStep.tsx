@@ -1,6 +1,8 @@
 import { useAddPaymentMethodModalStyles } from "./addPaymentMethodModal.styles";
 
 interface PaymentMethodSelectStepProps {
+  /** Defaults to "Add new payment method" */
+  title?: string;
   onClose: () => void;
   onInternational: () => void;
   onUzbekCards: () => void;
@@ -27,6 +29,7 @@ function ChevronRight() {
 }
 
 export function PaymentMethodSelectStep({
+  title = "Add new payment method",
   onClose,
   onInternational,
   onUzbekCards,
@@ -62,7 +65,7 @@ export function PaymentMethodSelectStep({
           </svg>
         </div>
 
-        <p className={classes.modalTitle}>Add new payment method</p>
+        <p className={classes.modalTitle}>{title}</p>
       </div>
 
       <button
@@ -94,13 +97,11 @@ export function PaymentMethodSelectStep({
         <button
           type="button"
           className={classes.optionCard}
-          onClick={onInternational}
+          onClick={onUzbekCards}
         >
           <div className={classes.optionContent}>
-            <p className={classes.optionTitle}>International Cards</p>
-            <p className={classes.optionSubtitle}>
-              Visa, Mastercard, American Express
-            </p>
+            <p className={classes.optionTitle}>Uzbekistan Cards</p>
+            <p className={classes.optionSubtitle}>Uzcard, Humo</p>
           </div>
           <ChevronRight />
         </button>
@@ -108,11 +109,13 @@ export function PaymentMethodSelectStep({
         <button
           type="button"
           className={classes.optionCard}
-          onClick={onUzbekCards}
+          onClick={onInternational}
         >
           <div className={classes.optionContent}>
-            <p className={classes.optionTitle}>Uzbekistan Cards</p>
-            <p className={classes.optionSubtitle}>Uzcard, Humo</p>
+            <p className={classes.optionTitle}>International Cards</p>
+            <p className={classes.optionSubtitle}>
+              Visa, Mastercard, American Express
+            </p>
           </div>
           <ChevronRight />
         </button>
