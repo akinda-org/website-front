@@ -1,43 +1,77 @@
-import { PlusOutlined } from "@ant-design/icons";
+import { LinkOutlined, PlusOutlined } from "@ant-design/icons";
 import React from "react";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import { CreateModal } from "../../CreateModal";
 import { usePortfoliosContext } from "../../Portfolios.context";
 import styles from "./EmptyPortfolioState.module.css";
+import { Flex } from "antd";
 
 export const EmptyPortfolioState: React.FC = () => {
-  const { openCreateModal } = usePortfoliosContext();
-
-  const handleCreatePortfolio = () => {
-    openCreateModal();
-  };
+  const { openCreateModal, openConnectBrokerModal } = usePortfoliosContext();
 
   return (
     <>
-      <div className={styles.container}>
-        <img
-          className={styles.pattern}
-          src="/Background_pattern_decorative.png"
-          alt="bg pattern"
-        />
-        <div className={styles.content}>
-          <div className={styles.iconWrapper}>
-            <img src="/folder.svg" />
+      <section className={styles.section}>
+        <div className={styles.card}>
+          <div className={styles.emptyInner}>
+            <img
+              className={styles.pattern}
+              src="/portfolios-empty-state/bg-pattern.png"
+              alt=""
+              width={640}
+              height={640}
+              decoding="async"
+            />
+            <div className={styles.foreground}>
+              <Flex
+                vertical
+                align="center"
+                gap={16}
+                className={styles.topBlock}
+              >
+                <div className={styles.folderWrap}>
+                  <img
+                    className={styles.folderImage}
+                    src="/portfolios-empty-state/folder.png"
+                    alt=""
+                    width={54}
+                    height={48}
+                  />
+                </div>
+                <div className={styles.textBlock}>
+                  <p className={styles.title}>
+                    You haven&apos;t created a portfolio yet.
+                  </p>
+                  <p className={styles.description}>
+                    As soon as you create your portfolio, it&apos;ll appear
+                    here.
+                  </p>
+                </div>
+              </Flex>
+              <div className={styles.actions}>
+                <Button
+                  size="large"
+                  type="default"
+                  icon={<LinkOutlined />}
+                  className={styles.secondaryCta}
+                  onClick={() => void openConnectBrokerModal()}
+                >
+                  Connect Broker
+                </Button>
+                <Button
+                  size="large"
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  className={styles.primaryCta}
+                  onClick={() => openCreateModal()}
+                >
+                  Create Manually
+                </Button>
+              </div>
+            </div>
           </div>
-          <h2 className={styles.title}>You haven't created a portfolio yet.</h2>
-          <p className={styles.description}>
-            As soon as you create your portfolio, it’ll appear here.
-          </p>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            size="large"
-            onClick={handleCreatePortfolio}
-          >
-            Create New Portfolio
-          </Button>
         </div>
-      </div>
+      </section>
       <CreateModal />
     </>
   );

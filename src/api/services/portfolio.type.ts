@@ -72,6 +72,10 @@ export interface PortfolioStock {
   change: number;
   quantity: number;
   value: number;
+  target_price?: number;
+  halal_status?: string;
+  ranking?: number | string;
+  logoURL?: string;
   added_at: string;
   created_at: string;
   updated_at: string;
@@ -140,6 +144,8 @@ export interface PortfolioAnalyticsResponse {
     total_portfolio_value: number;
     change_percentage: number;
     sum_wallet: number;
+    today_profit_loss_amount: number;
+    today_profit_loss_percentage: number;
   };
 }
 
@@ -160,4 +166,3 @@ export interface GetPublicPortfolioResponse {
   folder: PortfolioFolder;
   portfolios: PortfolioStock[];
 }
-

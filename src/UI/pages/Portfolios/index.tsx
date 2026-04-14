@@ -1,50 +1,25 @@
-import { Divider } from "antd";
-import type { ColumnType } from "antd/es/table";
-import dayjs from "dayjs";
 import React from "react";
-import type { PortfolioStock } from "../../../api/services/portfolio.type";
-import { TrashtIcon } from "../../../assets/icons";
 import Table from "../../components/CustomAntdComponents/Table";
-import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
+import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
+import { AddSymbolModal } from "./AddSymbolModal";
 import ChartsBlock from "./ChartsBlock";
+import { ConnectBrokerModal } from "./ConnectBrokerModal";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
+import { EmptyStocksState } from "./components/EmptyStocksState/EmptyStocksState";
+import { PortfolioStats } from "./components/PortfolioStats";
+import { getPortfolioColumns } from "./components/PortfolioTableColumns";
 import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
-import { LoadingSpinner } from "../../../router/LoadingSpinner";
 import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
+import { useSnaptradeAccountHoldings } from "../../../api/services/financial-integration.hooks";
 import { useAuth } from "../../../api/auth/hooks";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
-import { Link } from "react-router-dom";
-import { Tag } from "../../components/Tag/Tag";
-import { getSignalTagColor } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
-
-// Helper function to determine if value is positive or negative and return color
-const getValueColor = (value: string | number | undefined): string | null => {
-  if (value === undefined || value === null) return null;
-
-  const valueStr = String(value);
-
-  // For formatted change values (like "+1.23%" or "-1.23%")
-  // Check if string contains "+" (positive change)
-  if (valueStr.includes("+")) {
-    return "#10B981"; // positive (green)
-  }
-  // Check if string starts with "-" or contains "-" without "+" (negative change)
-  if (
-    valueStr.startsWith("-") ||
-    (valueStr.includes("-") && !valueStr.includes("+"))
-  ) {
-    return "#EF4444"; // negative (red)
-  }
-
-  // Parse numeric value
-  const numValue = typeof value === "number" ? value : parseFloat(valueStr);
-  if (isNaN(numValue)) return null;
-
-  return numValue >= 0 ? "#10B981" : "#EF4444";
-};
+import { Flex } from "antd";
+import type { PortfolioStock } from "../../../api/services/portfolio.type";
+import { LoadingSpinner } from "../../../router/LoadingSpinner";
 
 const PortfoliosContent: React.FC = () => {
+  const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = React.useState(false);
   const { user } = useAuth();
   const {
     isEmpty,
@@ -56,111 +31,66 @@ const PortfoliosContent: React.FC = () => {
     isStocksFetching,
     deleteStock,
     isLoading: isPortfoliosLoading,
-    is402Error,
     selectedPortfolioId,
+    selectedAccountId,
+    activeSelectionType,
   } = usePortfoliosContext();
+  const isBrokerAccountActive = activeSelectionType === "account";
+
   const {
     data: analyticsResponse,
     isLoading: isAnalyticsLoading,
     isFetching: isAnalyticsFetching,
-  } = usePortfolioAnalytics(selectedPortfolioId);
+  } = usePortfolioAnalytics(
+    isBrokerAccountActive ? undefined : selectedPortfolioId,
+  );
+  const {
+    data: accountHoldingsResponse,
+    isLoading: isAccountHoldingsLoading,
+    isFetching: isAccountHoldingsFetching,
+  } = useSnaptradeAccountHoldings(selectedAccountId, {
+    enabled: isBrokerAccountActive,
+  });
 
-  const columns: ColumnType<PortfolioStock>[] = [
-    {
-      title: "Ticker",
-      dataIndex: "ticker",
-      key: "ticker",
-      render: (ticker) => (
-        <Link to={`/symbol/${ticker}`}>
-          <div style={{ color: "#7F56D9" }}>{ticker || "-"}</div>
-        </Link>
-      ),
-    },
-    {
-      title: "Company",
-      dataIndex: "company",
-      key: "company",
-      ellipsis: true,
-    },
-    {
-      title: "Sector",
-      dataIndex: "sector",
-      key: "sector",
-      ellipsis: true,
-    },
-    {
-      title: "Quantity",
-      dataIndex: "quantity",
-      key: "quantity",
-    },
-    {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      render: (value: number) => `$${value?.toFixed(2)}`,
-    },
-    {
-      title: "Current Price",
-      dataIndex: "current_price",
-      key: "current_price",
-      render: (value: number) => `$${value?.toFixed(2)}`,
-    },
-    {
-      title: "Change",
-      dataIndex: "change",
-      key: "change",
-      render: (value: number) => {
-        // Handle undefined/null values and show 0 for zero values
-        const numValue = value ?? 0;
-        const displayText = `${numValue.toFixed(2)}%`;
-        const color = getValueColor(numValue);
-        return color ? (
-          <span style={{ color, fontWeight: "500" }}>{displayText}</span>
-        ) : (
-          <span>{displayText}</span>
-        );
-      },
-    },
-    {
-      title: "Value",
-      dataIndex: "value",
-      key: "value",
-      render: (value: number) => `$${value?.toFixed(2)}`,
-    },
-    {
-      title: "Analyst Rating",
-      dataIndex: "analyst_rating",
-      key: "analyst_rating",
-      render: (rating: string) =>
-        rating ? (
-          <Tag color={getSignalTagColor(rating)}>
-            {rating
-              .replace(/-/g, " ")
-              .replace(/\b\w/g, (char: string) => char.toUpperCase())}
-          </Tag>
-        ) : (
-          <Tag>–</Tag>
-        ),
-    },
-    {
-      title: "Added",
-      dataIndex: "added_at",
-      key: "added_at",
-      render: (value: string) =>
-        value ? dayjs(value).format("DD-MM-YYYY") : "—",
-    },
-    {
-      key: "actions",
-      fixed: "right",
-      render: (_, record) => (
-        <TableActionButton
-          icon={<TrashtIcon />}
-          title="Delete"
-          onClick={() => deleteStock(record.id, record.ticker)}
-        />
-      ),
-    },
-  ];
+  const columns = React.useMemo(
+    () =>
+      getPortfolioColumns({
+        onDeleteStock: deleteStock,
+        showActions: !isBrokerAccountActive,
+      }),
+    [deleteStock, isBrokerAccountActive],
+  );
+
+  const accountHoldings = React.useMemo<PortfolioStock[]>(
+    () =>
+      (accountHoldingsResponse?.data ?? []).map((holding) => ({
+        id: holding.id,
+        folder_id: "",
+        ticker: holding.ticker,
+        company: holding.company,
+        sector: holding.sector,
+        analyst_rating: "",
+        price: holding.price,
+        current_price: holding.current_price,
+        change: holding.change,
+        quantity: holding.quantity,
+        value: holding.value,
+        target_price: undefined,
+        halal_status: holding.halal_status,
+        ranking: undefined,
+        logoURL: undefined,
+        added_at: "",
+        created_at: "",
+        updated_at: "",
+        user_id: holding.user_id,
+      })),
+    [accountHoldingsResponse],
+  );
+
+  const tableData = isBrokerAccountActive ? accountHoldings : stocks;
+  const isTableLoading = isBrokerAccountActive
+    ? isAccountHoldingsLoading || isAccountHoldingsFetching
+    : isStocksLoading || isStocksFetching;
 
   const pagination = stocksPagination
     ? {
@@ -169,7 +99,8 @@ const PortfoliosContent: React.FC = () => {
         total: stocksPagination.total,
         showSizeChanger: true,
       }
-    : false;
+    : undefined;
+  const isStocksEmpty = !isTableLoading && tableData.length === 0;
 
   const handleTableChange = (paginationConfig: {
     current?: number;
@@ -188,40 +119,64 @@ const PortfoliosContent: React.FC = () => {
     return <LockDisplay />;
   }
 
-  if (is402Error) {
-    return <LockDisplay status={402} />;
-  }
-
   if (isPortfoliosLoading) {
     return <LoadingSpinner />;
   }
 
-  if (isEmpty) {
-    return <EmptyPortfolioState />;
-  }
-
   return (
     <>
-      <TopBlockPortfolios analyticsResponse={analyticsResponse} />
-      <Divider />
-      <Table
-        bordered
-        scroll={{ x: 1000 }}
-        columns={columns}
-        dataSource={stocks.map((stock) => ({ ...stock, key: stock.id }))}
-        loading={isStocksLoading || isStocksFetching}
-        pagination={
-          pagination && {
-            ...pagination,
-            onChange: (page, pageSize) =>
-              handleTableChange({ current: page, pageSize }),
-          }
-        }
+      <TopBlockPortfolios onAddSymbol={() => setIsAddSymbolModalOpen(true)} />
+      <>
+        {isEmpty ? (
+          <EmptyPortfolioState />
+        ) : (
+          <Flex vertical gap={24}>
+            {!isBrokerAccountActive && (
+              <PortfolioStats
+                analyticsData={analyticsResponse?.data}
+                isLoading={isAnalyticsLoading || isAnalyticsFetching}
+              />
+            )}
+            {isStocksEmpty ? (
+              <EmptyStocksState
+                onAddSymbol={() => setIsAddSymbolModalOpen(true)}
+              />
+            ) : (
+              <div>
+                <Table
+                  bordered
+                  scroll={{ x: 1000 }}
+                  columns={columns}
+                  dataSource={tableData.map((stock) => ({
+                    ...stock,
+                    key: stock.id,
+                  }))}
+                  loading={isTableLoading}
+                  pagination={false}
+                />
+                {!isBrokerAccountActive && pagination && (
+                  <CustomPagination
+                    current={pagination.current}
+                    total={pagination.total}
+                    onChange={(page) => handleTableChange({ current: page })}
+                  />
+                )}
+              </div>
+            )}
+            {!isBrokerAccountActive && (
+              <ChartsBlock
+                analyticsResponse={analyticsResponse}
+                isLoading={isAnalyticsLoading || isAnalyticsFetching}
+              />
+            )}
+          </Flex>
+        )}
+      </>
+      <AddSymbolModal
+        isAddSymbolModalOpen={isAddSymbolModalOpen}
+        setIsAddSymbolModalOpen={setIsAddSymbolModalOpen}
       />
-      <ChartsBlock
-        analyticsResponse={analyticsResponse}
-        isLoading={isAnalyticsLoading || isAnalyticsFetching}
-      />
+      <ConnectBrokerModal />
     </>
   );
 };
