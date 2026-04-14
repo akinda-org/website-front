@@ -5,7 +5,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Color } from "../../../../../assets/colors";
 import { MenuIcon } from "../../../../../assets/icons";
 import { Paths, PathGenerators } from "../../../../../router/paths";
-import { useIsMobile } from "../../../../../hooks/useIsMobile";
 import { Menu } from "../Menu";
 import { menuItems } from "../menuItems";
 import { useAuth } from "../../../../../api/auth/AuthProvider";
@@ -44,22 +43,11 @@ const useStyle = createUseStyles(() => ({
 
 export const MobileSidebar = () => {
   const { user } = useAuth();
-  const isMobile = useIsMobile();
   const classes = useStyle();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const roleKey =
-    (user?.role?.name as keyof typeof menuItems) || "unauthorized";
-  const rawItems = menuItems[roleKey];
-  const itemsToShow =
-    isMobile && rawItems
-      ? rawItems
-          .map((group) => group.filter((item) => item.key !== Paths.AKINDA_AI))
-          .filter((group) => group.length > 0)
-      : rawItems;
 
   const handleStockSelect = (symbol: string) => {
     navigate(PathGenerators.SYMBOL(symbol));

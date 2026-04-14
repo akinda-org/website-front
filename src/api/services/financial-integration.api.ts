@@ -585,7 +585,7 @@ const normalizeSnaptradeAccountsResponse = (
     | SnaptradeAccount[]
     | SnaptradeAccount
     | null
-    | undefined
+    | undefined,
 ): GetSnaptradeAccountsResponse => {
   if (payload && typeof payload === "object" && "data" in payload) {
     const envelope = payload as GetSnaptradeAccountsResponse;
@@ -618,7 +618,7 @@ const normalizeSnaptradeAccountsResponse = (
       )
     ) {
       return normalizeSnaptradeAccountsResponse(
-        only as GetSnaptradeAccountsResponse,
+        only as unknown as GetSnaptradeAccountsResponse,
       );
     }
 
@@ -644,7 +644,7 @@ const normalizeSnaptradeHoldingsResponse = (
     | SnaptradeHolding[]
     | SnaptradeHolding
     | null
-    | undefined
+    | undefined,
 ): GetSnaptradeAccountHoldingsResponse => {
   if (payload && typeof payload === "object" && "data" in payload) {
     const envelope = payload as GetSnaptradeAccountHoldingsResponse;
@@ -677,7 +677,7 @@ const normalizeSnaptradeHoldingsResponse = (
       )
     ) {
       return normalizeSnaptradeHoldingsResponse(
-        only as GetSnaptradeAccountHoldingsResponse,
+        only as unknown as GetSnaptradeAccountHoldingsResponse,
       );
     }
 
@@ -697,30 +697,30 @@ const normalizeSnaptradeHoldingsResponse = (
   };
 };
 
-export const getSnaptradeAccounts = async (): Promise<GetSnaptradeAccountsResponse> => {
-  const response = await api.get<
-    GetSnaptradeAccountsResponse | SnaptradeAccount[] | SnaptradeAccount
-  >("/financial-integration/snaptrade/accounts");
+export const getSnaptradeAccounts =
+  async (): Promise<GetSnaptradeAccountsResponse> => {
+    const response = await api.get<
+      GetSnaptradeAccountsResponse | SnaptradeAccount[] | SnaptradeAccount
+    >("/financial-integration/snaptrade/accounts");
 
-  return normalizeSnaptradeAccountsResponse(response.data);
-};
+    return normalizeSnaptradeAccountsResponse(response.data);
+  };
 
 export const getSnaptradeAccountHoldings = async (
-  accountId: string
+  accountId: string,
 ): Promise<GetSnaptradeAccountHoldingsResponse> => {
   const response = await api.get<
-    | GetSnaptradeAccountHoldingsResponse
-    | SnaptradeHolding[]
-    | SnaptradeHolding
+    GetSnaptradeAccountHoldingsResponse | SnaptradeHolding[] | SnaptradeHolding
   >(`/financial-integration/snaptrade/accounts/${accountId}/holdings`);
 
   return normalizeSnaptradeHoldingsResponse(response.data);
 };
 
-export const getSnaptradeLoginLink = async (): Promise<SnaptradeLoginResponse> => {
-  const response = await api.post<SnaptradeLoginResponse>(
-    "/financial-integration/snaptrade/login"
-  );
+export const getSnaptradeLoginLink =
+  async (): Promise<SnaptradeLoginResponse> => {
+    const response = await api.post<SnaptradeLoginResponse>(
+      "/financial-integration/snaptrade/login",
+    );
 
-  return response.data;
-};
+    return response.data;
+  };
