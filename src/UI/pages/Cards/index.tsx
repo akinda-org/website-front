@@ -1,5 +1,5 @@
-import { App, Divider, Empty, Flex, Form, Modal, Popconfirm, Switch, Tag, Typography } from "antd";
-import { PlusOutlined, CreditCardOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import { Divider, Empty, Flex, Form, Modal, Popconfirm, Switch, Tag, Typography } from "antd";
+import { PlusOutlined, CreditCardOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -10,51 +10,44 @@ import {
   useDeleteCard,
   cardKeys,
 } from "../../../api/services/card.hooks";
-// Using Click API methods: createCardToken and confirmCardToken from click.api.ts
-import { useCreateCardToken, useConfirmCardToken } from "../../../api/services/click.hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Card } from "../../../api/services/card.type";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
-import OTPForm from "../PaymentDetails/components/OTPForm";
+import { CardsAddCardFlow } from "./components/CardsAddCardFlow";
+import { useAddPaymentMethodModalStyles } from "../PaymentDetails/components/addPaymentMethodModal.styles";
 import styles from "./index.module.css";
 
 const { Text } = Typography;
 
-interface CardFormValues {
+interface EditCardFormValues {
   card_name: string;
-  card_number: string;
-  expire_date: string;
   is_default?: boolean;
 }
 
 export default function Cards() {
-  const { message } = App.useApp();
-  const [form] = Form.useForm<CardFormValues>();
+  const addPaymentModalClasses = useAddPaymentMethodModalStyles();
+  const [form] = Form.useForm<EditCardFormValues>();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isOTPModalOpen, setIsOTPModalOpen] = useState(false);
+  const [showAddCardFlow, setShowAddCardFlow] = useState(false);
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
-  const [verificationId, setVerificationId] = useState<string | null>(null);
-  const [pendingCardData, setPendingCardData] = useState<CardFormValues | null>(null);
   const queryClient = useQueryClient();
 
   const { data: cards, isLoading } = useCards();
   const updateCardMutation = useUpdateCard();
   const deleteCardMutation = useDeleteCard();
-  const createCardTokenMutation = useCreateCardToken();
-  const confirmCardTokenMutation = useConfirmCardToken();
 
   const handleAddCard = () => {
-    setSelectedCard(null);
-    form.resetFields();
-    setIsModalOpen(true);
+    setShowAddCardFlow(true);
+  };
+
+  const handleExitAddFlow = () => {
+    setShowAddCardFlow(false);
   };
 
   const handleEditCard = (card: Card) => {
     setSelectedCard(card);
     form.setFieldsValue({
       card_name: card.card_name,
-      card_number: formatCardNumber(card.card_number),
-      expire_date: formatExpireDate(card.expire_date),
       is_default: card.is_default,
     });
     setIsModalOpen(true);
@@ -63,7 +56,6 @@ export default function Cards() {
   const handleDeleteCard = async (cardId: string) => {
     try {
       await deleteCardMutation.mutateAsync(cardId);
-      // Explicitly invalidate cache to ensure list is refreshed
       queryClient.invalidateQueries({ queryKey: cardKeys.all });
     } catch (error) {
       console.error("Delete card error:", error);
@@ -102,90 +94,20 @@ export default function Cards() {
     form.resetFields();
   };
 
-  const handleFormSubmit = async (values: CardFormValues) => {
-    if (selectedCard) {
-      // Update existing card
-      try {
-        await updateCardMutation.mutateAsync({
-          id: selectedCard.id,
-          data: {
-            card_name: values.card_name,
-            is_default: values.is_default,
-          },
-        });
-        handleModalCancel();
-      } catch (error) {
-        console.error("Update card error:", error);
-      }
-    } else {
-      // Create new card - need to tokenize first using Click API (createCardToken from click.api.ts)
-      try {
-        const cardNumberWithoutSpaces = values.card_number.replace(/\s/g, "");
-        const expireDateFormatted = values.expire_date.replace("/", "");
-
-        const tokenResponse = await createCardTokenMutation.mutateAsync({
-          card_number: cardNumberWithoutSpaces,
-          expire_date: expireDateFormatted,
-          temporary: 0,
-        });
-
-        if (tokenResponse.data.error_code !== 0) {
-          message.error(
-            tokenResponse.data.error_note || "Failed to create card token"
-          );
-          return;
-        }
-
-        setVerificationId(tokenResponse.data.verification_id);
-        setPendingCardData(values);
-        setIsModalOpen(false);
-        setIsOTPModalOpen(true);
-      } catch (error) {
-        console.error("Create card token error:", error);
-      }
-    }
-  };
-
-  const handleOTPSubmit = async (otp: string) => {
-    if (!verificationId || !pendingCardData) {
-      message.error("Missing verification data. Please try again.");
-      return;
-    }
-
+  const handleEditFormSubmit = async (values: EditCardFormValues) => {
+    if (!selectedCard) return;
     try {
-      // Confirm card token via Click API (using confirmCardToken from click.api.ts)
-      const confirmResponse = await confirmCardTokenMutation.mutateAsync({
-        sms_code: otp,
-        verification_id: verificationId,
+      await updateCardMutation.mutateAsync({
+        id: selectedCard.id,
+        data: {
+          card_name: values.card_name,
+          is_default: values.is_default,
+        },
       });
-
-      if (confirmResponse.data.error_code !== 0) {
-        message.error(
-          confirmResponse.data.error_note || "Failed to confirm card token"
-        );
-        return;
-      }
-
-      // Card token confirmed successfully
-      // Note: Card creation via POST /cards is not called after confirmation
-      
-      // Invalidate cards cache to refresh the list
-      queryClient.invalidateQueries({ queryKey: cardKeys.lists() });
-      
-      setIsOTPModalOpen(false);
-      setVerificationId(null);
-      setPendingCardData(null);
-      form.resetFields();
+      handleModalCancel();
     } catch (error) {
-      console.error("OTP verification or card creation error:", error);
+      console.error("Update card error:", error);
     }
-  };
-
-  const handleOTPCancel = () => {
-    setIsOTPModalOpen(false);
-    setVerificationId(null);
-    setPendingCardData(null);
-    setIsModalOpen(true);
   };
 
   const formatCardNumber = (cardNumber: string) => {
@@ -266,11 +188,11 @@ export default function Cards() {
                     <Tag color="purple" style={{ margin: 0 }}>Default</Tag>
                   )}
                 </Flex>
-                
+
                 <div className={styles.cardNumber}>
                   {formatCardNumber(card.card_number)}
                 </div>
-                
+
                 <Flex justify="space-between" align="center" style={{ marginTop: 12 }}>
                   <div className={styles.cardExpire}>
                     Expires {formatExpireDate(card.expire_date)}
@@ -346,10 +268,24 @@ export default function Cards() {
       )}
 
       <Modal
+        open={showAddCardFlow}
+        onCancel={handleExitAddFlow}
+        footer={null}
+        width={600}
+        centered
+        closable={false}
+        destroyOnClose
+        className={addPaymentModalClasses.modal}
+        maskClosable={false}
+      >
+        <CardsAddCardFlow open={showAddCardFlow} onExit={handleExitAddFlow} />
+      </Modal>
+
+      <Modal
         title={
           <Flex align="center" gap={8}>
             <CreditCardOutlined style={{ color: "#7f56d9" }} />
-            <span>{selectedCard ? "Edit Card" : "Add New Card"}</span>
+            <span>Edit Card</span>
           </Flex>
         }
         open={isModalOpen}
@@ -358,18 +294,10 @@ export default function Cards() {
         width={600}
         centered
       >
-        {!selectedCard && (
-          <div className={styles.infoBox}>
-            <InfoCircleOutlined style={{ color: "#1890ff", marginRight: 8 }} />
-            <Text type="secondary" style={{ fontSize: "13px" }}>
-              Your card will be verified via SMS. Make sure your phone number is up to date.
-            </Text>
-          </div>
-        )}
         <Form
           form={form}
           layout="vertical"
-          onFinish={handleFormSubmit}
+          onFinish={handleEditFormSubmit}
           className={styles.form}
         >
           <Form.Item
@@ -382,84 +310,12 @@ export default function Cards() {
             ]}
             tooltip="Enter the name as it appears on your card"
           >
-            <Input 
-              placeholder="John Doe" 
+            <Input
+              placeholder="John Doe"
               size="large"
               maxLength={50}
             />
           </Form.Item>
-
-          {!selectedCard && (
-            <>
-              <Form.Item
-                name="card_number"
-                label="Card Number"
-                rules={[
-                  { required: true, message: "Please enter card number!" },
-                  {
-                    validator: (_, value) => {
-                      if (!value) {
-                        return Promise.reject(
-                          new Error("Please enter card number!")
-                        );
-                      }
-                      const digitsOnly = value.replace(/\s/g, "");
-                      if (digitsOnly.length < 13 || digitsOnly.length > 19) {
-                        return Promise.reject(
-                          new Error("Card number must be between 13 and 19 digits!")
-                        );
-                      }
-                      if (!/^\d+$/.test(digitsOnly)) {
-                        return Promise.reject(
-                          new Error("Card number must contain only digits!")
-                        );
-                      }
-                      return Promise.resolve();
-                    },
-                  },
-                ]}
-                tooltip="Enter your 13-19 digit card number"
-              >
-                <Input
-                  placeholder="1234 5678 9012 3456"
-                  maxLength={23}
-                  size="large"
-                  prefix={<CreditCardOutlined style={{ color: "#bfbfbf" }} />}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/\s/g, "");
-                    const formatted = value.match(/.{1,4}/g)?.join(" ") || value;
-                    form.setFieldValue("card_number", formatted);
-                  }}
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="expire_date"
-                label="Expiry Date"
-                rules={[
-                  { required: true, message: "Please enter expiry date!" },
-                  {
-                    pattern: /^(0[1-9]|1[0-2])\/\d{2}$/,
-                    message: "Please enter a valid expiry date (MM/YY)!",
-                  },
-                ]}
-                tooltip="Enter the expiration date as shown on your card"
-              >
-                <Input
-                  placeholder="MM/YY"
-                  maxLength={5}
-                  size="large"
-                  onChange={(e) => {
-                    let value = e.target.value.replace(/\D/g, "");
-                    if (value.length >= 2) {
-                      value = value.slice(0, 2) + "/" + value.slice(2, 4);
-                    }
-                    form.setFieldValue("expire_date", value);
-                  }}
-                />
-              </Form.Item>
-            </>
-          )}
 
           <Form.Item
             name="is_default"
@@ -479,33 +335,14 @@ export default function Cards() {
                 type="primary"
                 htmlType="submit"
                 size="large"
-                loading={
-                  selectedCard
-                    ? updateCardMutation.isPending
-                    : createCardTokenMutation.isPending
-                }
+                loading={updateCardMutation.isPending}
               >
-                {selectedCard ? "Update Card" : "Add Card"}
+                Update Card
               </Button>
             </Flex>
           </Form.Item>
         </Form>
       </Modal>
-
-      <Modal
-        title="Verify Your Card"
-        open={isOTPModalOpen}
-        onCancel={handleOTPCancel}
-        footer={null}
-        width={500}
-        centered
-      >
-        <OTPForm
-          onSuccess={handleOTPSubmit}
-          onCancel={handleOTPCancel}
-        />
-      </Modal>
     </div>
   );
 }
-
