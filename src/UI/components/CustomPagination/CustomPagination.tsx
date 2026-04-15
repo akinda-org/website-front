@@ -224,7 +224,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
   return (
     <div className={classNames(classes.wrapper, className)}>
       <div>
-        {pageSize && (
+        {onPageSizeChange && (
           <CustomSelect
             className={classes.selectWrapper}
             value={String(pageSize)}
