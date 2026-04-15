@@ -158,6 +158,7 @@ const PortfoliosContent: React.FC = () => {
                   <CustomPagination
                     current={pagination.current}
                     total={pagination.total}
+                    pageSize={pagination.pageSize}
                     onChange={(page) => handleTableChange({ current: page })}
                   />
                 )}
