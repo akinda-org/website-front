@@ -218,7 +218,7 @@ export default function TopHalalStockTable() {
         key: item.symbol || "",
         symbol: item.symbol || "",
         ticket: item.symbol || "",
-        logoURL: companyProfile.logoURL,
+        logoURL: companyProfile?.logoURL,
         companyName: companyProfile?.companyName || "",
         company: companyProfile?.companyName || "",
         sector: companyProfile?.sector || "",
