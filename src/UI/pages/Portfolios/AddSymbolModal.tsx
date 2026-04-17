@@ -191,7 +191,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
               { required: true, message: "" },
               {
                 type: "number",
-                min: 1,
+                min: 0.01,
                 message: "",
                 transform: (value) => (value === "" ? undefined : value),
               },
@@ -200,7 +200,8 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
             <InputNumber
               placeholder="Enter quantity"
               style={{ width: "100%" }}
-              min={1}
+              min={0.01}
+              step={0.1}
               size="large"
               controls
             />

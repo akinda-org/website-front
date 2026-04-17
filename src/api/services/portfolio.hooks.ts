@@ -19,6 +19,7 @@ import type {
   GetPortfolioStocksQuery,
   UpdatePortfolioAccessRequest,
   UpdatePortfolioFolderRequest,
+  GetPublicPortfolioQuery,
   UpdatePortfolioStockRequest,
 } from "./portfolio.type";
 
@@ -199,10 +200,13 @@ export const useUpdatePortfolioAccess = () => {
   });
 };
 
-export const usePublicPortfolio = (hash: string | undefined) => {
+export const usePublicPortfolio = (
+  hash: string | undefined,
+  query?: GetPublicPortfolioQuery
+) => {
   return useQuery({
-    queryKey: ["public-portfolio", hash],
-    queryFn: () => getPublicPortfolio(hash!),
+    queryKey: ["public-portfolio", hash, query],
+    queryFn: () => getPublicPortfolio(hash!, query),
     enabled: !!hash,
   });
 };

@@ -203,17 +203,36 @@ export const getPortfolioColumns = ({
         return <TextTableValue text="-" />;
       }
 
-      const statusLower = halalStatus.toLowerCase();
-      const isHalal = statusLower === "halal";
+      const statusLower = halalStatus.toLowerCase().trim();
+      const bgColor =
+        statusLower === "halal"
+          ? Color.success[500]
+          : statusLower === "not_halal" || statusLower === "not-halal"
+            ? Color.error[500]
+            : statusLower === "doubtful"
+              ? "#F79009"
+              : Color.gray[400];
 
       return (
         <Flex justify="center">
-          <Tag
-            color={isHalal ? "#10B981" : "#EF4444"}
-            style={{ marginInlineEnd: 0 }}
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              padding: "2px 8px",
+              borderRadius: 9999,
+              backgroundColor: bgColor,
+              color: "#fff",
+              fontSize: 12,
+              fontWeight: 500,
+              lineHeight: "18px",
+              whiteSpace: "nowrap",
+            }}
           >
-            {halalStatus.charAt(0).toUpperCase() + halalStatus.slice(1)}
-          </Tag>
+            {halalStatus
+              .replace(/[_-]/g, " ")
+              .replace(/\b\w/g, (c) => c.toUpperCase())}
+          </span>
         </Flex>
       );
     },

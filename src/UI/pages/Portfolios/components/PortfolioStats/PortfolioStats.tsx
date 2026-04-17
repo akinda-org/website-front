@@ -13,7 +13,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
   analyticsData,
   isLoading,
 }) => {
-  const { stocks } = usePortfoliosContext();
+  const { stocksPagination } = usePortfoliosContext();
 
   if (!analyticsData && !isLoading) {
     return null;
@@ -134,7 +134,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                   style={{ width: 48, height: 24 }}
                 />
               ) : (
-                stocks.length
+                stocksPagination?.total ?? 0
               )}
             </span>
           </div>
