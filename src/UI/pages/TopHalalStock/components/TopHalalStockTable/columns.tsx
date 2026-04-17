@@ -188,10 +188,15 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
       if (!halal_status || halal_status === "-") {
         return <TextTableValue text="-" />;
       }
-      const statusLower = halal_status.toLowerCase();
-      const isHalal = statusLower === "halal";
+      const statusLower = halal_status.toLowerCase().trim();
+      const color =
+        statusLower === "halal"
+          ? "#10B981"
+          : statusLower === "doubtful"
+            ? "#F59E0B"
+            : "#EF4444";
       return (
-        <Tag color={isHalal ? "#10B981" : "#EF4444"}>
+        <Tag color={color}>
           {halal_status.charAt(0).toUpperCase() + halal_status.slice(1)}
         </Tag>
       );
