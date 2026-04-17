@@ -8,6 +8,7 @@ import type {
   GetPortfolioFoldersResponse,
   GetPortfolioStocksQuery,
   GetPortfolioStocksResponse,
+  GetPublicPortfolioQuery,
   GetPublicPortfolioResponse,
   PortfolioAnalyticsResponse,
   UpdatePortfolioAccessRequest,
@@ -121,10 +122,12 @@ export const updatePortfolioAccess = async (
 };
 
 export const getPublicPortfolio = async (
-  hash: string
+  hash: string,
+  query?: GetPublicPortfolioQuery
 ): Promise<GetPublicPortfolioResponse> => {
   const response = await api.get<GetPublicPortfolioResponse>(
-    `/public/portfolio-folders/${hash}/portfolios`
+    `/public/portfolio-folders/${hash}/portfolios`,
+    { params: query }
   );
 
   return response.data;
