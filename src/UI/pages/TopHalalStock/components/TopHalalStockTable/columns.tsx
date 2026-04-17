@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
 import { Color } from "../../../../../assets/colors";
-import { Tag } from "../../../../components/Tag/Tag";
 import { formatNumberWithSuffix } from "../TopHalalStockInfo/components/Ownership/utils";
 import {
   type ExtendedStockAnalysis,
@@ -189,16 +188,33 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
         return <TextTableValue text="-" />;
       }
       const statusLower = halal_status.toLowerCase().trim();
-      const color =
+      const bgColor =
         statusLower === "halal"
-          ? "#10B981"
-          : statusLower === "doubtful"
-            ? "#F59E0B"
-            : "#EF4444";
+          ? Color.success[500]
+          : statusLower === "not_halal" || statusLower === "not-halal"
+            ? Color.error[500]
+            : statusLower === "doubtful"
+              ? "#F79009"
+              : Color.gray[400];
       return (
-        <Tag color={color}>
-          {halal_status.charAt(0).toUpperCase() + halal_status.slice(1)}
-        </Tag>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            padding: "2px 8px",
+            borderRadius: 9999,
+            backgroundColor: bgColor,
+            color: "#fff",
+            fontSize: 12,
+            fontWeight: 500,
+            lineHeight: "18px",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {halal_status
+            .replace(/[_-]/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase())}
+        </span>
       );
     },
   },

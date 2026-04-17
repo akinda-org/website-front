@@ -161,8 +161,14 @@ export interface UpdatePortfolioAccessResponse {
   error: string;
 }
 
+export interface GetPublicPortfolioQuery {
+  page?: number;
+  limit?: number;
+}
+
 export interface GetPublicPortfolioResponse {
   success: boolean;
   folder: PortfolioFolder;
   portfolios: PortfolioStock[];
+  pagination: PortfolioStocksPagination;
 }
