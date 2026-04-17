@@ -92,12 +92,15 @@ const PortfoliosContent: React.FC = () => {
     ? isAccountHoldingsLoading || isAccountHoldingsFetching
     : isStocksLoading || isStocksFetching;
 
+  const pageSize = stocksPagination?.limit || stocksQuery.limit || 10;
+  const totalPages = stocksPagination
+    ? stocksPagination.total_pages ?? Math.ceil(stocksPagination.total / pageSize)
+    : 0;
   const pagination = stocksPagination
     ? {
         current: stocksPagination.page,
-        pageSize: stocksPagination.limit,
+        pageSize,
         total: stocksPagination.total,
-        showSizeChanger: true,
       }
     : undefined;
   const isStocksEmpty = !isTableLoading && tableData.length === 0;
@@ -154,7 +157,7 @@ const PortfoliosContent: React.FC = () => {
                   loading={isTableLoading}
                   pagination={false}
                 />
-                {!isBrokerAccountActive && pagination && (
+                {!isBrokerAccountActive && pagination && totalPages > 1 && (
                   <CustomPagination
                     current={pagination.current}
                     total={pagination.total}

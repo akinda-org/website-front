@@ -206,7 +206,8 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
 }) => {
   const classes = useStyles();
 
-  const totalPages = pageSize ? Math.ceil(total / pageSize) : total;
+  const effectivePageSize = pageSize || 10;
+  const totalPages = Math.ceil(total / effectivePageSize);
   const options = pageSizeOptions ?? [10, 20, 50];
 
   const handlePageChange = (page: number) => {
