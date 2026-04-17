@@ -1,23 +1,22 @@
 import { Spin, Typography } from "antd";
-import { useLocation, useParams } from "react-router-dom";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
 import { usePublicPortfolio } from "../../../api/services/portfolio.hooks";
 import Table from "../../components/CustomAntdComponents/Table";
+import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import styles from "./index.module.css";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { useAuth } from "../../../api/auth/AuthProvider";
-import { READY_MADE_PORTFOLIO_HASH } from "../../../constants";
-import { Paths } from "../../../router/paths";
 import { getPortfolioColumns } from "../Portfolios/components/PortfolioTableColumns";
 
 const { Title, Text } = Typography;
 
 export default function PublicPortfolio() {
-  const { hash } = useParams<{ hash?: string }>();
-  const pathname = useLocation().pathname;
-  const effectiveHash =
-    pathname === Paths.READY_MADE_PORTFOLIO ? READY_MADE_PORTFOLIO_HASH : hash;
-  const { data, isLoading, error } = usePublicPortfolio(effectiveHash);
+  const { hash } = useParams<{ hash: string }>();
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+
+  const { data, isLoading, error } = usePublicPortfolio(hash, { page, limit });
 
   const columns = useMemo(
     () =>
@@ -28,6 +27,7 @@ export default function PublicPortfolio() {
     [],
   );
   const { user } = useAuth();
+  const pagination = data?.pagination;
 
   if (!user) {
     return <LockDisplay />;
@@ -75,19 +75,29 @@ export default function PublicPortfolio() {
   return (
     <>
       {data.portfolios && data.portfolios.length > 0 ? (
-        <Table
-          title={() => (
-            <div className={styles.tableTitle}>{data.folder.name}</div>
+        <div>
+          <Table
+            title={() => (
+              <div className={styles.tableTitle}>{data.folder.name}</div>
+            )}
+            bordered
+            scroll={{ x: 1000 }}
+            columns={columns}
+            dataSource={data.portfolios.map((stock) => ({
+              ...stock,
+              key: stock.id,
+            }))}
+            pagination={false}
+          />
+          {pagination && pagination.total_pages > 1 && (
+            <CustomPagination
+              current={pagination.page}
+              total={pagination.total}
+              pageSize={pagination.limit}
+              onChange={(newPage) => setPage(newPage)}
+            />
           )}
-          bordered
-          scroll={{ x: 1000 }}
-          columns={columns}
-          dataSource={data.portfolios.map((stock) => ({
-            ...stock,
-            key: stock.id,
-          }))}
-          pagination={false}
-        />
+        </div>
       ) : (
         <div className={styles.empty}>
           <Text type="secondary">This portfolio is empty.</Text>
