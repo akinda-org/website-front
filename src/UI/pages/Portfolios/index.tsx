@@ -3,7 +3,6 @@ import Table from "../../components/CustomAntdComponents/Table";
 import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import { AddSymbolModal } from "./AddSymbolModal";
 import ChartsBlock from "./ChartsBlock";
-import { ConnectBrokerModal } from "./ConnectBrokerModal";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
 import { EmptyStocksState } from "./components/EmptyStocksState/EmptyStocksState";
 import { PortfolioStats } from "./components/PortfolioStats";
@@ -17,6 +16,7 @@ import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { Flex } from "antd";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import { LoadingSpinner } from "../../../router/LoadingSpinner";
+import { ConnectBroker } from "./ConnectBroker";
 
 const PortfoliosContent: React.FC = () => {
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = React.useState(false);
@@ -94,7 +94,8 @@ const PortfoliosContent: React.FC = () => {
 
   const pageSize = stocksPagination?.limit || stocksQuery.limit || 10;
   const totalPages = stocksPagination
-    ? stocksPagination.total_pages ?? Math.ceil(stocksPagination.total / pageSize)
+    ? (stocksPagination.total_pages ??
+      Math.ceil(stocksPagination.total / pageSize))
     : 0;
   const pagination = stocksPagination
     ? {
@@ -179,7 +180,7 @@ const PortfoliosContent: React.FC = () => {
         isAddSymbolModalOpen={isAddSymbolModalOpen}
         setIsAddSymbolModalOpen={setIsAddSymbolModalOpen}
       />
-      <ConnectBrokerModal />
+      <ConnectBroker />
     </>
   );
 };
