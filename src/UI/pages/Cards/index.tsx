@@ -305,7 +305,7 @@ export default function Cards() {
                   {formatCardNumber(card.card_number)}
                 </div>
 
-                <Flex
+                {/* <Flex
                   justify="space-between"
                   align="center"
                   style={{ marginTop: 12 }}
@@ -313,7 +313,7 @@ export default function Cards() {
                   <div className={styles.cardExpire}>
                     Expires {formatExpireDate(card.expire_date)}
                   </div>
-                  {/* <Flex gap={8} align="center">
+                  <Flex gap={8} align="center">
                     <Switch
                       checked={card.is_active}
                       onChange={() => handleToggleActive(card)}
@@ -323,8 +323,8 @@ export default function Cards() {
                     <Tag color={card.is_active ? "green" : "red"}>
                       {card.is_active ? "Active" : "Inactive"}
                     </Tag>
-                  </Flex> */}
-                </Flex>
+                  </Flex>
+                </Flex> */}
 
                 <Divider style={{ margin: "16px 0" }} />
 
