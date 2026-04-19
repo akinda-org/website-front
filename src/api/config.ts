@@ -21,7 +21,7 @@ export const APP_DEEP_LINK_SCHEME =
 /** Stripe publishable key. Override via VITE_STRIPE_PUBLISHABLE_KEY env var. */
 export const STRIPE_PUBLISHABLE_KEY =
   import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ??
-  "pk_test_51Nzw6wA8Bu9Sfv7SCvntml0BJRU7UJx0mLxhAhiZ8tfq9VcIdKZwrNlyxtPIntKLlAf2pbSsiazo94FC2grQjrBu00KD9wjDDU";
+  "pk_live_51Nzw6wA8Bu9Sfv7SCekfiQ3IOkabLD2depWW2GAbojqNFkiW34hZxDHhptVcm9YKKSTBcPZyHceqPInGX3OA0WGP00fPR6nbZz";
 
 export const getWebSocketUrl = (path: string, token: string): string => {
   const wsBase = API_BASE_URL.replace(/^https:\/\//, "wss://");
