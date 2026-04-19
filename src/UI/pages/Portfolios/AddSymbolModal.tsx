@@ -1,8 +1,10 @@
 import { AutoComplete, Form, Spin, message } from "antd";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchStocks } from "../../../api/services/stock-analysis.hooks";
 import type { StockSearchResult } from "../../../api/services/stock-analysis.type";
-import { BigFolderIcon, SearchIcon } from "../../../assets/icons";
+import { is402Error } from "../../../api/utils/error.utils";
+import { BigFolderIcon, LinkIcon, SearchIcon } from "../../../assets/icons";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
@@ -27,10 +29,17 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
 }) => {
   const [searchValue, setSearchValue] = useState<string>("");
   const [selectedStock, setSelectedStock] = useState<StockSearchResult | null>(
-    null
+    null,
   );
   const [form] = Form.useForm<AddSymbolFormFields>();
+  const [isAddStockLimit402, setIsAddStockLimit402] = useState(false);
   const { currentPortfolio, addStocks, isAddingStock } = usePortfoliosContext();
+
+  useEffect(() => {
+    if (isAddSymbolModalOpen) {
+      setIsAddStockLimit402(false);
+    }
+  }, [isAddSymbolModalOpen]);
 
   const { data: searchResults, isLoading: isSearching } =
     useSearchStocks(searchValue);
@@ -92,122 +101,151 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
       setSelectedStock(null);
       setSearchValue("");
       form.resetFields();
-    } catch {
-      // Do not close modal or clear state if form is not valid
+    } catch (error) {
+      if (is402Error(error)) {
+        setIsAddSymbolModalOpen(false);
+        setIsAddStockLimit402(true);
+        return;
+      }
+      if (error && typeof error === "object" && "errorFields" in error) {
+        return;
+      }
     }
   };
 
   const handleCancel = () => {
+    setIsAddStockLimit402(false);
     setIsAddSymbolModalOpen(false);
     setSelectedStock(null);
     setSearchValue("");
     form.resetFields();
   };
 
+  const modalOpen = isAddSymbolModalOpen || isAddStockLimit402;
+  const activeWidth = isAddStockLimit402 ? 960 : 400;
+  const widthWhileOpenRef = useRef(activeWidth);
+
+  useEffect(() => {
+    if (modalOpen) {
+      widthWhileOpenRef.current = activeWidth;
+    }
+  }, [modalOpen, activeWidth]);
+
+  const modalWidth = modalOpen ? activeWidth : widthWhileOpenRef.current;
+
   return (
     <BaseModal
-      open={isAddSymbolModalOpen}
+      open={modalOpen}
       onCancel={handleCancel}
-      width={400}
+      width={modalWidth}
       title="Add Stocks to Follow"
-      subtitle="Please add stocks for portfolio"
-      icon={<BigFolderIcon />}
-      iconWithBorder={false}
+      subtitle={
+        isAddStockLimit402
+          ? "Upgrade your plan to add stocks to your portfolio and track your holdings."
+          : "Please add stocks for portfolio"
+      }
+      icon={isAddStockLimit402 ? <LinkIcon /> : <BigFolderIcon />}
+      iconWithBorder={isAddStockLimit402}
       footer={
-        <>
-          <Button onClick={handleCancel} className={styles["cancel-button"]}>
-            Cancel
-          </Button>
-          <Button
-            type="primary"
-            onClick={handleAddSymbols}
-            className={styles["done-button"]}
-            disabled={!selectedStock || isAddingStock || !currentPortfolio}
-            loading={isAddingStock}
-          >
-            Done
-          </Button>
-        </>
+        isAddStockLimit402 ? undefined : (
+          <>
+            <Button onClick={handleCancel} className={styles["cancel-button"]}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleAddSymbols}
+              className={styles["done-button"]}
+              disabled={!selectedStock || isAddingStock || !currentPortfolio}
+              loading={isAddingStock}
+            >
+              Done
+            </Button>
+          </>
+        )
       }
     >
-      <div className={styles["modal-content-wrapper"]}>
-        {/* Search Input */}
-        <Form
-          form={form}
-          layout="vertical"
-          className={styles["add-symbol-form"]}
-          initialValues={{ quantity: undefined, symbol: undefined }}
-        >
-          <Form.Item
-            label="Stock"
-            name="symbol"
-            rules={[{ required: true, message: "" }]}
-            messageVariables={{}}
-            validateTrigger={["onChange", "onBlur"]}
+      {isAddStockLimit402 ? (
+        <LockDisplay status={402} height="360px" />
+      ) : (
+        <div className={styles["modal-content-wrapper"]}>
+          <Form
+            form={form}
+            layout="vertical"
+            className={styles["add-symbol-form"]}
+            initialValues={{ quantity: undefined, symbol: undefined }}
           >
-            <AutoComplete
-              options={autocompleteOptions}
-              onSearch={(value) => {
-                setSearchValue(value);
-                if (!value) {
-                  handleClearStock();
-                }
-              }}
-              onSelect={(value) => handleStockSelect(value)}
-              value={
-                selectedStock
-                  ? `${selectedStock.symbol} - ${selectedStock.name}`
-                  : searchValue
-              }
-              style={{ width: "100%" }}
-              notFoundContent={
-                searchValue.length > 0 && !isSearching
-                  ? "No stocks found"
-                  : isSearching
-                  ? "Searching..."
-                  : null
-              }
-              filterOption={false}
-              allowClear
-              onClear={handleClearStock}
-              disabled={!!selectedStock}
+            <Form.Item
+              label="Stock"
+              name="symbol"
+              rules={[{ required: true, message: "" }]}
+              messageVariables={{}}
+              validateTrigger={["onChange", "onBlur"]}
             >
-              <Input
-                placeholder="Search stocks"
-                prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
+              <AutoComplete
+                options={autocompleteOptions}
+                onSearch={(value) => {
+                  setSearchValue(value);
+                  if (!value) {
+                    handleClearStock();
+                  }
+                }}
+                onSelect={(value) => handleStockSelect(value)}
+                value={
+                  selectedStock
+                    ? `${selectedStock.symbol} - ${selectedStock.name}`
+                    : searchValue
+                }
+                style={{ width: "100%" }}
+                notFoundContent={
+                  searchValue.length > 0 && !isSearching
+                    ? "No stocks found"
+                    : isSearching
+                      ? "Searching..."
+                      : null
+                }
+                filterOption={false}
+                allowClear
+                onClear={handleClearStock}
                 disabled={!!selectedStock}
+              >
+                <Input
+                  placeholder="Search stocks"
+                  prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
+                  disabled={!!selectedStock}
+                />
+              </AutoComplete>
+            </Form.Item>
+            {selectedStock && (
+              <Tag closable onClose={handleClearStock} color="blue">
+                {selectedStock.symbol} - {selectedStock.name}
+              </Tag>
+            )}
+            <Form.Item
+              label="Quantity"
+              name="quantity"
+              rules={[
+                { required: true, message: "" },
+                {
+                  type: "number",
+                  min: 0.01,
+                  message: "",
+                  transform: (value) => (value === "" ? undefined : value),
+                },
+              ]}
+            >
+              <InputNumber
+                placeholder="Enter quantity"
+                style={{ width: "100%" }}
+                min={0.01}
+                step={0.1}
+                size="large"
+                controls
               />
-            </AutoComplete>
-          </Form.Item>
-          {selectedStock && (
-            <Tag closable onClose={handleClearStock} color="blue">
-              {selectedStock.symbol} - {selectedStock.name}
-            </Tag>
-          )}
-          <Form.Item
-            label="Quantity"
-            name="quantity"
-            rules={[
-              { required: true, message: "" },
-              {
-                type: "number",
-                min: 0.01,
-                message: "",
-                transform: (value) => (value === "" ? undefined : value),
-              },
-            ]}
-          >
-            <InputNumber
-              placeholder="Enter quantity"
-              style={{ width: "100%" }}
-              min={0.01}
-              step={0.1}
-              size="large"
-              controls
-            />
-          </Form.Item>
-        </Form>
-      </div>
+            </Form.Item>
+          </Form>
+        </div>
+      )}
     </BaseModal>
   );
 };
