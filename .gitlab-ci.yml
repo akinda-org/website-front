@@ -14,11 +14,14 @@ build-test-image:
     - ssh-keyscan -t rsa gitlab.com >> ~/.ssh/known_hosts
     - chmod 700 ~/.ssh
   script:
+    - echo "VITE_API_URL=$TEST_VITE_API_URL" >> .env
+    - echo "VITE_STRIPE_PUBLISHABLE_KEY=$TEST_VITE_STRIPE_PUBLISHABLE_KEY" >> .env
+    - echo "VITE_APP_DEEP_LINK_SCHEME=$TEST_VITE_APP_DEEP_LINK_SCHEME" >> .env
     - PROJECT=$(echo $CI_PROJECT_NAMESPACE | awk '{print tolower($0)}')
     - make build-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=test
     - make push-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=test
-  only:
-    - staging
+  except:
+    - master
 
 build-prod-image:
   stage: build
@@ -32,6 +35,9 @@ build-prod-image:
     - ssh-keyscan -t rsa gitlab.com >> ~/.ssh/known_hosts
     - chmod 700 ~/.ssh
   script:
+    - echo "VITE_API_URL=$PROD_VITE_API_URL" >> .env
+    - echo "VITE_STRIPE_PUBLISHABLE_KEY=$PROD_VITE_STRIPE_PUBLISHABLE_KEY" >> .env
+    - echo "VITE_APP_DEEP_LINK_SCHEME=$PROD_VITE_APP_DEEP_LINK_SCHEME" >> .env
     - PROJECT=$(echo $CI_PROJECT_NAMESPACE | awk '{print tolower($0)}')
     - make build-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=latest
     - make push-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=latest
@@ -40,11 +46,11 @@ build-prod-image:
 
 deploy-test:
   stage: deploy
-  image:  registry.gitlab.com/akinda/devops/docker:dind
+  image: registry.gitlab.com/akinda/devops/docker:dind
   variables:
-    NEW_IMAGE: 'registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}'
+    NEW_IMAGE: "registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}"
     OLD_PATTERN: "registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:[a-zA-Z0-9_\\.\\-]*"
-    SERVICE_FILE: '/etc/systemd/system/web-frontend.service'
+    SERVICE_FILE: "/etc/systemd/system/web-frontend.service"
   before_script:
     - apk update && apk add git
     - docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD
@@ -55,16 +61,17 @@ deploy-test:
   script:
     - ssh -o StrictHostKeyChecking=no $TEST_SSH_USER@$TEST_SSH_HOST "sudo docker pull ${NEW_IMAGE}"
     - ssh -o StrictHostKeyChecking=no $TEST_SSH_USER@$TEST_SSH_HOST "sudo sed -i 's|'${OLD_PATTERN}'|'${NEW_IMAGE}'|g' ${SERVICE_FILE} && sudo systemctl daemon-reload && sudo systemctl restart web-frontend.service"
-  only:
-    - staging
+  except:
+    - master
+  when: manual
 
 deploy-prod:
   stage: deploy
   image: registry.gitlab.com/akinda/devops/docker:dind
   variables:
-    NEW_IMAGE: 'registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}'
+    NEW_IMAGE: "registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}"
     OLD_PATTERN: "registry.gitlab.com/$CI_PROJECT_NAMESPACE/${CI_PROJECT_NAME}:[a-zA-Z0-9_\\.\\-]*"
-    SERVICE_FILE: '/etc/systemd/system/web-frontend.service'
+    SERVICE_FILE: "/etc/systemd/system/web-frontend.service"
   before_script:
     - apk update && apk add git
     - docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD
