@@ -1,5 +1,20 @@
-import { App, Divider, Empty, Flex, Form, Modal, Popconfirm, Switch, Tag, Typography } from "antd";
-import { PlusOutlined, CreditCardOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import {
+  App,
+  Divider,
+  Empty,
+  Flex,
+  Form,
+  Modal,
+  Popconfirm,
+  Switch,
+  Tag,
+  Typography,
+} from "antd";
+import {
+  PlusOutlined,
+  CreditCardOutlined,
+  InfoCircleOutlined,
+} from "@ant-design/icons";
 import { useState } from "react";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -11,7 +26,10 @@ import {
   cardKeys,
 } from "../../../api/services/card.hooks";
 // Using Click API methods: createCardToken and confirmCardToken from click.api.ts
-import { useCreateCardToken, useConfirmCardToken } from "../../../api/services/click.hooks";
+import {
+  useCreateCardToken,
+  useConfirmCardToken,
+} from "../../../api/services/click.hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Card } from "../../../api/services/card.type";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
@@ -34,7 +52,9 @@ export default function Cards() {
   const [isOTPModalOpen, setIsOTPModalOpen] = useState(false);
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
   const [verificationId, setVerificationId] = useState<string | null>(null);
-  const [pendingCardData, setPendingCardData] = useState<CardFormValues | null>(null);
+  const [pendingCardData, setPendingCardData] = useState<CardFormValues | null>(
+    null,
+  );
   const queryClient = useQueryClient();
 
   const { data: cards, isLoading } = useCards();
@@ -70,18 +90,18 @@ export default function Cards() {
     }
   };
 
-  const handleToggleActive = async (card: Card) => {
-    try {
-      await updateCardMutation.mutateAsync({
-        id: card.id,
-        data: {
-          is_active: !card.is_active,
-        },
-      });
-    } catch (error) {
-      console.error("Toggle active error:", error);
-    }
-  };
+  // const handleToggleActive = async (card: Card) => {
+  //   try {
+  //     await updateCardMutation.mutateAsync({
+  //       id: card.id,
+  //       data: {
+  //         is_active: !card.is_active,
+  //       },
+  //     });
+  //   } catch (error) {
+  //     console.error("Toggle active error:", error);
+  //   }
+  // };
 
   const handleSetDefault = async (card: Card) => {
     try {
@@ -131,7 +151,7 @@ export default function Cards() {
 
         if (tokenResponse.data.error_code !== 0) {
           message.error(
-            tokenResponse.data.error_note || "Failed to create card token"
+            tokenResponse.data.error_note || "Failed to create card token",
           );
           return;
         }
@@ -161,17 +181,17 @@ export default function Cards() {
 
       if (confirmResponse.data.error_code !== 0) {
         message.error(
-          confirmResponse.data.error_note || "Failed to confirm card token"
+          confirmResponse.data.error_note || "Failed to confirm card token",
         );
         return;
       }
 
       // Card token confirmed successfully
       // Note: Card creation via POST /cards is not called after confirmation
-      
+
       // Invalidate cards cache to refresh the list
       queryClient.invalidateQueries({ queryKey: cardKeys.lists() });
-      
+
       setIsOTPModalOpen(false);
       setVerificationId(null);
       setPendingCardData(null);
@@ -226,7 +246,9 @@ export default function Cards() {
 
       {!isLoading && (!cards || cards.length === 0) ? (
         <Empty
-          image={<CreditCardOutlined style={{ fontSize: 64, color: "#d9d9d9" }} />}
+          image={
+            <CreditCardOutlined style={{ fontSize: 64, color: "#d9d9d9" }} />
+          }
           imageStyle={{ height: 120 }}
           description={
             <div>
@@ -235,7 +257,8 @@ export default function Cards() {
               </Text>
               <div style={{ marginTop: 8 }}>
                 <Text type="secondary">
-                  Add your first payment card to start using subscription services
+                  Add your first payment card to start using subscription
+                  services
                 </Text>
               </div>
             </div>
@@ -255,27 +278,42 @@ export default function Cards() {
           {cards?.map((card: Card) => (
             <div key={card.id} className={styles.cardItem}>
               <div className={styles.cardInfo}>
-                <Flex justify="space-between" align="flex-start" style={{ marginBottom: 12 }}>
+                <Flex
+                  justify="space-between"
+                  align="flex-start"
+                  style={{ marginBottom: 12 }}
+                >
                   <Flex gap={8} align="center">
-                    <CreditCardOutlined style={{ color: "#7f56d9", fontSize: "20px" }} />
-                    <Typography.Title level={5} style={{ margin: 0, fontSize: "16px" }}>
+                    <CreditCardOutlined
+                      style={{ color: "#7f56d9", fontSize: "20px" }}
+                    />
+                    <Typography.Title
+                      level={5}
+                      style={{ margin: 0, fontSize: "16px" }}
+                    >
                       {card.card_name}
                     </Typography.Title>
                   </Flex>
                   {card.is_default && (
-                    <Tag color="purple" style={{ margin: 0 }}>Default</Tag>
+                    <Tag color="purple" style={{ margin: 0 }}>
+                      Default
+                    </Tag>
                   )}
                 </Flex>
-                
+
                 <div className={styles.cardNumber}>
                   {formatCardNumber(card.card_number)}
                 </div>
-                
-                <Flex justify="space-between" align="center" style={{ marginTop: 12 }}>
+
+                <Flex
+                  justify="space-between"
+                  align="center"
+                  style={{ marginTop: 12 }}
+                >
                   <div className={styles.cardExpire}>
                     Expires {formatExpireDate(card.expire_date)}
                   </div>
-                  <Flex gap={8} align="center">
+                  {/* <Flex gap={8} align="center">
                     <Switch
                       checked={card.is_active}
                       onChange={() => handleToggleActive(card)}
@@ -285,7 +323,7 @@ export default function Cards() {
                     <Tag color={card.is_active ? "green" : "red"}>
                       {card.is_active ? "Active" : "Inactive"}
                     </Tag>
-                  </Flex>
+                  </Flex> */}
                 </Flex>
 
                 <Divider style={{ margin: "16px 0" }} />
@@ -317,7 +355,8 @@ export default function Cards() {
                         {card.is_default && (
                           <div style={{ marginTop: 8 }}>
                             <Text type="warning">
-                              This is your default card. You may want to set another card as default first.
+                              This is your default card. You may want to set
+                              another card as default first.
                             </Text>
                           </div>
                         )}
@@ -362,7 +401,8 @@ export default function Cards() {
           <div className={styles.infoBox}>
             <InfoCircleOutlined style={{ color: "#1890ff", marginRight: 8 }} />
             <Text type="secondary" style={{ fontSize: "13px" }}>
-              Your card will be verified via SMS. Make sure your phone number is up to date.
+              Your card will be verified via SMS. Make sure your phone number is
+              up to date.
             </Text>
           </div>
         )}
@@ -377,16 +417,18 @@ export default function Cards() {
             label="Cardholder Name"
             rules={[
               { required: true, message: "Please enter cardholder name!" },
-              { min: 2, message: "Cardholder name must be at least 2 characters" },
-              { max: 50, message: "Cardholder name must not exceed 50 characters" },
+              {
+                min: 2,
+                message: "Cardholder name must be at least 2 characters",
+              },
+              {
+                max: 50,
+                message: "Cardholder name must not exceed 50 characters",
+              },
             ]}
             tooltip="Enter the name as it appears on your card"
           >
-            <Input 
-              placeholder="John Doe" 
-              size="large"
-              maxLength={50}
-            />
+            <Input placeholder="John Doe" size="large" maxLength={50} />
           </Form.Item>
 
           {!selectedCard && (
@@ -400,18 +442,20 @@ export default function Cards() {
                     validator: (_, value) => {
                       if (!value) {
                         return Promise.reject(
-                          new Error("Please enter card number!")
+                          new Error("Please enter card number!"),
                         );
                       }
                       const digitsOnly = value.replace(/\s/g, "");
                       if (digitsOnly.length < 13 || digitsOnly.length > 19) {
                         return Promise.reject(
-                          new Error("Card number must be between 13 and 19 digits!")
+                          new Error(
+                            "Card number must be between 13 and 19 digits!",
+                          ),
                         );
                       }
                       if (!/^\d+$/.test(digitsOnly)) {
                         return Promise.reject(
-                          new Error("Card number must contain only digits!")
+                          new Error("Card number must contain only digits!"),
                         );
                       }
                       return Promise.resolve();
@@ -427,7 +471,8 @@ export default function Cards() {
                   prefix={<CreditCardOutlined style={{ color: "#bfbfbf" }} />}
                   onChange={(e) => {
                     const value = e.target.value.replace(/\s/g, "");
-                    const formatted = value.match(/.{1,4}/g)?.join(" ") || value;
+                    const formatted =
+                      value.match(/.{1,4}/g)?.join(" ") || value;
                     form.setFieldValue("card_number", formatted);
                   }}
                 />
@@ -500,12 +545,8 @@ export default function Cards() {
         width={500}
         centered
       >
-        <OTPForm
-          onSuccess={handleOTPSubmit}
-          onCancel={handleOTPCancel}
-        />
+        <OTPForm onSuccess={handleOTPSubmit} onCancel={handleOTPCancel} />
       </Modal>
     </div>
   );
 }
-
