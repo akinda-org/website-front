@@ -92,7 +92,6 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                     : styles.metricNegative
                 }
               >
-                {change_percentage >= 0 ? "+" : "-"}
                 {formatPercent(change_percentage)}
               </span>
             )}
