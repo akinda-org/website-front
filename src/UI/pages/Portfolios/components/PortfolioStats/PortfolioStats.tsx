@@ -48,7 +48,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
     }).format(value || 0);
 
   const formatPercent = (value: number) =>
-    `${value > 0 ? "+" : ""}${value?.toFixed(2)}%`;
+    `${value > 0 ? "+" : ""}${(value ?? 0)?.toFixed(2)}%`;
 
   return (
     <section className={styles.wrapper} aria-label="Portfolio statistics">
