@@ -1,121 +1,419 @@
-import { App, Form } from "antd";
-import { Input as AntdInput } from "antd";
-import { useState } from "react";
-import { Button } from "../../../components/CustomAntdComponents/Button";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { createUseStyles } from "react-jss";
+import { Button } from "../../../components/CustomAntdComponents/Button";
+import { Color } from "../../../../assets/colors";
 
-const { OTP } = AntdInput;
+const RESEND_TIMEOUT_SECONDS = 60;
 
 const useStyles = createUseStyles({
   container: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
     width: "100%",
+  },
+  header: {
     display: "flex",
     flexDirection: "column",
-    gap: "24px",
+    alignItems: "center",
+    gap: 16,
+    padding: "24px 24px 0",
+    width: "100%",
   },
-  form: {
+  iconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: "50%",
+    backgroundColor: "#f4ebff",
     display: "flex",
-    flexDirection: "column",
-    gap: "24px",
-  },
-  otpContainer: {
-    display: "flex",
+    alignItems: "center",
     justifyContent: "center",
-    margin: "24px 0",
+    flexShrink: 0,
+  },
+  textGroup: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 2,
+    alignItems: "center",
+    textAlign: "center",
+    width: "100%",
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: 600,
+    lineHeight: "24px",
+    color: "#181d27",
+    margin: 0,
+  },
+  subtitle: {
+    fontSize: 14,
+    fontWeight: 400,
+    lineHeight: "20px",
+    color: "#535862",
+    margin: 0,
+  },
+  spacer: {
+    height: 20,
+    width: "100%",
+  },
+  inputSection: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 12,
+    padding: "0 24px",
+    width: "100%",
+  },
+  inputRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+    justifyContent: "center",
+  },
+  megaInput: {
+    width: 80,
+    minHeight: 80,
+    borderRadius: 12,
+    border: "1px solid #d5d7da",
+    boxShadow: "0px 1px 2px 0px rgba(10,13,18,0.05)",
+    fontSize: 48,
+    fontWeight: 500,
+    textAlign: "center",
+    color: "#d5d7da",
+    outline: "none",
+    padding: 8,
+    caretColor: "transparent",
+    fontFamily: "'Inter', sans-serif",
+    letterSpacing: "-0.96px",
+    lineHeight: "60px",
+    transition: "border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease",
+    backgroundColor: "white",
+    "&::placeholder": {
+      color: "#d5d7da",
+    },
+  },
+  megaInputFilled: {
+    borderWidth: 2,
+    borderColor: Color.brand[500],
+    color: Color.brand.solid,
+  },
+  megaInputFocused: {
+    borderWidth: 2,
+    borderColor: Color.brand[500],
+    boxShadow: `0px 1px 2px 0px rgba(10,13,18,0.05), 0 0 0 2px white, 0 0 0 4px ${Color.brand[500]}`,
+  },
+  megaInputFilledFocused: {
+    borderWidth: 2,
+    borderColor: Color.brand[500],
+    color: Color.brand.solid,
+    boxShadow: `0px 1px 2px 0px rgba(10,13,18,0.05), 0 0 0 2px white, 0 0 0 4px ${Color.brand[500]}`,
+  },
+  megaInputError: {
+    borderWidth: "2px !important",
+    borderColor: "#f04438 !important",
+    color: "#d92d20 !important",
+    boxShadow: "0px 1px 2px 0px rgba(10,13,18,0.05) !important",
+  },
+  dash: {
+    fontSize: 60,
+    fontWeight: 500,
+    color: "#d5d7da",
+    lineHeight: "72px",
+    letterSpacing: "-1.2px",
+    fontFamily: "'Inter', sans-serif",
+    userSelect: "none" as const,
+    flexShrink: 0,
+  },
+  timerText: {
+    fontSize: 16,
+    fontWeight: 500,
+    lineHeight: "24px",
+    color: "#535862",
+    textAlign: "center",
+    margin: 0,
+  },
+  timerBold: {
+    fontWeight: 700,
+  },
+  resendLink: {
+    fontSize: 16,
+    fontWeight: 500,
+    lineHeight: "24px",
+    color: Color.brand.solid,
+    textAlign: "center",
+    textDecoration: "underline",
+    cursor: "pointer",
+    border: "none",
+    background: "none",
+    padding: 0,
+    margin: 0,
+    fontFamily: "'Inter', sans-serif",
+  },
+  errorText: {
+    fontSize: 14,
+    fontWeight: 500,
+    lineHeight: "20px",
+    color: "#d92d20",
+    textAlign: "center",
+    width: "100%",
+    margin: 0,
+  },
+  actions: {
+    display: "flex",
+    gap: 12,
+    padding: "32px 24px 24px",
+    width: "100%",
+  },
+  actionButton: {
+    flex: 1,
   },
 });
 
 interface OTPFormProps {
-  onSuccess: (otp: string) => void;
+  phoneNumber: string;
+  onConfirm: (otp: string) => void;
   onCancel: () => void;
+  onResend?: () => void;
+  isLoading?: boolean;
+  error?: string | null;
 }
 
-function OTPForm({ onSuccess, onCancel }: OTPFormProps) {
-  const classes = useStyles();
-  const { message } = App.useApp();
-  const [form] = Form.useForm();
-  const [otpValue, setOtpValue] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+const OTP_LENGTH = 6;
 
-  const handleOtpChange = (value: string) => {
-    const cleanValue = value.replace(/\D/g, "").slice(0, 6);
-    setOtpValue(cleanValue);
-    form.setFieldsValue({ otp: cleanValue });
+function OTPForm({
+  phoneNumber,
+  onConfirm,
+  onCancel,
+  onResend,
+  isLoading = false,
+  error = null,
+}: OTPFormProps) {
+  const classes = useStyles();
+  const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(0);
+  const [countdown, setCountdown] = useState(RESEND_TIMEOUT_SECONDS);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    inputRefs.current[0]?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [countdown]);
+
+  const handleChange = useCallback(
+    (index: number, value: string) => {
+      const digit = value.replace(/\D/g, "").slice(-1);
+      setDigits((prev) => {
+        const next = [...prev];
+        next[index] = digit;
+        return next;
+      });
+      if (digit && index < OTP_LENGTH - 1) {
+        inputRefs.current[index + 1]?.focus();
+      }
+    },
+    []
+  );
+
+  const handleKeyDown = useCallback(
+    (index: number, e: React.KeyboardEvent) => {
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        if (digits[index]) {
+          setDigits((prev) => {
+            const next = [...prev];
+            next[index] = "";
+            return next;
+          });
+        } else if (index > 0) {
+          inputRefs.current[index - 1]?.focus();
+          setDigits((prev) => {
+            const next = [...prev];
+            next[index - 1] = "";
+            return next;
+          });
+        }
+      } else if (e.key === "ArrowLeft" && index > 0) {
+        inputRefs.current[index - 1]?.focus();
+      } else if (e.key === "ArrowRight" && index < OTP_LENGTH - 1) {
+        inputRefs.current[index + 1]?.focus();
+      }
+    },
+    [digits]
+  );
+
+  const handlePaste = useCallback((e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, OTP_LENGTH);
+    const newDigits = Array(OTP_LENGTH).fill("");
+    pasted.split("").forEach((d, i) => {
+      newDigits[i] = d;
+    });
+    setDigits(newDigits);
+    const focusIndex = Math.min(pasted.length, OTP_LENGTH - 1);
+    inputRefs.current[focusIndex]?.focus();
+  }, []);
+
+  const handleResend = () => {
+    setDigits(Array(OTP_LENGTH).fill(""));
+    setCountdown(RESEND_TIMEOUT_SECONDS);
+    inputRefs.current[0]?.focus();
+    onResend?.();
   };
 
-  const handleSubmit = async () => {
-    if (otpValue.length !== 6) {
-      message.error("Please enter a complete 6-digit code");
-      return;
-    }
+  const otpValue = digits.join("");
+  const isComplete = digits.every((d) => d !== "");
+  const hasError = !!error;
 
-    setIsLoading(true);
-    try {
-      await onSuccess(otpValue);
-    } catch (error) {
-      console.error("OTP verification error:", error);
-    } finally {
-      setIsLoading(false);
+  const getInputStyle = (index: number): string => {
+    const base = classes.megaInput;
+    if (hasError && digits[index]) return `${base} ${classes.megaInputError}`;
+    if (digits[index] && focusedIndex === index)
+      return `${base} ${classes.megaInputFilledFocused}`;
+    if (digits[index]) return `${base} ${classes.megaInputFilled}`;
+    if (focusedIndex === index) return `${base} ${classes.megaInputFocused}`;
+    return base;
+  };
+
+  const renderInputs = () => {
+    const elements: React.ReactNode[] = [];
+    for (let i = 0; i < OTP_LENGTH; i++) {
+      if (i === 3) {
+        elements.push(
+          <span key="dash" className={classes.dash}>
+            -
+          </span>
+        );
+      }
+      elements.push(
+        <input
+          key={i}
+          ref={(el) => {
+            inputRefs.current[i] = el;
+          }}
+          type="text"
+          inputMode="numeric"
+          maxLength={1}
+          value={digits[i]}
+          placeholder="0"
+          className={getInputStyle(i)}
+          onChange={(e) => handleChange(i, e.target.value)}
+          onKeyDown={(e) => handleKeyDown(i, e)}
+          onFocus={() => setFocusedIndex(i)}
+          onBlur={() => setFocusedIndex(null)}
+          onPaste={handlePaste}
+          disabled={isLoading}
+          autoComplete="one-time-code"
+        />
+      );
     }
+    return elements;
   };
 
   return (
     <div className={classes.container}>
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleSubmit}
-        className={classes.form}
-        validateTrigger="onSubmit"
-      >
-        <Form.Item
-          name="otp"
-          rules={[
-            { required: true, message: "Please enter verification code!" },
-            { len: 6, message: "Code must be 6 digits!" },
-          ]}
-        >
-          <div className={classes.otpContainer}>
-            <OTP
-              length={6}
-              size="large"
-              value={otpValue}
-              onChange={handleOtpChange}
-              disabled={isLoading}
-              autoFocus
+      <div className={classes.header}>
+        <div className={classes.iconCircle}>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M2 7L10.1649 12.7154C10.8261 13.1783 11.1567 13.4097 11.5163 13.4993C11.8339 13.5785 12.1661 13.5785 12.4837 13.4993C12.8433 13.4097 13.1739 13.1783 13.8351 12.7154L22 7M6.8 20H17.2C18.8802 20 19.7202 20 20.362 19.673C20.9265 19.3854 21.3854 18.9265 21.673 18.362C22 17.7202 22 16.8802 22 15.2V8.8C22 7.11984 22 6.27976 21.673 5.63803C21.3854 5.07354 20.9265 4.6146 20.362 4.32698C19.7202 4 18.8802 4 17.2 4H6.8C5.11984 4 4.27976 4 3.63803 4.32698C3.07354 4.6146 2.6146 5.07354 2.32698 5.63803C2 6.27976 2 7.11984 2 8.8V15.2C2 16.8802 2 17.7202 2.32698 18.362C2.6146 18.9265 3.07354 19.3854 3.63803 19.673C4.27976 20 5.11984 20 6.8 20Z"
+              stroke={Color.brand.solid}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-          </div>
-        </Form.Item>
+          </svg>
+        </div>
+        <div className={classes.textGroup}>
+          <p className={classes.title}>
+            We've sent a code to {phoneNumber}
+          </p>
+          <p className={classes.subtitle}>Please check your phone.</p>
+        </div>
+      </div>
 
-        <Form.Item>
-          <Button
-            type="primary"
-            size="large"
-            block
-            loading={isLoading}
-            disabled={isLoading || otpValue.length !== 6}
-            onClick={handleSubmit}
-          >
-            Verify Code
-          </Button>
-        </Form.Item>
+      <div className={classes.spacer} />
 
-        <Form.Item>
-          <Button
-            type="default"
-            size="large"
-            block
-            onClick={onCancel}
-            disabled={isLoading}
+      <div className={classes.inputSection}>
+        <div className={classes.inputRow}>{renderInputs()}</div>
+
+        {hasError && <p className={classes.errorText}>{error}</p>}
+
+        {!hasError && countdown > 0 && (
+          <p className={classes.timerText}>
+            Resend code in <span className={classes.timerBold}>{countdown}</span>
+            s
+          </p>
+        )}
+
+        {!hasError && countdown === 0 && (
+          <button
+            type="button"
+            className={classes.resendLink}
+            onClick={handleResend}
           >
-            Cancel
-          </Button>
-        </Form.Item>
-      </Form>
+            Resend code
+          </button>
+        )}
+
+        {hasError && (
+          <button
+            type="button"
+            className={classes.resendLink}
+            onClick={handleResend}
+            style={{ marginTop: 4 }}
+          >
+            Resend code
+          </button>
+        )}
+      </div>
+
+      <div className={classes.actions}>
+        <Button
+          type="default"
+          size="large"
+          block
+          onClick={onCancel}
+          disabled={isLoading}
+          className={classes.actionButton}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="primary"
+          size="large"
+          block
+          onClick={() => onConfirm(otpValue)}
+          disabled={!isComplete || isLoading}
+          loading={isLoading}
+          className={classes.actionButton}
+        >
+          Confirm
+        </Button>
+      </div>
     </div>
   );
 }
 
 export default OTPForm;
-
-

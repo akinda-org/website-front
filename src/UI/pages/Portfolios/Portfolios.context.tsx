@@ -24,6 +24,7 @@ import type {
 } from "../../../api/services/portfolio.type";
 import type { SnaptradeAccount } from "../../../api/services/financial-integration.type";
 import { useAuth } from "../../../api/auth/AuthProvider";
+import { is402Error } from "../../../api/utils/error.utils";
 
 type PortfolioModalMode = "create" | "edit";
 
@@ -45,6 +46,8 @@ interface PortfoliosContextValue {
   isConnectBrokerModalOpen: boolean;
   connectBrokerUrl?: string;
   isConnectingBroker: boolean;
+  /** SnapTrade login API returned 402 (subscription limit); show upgrade UI in ConnectBroker */
+  isConnectBroker402: boolean;
   openConnectBrokerModal: () => Promise<void>;
   closeConnectBrokerModal: () => void;
   isCreateModalOpen: boolean;
@@ -117,6 +120,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const [connectBrokerUrl, setConnectBrokerUrl] = React.useState<
     string | undefined
   >(undefined);
+  const [isConnectBroker402, setIsConnectBroker402] = React.useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
   const [modalMode, setModalMode] =
     React.useState<PortfolioModalMode>("create");
@@ -249,11 +253,16 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const openConnectBrokerModal = React.useCallback(async () => {
     setIsConnectBrokerModalOpen(true);
     setConnectBrokerUrl(undefined);
+    setIsConnectBroker402(false);
 
     try {
       const response = await connectBrokerMutation();
       setConnectBrokerUrl(response.data);
     } catch (error) {
+      if (is402Error(error)) {
+        setIsConnectBroker402(true);
+        return;
+      }
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -266,6 +275,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const closeConnectBrokerModal = React.useCallback(() => {
     setIsConnectBrokerModalOpen(false);
     setConnectBrokerUrl(undefined);
+    setIsConnectBroker402(false);
   }, []);
 
   const openUpdateModal = React.useCallback((portfolio: PortfolioFolder) => {
@@ -400,6 +410,9 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         message.success("Portfolio created.");
         return undefined;
       } catch (error) {
+        if (is402Error(error)) {
+          throw error;
+        }
         const errorMessage =
           error instanceof Error
             ? error.message
@@ -428,6 +441,9 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         message.success("Portfolio updated.");
         return undefined;
       } catch (error) {
+        if (is402Error(error)) {
+          throw error;
+        }
         const errorMessage =
           error instanceof Error
             ? error.message
@@ -484,6 +500,9 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
             quantity: item.quantity,
           });
         } catch (error) {
+          if (is402Error(error)) {
+            throw error;
+          }
           const errorMessage =
             error instanceof Error ? error.message : "Failed to add stock.";
           message.error(errorMessage);
@@ -610,6 +629,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       isConnectBrokerModalOpen,
       connectBrokerUrl,
       isConnectingBroker,
+      isConnectBroker402,
       openConnectBrokerModal,
       closeConnectBrokerModal,
       isCreateModalOpen,
@@ -662,6 +682,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       isConnectBrokerModalOpen,
       connectBrokerUrl,
       isConnectingBroker,
+      isConnectBroker402,
       openConnectBrokerModal,
       closeConnectBrokerModal,
       isCreateModalOpen,

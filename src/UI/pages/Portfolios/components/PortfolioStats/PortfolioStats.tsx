@@ -87,11 +87,13 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
             {!isLoading && (
               <span
                 className={
-                  isTotalChangePositive ? styles.metricPositive : styles.metricNegative
+                  isTotalChangePositive
+                    ? styles.metricPositive
+                    : styles.metricNegative
                 }
               >
                 {change_percentage >= 0 ? "+" : "-"}
-                {Math.abs(change_percentage)?.toFixed(2)}%
+                {formatPercent(change_percentage)}
               </span>
             )}
           </div>
@@ -114,7 +116,9 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
             {!isLoading && today_profit_loss_percentage !== 0 && (
               <span
                 className={
-                  isTodayChangePositive ? styles.metricPositive : styles.metricNegative
+                  isTodayChangePositive
+                    ? styles.metricPositive
+                    : styles.metricNegative
                 }
               >
                 {formatPercent(today_profit_loss_percentage ?? 0)}
@@ -134,7 +138,7 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                   style={{ width: 48, height: 24 }}
                 />
               ) : (
-                stocksPagination?.total ?? 0
+                (stocksPagination?.total ?? 0)
               )}
             </span>
           </div>
