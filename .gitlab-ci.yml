@@ -22,7 +22,6 @@ build-test-image:
     - make push-image TAG=$CI_PIPELINE_IID SERVICE_NAME=$CI_PROJECT_NAME PROJECT_NAME=$PROJECT REGISTRY=$CI_REGISTRY ENV_TAG=test
   except:
     - master
-  when: manual
 
 build-prod-image:
   stage: build
@@ -64,6 +63,7 @@ deploy-test:
     - ssh -o StrictHostKeyChecking=no $TEST_SSH_USER@$TEST_SSH_HOST "sudo sed -i 's|'${OLD_PATTERN}'|'${NEW_IMAGE}'|g' ${SERVICE_FILE} && sudo systemctl daemon-reload && sudo systemctl restart web-frontend.service"
   except:
     - master
+  when: manual
 
 deploy-prod:
   stage: deploy
