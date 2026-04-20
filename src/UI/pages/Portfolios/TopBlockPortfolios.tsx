@@ -59,7 +59,7 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
               triggerRef={dropdownTriggerRef}
             />
           </div>
-          {currentSelectionBadge && (
+          {showPortfolioActions && currentSelectionBadge && (
             <span
               className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
             >
