@@ -2,6 +2,46 @@
   padding: 20px;
 }
 
+.page {
+  width: 100%;
+}
+
+.header {
+  margin: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.folderTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  color: #181d27;
+}
+
+.folderBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid #e9eaeb;
+  background-color: #fafafa;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #414651;
+}
+
+.container {
+  width: 100%;
+}
+
 .loading,
 .error,
 .empty {
@@ -40,7 +80,7 @@
   border-color: #7f56d9;
 }
 
-.empty {
-  margin-top: 32px;
-  padding: 48px;
+.emptyTable {
+  padding: 24px 0;
+  text-align: center;
 }

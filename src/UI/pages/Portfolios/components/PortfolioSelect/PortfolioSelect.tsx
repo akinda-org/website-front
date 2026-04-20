@@ -43,7 +43,7 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
       ...portfolios.map((portfolio) => ({
         value: portfolio.id,
         name: portfolio.name,
-        badge: "",
+        badge: "Manual",
         isAccount: false,
       })),
     ],
