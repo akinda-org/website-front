@@ -604,7 +604,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const currentSelectionName = currentAccount?.name ?? currentPortfolio?.name;
   const currentSelectionBadge =
-    activeSelectionType === "account" ? "Broker" : undefined;
+    activeSelectionType === "account" ? "Broker" : "Manual";
 
   const value = React.useMemo<PortfoliosContextValue>(
     () => ({

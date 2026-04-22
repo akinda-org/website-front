@@ -1,7 +1,10 @@
-import { Spin, Typography } from "antd";
+import { Flex, Spin, Typography } from "antd";
 import { useLocation, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { usePublicPortfolio } from "../../../api/services/portfolio.hooks";
+import {
+  usePortfolioAnalytics,
+  usePublicPortfolio,
+} from "../../../api/services/portfolio.hooks";
 import Table from "../../components/CustomAntdComponents/Table";
 import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import styles from "./index.module.css";
@@ -9,6 +12,8 @@ import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { READY_MADE_PORTFOLIO_HASH } from "../../../constants";
 import { Paths } from "../../../router/paths";
+import ChartsBlock from "../Portfolios/ChartsBlock";
+import { PortfolioStatsView } from "../Portfolios/components/PortfolioStats";
 import { getPortfolioColumns } from "../Portfolios/components/PortfolioTableColumns";
 
 const { Title, Text } = Typography;
@@ -21,6 +26,12 @@ export default function PublicPortfolio() {
   const effectiveHash =
     pathname === Paths.READY_MADE_PORTFOLIO ? READY_MADE_PORTFOLIO_HASH : hash;
   const { data, isLoading, error } = usePublicPortfolio(effectiveHash);
+  const portfolioFolderId = data?.success ? data.folder.id : undefined;
+  const {
+    data: analyticsResponse,
+    isLoading: isAnalyticsLoading,
+    isFetching: isAnalyticsFetching,
+  } = usePortfolioAnalytics(portfolioFolderId);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -47,7 +58,8 @@ export default function PublicPortfolio() {
     }));
   }, [data]);
 
-  const total = tableRows.length;
+  const total =
+    data?.success && data.pagination ? data.pagination.total : tableRows.length;
   const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
   const currentPage = Math.max(1, Math.min(page, totalPages));
 
@@ -99,33 +111,52 @@ export default function PublicPortfolio() {
     );
   }
 
+  const isAnalyticsBusy = isAnalyticsLoading || isAnalyticsFetching;
+
   return (
-    <>
-      {data.portfolios && data.portfolios.length > 0 ? (
-        <div>
-          <Table
-            title={() => (
-              <div className={styles.tableTitle}>{data.folder.name}</div>
-            )}
-            bordered
-            scroll={{ x: 1000 }}
-            columns={columns}
-            dataSource={pagedRows}
-            pagination={false}
-          />
-          {totalPages > 1 && (
-            <CustomPagination
-              current={currentPage}
-              total={total}
-              onChange={(nextPage) => setPage(nextPage)}
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.titleRow}>
+          <h1 className={styles.folderTitle}>{data.folder.name}</h1>
+          <span className={styles.folderBadge}>Manual</span>
+        </div>
+      </header>
+
+      <Flex gap={24} vertical className={styles.page}>
+        <PortfolioStatsView
+          analyticsData={analyticsResponse?.data}
+          isLoading={isAnalyticsBusy}
+          totalPositions={total}
+        />
+
+        {data.portfolios && data.portfolios.length > 0 ? (
+          <div>
+            <Table
+              bordered
+              scroll={{ x: 1000 }}
+              columns={columns}
+              dataSource={pagedRows}
+              pagination={false}
             />
-          )}
-        </div>
-      ) : (
-        <div className={styles.empty}>
-          <Text type="secondary">This portfolio is empty.</Text>
-        </div>
-      )}
-    </>
+            {totalPages > 1 && (
+              <CustomPagination
+                current={currentPage}
+                total={total}
+                onChange={(nextPage) => setPage(nextPage)}
+              />
+            )}
+          </div>
+        ) : (
+          <div className={styles.emptyTable}>
+            <Text type="secondary">This portfolio is empty.</Text>
+          </div>
+        )}
+
+        <ChartsBlock
+          analyticsResponse={analyticsResponse}
+          isLoading={isAnalyticsBusy}
+        />
+      </Flex>
+    </div>
   );
 }
