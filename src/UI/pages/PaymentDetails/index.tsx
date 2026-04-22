@@ -21,9 +21,7 @@ function PaymentDetails() {
   const { planId: planIdParam } = useParams<{ planId: string }>();
 
   const planId = planIdParam ? parseInt(planIdParam, 10) : undefined;
-  const { data: plan, isLoading: isPlanLoading } = usePricingPlan(
-    planId || 0
-  );
+  const { data: plan, isLoading: isPlanLoading } = usePricingPlan(planId || 0);
   const { data: cards, isLoading: isCardsLoading } = useCards();
   const buyPlanMutation = useBuyPricingPlan();
 
@@ -101,11 +99,14 @@ function PaymentDetails() {
       });
     } catch (error: unknown) {
       setStep("card-selection");
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       message.error(
         err?.response?.data?.message ||
           err?.message ||
-          "Failed to activate subscription"
+          "Failed to activate subscription",
       );
     }
   };
@@ -144,8 +145,10 @@ function PaymentDetails() {
   if (!plan) {
     return (
       <div>
-        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
-        <div style={{ textAlign: "center", padding: "48px",  }}>
+        <PageTitle withoutMb>
+          <div style={{ marginBottom: "20px" }}>Payment Details</div>
+        </PageTitle>
+        <div style={{ textAlign: "center", padding: "48px" }}>
           <Text>Plan not found</Text>
         </div>
       </div>
@@ -156,8 +159,8 @@ function PaymentDetails() {
     plan.plan.duration === 30
       ? "monthly"
       : plan.plan.duration === 365
-      ? "yearly"
-      : "monthly";
+        ? "yearly"
+        : "monthly";
 
   return (
     <div className={styles.container}>
@@ -165,71 +168,81 @@ function PaymentDetails() {
         <img src="/Background_pattern_decorative.png" alt="Background" />
       </div>
       <div className={styles.content}>
-        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
+        <PageTitle withoutMb>
+          <div style={{ marginBottom: "20px" }}>Payment Details</div>
+        </PageTitle>
 
-      <div className={styles.planInfo}>
-        <Title level={4}>{plan.plan.name}</Title>
-        <Text className={styles.price}>
-          ${plan.plan.price} {period === "monthly" ? "per month" : "per year"}
-        </Text>
-      </div>
-
-      {step === "processing" && (
-        <div className={styles.processing}>
-          <Spin size="large" />
-          <Text>Processing your subscription...</Text>
+        <div className={styles.planInfo}>
+          <Title level={4}>{plan.plan.name}</Title>
+          <Text className={styles.price}>
+            ${plan.plan.price} {period === "monthly" ? "per month" : "per year"}
+          </Text>
         </div>
-      )}
 
-      {step === "card-selection" && (
-        <div className={styles.cardSelection}>
-          <Title level={5}>Select Payment Method</Title>
+        {step === "processing" && (
+          <div className={styles.processing}>
+            <Spin size="large" />
+            <Text>Processing your subscription...</Text>
+          </div>
+        )}
 
-          {cards && cards.length > 0 && (
-            <Radio.Group
-              value={selectedCardId}
-              onChange={(e) => setSelectedCardId(e.target.value)}
-              className={styles.cardList}
+        {step === "card-selection" && (
+          <div className={styles.cardSelection}>
+            <Title level={5}>Select Payment Method</Title>
+
+            {cards && cards.length > 0 && (
+              <Radio.Group
+                value={selectedCardId}
+                onChange={(e) => setSelectedCardId(e.target.value)}
+                className={styles.cardList}
+              >
+                {cards.map((card: Card) => (
+                  <Radio
+                    key={card.id}
+                    value={card.id}
+                    className={styles.cardItem}
+                  >
+                    <div className={styles.cardInfo}>
+                      <div className={styles.cardNameContainer}>
+                        <span className={styles.cardName}>
+                          {card.card_name}
+                        </span>
+                        {card.is_default && (
+                          <span className={styles.defaultBadge}>Default</span>
+                        )}
+                      </div>
+                      <div className={styles.cardNumber}>
+                        {formatCardNumber(card.card_number)}
+                      </div>
+                      <div className={styles.cardExpire}>
+                        Expires {formatExpireDate(card.expire_date)}
+                      </div>
+                    </div>
+                  </Radio>
+                ))}
+              </Radio.Group>
+            )}
+
+            <Button
+              type="default"
+              onClick={() => setAddPaymentModalOpen(true)}
+              className={styles.addCardButton}
             >
-              {cards.map((card: Card) => (
-                <Radio key={card.id} value={card.id} className={styles.cardItem}>
-                  <div className={styles.cardInfo}>
-                    <div className={styles.cardName}>{card.card_name}</div>
-                    <div className={styles.cardNumber}>
-                      {formatCardNumber(card.card_number)}
-                    </div>
-                    <div className={styles.cardExpire}>
-                      Expires {formatExpireDate(card.expire_date)}
-                    </div>
-                    {card.is_default && (
-                      <span className={styles.defaultBadge}>Default</span>
-                    )}
-                  </div>
-                </Radio>
-              ))}
-            </Radio.Group>
-          )}
+              + Add New Card
+            </Button>
 
-          <Button
-            type="default"
-            onClick={() => setAddPaymentModalOpen(true)}
-            className={styles.addCardButton}
-          >
-            + Add New Card
-          </Button>
-
-          <Button
-            type="primary"
-            size="large"
-            block
-            onClick={handleActivateSubscription}
-            disabled={!selectedCardId && !newCardToken}
-            className={styles.activateButton}
-          >
-            Activate Subscription
-          </Button>
-        </div>
-      )}
+            <Button
+              type="primary"
+              size="large"
+              block
+              onClick={handleActivateSubscription}
+              disabled={!selectedCardId && !newCardToken}
+              className={styles.activateButton}
+            >
+              Activate Subscription
+            </Button>
+          </div>
+        )}
       </div>
 
       <AddPaymentMethodModal

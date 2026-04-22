@@ -107,6 +107,13 @@
   color: #414651;
 }
 
+.cardNameContainer {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
 .cardNumber {
   font-size: 14px;
   color: #535862;
@@ -119,9 +126,6 @@
 }
 
 .defaultBadge {
-  position: absolute;
-  top: 0;
-  right: 0;
   background: #7f56d9;
   color: white;
   padding: 2px 8px;
