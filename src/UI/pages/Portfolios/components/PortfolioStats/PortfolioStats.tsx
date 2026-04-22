@@ -4,17 +4,17 @@ import styles from "./PortfolioStats.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../../../api/services/portfolio.type";
 import { usePortfoliosContext } from "../../Portfolios.context";
 
-interface PortfolioStatsProps {
+export interface PortfolioStatsViewProps {
   analyticsData?: PortfolioAnalyticsResponse["data"];
   isLoading?: boolean;
+  totalPositions: number;
 }
 
-export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
+export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
   analyticsData,
   isLoading,
+  totalPositions,
 }) => {
-  const { stocksPagination } = usePortfoliosContext();
-
   if (!analyticsData && !isLoading) {
     return null;
   }
@@ -137,12 +137,32 @@ export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
                   style={{ width: 48, height: 24 }}
                 />
               ) : (
-                (stocksPagination?.total ?? 0)
+                totalPositions
               )}
             </span>
           </div>
         </div>
       </div>
     </section>
+  );
+};
+
+interface PortfolioStatsProps {
+  analyticsData?: PortfolioAnalyticsResponse["data"];
+  isLoading?: boolean;
+}
+
+export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
+  analyticsData,
+  isLoading,
+}) => {
+  const { stocksPagination } = usePortfoliosContext();
+
+  return (
+    <PortfolioStatsView
+      analyticsData={analyticsData}
+      isLoading={isLoading}
+      totalPositions={stocksPagination?.total ?? 0}
+    />
   );
 };
