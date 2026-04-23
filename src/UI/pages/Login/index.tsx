@@ -44,6 +44,41 @@ const useStyles = createUseStyles({
   },
 });
 
+interface LoginErrorResponseBody {
+  error?: string;
+  message?: string;
+  data?: {
+    remaining_attempts?: number;
+  };
+}
+
+function getLoginErrorMessage(
+  responseData: unknown,
+  axiosMessage: string | undefined,
+  fallbackMessage: string,
+): string {
+  if (!responseData || typeof responseData !== "object") {
+    return axiosMessage?.trim() || fallbackMessage;
+  }
+  const body = responseData as LoginErrorResponseBody;
+  const serverText =
+    (typeof body.error === "string" && body.error.trim()) ||
+    (typeof body.message === "string" && body.message.trim()) ||
+    "";
+  if (!serverText) {
+    return axiosMessage?.trim() || fallbackMessage;
+  }
+  const remaining = body.data?.remaining_attempts;
+  if (typeof remaining === "number" && remaining >= 0) {
+    const suffix =
+      remaining === 1
+        ? " (1 attempt remaining)"
+        : ` (${remaining} attempts remaining)`;
+    return `${serverText}${suffix}`;
+  }
+  return serverText;
+}
+
 function Login() {
   const { login } = useAuth();
   const { message } = App.useApp();
@@ -82,9 +117,9 @@ function Login() {
         "Login failed. Please check your credentials and try again.";
 
       if (axios.isAxiosError(error)) {
-        const serverMessage = (error.response?.data as { message?: string } | undefined)
-          ?.message;
-        message.error(serverMessage || error.message || fallbackMessage);
+        message.error(
+          getLoginErrorMessage(error.response?.data, error.message, fallbackMessage),
+        );
       } else if (error instanceof Error) {
         message.error(error.message || fallbackMessage);
       } else {
