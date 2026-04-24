@@ -18,6 +18,11 @@ export const APPLE_REDIRECT_URI =
 export const APP_DEEP_LINK_SCHEME =
   import.meta.env.VITE_APP_DEEP_LINK_SCHEME ?? "akinda";
 
+/** Stripe publishable key. Override via VITE_STRIPE_PUBLISHABLE_KEY env var. */
+export const STRIPE_PUBLISHABLE_KEY =
+  import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ??
+  "pk_live_51Nzw6wA8Bu9Sfv7SCekfiQ3IOkabLD2depWW2GAbojqNFkiW34hZxDHhptVcm9YKKSTBcPZyHceqPInGX3OA0WGP00fPR6nbZz";
+
 export const getWebSocketUrl = (path: string, token: string): string => {
   const wsBase = API_BASE_URL.replace(/^https:\/\//, "wss://");
   return `${wsBase}${path}?token=${encodeURIComponent(token)}`;

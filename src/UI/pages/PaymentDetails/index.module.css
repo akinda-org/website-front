@@ -107,6 +107,13 @@
   color: #414651;
 }
 
+.cardNameContainer {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
 .cardNumber {
   font-size: 14px;
   color: #535862;
@@ -119,9 +126,6 @@
 }
 
 .defaultBadge {
-  position: absolute;
-  top: 0;
-  right: 0;
   background: #7f56d9;
   color: white;
   padding: 2px 8px;
@@ -135,52 +139,6 @@
   margin-top: 8px;
 }
 
-.phoneInput {
-  margin-top: 16px;
-}
-
 .activateButton {
   margin-top: 24px;
 }
-
-.addCardForm {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.addCardForm h5 {
-  margin: 0;
-  color: #414651;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.formButtons {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-}
-
-.backButton {
-  flex: 1;
-}
-
-.submitButton {
-  flex: 1;
-}
-
-.otpContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px;
-}
-

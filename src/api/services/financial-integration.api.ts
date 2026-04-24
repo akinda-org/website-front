@@ -71,6 +71,11 @@ import type {
   GetAnalystDescriptionResponse,
   GetAnalystRatingDescriptionQuery,
   GetAnalystRatingDescriptionResponse,
+  GetSnaptradeAccountHoldingsResponse,
+  GetSnaptradeAccountsResponse,
+  SnaptradeLoginResponse,
+  SnaptradeHolding,
+  SnaptradeAccount,
 } from "./financial-integration.type";
 
 // Get income statement
@@ -573,3 +578,149 @@ export const getAnalystRatingDescription = async (
   );
   return response.data;
 };
+
+const normalizeSnaptradeAccountsResponse = (
+  payload:
+    | GetSnaptradeAccountsResponse
+    | SnaptradeAccount[]
+    | SnaptradeAccount
+    | null
+    | undefined,
+): GetSnaptradeAccountsResponse => {
+  if (payload && typeof payload === "object" && "data" in payload) {
+    const envelope = payload as GetSnaptradeAccountsResponse;
+    const { data } = envelope;
+
+    if (Array.isArray(data)) {
+      return envelope;
+    }
+
+    return {
+      success: envelope.success ?? true,
+      data: data == null ? [] : [data as SnaptradeAccount],
+      error: envelope.error ?? "",
+      message: envelope.message ?? "",
+    };
+  }
+
+  if (Array.isArray(payload)) {
+    const [only] = payload;
+
+    if (
+      payload.length === 1 &&
+      only &&
+      typeof only === "object" &&
+      "data" in only &&
+      !(
+        "id" in only &&
+        "name" in only &&
+        typeof (only as SnaptradeAccount).id === "string"
+      )
+    ) {
+      return normalizeSnaptradeAccountsResponse(
+        only as unknown as GetSnaptradeAccountsResponse,
+      );
+    }
+
+    return {
+      success: true,
+      data: payload as SnaptradeAccount[],
+      error: "",
+      message: "",
+    };
+  }
+
+  return {
+    success: true,
+    data: payload ? [payload as SnaptradeAccount] : [],
+    error: "",
+    message: "",
+  };
+};
+
+const normalizeSnaptradeHoldingsResponse = (
+  payload:
+    | GetSnaptradeAccountHoldingsResponse
+    | SnaptradeHolding[]
+    | SnaptradeHolding
+    | null
+    | undefined,
+): GetSnaptradeAccountHoldingsResponse => {
+  if (payload && typeof payload === "object" && "data" in payload) {
+    const envelope = payload as GetSnaptradeAccountHoldingsResponse;
+    const { data } = envelope;
+
+    if (Array.isArray(data)) {
+      return envelope;
+    }
+
+    return {
+      success: envelope.success ?? true,
+      data: data == null ? [] : [data as SnaptradeHolding],
+      error: envelope.error ?? "",
+      message: envelope.message ?? "",
+    };
+  }
+
+  if (Array.isArray(payload)) {
+    const [only] = payload;
+
+    if (
+      payload.length === 1 &&
+      only &&
+      typeof only === "object" &&
+      "data" in only &&
+      !(
+        "id" in only &&
+        "ticker" in only &&
+        typeof (only as SnaptradeHolding).id === "string"
+      )
+    ) {
+      return normalizeSnaptradeHoldingsResponse(
+        only as unknown as GetSnaptradeAccountHoldingsResponse,
+      );
+    }
+
+    return {
+      success: true,
+      data: payload as SnaptradeHolding[],
+      error: "",
+      message: "",
+    };
+  }
+
+  return {
+    success: true,
+    data: payload ? [payload as SnaptradeHolding] : [],
+    error: "",
+    message: "",
+  };
+};
+
+export const getSnaptradeAccounts =
+  async (): Promise<GetSnaptradeAccountsResponse> => {
+    const response = await api.get<
+      GetSnaptradeAccountsResponse | SnaptradeAccount[] | SnaptradeAccount
+    >("/financial-integration/snaptrade/accounts");
+
+    return normalizeSnaptradeAccountsResponse(response.data);
+  };
+
+export const getSnaptradeAccountHoldings = async (
+  accountId: string,
+): Promise<GetSnaptradeAccountHoldingsResponse> => {
+  const response = await api.get<
+    GetSnaptradeAccountHoldingsResponse | SnaptradeHolding[] | SnaptradeHolding
+  >(`/financial-integration/snaptrade/accounts/${accountId}/holdings`);
+
+  return normalizeSnaptradeHoldingsResponse(response.data);
+};
+
+export const getSnaptradeLoginLink =
+  async (): Promise<SnaptradeLoginResponse> => {
+    const response = await api.post<SnaptradeLoginResponse>(
+      "/financial-integration/snaptrade/login",
+    );
+
+    return response.data;
+  };

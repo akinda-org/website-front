@@ -1,125 +1,123 @@
-import { PageTitle } from "../../components/PageTitle/PageTitle";
-import { LinkIcon, TrendDownIcon, TrendUpIcon } from "../../../assets/icons";
+import { Edit2Icon, ShareIcon, TrashtIcon } from "../../../assets/icons";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
-import { useState } from "react";
+import { DownOutlined, PlusOutlined } from "@ant-design/icons";
+import React, { useState } from "react";
 import { usePortfoliosContext } from "./Portfolios.context";
 import styles from "./TopBlockPortfolios.module.css";
-import { AddSymbolModal } from "./AddSymbolModal";
 import { PortfolioSelect } from "./components/PortfolioSelect";
 import { CreateModal } from "./CreateModal";
 import { DeletePortfolioModal } from "./DeletePortfolioModal";
 import { SharePortfolioModal } from "./SharePortfolioModal";
-import { Flex } from "antd";
-import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
 
-export const TopBlockPortfolios = ({
-  analyticsResponse,
-}: {
-  analyticsResponse?: PortfolioAnalyticsResponse;
+interface TopBlockPortfoliosProps {
+  onAddSymbol: () => void;
+}
+
+export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
+  onAddSymbol,
 }) => {
-  const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isPortfolioSelectOpen, setIsPortfolioSelectOpen] = useState(false);
+  const dropdownTriggerRef = React.useRef<HTMLDivElement | null>(null);
   const {
-    openCreateModal,
     openUpdateModal,
     openDeleteModal,
     currentPortfolio,
+    currentSelectionName,
+    currentSelectionBadge,
+    activeSelectionType,
   } = usePortfoliosContext();
 
   const hasCurrentPortfolio = Boolean(currentPortfolio);
-  const currentPortfolioName = currentPortfolio?.name ?? "Portfolio Overview";
-  const sumWallet = analyticsResponse?.data.sum_wallet ?? 0;
-  const isNegative = sumWallet < 0;
-  const isZero = sumWallet === 0;
-  const totalPortfolioValue =
-    analyticsResponse?.data.total_portfolio_value?.toFixed(2) ?? "0.00";
-  const absSumWallet = Math.abs(sumWallet).toFixed(2);
-  const changePercentage =
-    analyticsResponse?.data.change_percentage?.toFixed(2) ?? "0.00";
-
-  const trendDescription = isZero
-    ? `${totalPortfolioValue} 0 (${changePercentage}%)`
-    : isNegative
-    ? `${totalPortfolioValue} - ${absSumWallet} (${changePercentage}%)`
-    : `${totalPortfolioValue} + ${absSumWallet} (${changePercentage}%)`;
+  const isBrokerAccountActive = activeSelectionType === "account";
+  const showPortfolioActions = hasCurrentPortfolio && !isBrokerAccountActive;
+  const currentPortfolioName = currentSelectionName ?? "My Portfolio";
+  const isBrokerBadge = currentSelectionBadge === "Broker";
 
   return (
     <div className={styles.container}>
       <div className={styles.leftSection}>
-        <Flex wrap gap={12}>
-          <div>
-            <PageTitle withoutMb>{currentPortfolioName}</PageTitle>
-            {
-              <div className={styles.gainInfo}>
-                <div
-                  className={styles.trendInfo}
-                  style={{ color: isNegative ? "#F04438" : undefined }}
-                >
-                  {isNegative ? (
-                    <TrendDownIcon />
-                  ) : isZero ? null : (
-                    <TrendUpIcon />
-                  )}
-                  {trendDescription}
-                </div>
-              </div>
-            }
-          </div>
-          <Flex gap={12}>
+        <div className={styles.titleRow}>
+          <span className={styles.titleText}>{currentPortfolioName}</span>
+          <div ref={dropdownTriggerRef}>
             <Button
-              icon={<EditOutlined />}
+              type="default"
+              size="small"
+              className={styles.dropdownTrigger}
+              onClick={() =>
+                setIsPortfolioSelectOpen((prevIsOpen) => !prevIsOpen)
+              }
+            >
+              <DownOutlined />
+            </Button>
+          </div>
+          <div className={styles.hiddenSelectWrapper}>
+            <PortfolioSelect
+              className={styles.titleSelect}
+              open={isPortfolioSelectOpen}
+              onOpenChange={setIsPortfolioSelectOpen}
+              triggerRef={dropdownTriggerRef}
+            />
+          </div>
+          {showPortfolioActions && currentSelectionBadge && (
+            <span
+              className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
+            >
+              {currentSelectionBadge}
+            </span>
+          )}
+        </div>
+        <p className={styles.subtitle}>
+          Manage your personal halal investments, holdings, and compliance
+          status in one secure dashboard.
+        </p>
+      </div>
+      <CreateModal />
+      <DeletePortfolioModal />
+      {showPortfolioActions && (
+        <div className={styles.rightSection}>
+          <Button
+            icon={<PlusOutlined />}
+            size="large"
+            type="primary"
+            block
+            onClick={onAddSymbol}
+          >
+            Add Symbol
+          </Button>
+          <div className={styles.iconButtonsRow}>
+            <Button
+              icon={<ShareIcon />}
+              size="large"
+              className={styles.iconButton}
+              onClick={() => setIsShareModalOpen(true)}
+            />
+            <Button
+              icon={<Edit2Icon />}
               onClick={() =>
                 currentPortfolio && openUpdateModal(currentPortfolio)
               }
               size="large"
-              disabled={!hasCurrentPortfolio}
+              className={styles.iconButton}
             />
             <Button
-              icon={<DeleteOutlined />}
+              icon={<TrashtIcon />}
               onClick={() =>
                 currentPortfolio && openDeleteModal(currentPortfolio)
               }
               size="large"
               danger
-              disabled={!hasCurrentPortfolio}
+              className={`${styles.iconButton} ${styles.trashIcon}`}
             />
-          </Flex>
-        </Flex>
-      </div>
-      <CreateModal />
-      <DeletePortfolioModal />
-      <div className={styles.rightSection}>
-        <PortfolioSelect className={styles.select} size="large" />
-        <Button icon={<PlusOutlined />} onClick={openCreateModal} size="large">
-          Create Portfolio
-        </Button>
-
-        <Button
-          icon={<LinkIcon />}
-          size="large"
-          onClick={() => setIsShareModalOpen(true)}
-        >
-          Share portfolio
-        </Button>
-        <Button
-          icon={<PlusOutlined />}
-          size="large"
-          type="primary"
-          onClick={() => setIsAddSymbolModalOpen(true)}
-          disabled={!hasCurrentPortfolio}
-        >
-          Add Symbol
-        </Button>
-      </div>
-      <AddSymbolModal
-        isAddSymbolModalOpen={isAddSymbolModalOpen}
-        setIsAddSymbolModalOpen={setIsAddSymbolModalOpen}
-      />
-      <SharePortfolioModal
-        open={isShareModalOpen}
-        onCancel={() => setIsShareModalOpen(false)}
-      />
+          </div>
+        </div>
+      )}
+      {showPortfolioActions && (
+        <SharePortfolioModal
+          open={isShareModalOpen}
+          onCancel={() => setIsShareModalOpen(false)}
+        />
+      )}
     </div>
   );
 };

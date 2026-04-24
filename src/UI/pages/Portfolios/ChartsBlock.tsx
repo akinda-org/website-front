@@ -1,13 +1,8 @@
 import { useEffect, useState } from "react";
-import { PieChart, Pie, Cell, Legend, Tooltip } from "recharts";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import styles from "./ChartsBlock.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
 
-/**
- * Responsive PieChart width for desktop/mobile.
- */
-const PIE_CHART_WIDTH_DESKTOP = 480;
-const PIE_CHART_WIDTH_MOBILE = 300;
 const PIE_CHART_HEIGHT = 300;
 
 /**
@@ -36,11 +31,44 @@ const COLORS = [
   "#9ca3af",
 ];
 
+interface CustomLegendPayloadItem {
+  value: string;
+  color?: string;
+  percentage: number;
+}
+
 /**
  * Format percentage value with 2 decimal places
  */
 const formatPercentage = (value: number): string => {
   return `${Number(value).toFixed(2)}%`;
+};
+
+// We keep this loosely typed to avoid conflicts between
+// Legend and DefaultLegendContent prop types in Recharts.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const renderLegend = (props: any) => {
+  const payload = props?.payload as CustomLegendPayloadItem[] | undefined;
+
+  if (!payload || payload.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul className={styles.legend}>
+      {payload.map((entry) => (
+        <li key={entry.value} className={styles.legendItem}>
+          <span
+            className={styles.legendBullet}
+            style={{ backgroundColor: entry.color || "#000" }}
+          />
+          <span className={styles.legendLabel}>
+            {entry.value} ({formatPercentage(entry.percentage)})
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 };
 
 export default function ChartsBlock({
@@ -51,10 +79,6 @@ export default function ChartsBlock({
   isLoading: boolean;
 }) {
   const isMobile = useIsMobile();
-
-  const pieChartWidth = isMobile
-    ? PIE_CHART_WIDTH_MOBILE
-    : PIE_CHART_WIDTH_DESKTOP;
 
   const sectorData =
     analyticsResponse?.data?.sector_analitics?.map((item) => ({
@@ -86,67 +110,117 @@ export default function ChartsBlock({
     return null;
   }
 
+  const sectorLegendPayload =
+    sectorData.length > 0
+      ? sectorData.map((item, index) => ({
+          value: item.name,
+          color: COLORS[index % COLORS.length],
+          percentage: item.value,
+        }))
+      : [];
+
+  const industryLegendPayload =
+    industryData.length > 0
+      ? industryData.map((item, index) => ({
+          value: item.name,
+          color: COLORS[index % COLORS.length],
+          percentage: item.value,
+        }))
+      : [];
+
   return (
-    <div className={styles.wrapper}>
-      <h1 className={styles.heading}>Symbol Distribution</h1>
-      <div className={styles.blocks}>
-        {sectorData.length > 0 && (
-          <div className={styles.block}>
-            <h2 className={styles.title}>Stock Sectors</h2>
-            <PieChart width={pieChartWidth} height={PIE_CHART_HEIGHT}>
-              <Pie
-                data={sectorData}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={90}
-                dataKey="value"
-              >
-                {sectorData.map((_, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={COLORS[index % COLORS.length]}
-                  />
-                ))}
-              </Pie>
-              <Legend
-                layout="vertical"
-                align={isMobile ? "center" : "right"}
-                verticalAlign={isMobile ? "bottom" : "middle"}
-              />
-              <Tooltip formatter={(value: number) => formatPercentage(value)} />
-            </PieChart>
+    <div className={styles.row}>
+      {sectorData.length > 0 && (
+        <div className={styles.wrapper}>
+          <h1 className={styles.heading}>Sector Allocation</h1>
+          <div className={styles.blocks}>
+            <div className={styles.block}>
+              <div className={styles.chartAndLegend}>
+                <div className={styles.chartWrapper}>
+                  <ResponsiveContainer width="100%" height={PIE_CHART_HEIGHT}>
+                    <PieChart>
+                      <Pie
+                        data={sectorData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={98}
+                        dataKey="value"
+                      >
+                        {sectorData.map((_, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={COLORS[index % COLORS.length]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(value: number) => formatPercentage(value)}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                {!isMobile && sectorLegendPayload.length > 0 && (
+                  <div className={styles.desktopLegend}>
+                    {renderLegend({ payload: sectorLegendPayload })}
+                  </div>
+                )}
+              </div>
+              {isMobile && sectorLegendPayload.length > 0 && (
+                <div className={styles.mobileLegend}>
+                  {renderLegend({ payload: sectorLegendPayload })}
+                </div>
+              )}
+            </div>
           </div>
-        )}
-        {industryData.length > 0 && (
-          <div className={styles.block}>
-            <h2 className={styles.title}>Industries</h2>
-            <PieChart width={pieChartWidth} height={PIE_CHART_HEIGHT}>
-              <Pie
-                data={industryData}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={90}
-                dataKey="value"
-              >
-                {industryData.map((_, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={COLORS[index % COLORS.length]}
-                  />
-                ))}
-              </Pie>
-              <Tooltip formatter={(value: number) => formatPercentage(value)} />
-              <Legend
-                layout="vertical"
-                align={isMobile ? "center" : "right"}
-                verticalAlign={isMobile ? "bottom" : "middle"}
-              />
-            </PieChart>
+        </div>
+      )}
+
+      {industryData.length > 0 && (
+        <div className={styles.wrapper}>
+          <h1 className={styles.heading}>Industry Allocation</h1>
+          <div className={styles.blocks}>
+            <div className={styles.block}>
+              <div className={styles.chartAndLegend}>
+                <div className={styles.chartWrapper}>
+                  <ResponsiveContainer width="100%" height={PIE_CHART_HEIGHT}>
+                    <PieChart>
+                      <Pie
+                        data={industryData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={98}
+                        dataKey="value"
+                      >
+                        {industryData.map((_, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={COLORS[index % COLORS.length]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(value: number) => formatPercentage(value)}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                {!isMobile && industryLegendPayload.length > 0 && (
+                  <div className={styles.desktopLegend}>
+                    {renderLegend({ payload: industryLegendPayload })}
+                  </div>
+                )}
+              </div>
+              {isMobile && industryLegendPayload.length > 0 && (
+                <div className={styles.mobileLegend}>
+                  {renderLegend({ payload: industryLegendPayload })}
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

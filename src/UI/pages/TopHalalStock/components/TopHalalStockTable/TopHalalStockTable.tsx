@@ -32,6 +32,14 @@ interface AddToPortfolioFormFields {
   quantity: number;
 }
 
+/** Rounds to 2 decimals; positive values that round to 0 become 0.01. */
+const roundQuantityToHundredth = (value: number): number => {
+  if (!Number.isFinite(value)) return value;
+  const rounded = Math.round(value * 100) / 100;
+  if (value > 0 && rounded === 0) return 0.01;
+  return rounded;
+};
+
 const HALAL_STOCK_TABLE_PARAMS = {
   page: parseAsInteger.withDefault(1),
   pageSize: parseAsInteger.withDefault(10),
@@ -113,13 +121,14 @@ export default function TopHalalStockTable() {
     try {
       const values = await form.validateFields();
       const { portfolioId, quantity } = values;
+      const normalizedQuantity = roundQuantityToHundredth(quantity);
 
       const symbol = selectedStock.symbol || selectedStock.ticket || "";
 
       await createPortfolioStockMutation({
         folder_id: portfolioId,
         ticker: symbol.toUpperCase(),
-        quantity,
+        quantity: normalizedQuantity,
       });
 
       const portfolio = portfolios.find((p) => p.id === portfolioId);
@@ -218,7 +227,7 @@ export default function TopHalalStockTable() {
         key: item.symbol || "",
         symbol: item.symbol || "",
         ticket: item.symbol || "",
-        logoURL: companyProfile.logoURL,
+        logoURL: companyProfile?.logoURL,
         companyName: companyProfile?.companyName || "",
         company: companyProfile?.companyName || "",
         sector: companyProfile?.sector || "",
@@ -272,7 +281,6 @@ export default function TopHalalStockTable() {
 
       <CustomPagination
         current={currentPage}
-        pageSize={pageSize}
         total={totalCount}
         onChange={(page) => {
           setTableParams({ page });
@@ -393,8 +401,8 @@ export default function TopHalalStockTable() {
                         { required: true, message: "Quantity is required" },
                         {
                           type: "number",
-                          min: 1,
-                          message: "Quantity must be greater than 0",
+                          min: 0.01,
+                          message: "Quantity must be at least 0.01",
                           transform: (value) =>
                             value === "" ? undefined : value,
                         },
@@ -403,9 +411,30 @@ export default function TopHalalStockTable() {
                       <InputNumber
                         placeholder="Enter quantity"
                         style={{ width: "100%" }}
-                        min={1}
+                        min={0.01}
+                        step={0.01}
+                        precision={2}
                         size="large"
                         controls
+                        onBlur={() => {
+                          const current = form.getFieldValue("quantity");
+                          if (
+                            current === null ||
+                            current === undefined ||
+                            current === ""
+                          ) {
+                            return;
+                          }
+                          const n =
+                            typeof current === "number"
+                              ? current
+                              : Number(current);
+                          if (Number.isNaN(n)) return;
+                          const rounded = roundQuantityToHundredth(n);
+                          if (rounded !== n) {
+                            form.setFieldValue("quantity", rounded);
+                          }
+                        }}
                       />
                     </Form.Item>
                   </>

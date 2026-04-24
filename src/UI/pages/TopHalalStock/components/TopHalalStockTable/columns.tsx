@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
 import { Color } from "../../../../../assets/colors";
-import { Tag } from "../../../../components/Tag/Tag";
 import { formatNumberWithSuffix } from "../TopHalalStockInfo/components/Ownership/utils";
 import {
   type ExtendedStockAnalysis,
@@ -71,6 +70,10 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
                 fontSize: 14,
                 fontWeight: 500,
                 color: Color.text.secondary["700"],
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: "155px",
               }}
             >
               {companyName}
@@ -184,12 +187,34 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
       if (!halal_status || halal_status === "-") {
         return <TextTableValue text="-" />;
       }
-      const statusLower = halal_status.toLowerCase();
-      const isHalal = statusLower === "halal";
+      const statusLower = halal_status.toLowerCase().trim();
+      const bgColor =
+        statusLower === "halal"
+          ? Color.success[500]
+          : statusLower === "not_halal" || statusLower === "not-halal"
+            ? Color.error[500]
+            : statusLower === "doubtful"
+              ? "#F79009"
+              : Color.gray[400];
       return (
-        <Tag color={isHalal ? "#10B981" : "#EF4444"}>
-          {halal_status.charAt(0).toUpperCase() + halal_status.slice(1)}
-        </Tag>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            padding: "2px 8px",
+            borderRadius: 9999,
+            backgroundColor: bgColor,
+            color: "#fff",
+            fontSize: 12,
+            fontWeight: 500,
+            lineHeight: "18px",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {halal_status
+            .replace(/[_-]/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase())}
+        </span>
       );
     },
   },

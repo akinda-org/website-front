@@ -13,10 +13,15 @@ import { useSidebar } from "./SidebarContext";
 import { MobileSidebar } from "./MobileSidebar";
 
 const useStyle = createUseStyles(() => ({
+  sidebarWrapper: {
+    position: "relative",
+    flexShrink: 0,
+    height: "100vh",
+  },
   contentBlock: {
     border: "1px solid #E9EAEB",
     borderRadius: "12px",
-    height: "calc(100% - 8px)",
+    height: "100%",
     width: "100%",
     padding: "20px",
     overflow: "auto",
@@ -28,17 +33,14 @@ const useStyle = createUseStyles(() => ({
     height: "32px",
   },
   sidebar: {
-    position: "relative",
-    top: "4px",
-    left: "4px",
-    zIndex: 4,
+    height: "100%",
     transition: "all 0.3s ease",
   },
   toggleButton: {
     position: "absolute",
     top: "20px",
     right: "-12px",
-    zIndex: 10,
+    zIndex: 51,
     background: "#fff",
     border: "1px solid #e8e8e8",
     borderRadius: "50%",
@@ -85,53 +87,56 @@ export const Sidebar = () => {
   }
 
   return (
-    <Sider
-      width={isCollapsed ? 80 : 260}
-      theme="light"
-      className={classNames(classes.sidebar, {
-        [classes.collapsedSidebar]: isCollapsed,
-      })}
-      style={{
-        position: "relative",
-        top: "4px",
-        left: "4px",
-        zIndex: 4,
-        transition: "width 0.3s ease",
-      }}
+    <div
+      className={classes.sidebarWrapper}
+      style={{ width: isCollapsed ? 80 : 260, transition: "width 0.3s ease" }}
     >
-      <div className={classes.contentBlock}>
-        <div className={isCollapsed ? classes.logoCollapsed : classes.logo}>
-          <Link to={Paths.HOME}>
-            <motion.img
-              src={isCollapsed ? "/Logomark.png" : "/Logo.svg"}
-              alt="logo"
-              className={`${classes.logoImage} ${
-                isCollapsed ? classes.logoImageCollapsed : ""
-              }`}
-              animate={{
-                width: isCollapsed ? 32 : "auto",
-                height: isCollapsed ? 32 : "auto",
-              }}
-              transition={{
-                duration: 0.3,
-                ease: "easeInOut",
-              }}
-            />
-          </Link>
+      <Sider
+        width={isCollapsed ? 80 : 260}
+        theme="light"
+        className={classNames(classes.sidebar, {
+          [classes.collapsedSidebar]: isCollapsed,
+        })}
+        style={{
+          height: "100%",
+          transition: "width 0.3s ease",
+          background: "#FFFFFF",
+        }}
+      >
+        <div className={classes.contentBlock}>
+          <div className={isCollapsed ? classes.logoCollapsed : classes.logo}>
+            <Link to={Paths.HOME}>
+              <motion.img
+                src={isCollapsed ? "/Logomark.png" : "/Logo.svg"}
+                alt="logo"
+                className={`${classes.logoImage} ${
+                  isCollapsed ? classes.logoImageCollapsed : ""
+                }`}
+                animate={{
+                  width: isCollapsed ? 32 : "auto",
+                  height: isCollapsed ? 32 : "auto",
+                }}
+                transition={{
+                  duration: 0.3,
+                  ease: "easeInOut",
+                }}
+              />
+            </Link>
+          </div>
+          <motion.div
+            animate={{
+              opacity: 1,
+            }}
+            transition={{ duration: 0.2 }}
+          >
+            {menuItems[
+              (user?.role?.name as keyof typeof menuItems) || "unauthorized"
+            ]?.map((item, index) => (
+              <Menu key={item[0]?.key || index} items={item} isCollapsed={isCollapsed} />
+            ))}
+          </motion.div>
         </div>
-        <motion.div
-          animate={{
-            opacity: 1,
-          }}
-          transition={{ duration: 0.2 }}
-        >
-          {menuItems[
-            (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-          ]?.map((item, index) => (
-            <Menu key={item[0]?.key || index} items={item} isCollapsed={isCollapsed} />
-          ))}
-        </motion.div>
-      </div>
+      </Sider>
 
       <motion.div
         className={classes.toggleButton}
@@ -141,6 +146,6 @@ export const Sidebar = () => {
       >
         {isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
       </motion.div>
-    </Sider>
+    </div>
   );
 };

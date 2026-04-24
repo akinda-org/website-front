@@ -1,0 +1,266 @@
+import { Avatar, Flex } from "antd";
+import type { ColumnType } from "antd/es/table";
+import type { PortfolioStock } from "../../../../../api/services/portfolio.type";
+import { TrashtIcon } from "../../../../../assets/icons";
+import { Color } from "../../../../../assets/colors";
+import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
+import { TableActionButton } from "../../../../components/TableValues/TableActionButton/TableActionButton";
+import { Tag } from "../../../../components/Tag/Tag";
+import { Link } from "react-router-dom";
+import { getSignalTagColor } from "../../../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+
+interface GetPortfolioColumnsParams {
+  onDeleteStock: (
+    stockId: string,
+    ticker?: PortfolioStock["ticker"],
+  ) => void | Promise<void>;
+  showActions?: boolean;
+}
+
+const getValueColor = (value: string | number | undefined): string | null => {
+  if (value === undefined || value === null) return null;
+
+  const valueStr = String(value);
+
+  if (valueStr.includes("+")) {
+    return "#10B981";
+  }
+
+  if (
+    valueStr.startsWith("-") ||
+    (valueStr.includes("-") && !valueStr.includes("+"))
+  ) {
+    return "#EF4444";
+  }
+
+  const numValue = typeof value === "number" ? value : parseFloat(valueStr);
+  if (Number.isNaN(numValue)) return null;
+
+  return numValue >= 0 ? "#10B981" : "#EF4444";
+};
+
+export const getPortfolioColumns = ({
+  onDeleteStock,
+  showActions = true,
+}: GetPortfolioColumnsParams): ColumnType<PortfolioStock>[] => [
+  {
+    title: "Company",
+    dataIndex: "company",
+    key: "company",
+    ellipsis: true,
+    width: 240,
+    render: (_company: string, record: PortfolioStock) => {
+      const companyName = record.company || "-";
+      const symbol = record.ticker || "-";
+      const logoURL = record.logoURL;
+
+      return (
+        <Flex align="center" gap={12}>
+          <Avatar
+            src={logoURL}
+            style={{
+              width: 40,
+              minWidth: 40,
+              height: 40,
+              borderRadius: "50%",
+              border: "1px solid rgba(0,0,0,0.08)",
+            }}
+          >
+            {companyName.charAt(0)}
+          </Avatar>
+          <div>
+            <div
+              title={companyName}
+              style={{
+                fontSize: 14,
+                fontWeight: 500,
+                color: Color.text.secondary["700"],
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: "155px",
+              }}
+            >
+              {companyName}
+            </div>
+            <Link to={`/symbol/${symbol}`}>
+              <span
+                style={{
+                  fontSize: 12,
+                  color: Color.brand.secondary,
+                }}
+              >
+                {symbol}
+              </span>
+            </Link>
+          </div>
+        </Flex>
+      );
+    },
+  },
+  {
+    title: "Sector",
+    dataIndex: "sector",
+    key: "sector",
+    ellipsis: true,
+    render: (sector: string) => {
+      const text = sector || "-";
+      return (
+        <div
+          title={text}
+          style={{
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            color: Color.text.tertiary[600],
+          }}
+        >
+          {text}
+        </div>
+      );
+    },
+  },
+  {
+    dataIndex: "current_price",
+    key: "price",
+    title: "Price",
+    align: "right",
+    render: (price: number) => {
+      const displayText = price ? `$${price.toFixed(2)}` : "-";
+      const color = getValueColor(price);
+
+      return color ? (
+        <span style={{ color, fontWeight: "500" }}>{displayText}</span>
+      ) : (
+        <TextTableValue text={displayText} />
+      );
+    },
+  },
+  {
+    title: "Quantity",
+    dataIndex: "quantity",
+    key: "quantity",
+    align: "right",
+  },
+  {
+    title: "Value",
+    dataIndex: "value",
+    key: "value",
+    align: "right",
+    render: (value: number) => `$${value?.toFixed(2)}`,
+  },
+  {
+    title: "Change",
+    dataIndex: "change",
+    key: "change",
+    align: "right",
+    render: (value: number) => {
+      const numValue = value ?? 0;
+      const displayText = `${numValue.toFixed(2)}%`;
+      const color = getValueColor(numValue);
+
+      return color ? (
+        <span style={{ color, fontWeight: "500" }}>{displayText}</span>
+      ) : (
+        <span>{displayText}</span>
+      );
+    },
+  },
+  {
+    title: "Analyst Rating",
+    dataIndex: "analyst_rating",
+    width: 120,
+    key: "target_price",
+    render: (rating: string | undefined) => {
+      if (!rating || rating.trim() === "" || rating === "-") {
+        return (
+          <Flex justify="flex-end" align="center">
+            <TextTableValue text="-" />
+          </Flex>
+        );
+      }
+
+      const label = rating
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (char: string) => char.toUpperCase());
+
+      return (
+        <Flex justify="center">
+          <Tag color={getSignalTagColor(rating)} style={{ marginInlineEnd: 0 }}>
+            {label}
+          </Tag>
+        </Flex>
+      );
+    },
+  },
+  {
+    title: "Halal Status",
+    dataIndex: "halal_status",
+    key: "halal_status",
+    align: "center",
+    render: (halalStatus: string | undefined) => {
+      if (!halalStatus || halalStatus === "-") {
+        return <TextTableValue text="-" />;
+      }
+
+      const statusLower = halalStatus.toLowerCase().trim();
+      const bgColor =
+        statusLower === "halal"
+          ? Color.success[500]
+          : statusLower === "not_halal" || statusLower === "not-halal"
+            ? Color.error[500]
+            : statusLower === "doubtful"
+              ? "#F79009"
+              : Color.gray[400];
+
+      return (
+        <Flex justify="center">
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              padding: "2px 8px",
+              borderRadius: 9999,
+              backgroundColor: bgColor,
+              color: "#fff",
+              fontSize: 12,
+              fontWeight: 500,
+              lineHeight: "18px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {halalStatus
+              .replace(/[_-]/g, " ")
+              .replace(/\b\w/g, (c) => c.toUpperCase())}
+          </span>
+        </Flex>
+      );
+    },
+  },
+  {
+    title: "Ranking",
+    dataIndex: "akinda_score",
+    key: "ranking",
+    align: "right",
+    render: (ranking: string | number | undefined) => (
+      <TextTableValue text={ranking ? String(ranking) : "-"} />
+    ),
+  },
+  ...(showActions
+    ? [
+        {
+          key: "actions",
+          fixed: "right",
+          align: "right",
+          width: 65,
+          render: (_, record) => (
+            <TableActionButton
+              icon={<TrashtIcon />}
+              title="Delete"
+              onClick={() => onDeleteStock(record.id, record.ticker)}
+            />
+          ),
+        } satisfies ColumnType<PortfolioStock>,
+      ]
+    : []),
+];

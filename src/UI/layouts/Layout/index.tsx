@@ -9,25 +9,47 @@ import { NotificationWebSocketProvider } from "./NotificationWebSocketProvider";
 const { Content } = AntLayout;
 
 const useStyles = createUseStyles({
+  layoutWrapper: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100dvh",
+    overflow: "hidden",
+    background: "#FFFFFF",
+    paddingTop: "env(safe-area-inset-top)",
+    paddingBottom: "env(safe-area-inset-bottom)",
+    "@supports not (height: 100dvh)": {
+      height: "100vh",
+    },
+  },
+  mainRow: {
+    display: "flex",
+    flex: 1,
+    minHeight: 0,
+  },
   layout: {
     padding: 0,
-    background: "#F9FAFB",
-    position: "sticky",
-    height: "100vh",
-    overflow: "hidden",
+    flex: 1,
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "row",
+    background: "#FFFFFF",
+    "@media (max-width: 992px)": {
+      flexDirection: "column",
+    },
   },
   content: {
     background: "#fff",
-    borderTopLeftRadius: 40,
-    height: "100vh",
+    flex: 1,
+    minHeight: 0,
     overflowY: "auto",
-    // transition: "margin-left 0.3s ease",
+    display: "flex",
+    flexDirection: "column",
   },
   contentWrapper: {
     padding: "24px 32px 48px",
-    // animation: "$fadeIn 0.3s ease-in-out",
     "@media (max-width: 992px)": {
       padding: "16px",
+      paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
     },
   },
   "@keyframes fadeIn": {
@@ -51,15 +73,19 @@ const LayoutContent = () => {
 
   return (
     <NotificationWebSocketProvider>
-      <AntLayout className={classes.layout}>
-        <Sidebar />
-        <Content className={classes.content}>
-          <Header />
-        <div className={classes.contentWrapper}>
-          <Outlet />
+      <div className={classes.layoutWrapper}>
+        <div className={classes.mainRow}>
+          <AntLayout className={classes.layout}>
+            <Sidebar />
+            <Content className={classes.content}>
+              <Header />
+              <div className={classes.contentWrapper}>
+                <Outlet />
+              </div>
+            </Content>
+          </AntLayout>
         </div>
-      </Content>
-    </AntLayout>
+      </div>
     </NotificationWebSocketProvider>
   );
 };
