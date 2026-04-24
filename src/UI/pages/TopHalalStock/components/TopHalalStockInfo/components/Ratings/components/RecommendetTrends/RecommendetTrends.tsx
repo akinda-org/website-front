@@ -5,7 +5,6 @@ import { Select } from "antd";
 import { createUseStyles } from "react-jss";
 import { DownOutlined } from "@ant-design/icons";
 import { useParams } from "react-router-dom";
-import { Color } from "../../../../../../../../../assets/colors";
 import Table from "../../../../../../../../components/CustomAntdComponents/Table";
 import {
   StackedBarChart,
@@ -25,9 +24,9 @@ import { useIsMobile } from "../../../../../../../../../hooks/useIsMobile";
 const useStyles = createUseStyles({
   container: {
     padding: "24px",
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
     display: "grid",
     gridTemplateColumns: "1fr auto",
@@ -39,7 +38,7 @@ const useStyles = createUseStyles({
   },
   leftSection: {
     padding: "0 24px",
-    borderRight: `1px solid ${Color.border.secondary}`,
+    borderRight: "1px solid var(--app-border)",
     "@media (max-width: 1400px)": {
       padding: "16px",
       width: "100%",
@@ -55,14 +54,14 @@ const useStyles = createUseStyles({
     "@media (max-width: 1400px)": {
       padding: "16px",
       maxWidth: "100%",
-      borderTop: `1px solid ${Color.border.secondary}`,
+      borderTop: "1px solid var(--app-border)",
     },
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: "0 0 16px 0",
     "@media (max-width: 1400px)": {
       fontSize: "16px",
@@ -85,7 +84,9 @@ const useStyles = createUseStyles({
     minWidth: "120px",
     "& .ant-select-selector": {
       borderRadius: "8px",
-      border: `1px solid ${Color.border.secondary}`,
+      border: "1px solid var(--app-border)",
+      backgroundColor: "var(--app-surface) !important",
+      color: "var(--app-text-heading) !important",
     },
     "@media (max-width: 1400px)": {
       minWidth: "100%",
@@ -101,7 +102,7 @@ const useStyles = createUseStyles({
   },
   tableContainer: {
     "& .ant-table": {
-      border: `1px solid ${Color.border.secondary}`,
+      border: "1px solid var(--app-border)",
       borderRadius: "8px",
     },
     "@media (max-width: 1400px)": {
@@ -109,14 +110,14 @@ const useStyles = createUseStyles({
     },
   },
   ratingValue: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     textAlign: "center",
   },
   analystRatingsTitle: {
     fontSize: "16px",
     fontWeight: 600,
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: "0 0 16px 0",
     "@media (max-width: 1400px)": {
       fontSize: "14px",
@@ -125,13 +126,17 @@ const useStyles = createUseStyles({
   },
   analystRatingsText: {
     fontSize: "14px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     lineHeight: "20px",
     margin: "0",
     "@media (max-width: 1400px)": {
       fontSize: "12px",
       lineHeight: "18px",
     },
+  },
+  ratingColumnHeader: {
+    color: "var(--app-text-heading)",
+    fontWeight: "500",
   },
 });
 
@@ -367,7 +372,7 @@ export const RecommendetTrends = ({
       width: 120,
       sorter: (a: TableRow, b: TableRow) => a.rating.localeCompare(b.rating),
       render: (text: string) => (
-        <span style={{ color: "#181D27", fontWeight: "500" }}>{text}</span>
+        <span className={classes.ratingColumnHeader}>{text}</span>
       ),
     };
 
@@ -378,10 +383,10 @@ export const RecommendetTrends = ({
       width: 80,
       render: (value: number | string) => (
         <span
-          style={
-            labelKey === "total" ? { color: "#181D27", fontWeight: "500" } : {}
-          }
           className={classes.ratingValue}
+          style={
+            labelKey === "total" ? { fontWeight: 600 } : undefined
+          }
         >
           {value}
         </span>
@@ -389,7 +394,7 @@ export const RecommendetTrends = ({
     }));
 
     return [baseColumn, ...dynamicColumns];
-  }, [classes.ratingValue, tableMonthLabels]);
+  }, [classes.ratingColumnHeader, classes.ratingValue, tableMonthLabels]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -415,6 +420,7 @@ export const RecommendetTrends = ({
         <div className={classes.chartContainer}>
           {chartType === "Line Chart" ? (
             <LineChart
+              embedded
               data={chartData as LineChartData[]}
               series={LINE_CHART_SERIES}
               xAxisKey="month"
@@ -430,6 +436,7 @@ export const RecommendetTrends = ({
             />
           ) : (
             <StackedBarChart
+              embedded
               data={chartData}
               series={STACKED_BAR_SERIES}
               xAxisKey="month"

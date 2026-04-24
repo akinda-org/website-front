@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { ChartBlock } from "../../../../../../../components/Charts";
 import { DividendLineChart } from "./LineChart";
 import { useHistoricalPriceEod } from "../../../../../../../../api/services/financial-integration.hooks";
+import { useTranslation } from "react-i18next";
 
 const timeRanges = ["12 months", "30 days", "7 days", "24 hours"];
 
@@ -13,6 +14,7 @@ interface PriceDividendHistoryProps {
 export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
   symbol: propSymbol,
 }) => {
+  const { t } = useTranslation();
   const params = useParams();
   const symbol = propSymbol || params.symbol || "";
   const [selectedTimeRange, setSelectedTimeRange] = useState("12 months");
@@ -124,10 +126,12 @@ export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
     }
   }, [data, selectedTimeRange]);
 
+  const priceChartTitle = t("pages.topHalal.info.priceDividend.title");
+
   if (error) {
     return (
       <ChartBlock
-        title="Price & Dividend History"
+        title={priceChartTitle}
         timeRanges={timeRanges}
         selectedTimeRange={selectedTimeRange}
         onTimeRangeChange={setSelectedTimeRange}
@@ -138,11 +142,13 @@ export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
             alignItems: "center",
             justifyContent: "center",
             height: "300px",
-            color: "#999",
+            color: "var(--app-text-muted)",
             fontSize: "14px",
           }}
         >
-          Error loading price history: {error.message}
+          {t("pages.topHalal.info.priceDividendHistory.errorLoading", {
+            message: error.message,
+          })}
         </div>
       </ChartBlock>
     );
@@ -151,7 +157,7 @@ export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
   if (isLoading) {
     return (
       <ChartBlock
-        title="Price & Dividend History"
+        title={priceChartTitle}
         timeRanges={timeRanges}
         selectedTimeRange={selectedTimeRange}
         onTimeRangeChange={setSelectedTimeRange}
@@ -162,11 +168,11 @@ export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
             alignItems: "center",
             justifyContent: "center",
             height: "300px",
-            color: "#999",
+            color: "var(--app-text-muted)",
             fontSize: "14px",
           }}
         >
-          Loading price history...
+          {t("pages.topHalal.info.priceDividend.loading")}
         </div>
       </ChartBlock>
     );
@@ -175,7 +181,7 @@ export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
   if (!chartData || chartData.length === 0) {
     return (
       <ChartBlock
-        title="Price & Dividend History"
+        title={priceChartTitle}
         timeRanges={timeRanges}
         selectedTimeRange={selectedTimeRange}
         onTimeRangeChange={setSelectedTimeRange}
@@ -186,11 +192,11 @@ export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
             alignItems: "center",
             justifyContent: "center",
             height: "300px",
-            color: "#999",
+            color: "var(--app-text-muted)",
             fontSize: "14px",
           }}
         >
-          No price history available
+          {t("pages.topHalal.info.priceDividendHistory.noData")}
         </div>
       </ChartBlock>
     );
@@ -198,7 +204,7 @@ export const PriceDividendHistory: React.FC<PriceDividendHistoryProps> = ({
 
   return (
     <ChartBlock
-      title="Price & Dividend History"
+      title={priceChartTitle}
       timeRanges={timeRanges}
       selectedTimeRange={selectedTimeRange}
       onTimeRangeChange={setSelectedTimeRange}

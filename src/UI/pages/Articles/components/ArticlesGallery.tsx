@@ -1,5 +1,6 @@
 import React from "react";
 import { useQueryState } from "nuqs";
+import { useTranslation } from "react-i18next";
 import { CategoriesList } from "../../../components/CategoriesList/CategoriesList";
 import { ArticleCard } from "../../../components/ArticleCard/ArticleCard";
 import CustomSelect from "../../../components/CustomSelect/CustomSelect";
@@ -21,7 +22,7 @@ interface ArticlesGalleryProps {
   pagination?: PaginationType;
   currentPage: number;
   pageSize: number;
-  onPageChange: (page: number, pageSize?: number) => void;
+  onPageChange: (page: number, newPageSize?: number) => void;
 }
 
 export function ArticlesGallery({
@@ -32,82 +33,47 @@ export function ArticlesGallery({
   pageSize,
   onPageChange,
 }: ArticlesGalleryProps) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const [activeCategory, setActiveCategory] = useQueryState("category", {
     defaultValue: "all",
   });
 
-  // Fetch categories from API
   const { data: categoriesResponse, isLoading: isLoadingCategories } =
     useArticleCategories();
 
-  // Transform API categories to format expected by CategoriesList
-  // Add "View all" option at the beginning
   const categories = React.useMemo(() => {
     const apiCategories = categoriesResponse?.data || [];
     const transformedCategories = apiCategories.map((category) => ({
-      id: category.id, // Keep as string (UUID)
+      id: category.id,
       name: category.name,
     }));
 
-    // Add "View all" option at the beginning (use "all" as id)
-    return [{ id: "all", name: "View all" }, ...transformedCategories];
-  }, [categoriesResponse]);
+    return [{ id: "all", name: t("pages.articles.viewAll") }, ...transformedCategories];
+  }, [categoriesResponse, t]);
 
-  // Transform categories for CustomSelect (mobile)
   const selectOptions = React.useMemo(() => {
     return categories.map((category) => ({
       label: category.name,
-      value: category.id, // Already a string
+      value: category.id,
     }));
   }, [categories]);
 
-  // Handle category change - convert name to ID for API
   const handleCategoryChange = React.useCallback(
-    (categoryName: string) => {
-      if (categoryName === "View all") {
-        setActiveCategory("all");
-      } else {
-        // Find category ID by name
-        const category = categories.find((cat) => cat.name === categoryName);
-        if (category) {
-          setActiveCategory(category.id); // Already a string
-        }
-      }
+    (categoryId: string) => {
+      setActiveCategory(categoryId);
     },
-    [categories, setActiveCategory]
+    [setActiveCategory],
   );
 
-  // Handle CustomSelect change (mobile)
-  const handleSelectChange = React.useCallback(
-    (value: string | undefined) => {
-      setActiveCategory(value || "all");
-    },
-    [setActiveCategory]
-  );
+  const activeCategoryValue = activeCategory || "all";
 
-  // Get active category name for display
-  const activeCategoryName = React.useMemo(() => {
-    if (activeCategory === "all") {
-      return "View all";
-    }
-    const category = categories.find((cat) => cat.id === activeCategory);
-    return category?.name || "View all";
-  }, [activeCategory, categories]);
-
-  // Get active category value for CustomSelect
-  const activeCategoryValue = React.useMemo(() => {
-    return activeCategory || "all";
-  }, [activeCategory]);
-
-  // Handle pagination change with scroll to top
   const handlePageChange = React.useCallback(
     (page: number, newPageSize?: number) => {
       onPageChange(page, newPageSize);
-      // Scroll to top of articles section
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    [onPageChange]
+    [onPageChange],
   );
 
   return (
@@ -119,8 +85,10 @@ export function ArticlesGallery({
           ) : (
             <CustomSelect
               value={activeCategoryValue}
-              onChange={handleSelectChange}
-              placeholder="Выберите категорию"
+              onChange={(value) =>
+                handleCategoryChange(value || "all")
+              }
+              placeholder={t("pages.articles.selectCategoryPlaceholder")}
               options={selectOptions}
             />
           )}
@@ -134,8 +102,9 @@ export function ArticlesGallery({
             ) : (
               <CategoriesList
                 categories={categories}
-                activeCategory={activeCategoryName}
+                activeCategoryId={activeCategoryValue}
                 setActiveCategory={handleCategoryChange}
+                title={t("pages.articles.categoriesTitle")}
               />
             )}
           </aside>
@@ -149,7 +118,7 @@ export function ArticlesGallery({
               ))
             ) : articles.length === 0 ? (
               <div className={styles.emptyState}>
-                <p className={styles.emptyText}>No articles found</p>
+                <p className={styles.emptyText}>{t("pages.articles.emptyState")}</p>
               </div>
             ) : (
               articles.map((article) => (
@@ -157,8 +126,8 @@ export function ArticlesGallery({
               ))
             )}
           </div>
-          
-          <Divider/>
+
+          <Divider />
 
           {!isLoading && pagination && pagination.total > 0 && (
             <CustomPagination

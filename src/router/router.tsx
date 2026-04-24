@@ -34,6 +34,18 @@ const InvestingCalculator = lazyWithRetry(
 );
 
 const Home = lazyWithRetry(() => import("../UI/pages/Home"));
+const About = lazyWithRetry(() => import("../UI/pages/About"));
+const AboutFounder = lazyWithRetry(() => import("../UI/pages/AboutFounder"));
+const OurMission = lazyWithRetry(() => import("../UI/pages/OurMission"));
+const Contact = lazyWithRetry(() => import("../UI/pages/Contact"));
+const PrivacyPolicy = lazyWithRetry(() => import("../UI/pages/PrivacyPolicy"));
+const TermsAndConditions = lazyWithRetry(
+  () => import("../UI/pages/TermsAndConditions"),
+);
+const Disclosures = lazyWithRetry(() => import("../UI/pages/Disclosures"));
+const ShariahScreeningMethodology = lazyWithRetry(
+  () => import("../UI/pages/ShariahScreeningMethodology"),
+);
 const Users = lazyWithRetry(() => import("../UI/pages/Users"));
 const UsersCreate = lazyWithRetry(() => import("../UI/pages/UsersCreate"));
 const AdminRolesCreate = lazyWithRetry(
@@ -147,6 +159,70 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: Paths.ABOUT_US,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <About />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.ABOUT_FOUNDER,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <AboutFounder />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.OUR_MISSION,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <OurMission />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.CONTACT,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Contact />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.PRIVACY_POLICY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <PrivacyPolicy />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.TERMS_AND_CONDITIONS,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <TermsAndConditions />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.DISCLOSURES,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Disclosures />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.SHARIAH_SCREENING_METHODOLOGY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <ShariahScreeningMethodology />
+          </Suspense>
+        ),
+      },
+      {
         path: Paths.SUMMARY,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
@@ -239,14 +315,6 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <StockAnalyses />
-          </Suspense>
-        ),
-      },
-      {
-        path: Paths.INVESTING_CALCULATOR,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <InvestingCalculator />
           </Suspense>
         ),
       },

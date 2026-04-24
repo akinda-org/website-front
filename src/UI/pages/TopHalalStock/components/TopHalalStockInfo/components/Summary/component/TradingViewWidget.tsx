@@ -51,7 +51,7 @@ function TradingViewWidget({ symbol }: { symbol: string }) {
           "symbol": "${tradingViewSymbol}",
           "theme": "light",
           "timezone": "Etc/UTC",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "var(--app-surface)",
           "gridColor": "rgba(46, 46, 46, 0.06)",
           "watchlist": [],
           "withdateranges": false,

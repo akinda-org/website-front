@@ -6,14 +6,14 @@ import styles from "../index.module.css";
 interface WebinarsGalleryProps {
   webinars: Webinar[];
   categories: Category[];
-  activeCategory: string;
-  onCategoryChange: (category: string) => void;
+  activeCategoryId: string;
+  onCategoryChange: (categoryId: string) => void;
 }
 
 export function WebinarsGallery({
   webinars,
   categories,
-  activeCategory,
+  activeCategoryId,
   onCategoryChange,
 }: WebinarsGalleryProps) {
   return (
@@ -21,7 +21,7 @@ export function WebinarsGallery({
       <aside className={styles.left}>
         <CategoriesList
           categories={categories}
-          activeCategory={activeCategory}
+          activeCategoryId={activeCategoryId}
           setActiveCategory={onCategoryChange}
         />
       </aside>

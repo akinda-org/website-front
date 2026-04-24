@@ -1,5 +1,7 @@
+import type { TFunction } from "i18next";
 import React, { useState } from "react";
 import { App, Card, Spin, Tag } from "antd";
+import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import {
@@ -24,8 +26,9 @@ const useStyles = createUseStyles({
   },
   card: {
     borderRadius: "12px",
-    border: "1px solid #E9EAEB",
+    border: "1px solid var(--app-border)",
     boxShadow: "0px 1px 2px 0px rgba(10, 13, 18, 0.05)",
+    background: "var(--app-surface)",
   },
   header: {
     display: "flex",
@@ -33,10 +36,10 @@ const useStyles = createUseStyles({
     alignItems: "center",
     marginBottom: "24px",
     paddingBottom: "16px",
-    borderBottom: "1px solid #E9EAEB",
+    borderBottom: "1px solid var(--app-border)",
   },
   title: {
-    color: "#181D27",
+    color: "var(--app-text-heading)",
     fontFamily: "Inter",
     fontSize: "18px",
     fontStyle: "normal",
@@ -45,8 +48,8 @@ const useStyles = createUseStyles({
   },
   subscriptionCard: {
     borderRadius: "12px",
-    border: "1px solid #E9EAEB",
-    background: "#FFFFFF",
+    border: "1px solid var(--app-border)",
+    background: "var(--app-surface)",
     padding: "24px",
   },
   subscriptionHeader: {
@@ -61,7 +64,7 @@ const useStyles = createUseStyles({
     gap: "8px",
   },
   planName: {
-    color: "#181D27",
+    color: "var(--app-text-heading)",
     fontFamily: "Inter",
     fontSize: "20px",
     fontStyle: "normal",
@@ -79,13 +82,13 @@ const useStyles = createUseStyles({
     justifyContent: "space-between",
     alignItems: "center",
     padding: "12px 0",
-    borderBottom: "1px solid #F9FAFB",
+    borderBottom: "1px solid var(--app-bg)",
     "&:last-child": {
       borderBottom: "none",
     },
   },
   detailLabel: {
-    color: "#535862",
+    color: "var(--app-text-muted)",
     fontFamily: "Inter",
     fontSize: "14px",
     fontStyle: "normal",
@@ -93,7 +96,7 @@ const useStyles = createUseStyles({
     lineHeight: "20px",
   },
   detailValue: {
-    color: "#181D27",
+    color: "var(--app-text-heading)",
     fontFamily: "Inter",
     fontSize: "14px",
     fontStyle: "normal",
@@ -124,7 +127,7 @@ const useStyles = createUseStyles({
     marginTop: "24px",
   },
   historyTitle: {
-    color: "#181D27",
+    color: "var(--app-text-heading)",
     fontFamily: "Inter",
     fontSize: "14px",
     fontStyle: "normal",
@@ -135,16 +138,17 @@ const useStyles = createUseStyles({
   emptyState: {
     textAlign: "center",
     padding: "48px 24px",
-    color: "#717680",
+    color: "var(--app-text-muted)",
   },
   emptyTitle: {
     fontSize: "16px",
     fontWeight: 600,
-    color: "#414651",
+    color: "var(--app-text-heading)",
     marginBottom: "8px",
   },
   emptyDescription: {
     fontSize: "14px",
+    color: "var(--app-text-muted)",
   },
   actionTag: {
     borderRadius: "6px",
@@ -156,7 +160,18 @@ const useStyles = createUseStyles({
   },
 });
 
+function formatHistoryAction(action: string, t: TFunction) {
+  const map: Record<string, string> = {
+    activated: "pages.subscriptions.historyActions.activated",
+    renewed: "pages.subscriptions.historyActions.renewed",
+    cancelled: "pages.subscriptions.historyActions.cancelled",
+  };
+  const key = map[action];
+  return key ? t(key) : action;
+}
+
 export const UserSubscriptionInfo = () => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const { message } = App.useApp();
   const { user } = useAuth();
@@ -183,7 +198,7 @@ export const UserSubscriptionInfo = () => {
     e?.stopPropagation();
 
     if (!user?.id && !user?.user?.id) {
-      message.error("User ID not found");
+      message.error(t("pages.subscriptions.messages.userIdMissing"));
       return;
     }
 
@@ -195,7 +210,7 @@ export const UserSubscriptionInfo = () => {
       await cancelPlanMutation.mutateAsync({
         user_id: user?.id || user?.user?.id || "",
       });
-      message.success("Subscription cancelled successfully");
+      message.success(t("pages.subscriptions.messages.cancelledSuccess"));
       setIsCancelModalOpen(false);
     } catch {
       // Error is handled by the mutation hook
@@ -208,7 +223,7 @@ export const UserSubscriptionInfo = () => {
 
   const columns: ColumnsType<PricingPlanHistoryItem> = [
     {
-      title: "Plan",
+      title: t("pages.subscriptions.table.plan"),
       dataIndex: "pricing_plan_name",
       key: "pricing_plan_name",
       render: (name: string, record: PricingPlanHistoryItem) => (
@@ -216,7 +231,7 @@ export const UserSubscriptionInfo = () => {
           <div
             style={{
               fontWeight: 600,
-              color: "#181D27",
+              color: "var(--app-text-heading)",
               fontSize: "14px",
               lineHeight: "20px",
             }}
@@ -225,16 +240,22 @@ export const UserSubscriptionInfo = () => {
           </div>
           {record.previous_pricing_plan_name && (
             <div
-              style={{ fontSize: "12px", color: "#717680", marginTop: "4px" }}
+              style={{
+                fontSize: "12px",
+                color: "var(--app-text-muted)",
+                marginTop: "4px",
+              }}
             >
-              From: {record.previous_pricing_plan_name}
+              {t("pages.subscriptions.table.fromPlan", {
+                name: record.previous_pricing_plan_name,
+              })}
             </div>
           )}
         </div>
       ),
     },
     {
-      title: "Action",
+      title: t("pages.subscriptions.table.action"),
       dataIndex: "action",
       key: "action",
       render: (action: string) => (
@@ -246,26 +267,28 @@ export const UserSubscriptionInfo = () => {
                 ? "#ECFDF3"
                 : action === "cancelled"
                   ? "#FEF3F2"
-                  : "#F9FAFB",
+                  : "var(--app-bg)",
             color:
               action === "activated" || action === "renewed"
                 ? "#027A48"
                 : action === "cancelled"
                   ? "#B42318"
-                  : "#414651",
+                  : "var(--app-text-muted)",
           }}
         >
-          {action}
+          {formatHistoryAction(action, t)}
         </Tag>
       ),
     },
     {
-      title: "Status",
+      title: t("pages.subscriptions.table.status"),
       dataIndex: "is_active",
       key: "is_active",
       render: (isActive: boolean) => (
         <Tag className={isActive ? classes.activeTag : classes.inactiveTag}>
-          {isActive ? "Active" : "Inactive"}
+          {isActive
+            ? t("pages.subscriptions.table.active")
+            : t("pages.subscriptions.table.inactive")}
         </Tag>
       ),
     },
@@ -274,7 +297,7 @@ export const UserSubscriptionInfo = () => {
       dataIndex: "created_at",
       key: "created_at",
       render: (date: string) => (
-        <span style={{ color: "#535862", fontSize: "14px" }}>
+        <span style={{ color: "var(--app-text)", fontSize: "14px" }}>
           {dayjs(date).format("MMM DD, YYYY")}
         </span>
       ),
@@ -318,7 +341,9 @@ export const UserSubscriptionInfo = () => {
             rowKey="id"
             loading={isLoadingHistory}
             title={() => (
-              <div className={classes.historyTitle}>Billing History</div>
+              <div className={classes.historyTitle}>
+                {t("pages.subscriptions.billingHistory")}
+              </div>
             )}
             pagination={{
               current: currentPage,
@@ -327,7 +352,11 @@ export const UserSubscriptionInfo = () => {
               showSizeChanger: true,
               showQuickJumper: true,
               showTotal: (total, range) =>
-                `${range[0]}-${range[1]} of ${total} records`,
+                t("pages.subscriptions.paginationTotal", {
+                  from: range[0],
+                  to: range[1],
+                  total,
+                }),
               onChange: (page, size) => {
                 setCurrentPage(page);
                 setPageSize(size || 10);
@@ -344,8 +373,8 @@ export const UserSubscriptionInfo = () => {
       <BaseModal
         open={isCancelModalOpen}
         onCancel={handleCancelModalClose}
-        title="Cancel Subscription"
-        subtitle="Are you sure you want to cancel your subscription? If you cancel, your credit card will not be charged in the future."
+        title={t("pages.subscriptions.cancelModal.title")}
+        subtitle={t("pages.subscriptions.cancelModal.subtitle")}
         width={480}
         loading={cancelPlanMutation.isPending}
         footer={
@@ -356,7 +385,7 @@ export const UserSubscriptionInfo = () => {
               onClick={handleCancelModalClose}
               disabled={cancelPlanMutation.isPending}
             >
-              Keep Subscription
+              {t("pages.subscriptions.cancelModal.keep")}
             </Button>
             <Button
               type="primary"
@@ -364,7 +393,7 @@ export const UserSubscriptionInfo = () => {
               onClick={handleConfirmCancel}
               loading={cancelPlanMutation.isPending}
             >
-              Yes, Cancel Subscription
+              {t("pages.subscriptions.cancelModal.confirm")}
             </Button>
           </div>
         }
@@ -378,8 +407,7 @@ export const UserSubscriptionInfo = () => {
               margin: 0,
             }}
           >
-            This action cannot be undone. Your subscription will remain active
-            until the end of the current billing period.
+            {t("pages.subscriptions.cancelModal.footerNote")}
           </p>
         </div>
       </BaseModal>

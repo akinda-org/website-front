@@ -1,118 +1,33 @@
 import { type TabsProps } from "antd";
-import { Suspense, useCallback, useEffect, useRef } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
+import { useTranslation } from "react-i18next";
 import { RecommendCard } from "./components/RecommendCard";
 import { LoadingSpinner } from "../../../../../router/router";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+import EarningsTab, { type EarningsSubView } from "./components/EarningsTab";
+import RatingTab, { type RatingSubView } from "./components/RatingTab";
 
 const Tabs = lazyWithRetry(() => import("./components/Tabs"));
 const Summary = lazyWithRetry(() => import("./components/Summary"));
-const Ratings = lazyWithRetry(() => import("./components/Ratings"));
 const Financials = lazyWithRetry(() => import("./components/Financials"));
-const Valuation = lazyWithRetry(() => import("./components/Valuation"));
+const ShariahReport = lazyWithRetry(() => import("./components/ShariahReport"));
 const Ranking = lazyWithRetry(() => import("./components/Ranking"));
 const Swot = lazyWithRetry(() => import("./components/Swot"));
 const Ownership = lazyWithRetry(() => import("./components/Ownership"));
-const Earnings = lazyWithRetry(() => import("./components/Earnings"));
-const Dividends = lazyWithRetry(() => import("./components/Dividends"));
 const Peers = lazyWithRetry(() => import("./components/Peers"));
 
-const baseItems: TabsProps["items"] = [
-  {
-    key: "1",
-    label: "Summary",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Summary />
-      </Suspense>
-    ),
-  },
-  {
-    key: "2",
-    label: "Ratings",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Ratings />
-      </Suspense>
-    ),
-  },
-  {
-    key: "3",
-    label: "Financials",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Financials />
-      </Suspense>
-    ),
-  },
-  {
-    key: "4",
-    label: "Valuation",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Valuation />
-      </Suspense>
-    ),
-  },
-  {
-    key: "5",
-    label: "Ranking",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Ranking />
-      </Suspense>
-    ),
-  },
-  {
-    key: "6",
-    label: "SWOT",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Swot />
-      </Suspense>
-    ),
-  },
-  {
-    key: "7",
-    label: "Ownership",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Ownership />
-      </Suspense>
-    ),
-  },
-  {
-    key: "8",
-    label: "Earnings",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Earnings />
-      </Suspense>
-    ),
-  },
-  {
-    key: "9",
-    label: "Dividends",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Dividends />
-      </Suspense>
-    ),
-  },
-  {
-    key: "10",
-    label: "Peers",
-    children: (
-      <Suspense fallback={<LoadingSpinner />}>
-        <Peers />
-      </Suspense>
-    ),
-  },
-];
-
 export default function TopHalalStockInfo() {
+  const { t } = useTranslation();
   const { symbol } = useParams<{ symbol: string }>();
   const queryClient = useQueryClient();
   const prevSymbolRef = useRef<string | undefined>(symbol);
@@ -122,6 +37,33 @@ export default function TopHalalStockInfo() {
     parse: (value) => value || "1",
     serialize: (value) => value,
   });
+
+  const [ratingView, setRatingView] = useQueryState("ratingView", {
+    defaultValue: "forecast",
+    parse: (value) => (value === "valuation" ? "valuation" : "forecast"),
+    serialize: (value) => value,
+  });
+
+  const [earningsView, setEarningsView] = useQueryState("earningsView", {
+    defaultValue: "earnings",
+    parse: (value) => (value === "dividends" ? "dividends" : "earnings"),
+    serialize: (value) => value,
+  });
+
+  const legacyTabMigrated = useRef(false);
+
+  useLayoutEffect(() => {
+    if (legacyTabMigrated.current || typeof window === "undefined") return;
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (!tab) {
+      legacyTabMigrated.current = true;
+      return;
+    }
+    if (["5", "6", "7", "8", "9", "10"].includes(tab)) {
+      legacyTabMigrated.current = true;
+      void setActiveTab(String(Number(tab) - 1));
+    }
+  }, [setActiveTab, setRatingView]);
 
   useEffect(() => {
     if (prevSymbolRef.current !== symbol && prevSymbolRef.current) {
@@ -142,6 +84,101 @@ export default function TopHalalStockInfo() {
     [setActiveTab],
   );
 
+  const items: TabsProps["items"] = useMemo(
+    () => [
+      {
+        key: "1",
+        label: t("pages.stock.tabs.summary"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Summary />
+          </Suspense>
+        ),
+      },
+      {
+        key: "2",
+        label: t("pages.stock.tabs.rating"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <RatingTab
+              ratingView={ratingView as RatingSubView}
+              onRatingViewChange={(v: RatingSubView) => void setRatingView(v)}
+            />
+          </Suspense>
+        ),
+      },
+      {
+        key: "3",
+        label: t("pages.stock.tabs.financials"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Financials />
+          </Suspense>
+        ),
+      },
+      {
+        key: "4",
+        label: t("pages.stock.tabs.shariahReport"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <ShariahReport />
+          </Suspense>
+        ),
+      },
+      {
+        key: "5",
+        label: t("pages.stock.tabs.ranking"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Ranking />
+          </Suspense>
+        ),
+      },
+      {
+        key: "6",
+        label: t("pages.stock.tabs.swot"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Swot />
+          </Suspense>
+        ),
+      },
+      {
+        key: "7",
+        label: t("pages.stock.tabs.ownership"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Ownership />
+          </Suspense>
+        ),
+      },
+      {
+        key: "8",
+        label: t("pages.stock.tabs.earnings"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <EarningsTab
+              earningsView={earningsView as EarningsSubView}
+              onEarningsViewChange={(v: EarningsSubView) =>
+                void setEarningsView(v)
+              }
+            />
+          </Suspense>
+        ),
+      },
+      {
+        key: "9",
+        label: t("pages.stock.tabs.peers"),
+        children: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Peers />
+          </Suspense>
+        ),
+      },
+    ],
+    [t, ratingView, setRatingView, earningsView, setEarningsView],
+  );
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
       <Suspense fallback={<LoadingSpinner />}>
@@ -150,9 +187,10 @@ export default function TopHalalStockInfo() {
       <Suspense fallback={<LoadingSpinner />}>
         <Tabs
           activeKey={activeTab}
-          items={baseItems}
+          items={items}
           onChange={onChange}
           destroyOnHidden
+          skeletonCount={9}
         />
       </Suspense>
     </div>

@@ -1,0 +1,196 @@
+/* Legal pages — Inter, Akinda purple, editorial layout */
+.shell {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--app-text);
+}
+
+.hero {
+  position: relative;
+  margin-bottom: 36px;
+  padding: 32px 28px 36px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--app-accent-border);
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 0% 0%,
+      rgba(159, 119, 237, 0.18),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 100% 100%,
+      rgba(127, 86, 217, 0.12),
+      transparent 50%
+    ),
+    var(--app-gradient-legal);
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 12px 32px -12px rgba(105, 65, 198, 0.14);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(
+    180deg,
+    var(--app-brand-muted),
+    var(--app-brand)
+  );
+}
+
+.heroInner {
+  position: relative;
+  z-index: 1;
+  padding-left: 12px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--app-brand-muted);
+}
+
+.docTitle {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3.5vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--app-text);
+}
+
+.lastUpdated {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--app-text-subtle);
+}
+
+.body {
+  margin: 0;
+}
+
+.sectionBreak {
+  margin: 40px 0 20px;
+  padding-top: 28px;
+  border-top: 1px solid var(--app-border-muted);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+}
+
+.sectionBreak:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.h3 {
+  margin: 28px 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+}
+
+.h3:first-child {
+  margin-top: 0;
+}
+
+.h4 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--app-heading-muted);
+}
+
+.p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--app-text-secondary);
+}
+
+.p:last-child {
+  margin-bottom: 0;
+}
+
+.ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.li {
+  position: relative;
+  margin: 0 0 10px;
+  padding-left: 22px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--app-text-secondary);
+}
+
+.li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    var(--app-brand-muted),
+    var(--app-brand)
+  );
+}
+
+.emphasis {
+  margin: 18px 0;
+  padding: 18px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-text);
+  background: var(--app-gradient-emphasis);
+  border-left: 4px solid var(--app-brand-muted);
+  border-radius: 0 10px 10px 0;
+}
+
+.link {
+  color: var(--app-brand-muted);
+  font-weight: 500;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.subLabel {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-heading-muted);
+}

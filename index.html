@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem("akinda-color-scheme");
+          if (m === "dark" || m === "light") {
+            document.documentElement.setAttribute("data-theme", m);
+            document.documentElement.style.colorScheme = m;
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta charset="UTF-8" />
 
     <!-- Google Tag Manager -->

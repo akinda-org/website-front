@@ -10,7 +10,6 @@ const useStyles = createUseStyles(() => ({
     width: "max-content",
     alignItems: "center",
     borderRadius: 16,
-    mixBlendMode: "multiply",
     fontSize: 12,
     fontWeight: 500,
     lineHeight: "18px",

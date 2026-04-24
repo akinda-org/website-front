@@ -1,15 +1,15 @@
 import React, { useMemo } from "react";
 import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
+import { useTranslation } from "react-i18next";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
 import { useHistoricalPriceEod } from "../../../../../../../../../src/api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -19,7 +19,7 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   consensusTable: {
@@ -27,12 +27,12 @@ const useStyles = createUseStyles({
       textAlign: "left",
       fontWeight: 600,
       fontSize: "12px",
-      color: Color.text.quaternary["500"],
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      color: "var(--app-text-muted)",
+      borderBottom: "1px solid var(--app-border)",
       padding: "12px 16px",
     },
     "& .ant-table-tbody > tr > td": {
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--app-border)",
       padding: "12px 16px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
@@ -40,15 +40,15 @@ const useStyles = createUseStyles({
     },
   },
   currencyCell: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: 500,
   },
   percentageCell: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: 500,
   },
   analystCell: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: 500,
   },
 });
@@ -117,6 +117,7 @@ export const ConsensusDividendEstimates: React.FC<
   ConsensusDividendEstimatesProps
 > = ({ symbol = "AAPL", from = "2025-10-07", to = "2025-11-07" }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
 
   const { data, isLoading, error } = useHistoricalPriceEod(
     { symbol, from, to },
@@ -144,13 +145,13 @@ export const ConsensusDividendEstimates: React.FC<
 
   const columns: ColumnType<ConsensusDividendEstimatesRow>[] = [
     {
-      title: "Fiscal Period Ending",
+      title: t("pages.topHalal.info.dividends.consensusEstimates.fiscalPeriodEnding"),
       dataIndex: "fiscalPeriodEnding",
       key: "fiscalPeriodEnding",
       width: 180,
     },
     {
-      title: "Consensus Rate",
+      title: t("pages.topHalal.info.dividends.consensusEstimates.consensusRate"),
       dataIndex: "consensusRate",
       key: "consensusRate",
       width: 140,
@@ -159,7 +160,7 @@ export const ConsensusDividendEstimates: React.FC<
       ),
     },
     {
-      title: "Consensus Yield",
+      title: t("pages.topHalal.info.dividends.consensusEstimates.consensusYield"),
       dataIndex: "consensusYield",
       key: "consensusYield",
       width: 140,
@@ -168,7 +169,7 @@ export const ConsensusDividendEstimates: React.FC<
       ),
     },
     {
-      title: "Low",
+      title: t("pages.topHalal.info.dividends.consensusEstimates.low"),
       dataIndex: "low",
       key: "low",
       width: 100,
@@ -177,7 +178,7 @@ export const ConsensusDividendEstimates: React.FC<
       ),
     },
     {
-      title: "High",
+      title: t("pages.topHalal.info.dividends.consensusEstimates.high"),
       dataIndex: "high",
       key: "high",
       width: 100,
@@ -186,7 +187,7 @@ export const ConsensusDividendEstimates: React.FC<
       ),
     },
     {
-      title: "# of Analysts",
+      title: t("pages.topHalal.info.dividends.consensusEstimates.analystsCount"),
       dataIndex: "numberOfAnalysts",
       key: "numberOfAnalysts",
       width: 120,
@@ -201,7 +202,9 @@ export const ConsensusDividendEstimates: React.FC<
       <Table<ConsensusDividendEstimatesRow>
         title={() => (
           <div className={classes.header}>
-            <h3 className={classes.title}>Consensus Dividend Estimates</h3>
+        <h3 className={classes.title}>
+          {t("pages.topHalal.info.dividends.consensusEstimates.title")}
+        </h3>
           </div>
         )}
         className={classes.consensusTable}
@@ -214,8 +217,10 @@ export const ConsensusDividendEstimates: React.FC<
         loading={isLoading}
         locale={{
           emptyText: error
-            ? `Error loading dividend estimates: ${error.message}`
-            : "No dividend estimates available",
+            ? t("pages.topHalal.info.dividends.consensusEstimates.errorLoading", {
+                message: error.message,
+              })
+            : t("pages.topHalal.info.dividends.consensusEstimates.noData"),
         }}
       />
     </div>

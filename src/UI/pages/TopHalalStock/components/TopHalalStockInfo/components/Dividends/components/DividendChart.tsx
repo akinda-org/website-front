@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   BarChart,
   type BarChartData,
@@ -10,29 +11,34 @@ interface DividendChartProps {
   symbol?: string;
 }
 
-const dividendSeries: BarChartSeries[] = [
-  {
-    dataKey: "actual",
-    name: "Dividend Actual",
-    fill: "#8B5CF6",
-    radius: [4, 4, 4, 4],
-    barSize: 32,
-  },
-  {
-    dataKey: "estimate",
-    name: "Dividend Estimate",
-    fill: "#E5E7EB",
-    radius: [4, 4, 4, 4],
-    barSize: 32,
-  },
-];
-
 const formatTooltipValue = (value: number, _name: string) =>
   `$${value?.toFixed(2)}`;
 
 const formatDateParam = (date: Date) => date.toISOString().split("T")[0];
 
 export const DividendChart = ({ symbol = "AAPL" }: DividendChartProps) => {
+  const { t } = useTranslation();
+
+  const dividendSeries = useMemo<BarChartSeries[]>(
+    () => [
+      {
+        dataKey: "actual",
+        name: t("pages.topHalal.info.dividendVsEstimate.actual"),
+        fill: "#8B5CF6",
+        radius: [4, 4, 4, 4],
+        barSize: 32,
+      },
+      {
+        dataKey: "estimate",
+        name: t("pages.topHalal.info.dividendVsEstimate.estimate"),
+        fill: "#E5E7EB",
+        radius: [4, 4, 4, 4],
+        barSize: 32,
+      },
+    ],
+    [t],
+  );
+
   const endDate = new Date();
   const startDate = new Date();
   startDate.setFullYear(endDate.getFullYear() - 1);
@@ -134,24 +140,26 @@ export const DividendChart = ({ symbol = "AAPL" }: DividendChartProps) => {
   }, [data?.data]);
 
   if (isLoading) {
-    return <div>Loading dividend data…</div>;
+    return <div>{t("pages.topHalal.info.dividendChart.loading")}</div>;
   }
 
   if (error) {
     return (
-      <div>{`Failed to load dividend data: ${
-        error.message ?? "Unknown error"
-      }`}</div>
+      <div>
+        {t("pages.topHalal.info.dividendChart.failedLoad", {
+          message: error.message ?? t("pages.topHalal.info.dividendChart.unknownError"),
+        })}
+      </div>
     );
   }
 
   if (!chartData.length) {
-    return <div>No dividend data available.</div>;
+    return <div>{t("pages.topHalal.info.dividendChart.noData")}</div>;
   }
 
   return (
     <BarChart
-      title="Dividend Actual vs Estimate"
+      title={t("pages.topHalal.info.dividendVsEstimate.title")}
       data={chartData}
       series={dividendSeries}
       xAxisKey="month"

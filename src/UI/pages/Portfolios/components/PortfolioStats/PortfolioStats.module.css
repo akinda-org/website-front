@@ -3,8 +3,8 @@
 }
 
 .metricGroup {
-  background-color: #ffffff;
-  border: 1px solid #e9eaeb;
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
   box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
   display: grid;
@@ -14,8 +14,8 @@
 }
 
 .metricItem {
-  background-color: #ffffff;
-  border-right: 1px solid #e9eaeb;
+  background-color: var(--app-surface);
+  border-right: 1px solid var(--app-border);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -31,7 +31,7 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
-  color: #414651;
+  color: var(--app-text-muted);
 }
 
 .metricContent {
@@ -45,7 +45,7 @@
   font-size: 20px;
   line-height: 30px;
   font-weight: 600;
-  color: #181d27;
+  color: var(--app-text-heading);
 }
 
 .metricPositive {
@@ -68,7 +68,7 @@
   }
 
   .metricItem {
-    border-bottom: 1px solid #e9eaeb;
+    border-bottom: 1px solid var(--app-border);
   }
 
   .metricItem:nth-child(2n) {
@@ -90,7 +90,7 @@
   }
 
   .metricItem:not(:last-child) {
-    border-bottom: 1px solid #e9eaeb;
+    border-bottom: 1px solid var(--app-border);
   }
 
   .metricItem:last-child {

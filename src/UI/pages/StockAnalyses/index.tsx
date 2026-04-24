@@ -15,7 +15,6 @@ import type {
 } from "../../../api/services/stock-analysis.type";
 import { useStockCategories } from "../../../api/services/stock-category.hooks";
 import { is402Error } from "../../../api/utils/error.utils";
-import { Color } from "../../../assets/colors";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { PathGenerators } from "../../../router/paths";
 import Table from "../../components/CustomAntdComponents/Table";
@@ -29,8 +28,10 @@ import {
 } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
 import { StockAnalysesTableTitle } from "./StockAnalysesTableTitle";
+import { useTranslation } from "react-i18next";
 
 export default function StockAnalyses() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
@@ -105,9 +106,9 @@ export default function StockAnalyses() {
   const handleDeleteStockAnalysis = async (analysisId: string) => {
     try {
       await deleteStockAnalysisMutation.mutateAsync(analysisId);
-      message.success("Stock analysis deleted successfully");
+      message.success(t("pages.stockAnalyses.deleteSuccess"));
     } catch (error) {
-      message.error("Failed to delete stock analysis");
+      message.error(t("pages.stockAnalyses.deleteError"));
       console.error("Delete stock analysis error:", error);
     }
   };
@@ -129,7 +130,7 @@ export default function StockAnalyses() {
 
   const baseColumns: ColumnType<StockAnalysis>[] = [
     {
-      title: "Company",
+      title: t("pages.stockAnalyses.columns.company"),
       dataIndex: "company",
       key: "company",
       width: 200,
@@ -138,36 +139,46 @@ export default function StockAnalyses() {
         // record.url -- предполагается, что поле называется url
         const companyTitle = record.company;
 
-        return <div title={companyTitle}>{companyTitle}</div>;
+        return (
+          <div
+            title={companyTitle}
+            style={{
+              color: "var(--app-text-heading)",
+              fontWeight: 500,
+            }}
+          >
+            {companyTitle}
+          </div>
+        );
       },
     },
     {
-      title: "Sector",
+      title: t("pages.stockAnalyses.columns.sector"),
       dataIndex: "sector",
       key: "sector",
       width: 130,
       render: (sector: string) => <TextTableValue text={sector || "-"} />,
     },
     {
-      title: "Ticker",
+      title: t("pages.stockAnalyses.columns.ticker"),
       dataIndex: "ticket",
       key: "ticket",
       width: 100,
       render: (ticket: string) => (
         <Link to={`/symbol/${ticket}`}>
-          <div style={{ color: "#7F56D9" }}>{ticket || "-"}</div>
+          <div style={{ color: "var(--app-brand-muted)" }}>{ticket || "-"}</div>
         </Link>
       ),
     },
     {
-      title: "Given By",
+      title: t("pages.stockAnalyses.columns.givenBy"),
       dataIndex: "given_by",
       key: "given_by",
       width: 150,
       render: (givenBy: string) => <TextTableValue text={givenBy || "-"} />,
     },
     {
-      title: "Signal",
+      title: t("pages.stockAnalyses.columns.signal"),
       dataIndex: "signal",
       key: "signal",
       width: 100,
@@ -183,7 +194,7 @@ export default function StockAnalyses() {
         ),
     },
     {
-      title: "Date",
+      title: t("pages.stockAnalyses.columns.date"),
       dataIndex: "data_analytic_created",
       key: "data_analytic_created",
       width: 140,
@@ -194,7 +205,7 @@ export default function StockAnalyses() {
       ),
     },
     {
-      title: "Update",
+      title: t("pages.stockAnalyses.columns.update"),
       dataIndex: "updated_result",
       key: "updated_result",
       width: 100,
@@ -210,7 +221,7 @@ export default function StockAnalyses() {
         ),
     },
     {
-      title: "Date",
+      title: t("pages.stockAnalyses.columns.date"),
       dataIndex: "data_analytic_updated",
       key: "data_analytic_updated",
       width: 150,
@@ -221,7 +232,7 @@ export default function StockAnalyses() {
       ),
     },
     {
-      title: "Result",
+      title: t("pages.stockAnalyses.columns.result"),
       dataIndex: "result",
       key: "result",
       width: 100,
@@ -238,9 +249,11 @@ export default function StockAnalyses() {
           normalizedResult === "take 2" ||
           normalizedResult === "take 3"
         ) {
-          tagColor = "green";
+          tagColor = "success";
         } else if (normalizedResult === "stoploss") {
-          tagColor = "red";
+          tagColor = "error";
+        } else {
+          tagColor = "warning";
         }
 
         return (
@@ -259,7 +272,10 @@ export default function StockAnalyses() {
       render: (record: StockAnalysis) =>
         record.report_id ? (
           <Link to={PathGenerators.REPORT_DETAIL_ID(record.report_id)}>
-            <TextTableValue color={Color.brand.secondary} text={"Report"} />
+            <TextTableValue
+              color="var(--app-brand-muted)"
+              text={t("pages.stockAnalyses.report")}
+            />
           </Link>
         ) : (
           "-"
@@ -274,21 +290,21 @@ export default function StockAnalyses() {
     render: (record: StockAnalysis) => (
       <Flex gap={2} align="center">
         <Popconfirm
-          title="Delete Stock Analysis"
-          description="Are you sure you want to delete this stock analysis?"
+          title={t("pages.stockAnalyses.deleteTitle")}
+          description={t("pages.stockAnalyses.deleteDescription")}
           onConfirm={() => handleDeleteStockAnalysis(record.id)}
-          okText="Yes"
-          cancelText="No"
+          okText={t("pages.stockAnalyses.yes")}
+          cancelText={t("pages.stockAnalyses.no")}
         >
           <TableActionButton
             icon={<TrashtIcon />}
-            title="Delete"
+            title={t("pages.stockAnalyses.delete")}
             disabled={deleteStockAnalysisMutation.isPending}
           />
         </Popconfirm>
         <TableActionButton
           icon={<EditIcon />}
-          title="Edit"
+          title={t("pages.stockAnalyses.edit")}
           onClick={() => handleEditClick(record)}
         />
       </Flex>
@@ -300,7 +316,11 @@ export default function StockAnalyses() {
     : baseColumns;
 
   if (error && !is402Error(error)) {
-    return <div>Error loading stock analyses: {error.message}</div>;
+    return (
+      <div style={{ color: "var(--app-text)" }}>
+        {t("pages.stockAnalyses.errorLoading", { message: error.message })}
+      </div>
+    );
   }
 
   const tableData =
@@ -343,7 +363,7 @@ export default function StockAnalyses() {
           showSizeChanger: true,
           showQuickJumper: true,
           showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} stock analyses`,
+            t("pages.stockAnalyses.paginationSummary", { from: range[0], to: range[1], total }),
           onChange: (page, size) => {
             setCurrentPage(page);
             setPageSize(size || 10);
@@ -364,3 +384,5 @@ export default function StockAnalyses() {
     </>
   );
 }
+
+

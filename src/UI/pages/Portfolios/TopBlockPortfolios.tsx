@@ -9,6 +9,7 @@ import { CreateModal } from "./CreateModal";
 import { DeletePortfolioModal } from "./DeletePortfolioModal";
 import { SharePortfolioModal } from "./SharePortfolioModal";
 import { Flex } from "antd";
+import { useTranslation } from "react-i18next";
 
 interface TopBlockPortfoliosProps {
   isEmpty: boolean;
@@ -19,6 +20,7 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
   isEmpty,
   onAddSymbol,
 }) => {
+  const { t } = useTranslation();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isPortfolioSelectOpen, setIsPortfolioSelectOpen] = useState(false);
   const dropdownTriggerRef = React.useRef<HTMLDivElement | null>(null);
@@ -32,18 +34,16 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
   } = usePortfoliosContext();
 
   const hasCurrentPortfolio = Boolean(currentPortfolio);
-  const currentPortfolioName = currentSelectionName ?? "My Portfolio 2025";
+  const currentPortfolioName =
+    currentSelectionName ?? t("pages.portfolios.defaultPortfolioName");
   const isBrokerAccountActive = activeSelectionType === "account";
   const isBrokerBadge = currentSelectionBadge === "Broker";
 
   if (isEmpty) {
     return (
       <Flex vertical gap={4}>
-        <span className={styles.titleText}>My portfolio</span>
-        <p className={styles.subtitle}>
-          Manage your personal halal investments, holdings, and compliance
-          status in one secure dashboard.
-        </p>
+        <span className={styles.titleText}>{t("pages.portfolios.pageTitle")}</span>
+        <p className={styles.subtitle}>{t("pages.portfolios.pageSubtitle")}</p>
       </Flex>
     );
   }
@@ -77,14 +77,13 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
             <span
               className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
             >
-              {currentSelectionBadge}
+              {currentSelectionBadge === "Broker"
+                ? t("pages.portfolios.badgeBroker")
+                : currentSelectionBadge}
             </span>
           )}
         </div>
-        <p className={styles.subtitle}>
-          Manage your personal halal investments, holdings, and compliance
-          status in one secure dashboard.
-        </p>
+        <p className={styles.subtitle}>{t("pages.portfolios.pageSubtitle")}</p>
       </div>
       <CreateModal />
       <DeletePortfolioModal />
@@ -98,7 +97,7 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
             onClick={onAddSymbol}
             disabled={!hasCurrentPortfolio}
           >
-            Add Symbol
+            {t("pages.portfolios.addSymbol")}
           </Button>
         )}
         <div className={styles.iconButtonsRow}>

@@ -83,7 +83,7 @@ const useStyles = createUseStyles({
     flexDirection: "column",
   },
   header: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: "12px 12px 0 0",
     padding: "20px 24px",
     borderBottom: "1px solid #e9eaeb",
@@ -97,7 +97,7 @@ const useStyles = createUseStyles({
     margin: 0,
   },
   tableContainer: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: "0 0 12px 12px",
   },
   typeBadge: {
@@ -105,7 +105,7 @@ const useStyles = createUseStyles({
     alignItems: "center",
     gap: "4px",
     padding: "2px 6px",
-    background: "#ffffff",
+    background: "var(--app-surface)",
     border: "1px solid #d5d7da",
     borderRadius: "6px",
   },

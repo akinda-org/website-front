@@ -1,5 +1,6 @@
 import { message } from "antd";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BigFolderIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -8,6 +9,7 @@ import styles from "./CreateModal.module.css";
 import { usePortfoliosContext } from "./Portfolios.context";
 
 export const CreateModal: React.FC = () => {
+  const { t } = useTranslation();
   const [portfolioName, setPortfolioName] = useState<string>("");
   const {
     createPortfolio,
@@ -34,19 +36,24 @@ export const CreateModal: React.FC = () => {
   }, [isCreateModalOpen, isEditMode, editingPortfolio]);
 
   const modalTitle = useMemo(
-    () => (isEditMode ? "Update Portfolio" : "Create Portfolio"),
-    [isEditMode]
+    () =>
+      isEditMode
+        ? t("pages.portfolios.createModal.updateTitle")
+        : t("pages.portfolios.createModal.createTitle"),
+    [isEditMode, t]
   );
 
   const modalSubtitle = useMemo(
     () =>
       isEditMode
-        ? "Rename the selected portfolio folder"
-        : "Please enter a name for portfolio",
-    [isEditMode]
+        ? t("pages.portfolios.createModal.updateSubtitle")
+        : t("pages.portfolios.createModal.createSubtitle"),
+    [isEditMode, t]
   );
 
-  const submitButtonLabel = isEditMode ? "Update" : "Create";
+  const submitButtonLabel = isEditMode
+    ? t("pages.portfolios.createModal.update")
+    : t("pages.portfolios.createModal.create");
 
   const resetForm = () => {
     setPortfolioName("");
@@ -55,7 +62,7 @@ export const CreateModal: React.FC = () => {
   const handleSubmit = async () => {
     const trimmedName = portfolioName.trim();
     if (!trimmedName) {
-      message.warning("Please enter a portfolio name.");
+      message.warning(t("pages.portfolios.createModal.nameRequired"));
       return;
     }
 
@@ -89,7 +96,7 @@ export const CreateModal: React.FC = () => {
       footer={
         <>
           <Button onClick={handleCancel} className={styles["upload-button"]}>
-            Cancel
+            {t("pages.portfolios.createModal.cancel")}
           </Button>
           <Button
             type="primary"
@@ -105,9 +112,11 @@ export const CreateModal: React.FC = () => {
     >
       <div className={styles["modal-content-wrapper"]}>
         <div className={styles["form-field"]}>
-          <label className={styles["field-label"]}>Portfolio name</label>
+          <label className={styles["field-label"]}>
+            {t("pages.portfolios.createModal.portfolioName")}
+          </label>
           <Input
-            placeholder="Enter portfolio name"
+            placeholder={t("pages.portfolios.createModal.enterName")}
             value={portfolioName}
             onChange={(e) => setPortfolioName(e.target.value)}
             className={styles["portfolio-input"]}

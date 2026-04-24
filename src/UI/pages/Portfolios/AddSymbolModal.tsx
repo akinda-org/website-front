@@ -1,5 +1,6 @@
 import { AutoComplete, Form, Spin, message } from "antd";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchStocks } from "../../../api/services/stock-analysis.hooks";
 import type { StockSearchResult } from "../../../api/services/stock-analysis.type";
 import { BigFolderIcon, SearchIcon } from "../../../assets/icons";
@@ -25,6 +26,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
   isAddSymbolModalOpen,
   setIsAddSymbolModalOpen,
 }) => {
+  const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState<string>("");
   const [selectedStock, setSelectedStock] = useState<StockSearchResult | null>(
     null
@@ -69,14 +71,14 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
     try {
       await form.validateFields();
       if (!currentPortfolio) {
-        message.warning("Please select a portfolio first.");
+        message.warning(t("pages.portfolios.addSymbolModal.selectPortfolioFirst"));
         return;
       }
 
       const quantity = form.getFieldValue("quantity");
       const symbol = form.getFieldValue("symbol");
       if (!symbol || !selectedStock) {
-        message.warning("Please select a stock to add.");
+        message.warning(t("pages.portfolios.addSymbolModal.selectStockFirst"));
         return;
       }
 
@@ -109,14 +111,14 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
       open={isAddSymbolModalOpen}
       onCancel={handleCancel}
       width={400}
-      title="Add Stocks to Follow"
-      subtitle="Please add stocks for portfolio"
+      title={t("pages.portfolios.addSymbolModal.title")}
+      subtitle={t("pages.portfolios.addSymbolModal.subtitle")}
       icon={<BigFolderIcon />}
       iconWithBorder={false}
       footer={
         <>
           <Button onClick={handleCancel} className={styles["cancel-button"]}>
-            Cancel
+            {t("pages.portfolios.addSymbolModal.cancel")}
           </Button>
           <Button
             type="primary"
@@ -125,7 +127,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
             disabled={!selectedStock || isAddingStock || !currentPortfolio}
             loading={isAddingStock}
           >
-            Done
+            {t("pages.portfolios.addSymbolModal.done")}
           </Button>
         </>
       }
@@ -139,7 +141,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
           initialValues={{ quantity: undefined, symbol: undefined }}
         >
           <Form.Item
-            label="Stock"
+            label={t("pages.portfolios.addSymbolModal.stock")}
             name="symbol"
             rules={[{ required: true, message: "" }]}
             messageVariables={{}}
@@ -162,9 +164,9 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
               style={{ width: "100%" }}
               notFoundContent={
                 searchValue.length > 0 && !isSearching
-                  ? "No stocks found"
+                  ? t("pages.portfolios.addSymbolModal.noStocksFound")
                   : isSearching
-                  ? "Searching..."
+                  ? t("pages.portfolios.addSymbolModal.searching")
                   : null
               }
               filterOption={false}
@@ -173,7 +175,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
               disabled={!!selectedStock}
             >
               <Input
-                placeholder="Search stocks"
+                placeholder={t("pages.portfolios.addSymbolModal.searchPlaceholder")}
                 prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
                 disabled={!!selectedStock}
               />
@@ -185,7 +187,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
             </Tag>
           )}
           <Form.Item
-            label="Quantity"
+            label={t("pages.portfolios.addSymbolModal.quantity")}
             name="quantity"
             rules={[
               { required: true, message: "" },
@@ -198,7 +200,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
             ]}
           >
             <InputNumber
-              placeholder="Enter quantity"
+              placeholder={t("pages.portfolios.addSymbolModal.enterQuantity")}
               style={{ width: "100%" }}
               min={1}
               size="large"

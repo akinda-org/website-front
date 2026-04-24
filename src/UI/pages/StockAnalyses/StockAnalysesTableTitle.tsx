@@ -11,12 +11,14 @@ import { Button } from "../../components/CustomAntdComponents/Button";
 import Tabs from "../../components/CustomAntdComponents/Tabs";
 import CustomSelect from "../../components/CustomSelect/CustomSelect";
 import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+import { useTranslation } from "react-i18next";
 
 export const StockAnalysesTableTitle = ({
   last_updated,
 }: {
   last_updated: string;
 }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = showDataMonipulationButtonsByRole(
@@ -50,7 +52,7 @@ export const StockAnalysesTableTitle = ({
 
   const tabsItems = [
     {
-      label: "All",
+      label: t("pages.stockAnalyses.all"),
       key: "all",
     },
     ...(categoriesResponse?.data.map((category) => ({
@@ -74,7 +76,16 @@ export const StockAnalysesTableTitle = ({
         wrap={true}
       >
         <Flex align="start" gap={8} wrap>
-          Stock Analyses
+          <span
+            style={{
+              color: "var(--app-text-heading)",
+              fontWeight: 600,
+              fontSize: 20,
+              lineHeight: "28px",
+            }}
+          >
+            {t("pages.stockAnalyses.title")}
+          </span>
           {shouldShowLastUpdated ? (
             <Tag
               style={{
@@ -84,7 +95,7 @@ export const StockAnalysesTableTitle = ({
               }}
               color="purple"
             >
-              Updated: {lastUpdatedDayJs.format("MMM DD, YYYY")}
+              {t("pages.stockAnalyses.updated", { date: lastUpdatedDayJs.format("MMM DD, YYYY") })}
             </Tag>
           ) : null}
         </Flex>
@@ -94,7 +105,7 @@ export const StockAnalysesTableTitle = ({
               <CustomSelect
                 value={selectedCategory}
                 onChange={handleSelectChange}
-                placeholder="Select category"
+                placeholder={t("pages.stockAnalyses.selectCategory")}
                 options={selectOptions}
               />
             ) : (
@@ -111,12 +122,12 @@ export const StockAnalysesTableTitle = ({
               icon={<PlusOutlined />}
               type="primary"
               onClick={handleAddClick}
-            >
-              Add stock
-            </Button>
+            >{t("pages.stockAnalyses.addStock")}</Button>
           )}
         </Flex>
       </Flex>
     </>
   );
 };
+
+

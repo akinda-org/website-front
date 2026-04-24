@@ -7,6 +7,14 @@ import type { SecFilingItem } from "../../../../../../../../api/services/financi
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
+  tableTitle: {
+    padding: 20,
+    color: "var(--app-text-heading)",
+  },
+  cellText: {
+    color: "var(--app-text-heading)",
+    fontWeight: 500,
+  },
   documentLink: {
     color: "#2563EB",
     textDecoration: "none",
@@ -65,7 +73,7 @@ export const Financials: React.FC<FinancialsProps> = ({
       // sorter: (a, b) =>
       //   new Date(a.fillingDate).getTime() - new Date(b.fillingDate).getTime(),
       render: (text: string) => (
-        <span style={{ color: "#6B7280", fontWeight: "500" }}>{text}</span>
+        <span className={classes.cellText}>{text}</span>
       ),
     },
     {
@@ -106,14 +114,14 @@ export const Financials: React.FC<FinancialsProps> = ({
       //   );
       // },
       render: (text: string) => (
-        <span style={{ color: "#6B7280", fontWeight: "500" }}>{text}</span>
+        <span className={classes.cellText}>{text}</span>
       ),
     },
   ];
 
   return (
     <Table
-      title={() => <div style={{ padding: 20 }}>Financials</div>}
+      title={() => <div className={classes.tableTitle}>Financials</div>}
       columns={columns}
       dataSource={filingsData}
       showHeader={true}

@@ -103,7 +103,7 @@ const useCustomStyles = createUseStyles({
     flexDirection: "column",
   },
   header: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: "12px 12px 0 0",
     padding: "20px 24px",
   },
@@ -116,7 +116,7 @@ const useCustomStyles = createUseStyles({
     margin: 0,
   },
   table: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderTop: "1px solid #e9eaeb",
     borderRadius: "0 0 12px 12px",
   },
@@ -143,7 +143,7 @@ const useCustomStyles = createUseStyles({
     color: "#181d27",
   },
   tableContainer: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderTop: "1px solid #e9eaeb",
     borderRadius: "0 0 12px 12px",
   },

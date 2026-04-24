@@ -1,34 +1,23 @@
+import type { ReactNode } from "react";
 import { UserOutlined } from "@ant-design/icons";
 import { Avatar, Divider, Flex, Popover } from "antd";
 import classNames from "classnames";
 import { createUseStyles } from "react-jss";
 import { NavLink } from "react-router-dom";
-import { Color } from "../../../../assets/colors";
+import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { LogoutIcon } from "../../../../assets/icons";
-import type {
-  PersonalInfoMenuItem,
-  MySubscriptionMenuItem,
-  NotificationSettingsMenuItem,
-  MyTicketsMenuItem,
-  MyCoursesMenuItem,
-  MyPortfolioMenuItem,
-  MyCardsMenuItem,
-} from "./links";
 import { MenuItems } from "./links";
 import { Link } from "react-router-dom";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { Paths } from "../../../../router/paths";
 
-type MenuItem =
-  | typeof PersonalInfoMenuItem
-  | typeof MySubscriptionMenuItem
-  | typeof NotificationSettingsMenuItem
-  | typeof MyTicketsMenuItem
-  | typeof MyCoursesMenuItem
-  | typeof MyPortfolioMenuItem
-  | typeof MyCardsMenuItem;
+type MenuItem = {
+  icon: ReactNode;
+  labelKey: string;
+  path: string;
+};
 
 const useStyles = createUseStyles({
   myPopover: {},
@@ -43,23 +32,32 @@ const useStyles = createUseStyles({
     minWidth: "244px",
     transition: "0.2s",
     borderRadius: "8px",
+    color: "var(--app-text-heading)",
     "&:not(:last-child)": {
       marginBottom: "2px",
     },
+    "&:hover": {
+      background: "var(--app-surface-muted)",
+    },
+    "& svg": {
+      color: "var(--app-text-heading)",
+    },
   },
   activeMenuItem: {
-    background: "#f5f5f5",
+    background: "var(--app-surface-muted)",
   },
   label: {
-    color: Color.text.secondary[700],
+    color: "inherit",
     fontWeight: 600,
   },
   divider: {
     margin: "10px 0px !important",
+    borderColor: "var(--app-border) !important",
   },
 });
 
 const ProgileMenuContent = () => {
+  const { t } = useTranslation();
   const { logout, user } = useAuth();
   const classes = useStyles();
 
@@ -84,7 +82,7 @@ const ProgileMenuContent = () => {
               >
                 <Flex align="center" gap={8}>
                   {link.icon}
-                  <div className={classes.label}>{link.label}</div>
+                  <div className={classes.label}>{t(link.labelKey)}</div>
                 </Flex>
               </NavLink>
             );
@@ -103,7 +101,7 @@ const ProgileMenuContent = () => {
               >
                 <Flex align="center" gap={8}>
                   {link.icon}
-                  <div className={classes.label}>{link.label}</div>
+                  <div className={classes.label}>{t(link.labelKey)}</div>
                 </Flex>
               </NavLink>
             );
@@ -114,18 +112,18 @@ const ProgileMenuContent = () => {
         <a className={classes.menuItem} onClick={logout}>
           <Flex align="center" gap={8}>
             <LogoutIcon />
-            <div className={classes.label}>Sign out</div>
+            <div className={classes.label}>{t("layout.profileMenu.signOut")}</div>
           </Flex>
         </a>
       ) : (
         <Flex gap={"8px"}>
           <Link to={Paths.LOGIN}>
             <Button style={{ width: "100%" }} type="default">
-              Login
+              {t("layout.login")}
             </Button>
           </Link>
           <Link to={Paths.SIGN_UP}>
-            <Button type="primary">Sign up</Button>
+            <Button type="primary">{t("layout.signUp")}</Button>
           </Link>
         </Flex>
       )}

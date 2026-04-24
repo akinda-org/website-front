@@ -593,6 +593,13 @@ const normalizeSnaptradeAccountsResponse = (
     if (Array.isArray(data)) {
       return payload as GetSnaptradeAccountsResponse;
     }
+    const p = payload as GetSnaptradeAccountsResponse;
+    return {
+      success: p.success,
+      data: [],
+      error: p.error,
+      message: p.message,
+    };
   }
 
   if (Array.isArray(payload)) {
@@ -606,7 +613,7 @@ const normalizeSnaptradeAccountsResponse = (
 
   return {
     success: true,
-    data: payload ? [payload] : [],
+    data: payload ? [payload as SnaptradeAccount] : [],
     error: "",
     message: "",
   };
@@ -626,6 +633,13 @@ const normalizeSnaptradeHoldingsResponse = (
     if (Array.isArray(data)) {
       return payload as GetSnaptradeAccountHoldingsResponse;
     }
+    const p = payload as GetSnaptradeAccountHoldingsResponse;
+    return {
+      success: p.success,
+      data: [],
+      error: p.error,
+      message: p.message,
+    };
   }
 
   if (Array.isArray(payload)) {
@@ -639,7 +653,7 @@ const normalizeSnaptradeHoldingsResponse = (
 
   return {
     success: true,
-    data: payload ? [payload] : [],
+    data: payload ? [payload as SnaptradeHolding] : [],
     error: "",
     message: "",
   };

@@ -1,9 +1,9 @@
 import { App, Checkbox, Divider, Form, Row, Typography } from "antd";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
-import { Color } from "../../../assets/colors";
 import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { useIsMobile } from "../../../hooks/useIsMobile";
@@ -17,7 +17,7 @@ import { AppleIcon, GoogleIcon } from "../../../assets/icons";
 
 const useStyles = createUseStyles({
   secondaryText: {
-    color: Color.text.tertiary[600],
+    color: "var(--app-text-secondary)",
   },
   googleButtonContainer: {
     marginBottom: "24px",
@@ -34,16 +34,17 @@ const useStyles = createUseStyles({
   divider: {
     margin: "24px 0",
     "&::before, &::after": {
-      borderColor: "#E9EAEB",
+      borderColor: "var(--app-border)",
     },
     "& .ant-divider-inner-text": {
-      color: "#717680",
+      color: "var(--app-text-muted)",
       fontSize: "14px",
     },
   },
 });
 
 function Login() {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const { message } = App.useApp();
   const classes = useStyles();
@@ -67,7 +68,7 @@ function Login() {
     try {
       setIsLoading(true);
       await login(values.email, values.password, Boolean(values.remember_me));
-      message.success("Login successful! Welcome back!");
+      message.success(t("pages.auth.login.success"));
 
       // Небольшая задержка, чтобы пользователь успел увидеть сообщение
       setTimeout(() => {
@@ -77,7 +78,7 @@ function Login() {
       message.error(
         error?.response?.data?.message ||
           error?.message ||
-          "Login failed. Please check your credentials and try again.",
+          t("pages.auth.login.error"),
       );
     } finally {
       setIsLoading(false);
@@ -98,12 +99,12 @@ function Login() {
         {isMobile && (
           <div className={styles.mobileBackLink} onClick={handleBackClick}>
             <ArrowLeftIcon />
-            <Typography.Text>Back</Typography.Text>
+            <Typography.Text>{t("pages.auth.login.back")}</Typography.Text>
           </div>
         )}
         <AuthHeader
-          title="Welcome Back"
-          subtitle="Welcome back! Please enter your details."
+          title={t("pages.auth.login.title")}
+          subtitle={t("pages.auth.login.subtitle")}
           logo="/Logomark.png"
         />
         <Form
@@ -114,24 +115,35 @@ function Login() {
         >
           <Form.Item
             required={false}
-            label="Email"
+            label={t("pages.auth.login.email")}
             name="email"
             validateTrigger="onSubmit"
             rules={[
-              { required: true, message: "Please input your email!" },
-              { type: "email", message: "Please enter a valid email address" },
+              { required: true, message: t("pages.auth.login.emailRequired") },
+              {
+                type: "email",
+                message: t("pages.auth.login.emailInvalid"),
+              },
             ]}
           >
-            <Input placeholder="Enter your email" size="large" />
+            <Input
+              placeholder={t("pages.auth.login.emailPlaceholder")}
+              size="large"
+            />
           </Form.Item>
           <Form.Item
             required={false}
-            label="Password"
+            label={t("pages.auth.login.password")}
             name="password"
             validateTrigger="onSubmit"
-            rules={[{ required: true, message: "Password is required" }]}
+            rules={[
+              { required: true, message: t("pages.auth.login.passwordRequired") },
+            ]}
           >
-            <Input.Password placeholder="Enter your password" size="large" />
+            <Input.Password
+              placeholder={t("pages.auth.login.passwordPlaceholder")}
+              size="large"
+            />
           </Form.Item>
 
           <Form.Item>
@@ -142,11 +154,11 @@ function Login() {
                 noStyle
                 initialValue={false}
               >
-                <Checkbox>Remember for 30 days</Checkbox>
+                <Checkbox>{t("pages.auth.login.remember30Days")}</Checkbox>
               </Form.Item>
               <Link to={Paths.FORGOT_PASSWORD}>
                 <Typography.Text className="linkText">
-                  Forgot password
+                  {t("pages.auth.login.forgotPassword")}
                 </Typography.Text>
               </Link>
             </Row>
@@ -161,12 +173,16 @@ function Login() {
               loading={isLoading}
               disabled={isLoading}
             >
-              {isLoading ? "Signing in..." : "Sign In"}
+              {isLoading
+                ? t("pages.auth.login.signingIn")
+                : t("pages.auth.login.signIn")}
             </Button>
           </Form.Item>
         </Form>
 
-        <Divider className={classes.divider}>or</Divider>
+        <Divider className={classes.divider}>
+          {t("pages.auth.login.or")}
+        </Divider>
 
         <div
           style={{
@@ -199,7 +215,7 @@ function Login() {
               icon={<GoogleIcon />}
               onClick={isWebView ? openGoogleSignInInBrowser : undefined}
             >
-              Sign in with Google
+              {t("pages.auth.login.signInWithGoogle")}
             </Button>
           </div>
 
@@ -213,16 +229,18 @@ function Login() {
             icon={<AppleIcon />}
             onClick={handleAppleAuth}
           >
-            Sign in with Apple
+            {t("pages.auth.login.signInWithApple")}
           </Button>
         </div>
 
         <div className={styles.authFooter}>
           <Typography.Text className={classes.secondaryText}>
-            Don't have an account?{" "}
+            {t("pages.auth.login.noAccount")}{" "}
           </Typography.Text>
           <Link to={Paths.SIGN_UP}>
-            <Typography.Text className="linkText">Sign up</Typography.Text>
+            <Typography.Text className="linkText">
+              {t("pages.auth.login.signUpLink")}
+            </Typography.Text>
           </Link>
         </div>
       </div>

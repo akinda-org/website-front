@@ -1,6 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { App, Divider, Flex } from "antd";
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQueryState } from "nuqs";
 import { useAuth } from "../../../api/auth/AuthProvider";
@@ -22,6 +23,7 @@ import { DeleteArticleModal } from "./components/DeleteArticleModal";
 import styles from "./index.module.css";
 
 export default function Articles() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
@@ -68,11 +70,11 @@ export default function Articles() {
   const handleDeleteConfirm = async (articleId: string) => {
     try {
       await deleteArticleMutation.mutateAsync(articleId);
-      message.success("Article deleted successfully");
+      message.success(t("pages.articles.deleteSuccess"));
       setIsDeleteModalOpen(false);
       setArticleToDelete(null);
     } catch (error) {
-      message.error("Failed to delete article");
+      message.error(t("pages.articles.deleteError"));
       console.error("Delete article error:", error);
     }
   };
@@ -88,7 +90,11 @@ export default function Articles() {
   };
 
   if (error) {
-    return <div>Error loading articles: {error.message}</div>;
+    return (
+      <div style={{ color: "var(--app-text)" }}>
+        {t("pages.articles.errorLoading", { message: error.message })}
+      </div>
+    );
   }
 
   const articlesData = (articlesResponse as GetArticlesResponse)?.data || [];
@@ -98,8 +104,8 @@ export default function Articles() {
   // ArticlesTable expects Article from API type but with additional computed fields
   const articlesForTable = articlesData.map((article) => ({
     ...article,
-    status: "Published" as const,
-    readTime: `${article.read_time} min read`,
+    status: t("pages.articles.published"),
+    readTime: t("pages.articles.minRead", { count: article.read_time }),
     createdAt: article.created_at,
   }));
 
@@ -113,13 +119,12 @@ export default function Articles() {
       id: article.id,
       title: article.title,
       category:
-        article.categories?.map((cat) => cat.name) ||
-        "Uncategorized",
+        article.categories?.map((cat) => cat.name) || t("pages.articles.uncategorized"),
       image: article.images?.[0],
-      readTime: `${article.read_time || 0} min read`,
+      readTime: t("pages.articles.minRead", { count: article.read_time || 0 }),
       author: article.author || "",
       body: article.body || "",
-      status: "Published",
+      status: t("pages.articles.published"),
       createdAt: article.created_at || "",
       slug: article.slug || "",
     }));
@@ -137,12 +142,10 @@ export default function Articles() {
   return (
     <div>
       <Flex align="center" justify="space-between" className={styles.top}>
-        <PageTitle withoutMb>Articles</PageTitle>
+        <PageTitle withoutMb>{t("pages.articles.title")}</PageTitle>
         {showDataMonipulationButtonsByRole(userRole || "") && (
           <Link to={Paths.ARTICLES_CREATE}>
-            <Button size="large" type="primary" icon={<PlusOutlined />}>
-              Add Article
-            </Button>
+            <Button size="large" type="primary" icon={<PlusOutlined />}>{t("pages.articles.addArticle")}</Button>
           </Link>
         )}
       </Flex>
@@ -177,3 +180,5 @@ export default function Articles() {
     </div>
   );
 }
+
+

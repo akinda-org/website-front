@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../../../../../../assets/colors";
+import { useTranslation } from "react-i18next";
 import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
 import CustomSelect, {
   type OptionType,
@@ -28,17 +28,17 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: "600",
     lineHeight: "28px",
-    color: Color.text.secondary[700],
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   subtitle: {
     fontSize: "14px",
     lineHeight: "20px",
-    color: Color.text.tertiary[600],
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   filtersBar: {
-    borderBottom: `1px solid ${Color.border.secondary}`,
+    borderBottom: "1px solid var(--app-border)",
     padding: "12px 24px",
     display: "flex",
     justifyContent: "space-between",
@@ -73,6 +73,7 @@ export const FinancialsTableTitle: React.FC<FinancialsTableTitleProps> = ({
   onPeriodChange,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const [localReportType, setLocalReportType] = useState("Income");
   const [localPeriod, setLocalPeriod] = useState("Annual");
@@ -81,17 +82,41 @@ export const FinancialsTableTitle: React.FC<FinancialsTableTitleProps> = ({
   const activeReportType = controlledReportType || localReportType;
   const activePeriod = controlledPeriod || localPeriod;
 
-  const reportTypeItems = [
-    { key: "Income", label: "Income" },
-    { key: "Balance Sheet", label: "Balance Sheet" },
-    { key: "Cash Flow", label: "Cash Flow" },
-    { key: "Ratios", label: "Ratios" },
-  ];
+  const reportTypeItems = useMemo(
+    () => [
+      {
+        key: "Income",
+        label: t("pages.topHalal.info.financials.reportTypes.income"),
+      },
+      {
+        key: "Balance Sheet",
+        label: t("pages.topHalal.info.financials.reportTypes.balanceSheet"),
+      },
+      {
+        key: "Cash Flow",
+        label: t("pages.topHalal.info.financials.reportTypes.cashFlow"),
+      },
+      {
+        key: "Ratios",
+        label: t("pages.topHalal.info.financials.reportTypes.ratios"),
+      },
+    ],
+    [t],
+  );
 
-  const periodItems = [
-    { key: "Annual", label: "Annual" },
-    { key: "Quarterly", label: "Quarterly" },
-  ];
+  const periodItems = useMemo(
+    () => [
+      {
+        key: "Annual",
+        label: t("pages.topHalal.info.financials.periods.annual"),
+      },
+      {
+        key: "Quarterly",
+        label: t("pages.topHalal.info.financials.periods.quarterly"),
+      },
+    ],
+    [t],
+  );
 
   // Convert items to CustomSelect format
   const reportTypeOptions: OptionType[] = reportTypeItems.map((item) => ({
@@ -131,8 +156,11 @@ export const FinancialsTableTitle: React.FC<FinancialsTableTitleProps> = ({
   };
 
   const defaultSubtitle = fiscalYearDescription
-    ? `Financials in millions ${currency}. ${fiscalYearDescription}.`
-    : `Financials in millions ${currency}. Fiscal year is January - December.`;
+    ? t("pages.topHalal.info.financials.subtitle.withFiscal", {
+        currency,
+        fiscalDescription: fiscalYearDescription,
+      })
+    : t("pages.topHalal.info.financials.subtitle.default", { currency });
 
   return (
     <>
@@ -142,13 +170,15 @@ export const FinancialsTableTitle: React.FC<FinancialsTableTitleProps> = ({
             <CustomSelect
               value={activeReportType}
               onChange={handleReportTypeSelectChange}
-              placeholder="Select report type"
+              placeholder={t(
+                "pages.topHalal.info.financials.placeholders.reportType",
+              )}
               options={reportTypeOptions}
             />
             <CustomSelect
               value={activePeriod}
               onChange={handlePeriodSelectChange}
-              placeholder="Select period"
+              placeholder={t("pages.topHalal.info.financials.placeholders.period")}
               options={periodOptions}
             />
           </div>

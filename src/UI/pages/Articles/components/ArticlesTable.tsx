@@ -8,6 +8,7 @@ import { Table } from "../../../components/CustomAntdComponents/Table";
 import { TableActionButton } from "../../../components/TableValues/TableActionButton/TableActionButton";
 import type { Article } from "../../../../api/services/article.type";
 import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 
 interface ArticlesTableProps {
   articles: Article[];
@@ -17,9 +18,10 @@ interface ArticlesTableProps {
 }
 
 export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
+  const { t } = useTranslation();
   const columns: ColumnsType<Article> = [
     {
-      title: "Title",
+      title: t("pages.articles.table.title"),
       dataIndex: "title",
       key: "title",
       width: "200",
@@ -39,29 +41,29 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
       ),
     },
     {
-      title: "Author",
+      title: t("pages.articles.table.author"),
       dataIndex: "author",
       key: "author",
       width: "50",
       render: (author: string) => <Tag color="blue">{author}</Tag>,
     },
     {
-      title: "Status",
+      title: t("pages.articles.table.status"),
       dataIndex: "status",
       key: "status",
       width: "50",
       render: (status: string) => (
-        <Tag color={status === "Published" ? "green" : "orange"}>{status}</Tag>
+        <Tag color={status === t("pages.articles.published") ? "green" : "orange"}>{status}</Tag>
       ),
     },
     {
-      title: "Read Time",
+      title: t("pages.articles.table.readTime"),
       dataIndex: "readTime",
       key: "readTime",
       width: "50",
     },
     {
-      title: "Created At",
+      title: t("pages.articles.table.createdAt"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: "50",
@@ -69,21 +71,21 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
         value ? dayjs(value).format("DD-MM-YYYY") : "—",
     },
     {
-      title: "Actions",
+      title: t("pages.articles.table.actions"),
       key: "actions",
       width: "50",
       fixed: "right",
       render: (_: unknown, record: Article) => (
         <Space size="small">
           <Link to={PathGenerators.ARTICLE_DETAIL(record.id)}>
-            <TableActionButton icon={<EyeOutlined />} title="View" />
+            <TableActionButton icon={<EyeOutlined />} title={t("pages.articles.table.view")} />
           </Link>
           <Link to={PathGenerators.ARTICLES_CREATE_ID(record.id)}>
-            <TableActionButton icon={<EditIcon />} title="Edit" />
+            <TableActionButton icon={<EditIcon />} title={t("pages.articles.table.edit")} />
           </Link>
           <TableActionButton
             icon={<TrashtIcon />}
-            title="Delete"
+            title={t("pages.articles.table.delete")}
             onClick={() => onDelete(record)}
           />
         </Space>
@@ -108,3 +110,5 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
     </div>
   );
 }
+
+

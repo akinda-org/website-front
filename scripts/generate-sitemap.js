@@ -28,6 +28,18 @@ const OUTPUT_FILE = path.join(__dirname, '../public/sitemap.xml');
 const staticPages = [
   // Homepage & Main
   { url: '/', priority: 1.0, changefreq: 'daily' },
+  { url: '/about', priority: 0.7, changefreq: 'monthly' },
+  { url: '/about/founder', priority: 0.6, changefreq: 'monthly' },
+  { url: '/our-mission', priority: 0.6, changefreq: 'monthly' },
+  { url: '/contact', priority: 0.6, changefreq: 'monthly' },
+  {
+    url: '/shariah-screening-methodology',
+    priority: 0.65,
+    changefreq: 'monthly',
+  },
+  { url: '/privacy-policy', priority: 0.5, changefreq: 'yearly' },
+  { url: '/terms-and-conditions', priority: 0.5, changefreq: 'yearly' },
+  { url: '/disclosures', priority: 0.6, changefreq: 'yearly' },
   
   // Stock Analysis
   { url: '/top-halal-stocks', priority: 0.9, changefreq: 'weekly' },

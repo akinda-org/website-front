@@ -1,6 +1,11 @@
 .authFormContainer {
     max-width: 400px;
     width: 100%;
+    color: var(--app-text);
+}
+
+:global([data-theme="dark"]) .authFormContainer {
+    color: var(--app-text-heading);
 }
 
 .authForm {
@@ -17,6 +22,11 @@
     gap: 8px;
     margin-bottom: 16px;
     cursor: pointer;
+    color: var(--app-text-heading);
+}
+
+:global([data-theme="dark"]) .authFormContainer :global(.ant-checkbox-wrapper) {
+    color: var(--app-text-heading);
 }
 
 @media (min-width: 992px) {

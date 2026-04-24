@@ -3,17 +3,17 @@ import type { ColumnType } from "antd/es/table";
 import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Spin } from "antd";
+import { useTranslation } from "react-i18next";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
 import { useDividendsBulk } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { DividendHistoryItem } from "../../../../../../../../api/services/financial-integration.type";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -21,14 +21,14 @@ const useStyles = createUseStyles({
     justifyContent: "space-between",
     alignItems: "center",
     padding: "20px 24px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    backgroundColor: "white",
+    borderBottom: "1px solid var(--app-border)",
+    backgroundColor: "var(--app-surface)",
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   financialTable: {
@@ -36,11 +36,11 @@ const useStyles = createUseStyles({
       textAlign: "left",
       fontWeight: 600,
       fontSize: "12px",
-      color: Color.text.quaternary["500"],
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      color: "var(--app-text-muted)",
+      borderBottom: "1px solid var(--app-border)",
     },
     "& .ant-table-tbody > tr > td": {
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--app-border)",
       padding: "12px 16px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
@@ -51,12 +51,12 @@ const useStyles = createUseStyles({
     textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
-    color: "#181d27",
+    color: "var(--app-text-heading)",
   },
   stateMessage: {
     padding: "24px",
     textAlign: "center",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -66,15 +66,14 @@ interface DividendsRow {
   [symbol: string]: string | number;
 }
 
-// Map of dividends attributes to display labels
-const DIVIDENDS_ATTRIBUTES: Array<{
+const DIVIDENDS_ATTR_DEFS: Array<{
   key: keyof DividendHistoryItem;
-  label: string;
+  labelKey: string;
   formatAsPercentage?: boolean;
 }> = [
-  { key: "dividend", label: "Dividend" },
-  { key: "yield", label: "Yield", formatAsPercentage: true },
-  { key: "annualPayoutFWD", label: "Annual Payout" },
+  { key: "dividend", labelKey: "dividend" },
+  { key: "yield", labelKey: "tableYield", formatAsPercentage: true },
+  { key: "annualPayoutFWD", labelKey: "annualPayout" },
 ];
 
 // Format number to readable format (e.g., 0.4 -> "0.40")
@@ -92,9 +91,19 @@ const formatPercentage = (value: number | null | undefined): string => {
 
 export const DividendsTable = () => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
+
+  const dividendsAttributes = useMemo(
+    () =>
+      DIVIDENDS_ATTR_DEFS.map((def) => ({
+        ...def,
+        label: t(`pages.topHalal.info.financials.labels.${def.labelKey}`),
+      })),
+    [t],
+  );
 
   const { data, isLoading, error } = useDividendsBulk(
     { symbols: requestSymbols },
@@ -127,7 +136,7 @@ export const DividendsTable = () => {
 
   // Create table rows from dividends attributes
   const tableData: DividendsRow[] = useMemo(() => {
-    return DIVIDENDS_ATTRIBUTES.map(({ key, label, formatAsPercentage }) => {
+    return dividendsAttributes.map(({ key, label, formatAsPercentage }) => {
       const row: DividendsRow = {
         key: key as string,
         attribute: label,
@@ -152,12 +161,14 @@ export const DividendsTable = () => {
 
       return row;
     });
-  }, [dividendsData, allSymbols]);
+  }, [dividendsData, allSymbols, dividendsAttributes]);
+
+  const metricTitle = t("pages.topHalal.info.financials.metric");
 
   // Create dynamic columns based on available symbols
   const columns: ColumnType<DividendsRow>[] = useMemo(() => {
     const baseColumn: ColumnType<DividendsRow> = {
-      title: "",
+      title: metricTitle,
       dataIndex: "attribute",
       key: "attribute",
       width: 150,
@@ -166,7 +177,7 @@ export const DividendsTable = () => {
         <div
           style={{
             fontWeight: 600,
-            color: "#181d27",
+            color: "var(--app-text-heading)",
             textAlign: "left",
           }}
         >
@@ -189,7 +200,7 @@ export const DividendsTable = () => {
     );
 
     return [baseColumn, ...symbolColumns];
-  }, [allSymbols, classes.valueCell]);
+  }, [allSymbols, classes.valueCell, metricTitle]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -203,14 +214,16 @@ export const DividendsTable = () => {
     if (error) {
       return (
         <div className={classes.stateMessage}>
-          {`Failed to load dividends data: ${error.message}`}
+          {t("pages.topHalal.info.peers.failedDividends", {
+            message: error.message,
+          })}
         </div>
       );
     }
 
     if (!tableData.length) {
       return (
-        <div className={classes.stateMessage}>No dividends data available.</div>
+        <div className={classes.stateMessage}>{t("pages.topHalal.info.peers.noDividends")}</div>
       );
     }
 
@@ -236,7 +249,7 @@ export const DividendsTable = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Dividends</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.peers.dividendsTitle")}</h3>
       </div>
 
       {renderContent()}

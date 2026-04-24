@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Table from "../../components/CustomAntdComponents/Table";
 import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import { AddSymbolModal } from "./AddSymbolModal";
@@ -19,6 +20,7 @@ import { Flex } from "antd";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 
 const PortfoliosContent: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = React.useState(false);
   const { user } = useAuth();
   const {
@@ -57,8 +59,9 @@ const PortfoliosContent: React.FC = () => {
       getPortfolioColumns({
         onDeleteStock: deleteStock,
         showActions: !isBrokerAccountActive,
+        t,
       }),
-    [deleteStock, isBrokerAccountActive],
+    [deleteStock, isBrokerAccountActive, t, i18n.language],
   );
 
   const accountHoldings = React.useMemo<PortfolioStock[]>(

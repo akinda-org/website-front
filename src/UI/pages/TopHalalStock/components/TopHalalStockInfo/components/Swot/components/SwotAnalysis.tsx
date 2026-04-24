@@ -2,11 +2,11 @@ import type { TabsProps } from "antd";
 import { useMemo, useState } from "react";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useTrackTabAccess } from "../../../../../../../../api/services/tabs.hooks";
 import { is402Error } from "../../../../../../../../api/utils/error.utils";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
-import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import Tabs from "../../../../../../../components/CustomAntdComponents/Tabs";
 import CustomSelect, {
@@ -16,23 +16,23 @@ import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
   },
   header: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--app-surface)",
     padding: "20px 24px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
+    borderBottom: "1px solid var(--app-border)",
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   content: {
@@ -60,7 +60,7 @@ const useStyles = createUseStyles({
     alignItems: "center",
     gap: "8px",
     fontSize: "14px",
-    color: "#535862",
+    color: "var(--app-text-heading)",
     fontWeight: 400,
     lineHeight: "20px",
   },
@@ -86,17 +86,17 @@ const useStyles = createUseStyles({
     display: "flex",
     justifyContent: "start",
     padding: "16px 24px",
-    borderTop: `1px solid ${Color.border.secondary}`,
+    borderTop: "1px solid var(--app-border)",
   },
   selectContainer: {
     padding: "16px 24px",
-    borderTop: `1px solid ${Color.border.secondary}`,
+    borderTop: "1px solid var(--app-border)",
     "@media (max-width: 991px)": {
       padding: "12px 16px",
     },
   },
   contentList: {
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     borderTop: "none",
   },
   listItem: {
@@ -104,11 +104,11 @@ const useStyles = createUseStyles({
     alignItems: "center",
     gap: "8px",
     padding: "16px 24px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
+    borderBottom: "1px solid var(--app-border)",
     fontSize: "14px",
     fontWeight: 500,
     lineHeight: "20px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     "&:last-child": {
       borderBottom: "none",
     },
@@ -134,12 +134,12 @@ const useStyles = createUseStyles({
   loading: {
     padding: "40px",
     textAlign: "center",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
   },
   empty: {
     padding: "40px",
     textAlign: "center",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
   },
 });
 
@@ -147,6 +147,7 @@ type SwotCategory = "Strength" | "Weakness" | "Opportunity" | "Threats";
 
 export const SwotAnalysis = () => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { symbol = "" } = useParams<{ symbol: string }>();
   const [selectedCategory, setSelectedCategory] =
@@ -171,11 +172,15 @@ export const SwotAnalysis = () => {
   const categoryOptions: OptionType[] = useMemo(
     () => [
       { label: "Strength", value: "Strength" },
-      { label: "Weakness", value: "Weakness" },
-      { label: "Opportunity", value: "Opportunity" },
-      { label: "Threats", value: "Threats" },
+      { label: t("pages.topHalal.info.swot.categories.strengths"), value: "Strength" },
+      { label: t("pages.topHalal.info.swot.categories.weaknesses"), value: "Weakness" },
+      {
+        label: t("pages.topHalal.info.swot.categories.opportunities"),
+        value: "Opportunity",
+      },
+      { label: t("pages.topHalal.info.swot.categories.threats"), value: "Threats" },
     ],
-    [],
+    [t],
   );
 
   const handleCategoryChange = (value: string | undefined) => {
@@ -187,37 +192,53 @@ export const SwotAnalysis = () => {
   const chartData = useMemo(() => {
     if (!swotData?.data) {
       return [
-        { name: "Strength", value: 0, color: "#2563EB" },
-        { name: "Weakness", value: 0, color: "#F59E0B" },
-        { name: "Opportunity", value: 0, color: "#10B981" },
-        { name: "Threats", value: 0, color: "#EF4444" },
+        {
+          name: t("pages.topHalal.info.swot.categories.strengths"),
+          value: 0,
+          color: "#2563EB",
+        },
+        {
+          name: t("pages.topHalal.info.swot.categories.weaknesses"),
+          value: 0,
+          color: "#F59E0B",
+        },
+        {
+          name: t("pages.topHalal.info.swot.categories.opportunities"),
+          value: 0,
+          color: "#10B981",
+        },
+        {
+          name: t("pages.topHalal.info.swot.categories.threats"),
+          value: 0,
+          color: "#EF4444",
+        },
       ];
     }
 
     const data = swotData.data;
     return [
       {
-        name: "Strength",
+        name: t("pages.topHalal.info.swot.categories.strengths"),
         value: data.strengths ?? 0,
         color: "#2563EB",
       },
       {
-        name: "Weakness",
+        name: t("pages.topHalal.info.swot.categories.weaknesses"),
         value: data.weaknesses ?? 0,
         color: "#F59E0B",
       },
       {
-        name: "Opportunity",
+        name: t("pages.topHalal.info.swot.categories.opportunities"),
         value: data.opportunities ?? 0,
         color: "#10B981",
       },
       {
-        name: "Threats",
+        name: t("pages.topHalal.info.swot.categories.threats"),
         value: data.threats ?? 0,
         color: "#EF4444",
       },
     ];
-  }, [swotData]);
+  }, [swotData, t]);
 
   const getCategoryDescriptions = (category: SwotCategory): string[] => {
     if (!swotData?.data) return [];
@@ -252,19 +273,19 @@ export const SwotAnalysis = () => {
   const tabItems: TabsProps["items"] = [
     {
       key: "Strength",
-      label: "Strength",
+      label: t("pages.topHalal.info.swot.categories.strengths"),
     },
     {
       key: "Weakness",
-      label: "Weakness",
+      label: t("pages.topHalal.info.swot.categories.weaknesses"),
     },
     {
       key: "Opportunity",
-      label: "Opportunity",
+      label: t("pages.topHalal.info.swot.categories.opportunities"),
     },
     {
       key: "Threats",
-      label: "Threats",
+      label: t("pages.topHalal.info.swot.categories.threats"),
     },
   ];
 
@@ -282,9 +303,9 @@ export const SwotAnalysis = () => {
     return (
       <div className={classes.container}>
         <div className={classes.header}>
-          <h3 className={classes.title}>SWOT Analysis</h3>
+          <h3 className={classes.title}>{t("pages.topHalal.info.swot.title")}</h3>
         </div>
-        <div className={classes.loading}>Loading...</div>
+        <div className={classes.loading}>{t("pages.common.loading")}</div>
       </div>
     );
   }
@@ -293,9 +314,9 @@ export const SwotAnalysis = () => {
     return (
       <div className={classes.container}>
         <div className={classes.header}>
-          <h3 className={classes.title}>SWOT Analysis</h3>
+          <h3 className={classes.title}>{t("pages.topHalal.info.swot.title")}</h3>
         </div>
-        <div className={classes.loading}>Loading...</div>
+        <div className={classes.loading}>{t("pages.common.loading")}</div>
       </div>
     );
   }
@@ -304,9 +325,9 @@ export const SwotAnalysis = () => {
     return (
       <div className={classes.container}>
         <div className={classes.header}>
-          <h3 className={classes.title}>SWOT Analysis</h3>
+          <h3 className={classes.title}>{t("pages.topHalal.info.swot.title")}</h3>
         </div>
-        <div className={classes.empty}>No data available</div>
+        <div className={classes.empty}>{t("pages.topHalal.info.keyStats.noData")}</div>
       </div>
     );
   }
@@ -314,7 +335,7 @@ export const SwotAnalysis = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>SWOT Analysis</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.swot.title")}</h3>
       </div>
 
       <div className={classes.content}>
@@ -330,7 +351,7 @@ export const SwotAnalysis = () => {
           <CustomSelect
             value={selectedCategory}
             onChange={handleCategoryChange}
-            placeholder="Select category"
+            placeholder={t("pages.topHalal.info.swot.selectCategory")}
             options={categoryOptions}
           />
         </div>
@@ -354,7 +375,18 @@ export const SwotAnalysis = () => {
           ))
         ) : (
           <div className={classes.listItem}>
-            <span>No {selectedCategory.toLowerCase()} data available</span>
+            <span>
+              {t("pages.topHalal.info.swot.noCategoryData", {
+                category:
+                  selectedCategory === "Strength"
+                    ? t("pages.topHalal.info.swot.categories.strengths")
+                    : selectedCategory === "Weakness"
+                      ? t("pages.topHalal.info.swot.categories.weaknesses")
+                      : selectedCategory === "Opportunity"
+                        ? t("pages.topHalal.info.swot.categories.opportunities")
+                        : t("pages.topHalal.info.swot.categories.threats"),
+              })}
+            </span>
           </div>
         )}
       </div>

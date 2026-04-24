@@ -1,16 +1,16 @@
 import React, { useMemo } from "react";
 import type { ColumnType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
+import { useTranslation } from "react-i18next";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../assets/colors";
 import { useBeneficialOwnership } from "../../../../../../../../api/services/financial-integration.hooks";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -20,7 +20,7 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   pagination: {
@@ -28,11 +28,11 @@ const useStyles = createUseStyles({
     justifyContent: "space-between",
     alignItems: "center",
     padding: "16px 24px",
-    borderTop: `1px solid ${Color.border.secondary}`,
+    borderTop: "1px solid var(--app-border)",
   },
   pageInfo: {
     fontSize: "14px",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-heading)",
   },
   paginationButtons: {
     display: "flex",
@@ -40,51 +40,54 @@ const useStyles = createUseStyles({
   },
   prevButton: {
     borderRadius: "8px",
-    border: `1px solid ${Color.border.secondary}`,
-    color: Color.text.quaternary["500"],
-    backgroundColor: "white",
+    border: "1px solid var(--app-border)",
+    color: "var(--app-text-heading)",
+    backgroundColor: "var(--app-surface)",
     "&:hover": {
-      borderColor: Color.border.primary,
+      borderColor: "var(--app-border)",
     },
     "&:disabled": {
-      backgroundColor: "#f5f5f5",
-      borderColor: Color.border.secondary,
-      color: Color.text.quaternary["500"],
+      backgroundColor: "var(--app-surface-muted)",
+      borderColor: "var(--app-border)",
+      color: "var(--app-text-heading)",
     },
   },
   nextButton: {
     borderRadius: "8px",
-    border: `1px solid ${Color.brand.solid}`,
-    color: Color.brand.solid,
-    backgroundColor: "white",
+    border: "1px solid var(--app-brand)",
+    color: "var(--app-brand)",
+    backgroundColor: "var(--app-surface)",
     "&:hover": {
-      backgroundColor: Color.brand.solid,
-      color: "white",
+      backgroundColor: "var(--app-brand)",
+      color: "#ffffff",
     },
   },
   guruName: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   sharesNumber: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   percentage: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   currentValue: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   weighting: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   fillingDate: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
+  },
+  sourceLink: {
+    color: "var(--app-text-heading)",
   },
 });
 
@@ -205,6 +208,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
   symbol = "AAPL",
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   const pageSize = 10;
@@ -246,7 +250,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
 
   const columns: ColumnType<TopFundHoldersRow>[] = [
     {
-      title: "Guru",
+      title: t("pages.topHalal.info.topFundHolders.guru"),
       dataIndex: "guru",
       key: "guru",
       width: 220,
@@ -255,7 +259,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       ),
     },
     {
-      title: "Current Shares",
+      title: t("pages.topHalal.info.topFundHolders.currentShares"),
       dataIndex: "currentShares",
       key: "currentShares",
       width: 180,
@@ -266,7 +270,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       ),
     },
     {
-      title: "% of Shares Outstanding",
+      title: t("pages.topHalal.info.topFundHolders.sharesOutstanding"),
       dataIndex: "percentOfShareOutstanding",
       key: "percentOfShareOutstanding",
       width: 200,
@@ -275,7 +279,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       ),
     },
     {
-      title: "Current Value",
+      title: t("pages.topHalal.info.topFundHolders.currentValue"),
       dataIndex: "currentValue",
       key: "currentValue",
       width: 180,
@@ -284,7 +288,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       ),
     },
     {
-      title: "Filing Date",
+      title: t("pages.topHalal.info.topFundHolders.filingDate"),
       dataIndex: "filingDate",
       key: "filingDate",
       width: 140,
@@ -293,14 +297,19 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
       ),
     },
     {
-      title: "Source",
+      title: t("pages.topHalal.info.topFundHolders.source"),
       dataIndex: "sourceUrl",
       key: "sourceUrl",
       width: 140,
       render: (text?: string) =>
         text ? (
-          <a href={text} target="_blank" rel="noopener noreferrer">
-            View Filing
+          <a
+            href={text}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={classes.sourceLink}
+          >
+            {t("pages.topHalal.info.topFundHolders.viewFiling")}
           </a>
         ) : (
           "—"
@@ -311,7 +320,7 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Top Fund Holders</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.topFundHolders.title")}</h3>
       </div>
 
       <Table
@@ -320,7 +329,11 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
         pagination={{
           pageSize,
           showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} holders`,
+            t("pages.topHalal.info.topFundHolders.holdersTotal", {
+              from: range[0],
+              to: range[1],
+              total,
+            }),
           showSizeChanger: true,
           pageSizeOptions: [5, 10, 20, 50],
           showQuickJumper: true,
@@ -332,8 +345,10 @@ export const TopFundHolders: React.FC<TopFundHoldersProps> = ({
         loading={isLoading}
         locale={{
           emptyText: error
-            ? `Error loading fund holders: ${error.message}`
-            : "No fund holder data available",
+            ? t("pages.topHalal.info.topFundHolders.errorLoading", {
+                message: error.message,
+              })
+            : t("pages.topHalal.info.topFundHolders.noData"),
         }}
       />
     </div>

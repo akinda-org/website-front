@@ -2,13 +2,14 @@ import { useMemo, useState, useEffect } from "react";
 import { App, Form, InputNumber } from "antd";
 import { useNavigate } from "react-router-dom";
 import { PlusOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 import { BriefCaseIcon } from "../../../../../assets/icons";
 import { useTopHalalStocks } from "../../../../../api/services/top-halal-stocks.hooks";
 import type { TopHalalStockData } from "../../../../../api/services/top-halal-stocks.type";
 import Table from "../../../../components/CustomAntdComponents/Table";
 import { BaseModal } from "../../../../components/CustomAntdComponents/BaseModal";
 import { TopHalalStockTableTitle } from "./TopHalalStockTableTitle";
-import { baseColumns } from "./columns";
+import { getBaseColumns } from "./columns";
 import type { ExtendedStockAnalysis } from "./utils";
 import styles from "./TopHalalStockTable.module.css";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
@@ -32,6 +33,7 @@ interface AddToPortfolioFormFields {
 }
 
 export default function TopHalalStockTable() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
@@ -83,7 +85,6 @@ export default function TopHalalStockTable() {
     }
   }, [isModalOpen, form]);
 
-  // Reset to first page when sector changes
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedSector]);
@@ -116,7 +117,8 @@ export default function TopHalalStockTable() {
       });
 
       const portfolio = portfolios.find((p) => p.id === portfolioId);
-      const portfolioName = portfolio?.name || "portfolio";
+      const portfolioName =
+        portfolio?.name || t("pages.topHalal.portfolio", { defaultValue: "portfolio" });
 
       message.success({
         content: (
@@ -124,26 +126,23 @@ export default function TopHalalStockTable() {
             onClick={() => navigate(`/portfolios?portfolioId=${portfolioId}`)}
             style={{ cursor: "pointer", textDecoration: "underline" }}
           >
-            Stock added to {portfolioName} successfully. Click to view.
+            {t("pages.topHalal.addSuccess", { portfolio: portfolioName })}
           </span>
         ),
         duration: 5,
       });
 
       handleCloseModal();
-    } catch (error) {
-      if (error && typeof error === "object" && "errorFields" in error) {
-        // Form validation errors are handled by Ant Design
+    } catch (err) {
+      if (err && typeof err === "object" && "errorFields" in err) {
         return;
       }
-      if (is402Error(error)) {
+      if (is402Error(err)) {
         showUpgradeModal();
         return;
       }
       const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to add stock to portfolio.";
+        err instanceof Error ? err.message : t("pages.topHalal.addError");
       message.error(errorMessage);
     }
   };
@@ -168,17 +167,16 @@ export default function TopHalalStockTable() {
     };
   }, []);
 
+  const localizedBaseColumns = useMemo(() => getBaseColumns(t), [t]);
   const columns = useMemo(
-    () => (user ? [...baseColumns, actionColumn] : baseColumns),
-    [actionColumn, user],
+    () => (user ? [...localizedBaseColumns, actionColumn] : localizedBaseColumns),
+    [actionColumn, localizedBaseColumns, user],
   );
 
-  // Transform data
   const tableData: ExtendedStockAnalysis[] = useMemo(() => {
     if (!topHalalStocksResponse?.data) return [];
 
     return topHalalStocksResponse.data.map((item: TopHalalStockData) => {
-      // Use top-level data first, fallback to financialData if available
       const companyProfile =
         item.companyProfile || item.financialData?.companyProfile;
       const gradeConsensus =
@@ -186,7 +184,6 @@ export default function TopHalalStockTable() {
       const priceTargetConsensus =
         item.priceTargetConsensus || item.financialData?.priceTargetConsensus;
 
-      // Format change percentage - use top-level changePercentage
       const changePercentage =
         item.changePercentage !== undefined && item.changePercentage !== null
           ? item.changePercentage
@@ -195,7 +192,6 @@ export default function TopHalalStockTable() {
         changePercentage >= 0 ? "+" : ""
       }${changePercentage.toFixed(2)}%`;
 
-      // Format target consensus
       const targetConsensusValue =
         priceTargetConsensus?.targetConsensus ??
         priceTargetConsensus?.targetMedian;
@@ -204,7 +200,6 @@ export default function TopHalalStockTable() {
           ? `$${targetConsensusValue.toFixed(2)}`
           : "";
 
-      // Format ranking - use akinda_score
       const formattedRanking = `${item.akinda_score}/10`;
 
       return {
@@ -231,7 +226,6 @@ export default function TopHalalStockTable() {
     });
   }, [topHalalStocksResponse?.data]);
 
-  // Get pagination data from API response
   const pagination = topHalalStocksResponse?.pagination;
   const totalCount = pagination?.total || 0;
 
@@ -240,7 +234,7 @@ export default function TopHalalStockTable() {
   }
 
   if (error) {
-    return <div>Error loading stock analyses: {error.message}</div>;
+    return <div>{t("pages.topHalal.errorLoading", { message: error.message })}</div>;
   }
 
   return (
@@ -279,15 +273,17 @@ export default function TopHalalStockTable() {
           open={isModalOpen}
           onCancel={handleCloseModal}
           width={400}
-          title="Add to Portfolio"
+          title={t("pages.topHalal.addToPortfolio")}
           subtitle={
             selectedStock
-              ? `Add ${(
-                  selectedStock.symbol ||
-                  selectedStock.ticket ||
-                  ""
-                ).toUpperCase()} to your portfolio`
-              : "Add stock to your portfolio"
+              ? t("pages.topHalal.addToPortfolioWithSymbol", {
+                  symbol: (
+                    selectedStock.symbol ||
+                    selectedStock.ticket ||
+                    ""
+                  ).toUpperCase(),
+                })
+              : t("pages.topHalal.addToPortfolioSubtitle")
           }
           icon={<BriefCaseIcon />}
           footer={
@@ -296,7 +292,7 @@ export default function TopHalalStockTable() {
                 onClick={handleCloseModal}
                 className={styles["cancel-button"]}
               >
-                Cancel
+                {t("pages.topHalal.cancel")}
               </Button>
               {hasPortfolios ? (
                 <Button
@@ -306,7 +302,7 @@ export default function TopHalalStockTable() {
                   disabled={isAddingStock}
                   loading={isAddingStock}
                 >
-                  Done
+                  {t("pages.topHalal.done")}
                 </Button>
               ) : (
                 <Button
@@ -316,7 +312,7 @@ export default function TopHalalStockTable() {
                   icon={<PlusOutlined />}
                   disabled={isPortfoliosLoading}
                 >
-                  Create Portfolio
+                  {t("pages.topHalal.createPortfolio")}
                 </Button>
               )}
             </>
@@ -331,7 +327,7 @@ export default function TopHalalStockTable() {
                 initialValues={{ portfolioId: undefined, quantity: undefined }}
               >
                 <Form.Item
-                  label="Symbol"
+                  label={t("pages.topHalal.symbol")}
                   name="symbol"
                   initialValue={(
                     selectedStock.symbol ||
@@ -352,19 +348,22 @@ export default function TopHalalStockTable() {
                 {hasPortfolios ? (
                   <>
                     <Form.Item
-                      label="Portfolio"
+                      label={t("pages.topHalal.portfolio")}
                       name="portfolioId"
                       rules={[
-                        { required: true, message: "Portfolio is required" },
+                        {
+                          required: true,
+                          message: t("pages.topHalal.portfolioRequired"),
+                        },
                       ]}
                     >
                       <Select
-                        placeholder="Select portfolio"
+                        placeholder={t("pages.topHalal.selectPortfolio")}
                         loading={isPortfoliosLoading}
                         notFoundContent={
                           isPortfoliosLoading
-                            ? "Loading portfolios..."
-                            : "No portfolios found"
+                            ? t("pages.topHalal.loadingPortfolios")
+                            : t("pages.topHalal.noPortfoliosFound")
                         }
                         getPopupContainer={(triggerNode) =>
                           triggerNode.parentElement || document.body
@@ -382,21 +381,24 @@ export default function TopHalalStockTable() {
                     </Form.Item>
 
                     <Form.Item
-                      label="Quantity"
+                      label={t("pages.topHalal.quantity")}
                       name="quantity"
                       rules={[
-                        { required: true, message: "Quantity is required" },
+                        {
+                          required: true,
+                          message: t("pages.topHalal.quantityRequired"),
+                        },
                         {
                           type: "number",
                           min: 1,
-                          message: "Quantity must be greater than 0",
+                          message: t("pages.topHalal.quantityMin"),
                           transform: (value) =>
                             value === "" ? undefined : value,
                         },
                       ]}
                     >
                       <InputNumber
-                        placeholder="Enter quantity"
+                        placeholder={t("pages.topHalal.enterQuantity")}
                         style={{ width: "100%" }}
                         min={1}
                         size="large"
@@ -406,8 +408,8 @@ export default function TopHalalStockTable() {
                   </>
                 ) : (
                   <div className={styles["no-portfolios-message"]}>
-                    <p>You don't have any portfolios yet.</p>
-                    <p>Create a portfolio to add stocks to your watchlist.</p>
+                    <p>{t("pages.topHalal.noPortfoliosYet")}</p>
+                    <p>{t("pages.topHalal.createPortfolioHint")}</p>
                   </div>
                 )}
               </Form>
@@ -423,3 +425,4 @@ export default function TopHalalStockTable() {
     </>
   );
 }
+

@@ -11,8 +11,6 @@ import {
   CheckVerifiedIcon,
   HelpCircleIcon,
   HomeIcon,
-  LineChartUpIcon,
-  LineChartUpSquareIcon,
   PieChartIcon,
   PresentationIcon,
   SertificateIcon,
@@ -23,6 +21,7 @@ import {
 } from "../../../../assets/icons";
 import { Paths } from "../../../../router/paths";
 import { getAccessToken } from "../../../../api/auth/authService";
+import type { MenuItem } from "./Menu";
 
 // Simple folder icon for categories
 const FolderIcon = () => (
@@ -46,171 +45,153 @@ const FolderIcon = () => (
 const CategoryIcon = () => <Icon component={FolderIcon} />;
 
 // Super Admin Menu Items
-export const dashboardMenuItem = {
+export const dashboardMenuItem: MenuItem = {
   key: Paths.DASHBOARD,
-  label: "Dashboard",
+  labelKey: "nav.dashboard",
   icon: <BarChartSquareIcon />,
 };
 
-export const usersMenuItem = {
+export const usersMenuItem: MenuItem = {
   key: Paths.USERS,
-  label: "Users",
+  labelKey: "nav.users",
   icon: <UsersIcon />,
 };
 
-export const adminRolesMenuItem = {
+export const adminRolesMenuItem: MenuItem = {
   key: Paths.ADMIN_ROLES,
-  label: "Admin Roles",
+  labelKey: "nav.adminRoles",
   icon: <UsersUpIcon />,
 };
 
-export const subscriptionsMenuItem = {
+export const subscriptionsMenuItem: MenuItem = {
   key: Paths.SUBSCRIPTIONS,
-  label: "Subscriptions",
+  labelKey: "nav.subscriptions",
   icon: <CheckVerifiedIcon />,
 };
 
-export const subscriptionMatrixMenuItem = {
+export const subscriptionMatrixMenuItem: MenuItem = {
   key: Paths.SUBSCRIPTION_MATRIX,
-  label: "Subscription Matrix",
+  labelKey: "nav.subscriptionMatrix",
   icon: <CheckVerifiedIcon />,
 };
 
-export const websiteAnalyticsMenuItem = {
-  key: Paths.WEBSITE_ANALYTICS,
-  label: "Website Analytics",
-  icon: <LineChartUpIcon />,
-};
-
-export const stockAnalysesMenuItem = {
+export const stockAnalysesMenuItem: MenuItem = {
   key: Paths.STOCK_ANALYSES,
-  label: "Stock Analyses",
+  labelKey: "nav.stockAnalyses",
   icon: <PieChartIcon />,
 };
 
-export const stockReportMenuItem = {
-  key: Paths.STOCK_REPORT,
-  label: "Stock Report",
-  icon: <LineChartUpSquareIcon />,
-};
-
-export const topHalalStocksMenuItem = {
+export const topHalalStocksMenuItem: MenuItem = {
   key: Paths.TOP_HALAL_STOCKS,
-  label: "Top Halal Stocks",
+  labelKey: "nav.topHalalStocks",
   icon: <BarChartSquareIcon />,
 };
 
-export const portfoliosMenuItem = {
+export const portfoliosMenuItem: MenuItem = {
   key: Paths.PORTFOLIOS,
-  label: "Portfolios (pre-made)",
+  labelKey: "nav.portfoliosPreMade",
   icon: <BriefCaseIcon />,
 };
 
-export const financeMenuItem = {
-  key: Paths.FINANCE,
-  label: "Finance",
-  icon: <BarLineChartDottedIcon />,
-};
-
-export const academyMenuItem = {
+export const academyMenuItem: MenuItem = {
   key: Paths.ACADEMY,
-  label: "Akinda Academy",
+  labelKey: "nav.akindaAcademy",
   icon: <BookOpenIcon />,
 };
 
-export const articlesMenuItem = {
+export const articlesMenuItem: MenuItem = {
   key: Paths.ARTICLES,
-  label: "Articles",
+  labelKey: "nav.articles",
   icon: <SertificateIcon />,
 };
 
-export const articleCategoriesMenuItem = {
+export const articleCategoriesMenuItem: MenuItem = {
   key: Paths.ARTICLE_CATEGORIES,
-  label: "Article Categories",
+  labelKey: "nav.articleCategories",
   icon: <CategoryIcon />,
 };
 
-export const webinarsMenuItem = {
+export const webinarsMenuItem: MenuItem = {
   key: Paths.WEBINARS,
-  label: "Webinars",
+  labelKey: "nav.webinars",
   icon: <YoutubeIcon />,
 };
 
-export const supportTicketsMenuItem = {
+export const supportTicketsMenuItem: MenuItem = {
   key: Paths.SUPPORT_TICKETS,
-  label: "Support Tickets",
+  labelKey: "nav.supportTickets",
   icon: <HelpCircleIcon />,
 };
 
-export const notificationsMenuItem = {
+export const notificationsMenuItem: MenuItem = {
   key: Paths.NOTIFICATIONS,
-  label: "Notifications",
+  labelKey: "nav.notifications",
   icon: <BellIcon />,
 };
 
-export const homeMenuItem = {
+export const homeMenuItem: MenuItem = {
   key: Paths.HOME,
-  label: "Home",
+  labelKey: "nav.home",
   icon: <HomeIcon />,
 };
 
-export const marketNewsMenuItem = {
+export const marketNewsMenuItem: MenuItem = {
   key: Paths.MARKET_NEWS,
-  label: "Market News",
+  labelKey: "nav.marketNews",
   icon: <ZapIcon />,
 };
 
-export const screeningMenuItem = {
+export const screeningMenuItem: MenuItem = {
   key: Paths.SCREENING,
-  label: "Screening",
+  labelKey: "nav.screening",
   icon: <PresentationIcon />,
 };
 
-export const insiderBySectorMenuItem = {
+export const insiderBySectorMenuItem: MenuItem = {
   key: Paths.INSIDER_BY_SECTOR,
-  label: "Insider By Sector",
+  labelKey: "nav.insiderBySector",
   icon: <BarLineChartDottedIcon />,
 };
 
-export const dividendMenuItem = {
+export const dividendMenuItem: MenuItem = {
   key: Paths.DIVIDEND,
-  label: "Dividend",
+  labelKey: "nav.dividend",
   icon: <PieChartIcon />,
 };
 
-export const investingCalculatorMenuItem = {
+export const investingCalculatorMenuItem: MenuItem = {
   key: Paths.INVESTING_CALCULATOR,
-  label: "Investing Calculator",
+  labelKey: "nav.investingCalculator",
   icon: <CalculatorIcon />,
 };
 
-export const myPortfolioMenuItem = {
+export const myPortfolioMenuItem: MenuItem = {
   key: Paths.MY_PORTFOLIO,
-  label: "My Portfolio",
+  labelKey: "nav.myPortfolio",
   icon: <BriefCaseIcon />,
 };
 
-export const portfolioTrackingMenuItem = {
+export const portfolioTrackingMenuItem: MenuItem = {
   key: Paths.PORTFOLIO_TRACKING,
-  label: "Portfolio Tracking",
+  labelKey: "nav.portfolioTracking",
   icon: <BriefCaseLinesIcon />,
 };
 
-export const portfolioBacktestingMenuItem = {
+export const portfolioBacktestingMenuItem: MenuItem = {
   key: Paths.PORTFOLIO_BACKTESTING,
-  label: "Portfolio Backtesting",
+  labelKey: "nav.portfolioBacktesting",
   icon: <BeakerIcon />,
 };
 
-export const akindaAiMenuItem = {
+export const akindaAiMenuItem: MenuItem = {
   key: Paths.AKINDA_AI,
-  label: "Akinda AI",
+  labelKey: "nav.akindaAi",
   icon: <BeakerIcon />,
 };
 
-export const communityMenuItem = {
+export const communityMenuItem: MenuItem = {
   key: "community",
-  label: "Community",
+  labelKey: "nav.community",
   icon: <UsersIcon />,
   external: true,
   href: () => {
@@ -230,15 +211,8 @@ export const menuItems = {
       adminRolesMenuItem,
       subscriptionsMenuItem,
       subscriptionMatrixMenuItem,
-      websiteAnalyticsMenuItem,
     ],
-    [
-      stockAnalysesMenuItem,
-      stockReportMenuItem,
-      topHalalStocksMenuItem,
-      myPortfolioMenuItem,
-    ],
-    [financeMenuItem],
+    [stockAnalysesMenuItem, topHalalStocksMenuItem, myPortfolioMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
     [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
@@ -249,14 +223,8 @@ export const menuItems = {
       marketNewsMenuItem,
       usersMenuItem,
       subscriptionsMenuItem,
-      websiteAnalyticsMenuItem,
     ],
-    [
-      stockAnalysesMenuItem,
-      stockReportMenuItem,
-      topHalalStocksMenuItem,
-      myPortfolioMenuItem,
-    ],
+    [stockAnalysesMenuItem, topHalalStocksMenuItem, myPortfolioMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
     [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
@@ -265,7 +233,6 @@ export const menuItems = {
     [
       stockAnalysesMenuItem,
       marketNewsMenuItem,
-      stockReportMenuItem,
       topHalalStocksMenuItem,
       portfoliosMenuItem,
       articlesMenuItem,
@@ -286,25 +253,25 @@ export const menuItems = {
     [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   support: [
-    [academyMenuItem, marketNewsMenuItem,  supportTicketsMenuItem, usersMenuItem],
+    [academyMenuItem, marketNewsMenuItem, supportTicketsMenuItem, usersMenuItem],
     [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   user: [
     [
       homeMenuItem,
-      marketNewsMenuItem, 
+      marketNewsMenuItem,
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       articlesMenuItem,
-      subscriptionsMenuItem
+      subscriptionsMenuItem,
     ],
     [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   unauthorized: [
     [
       homeMenuItem,
-      marketNewsMenuItem, 
+      marketNewsMenuItem,
       topHalalStocksMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,

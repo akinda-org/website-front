@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
+import { useTranslation } from "react-i18next";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
 import { Color } from "../../../../../../../../assets/colors";
 import { ProgressBar } from "../../Summary/component";
@@ -19,16 +20,16 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     padding: "20px 24px",
   },
   metricLabel: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     fontSize: "14px",
   },
   scoreLabel: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     fontSize: "14px",
     minWidth: "40px",
@@ -39,13 +40,14 @@ const useStyles = createUseStyles({
     display: "flex",
     alignItems: "center",
     gap: "12px",
+    color: "var(--app-text-heading)",
   },
   loadingContainer: {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
     padding: "40px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
   },
   errorContainer: {
     display: "flex",
@@ -55,7 +57,7 @@ const useStyles = createUseStyles({
     color: "#DC2626",
   },
   valueText: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontSize: "14px",
     marginLeft: "8px",
   },
@@ -136,6 +138,7 @@ export const DividendTable = ({
   tabAccessToken,
 }: DividendTableProps) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const { symbol } = useParams<{ symbol: string }>();
 
   const {
@@ -158,7 +161,7 @@ export const DividendTable = ({
 
   const columns: ColumnsType<(typeof metrics)[0]> = [
     {
-      title: "Name",
+      title: t("pages.topHalal.info.rankingTables.name"),
       dataIndex: "name",
       key: "name",
       width: "193px",
@@ -169,7 +172,7 @@ export const DividendTable = ({
       ),
     },
     {
-      title: "Current",
+      title: t("pages.topHalal.info.rankingTables.current"),
       dataIndex: "value",
       key: "value",
       width: 100,
@@ -180,7 +183,7 @@ export const DividendTable = ({
       ),
     },
     {
-      title: "Score",
+      title: t("pages.topHalal.info.rankingTables.score"),
       dataIndex: "final_score",
       key: "final_score",
       width: 230,
@@ -205,7 +208,7 @@ export const DividendTable = ({
   if (isLoading) {
     return (
       <div className={classes.container}>
-        <div className={classes.loadingContainer}>Loading...</div>
+        <div className={classes.loadingContainer}>{t("pages.common.loading")}</div>
       </div>
     );
   }
@@ -214,15 +217,19 @@ export const DividendTable = ({
     return (
       <div className={classes.container}>
         <div className={classes.errorContainer}>
-          Error loading dividend data: {error.message}
+          {t("pages.topHalal.info.rankingTables.loadingDividend", {
+            message: error.message,
+          })}
         </div>
       </div>
     );
   }
 
   const titleText = finalScore
-    ? `Dividend & Buy Back score: ${finalScore.total_score?.toFixed(2) || 0}/10`
-    : "Dividend & Buy Back score";
+    ? t("pages.topHalal.info.rankingTables.dividendTitleWithScore", {
+        score: finalScore.total_score?.toFixed(2) || 0,
+      })
+    : t("pages.topHalal.info.rankingTables.dividendTitle");
 
   return (
     <Table

@@ -10,20 +10,20 @@ import { Link, useNavigate } from "react-router-dom";
 import { Paths, PathGenerators } from "../../../../router/paths";
 import { StockSearch } from "../../../components/StockSearch";
 import { NotificationsMenu } from "./NotificationsMenu";
+import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "../../../../components/LanguageSwitcher";
 
 const { Header: AntdHeader } = Layout;
-
-interface StyleProps {
-  borderColor: string;
-}
 
 const useStyles = createUseStyles({
   header: {
     position: "sticky",
-    top: "0",
-    zIndex: 3,
-    background: "#fff",
-    borderBottom: (props: StyleProps) => `1px solid ${props.borderColor}`,
+    top: 0,
+    flexShrink: 0,
+    zIndex: 100,
+    background: "var(--header-bg)",
+    borderBottom: "1px solid var(--app-border)",
+    transition: "background 0.2s ease, border-color 0.2s ease",
     height: "72px",
     display: "flex",
     alignItems: "center",
@@ -78,8 +78,9 @@ const useStyles = createUseStyles({
 });
 
 export const Header = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
-  const classes = useStyles({ borderColor: Color.border.secondary });
+  const classes = useStyles();
   const navigate = useNavigate();
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
   const [shortcutLabel, setShortcutLabel] = useState<string>("Ctrl K");
@@ -138,7 +139,7 @@ export const Header = () => {
             <div ref={searchContainerRef} className={classes.searchWrapper}>
               <StockSearch
                 width="100%"
-                placeholder="Search stocks..."
+                placeholder={t("layout.searchStocks")}
                 onSelect={handleStockSelect}
                 className={classes.searchInput}
               />
@@ -146,6 +147,7 @@ export const Header = () => {
             </div>
           </div>
           <div className={classes.headerRight}>
+            <LanguageSwitcher />
             {user ? (
               <>
                 <NotificationsMenu />
@@ -155,10 +157,10 @@ export const Header = () => {
               <>
                 {/* <NotificationsMenu /> */}
                 <Link to={Paths.LOGIN}>
-                  <Button type="default">Login</Button>
+                  <Button type="default">{t("layout.login")}</Button>
                 </Link>
                 <Link to={Paths.SIGN_UP}>
-                  <Button type="primary">Sign up</Button>
+                  <Button type="primary">{t("layout.signUp")}</Button>
                 </Link>
               </>
             )}
