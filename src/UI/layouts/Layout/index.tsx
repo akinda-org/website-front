@@ -15,8 +15,6 @@ const useStyles = createUseStyles({
     height: "100dvh",
     overflow: "hidden",
     background: "#FFFFFF",
-    paddingTop: "env(safe-area-inset-top)",
-    paddingBottom: "env(safe-area-inset-bottom)",
     "@supports not (height: 100dvh)": {
       height: "100vh",
     },
@@ -49,7 +47,7 @@ const useStyles = createUseStyles({
     padding: "24px 32px 48px",
     "@media (max-width: 992px)": {
       padding: "16px",
-      paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
+      paddingBottom: "16px",
     },
   },
   "@keyframes fadeIn": {
