@@ -163,6 +163,7 @@ export function ArticlesGallery({
               current={currentPage}
               total={pagination.total}
               onChange={handlePageChange}
+              className={styles.pagination}
             />
           )}
         </aside>
