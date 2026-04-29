@@ -29,6 +29,12 @@
   display: none;
 }
 
+.pagination {
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
 @media (max-width: 992px) {
   .body {
     display: grid;

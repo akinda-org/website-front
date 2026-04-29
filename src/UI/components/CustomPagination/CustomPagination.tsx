@@ -34,6 +34,9 @@ const useStyles = createUseStyles({
     borderBottomLeftRadius: "8px",
     borderBottomRightRadius: "8px",
     borderTop: "none",
+    "@media (max-width: 480px)": {
+      padding: "10px 12px 12px",
+    },
   },
   paginationGroup: {
     display: "flex",
@@ -43,6 +46,7 @@ const useStyles = createUseStyles({
     overflow: "hidden",
     boxShadow: "0px 1px 2px 0px rgba(10, 13, 18, 0.05)",
     isolation: "isolate",
+    flexShrink: 0,
   },
   button: {
     display: "flex",
@@ -73,6 +77,13 @@ const useStyles = createUseStyles({
     "&:active:not($disabled)": {
       backgroundColor: "#F5F5F5",
     },
+
+    "@media (max-width: 480px)": {
+      minWidth: "34px",
+      minHeight: "36px",
+      padding: "6px",
+      fontSize: "13px",
+    },
   },
   prevNextButton: {
     extend: "button",
@@ -82,11 +93,22 @@ const useStyles = createUseStyles({
     color: Color.text.secondary[700],
 
     background: "white",
+
+    "@media (max-width: 480px)": {
+      paddingLeft: "8px",
+      paddingRight: "8px",
+      gap: 0,
+    },
   },
   nextButton: {
     extend: "prevNextButton",
     paddingLeft: "16px",
     paddingRight: "14px",
+
+    "@media (max-width: 480px)": {
+      paddingLeft: "8px",
+      paddingRight: "8px",
+    },
   },
   active: {
     backgroundColor: "#FAFAFA",
@@ -102,6 +124,11 @@ const useStyles = createUseStyles({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+  },
+  buttonLabel: {
+    "@media (max-width: 480px)": {
+      display: "none",
+    },
   },
   selectWrapper: {
     minWidth: "109px !important",
@@ -257,7 +284,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           <span className={classes.icon}>
             <ArrowLeftIcon />
           </span>
-          Previous
+          <span className={classes.buttonLabel}>Previous</span>
         </button>
 
         {/* Page Numbers */}
@@ -301,7 +328,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           disabled={!canGoNext}
           aria-label="Next page"
         >
-          Next
+          <span className={classes.buttonLabel}>Next</span>
           <span className={classes.icon}>
             <ArrowRightIcon />
           </span>
