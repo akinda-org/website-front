@@ -4,7 +4,7 @@
 }
 
 .title {
-  color: var(--colors-text-text-primary-900, #181d27);
+  color: var(--app-text-heading);
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-xl, 20px);
   font-style: normal;
@@ -14,7 +14,7 @@
 }
 
 .price {
-  color: var(--colors-text-text-primary-900, #181d27);
+  color: var(--app-text-heading);
   font-family: var(--Font-family-font-family-display, Inter);
   font-size: var(--Font-size-display-lg, 48px);
   font-style: normal;
@@ -35,7 +35,7 @@
 }
 
 .period {
-  color: var(--colors-text-text-tertiary-600, #535862);
+  color: var(--app-text);
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-md, 16px);
   font-style: normal;
@@ -57,7 +57,7 @@
   align-self: stretch;
   border-radius: var(--radius-md, 8px);
   border: none;
-  background: #7f56d9;
+  background: var(--app-brand);
   box-shadow:
     0 0 0 1px
       var(
@@ -86,7 +86,7 @@
 }
 
 .getStartedButton:hover {
-  background: #6941c6;
+  background: var(--app-brand-muted);
   color: white;
 }
 
@@ -97,35 +97,35 @@
 
 /* Current Plan button style */
 .getStartedButton.currentPlan {
-  background: white;
-  border: 1px solid white;
-  color: #414651;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-heading);
   box-shadow: none;
   cursor: not-allowed;
 }
 
 .getStartedButton.currentPlan:hover {
-  background: white;
-  color: #414651;
+  background: var(--app-surface-muted);
+  color: var(--app-text-heading);
 }
 
 /* Downgrade button style */
 .getStartedButton.downgrade {
-  background: #ffffff;
-  border: 1px solid #d5d7da;
-  color: #414651;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-heading);
   box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
 }
 
 .getStartedButton.downgrade:hover {
-  background: #f9fafb;
-  border-color: #9e77ed;
-  color: #414651;
+  background: var(--app-bg);
+  border-color: var(--app-brand-muted);
+  color: var(--app-text-heading);
 }
 
 /* Upgrade button style (default primary) */
 .getStartedButton.upgrade {
-  background: #7f56d9;
+  background: var(--app-brand);
   border: none;
   color: white;
   box-shadow:
@@ -135,7 +135,7 @@
 }
 
 .getStartedButton.upgrade:hover {
-  background: #6941c6;
+  background: var(--app-brand-muted);
   color: white;
 }
 
@@ -155,7 +155,7 @@
     margin-bottom: 0;
     padding: 0 8px 16px;
     text-align: center;
-    border-bottom: 1px solid #e9eaeb;
+    border-bottom: 1px solid var(--app-border);
   }
 
   .price {

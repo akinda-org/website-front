@@ -9,13 +9,13 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px 0;
-  border-bottom: 1px solid #e9eaeb;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .switch-label {
   font-size: 14px;
   font-weight: 500;
-  color: #24292f;
+  color: var(--app-text-heading);
   margin: 0;
 }
 
@@ -54,7 +54,7 @@
 
 .loading-text {
   font-size: 14px;
-  color: #6c757d;
+  color: var(--app-text-muted);
   margin: 0;
 }
 

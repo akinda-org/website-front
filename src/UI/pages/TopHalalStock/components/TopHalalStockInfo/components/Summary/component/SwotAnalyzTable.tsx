@@ -25,15 +25,15 @@ const COLORS = {
 // Стили для SWOT таблицы
 const useStyles = createUseStyles({
   container: {
-    background: "#fdfdfd",
-    border: "1px solid #e9eaeb",
+    background: "var(--app-surface)",
+    border: "1px solid var(--app-border)",
     borderRadius: "12px",
     width: "100%",
     display: "flex",
     flexDirection: "column",
   },
   header: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: "12px 12px 0 0",
     padding: "20px 24px",
   },
@@ -42,11 +42,11 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   chartSection: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     padding: "24px",
     display: "flex",
     gap: "16px",
@@ -77,33 +77,36 @@ const useStyles = createUseStyles({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "20px",
-    color: "#535862",
+    color: "var(--app-text-secondary)",
   },
   loading: {
     padding: "40px",
     textAlign: "center",
-    color: "#6B7280",
+    color: "var(--app-text-muted)",
   },
   empty: {
     padding: "40px",
     textAlign: "center",
-    color: "#6B7280",
+    color: "var(--app-text-muted)",
   },
   segmentSection: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     padding: "16px 24px",
   },
   segment: {
-    background: "#fafafa",
-    border: "1px solid #e9eaeb",
+    background: "var(--app-surface-muted)",
+    border: "1px solid var(--app-border)",
     borderRadius: "8px",
     padding: "2px",
     flexWrap: "wrap",
+    color: "var(--app-text-heading)",
     "& .ant-segmented-item": {
       borderRadius: "6px",
+      color: "var(--app-text-secondary)",
       "&.ant-segmented-item-selected": {
-        background: "#ffffff",
-        border: "1px solid #d5d7da",
+        background: "var(--app-surface)",
+        border: "1px solid var(--app-border)",
+        color: "var(--app-text-heading)",
       },
     },
   },
@@ -111,8 +114,8 @@ const useStyles = createUseStyles({
     width: "100%",
   },
   tableSection: {
-    background: "#ffffff",
-    borderTop: "1px solid #e9eaeb",
+    background: "var(--app-surface)",
+    borderTop: "1px solid var(--app-border)",
     borderRadius: "0 0 12px 12px",
   },
   tableItem: {
@@ -120,7 +123,7 @@ const useStyles = createUseStyles({
     gap: "8px",
     alignItems: "center",
     padding: "16px 24px",
-    borderBottom: "1px solid #e9eaeb",
+    borderBottom: "1px solid var(--app-border)",
     "&:last-child": {
       borderBottom: "none",
     },
@@ -136,7 +139,7 @@ const useStyles = createUseStyles({
     fontSize: "14px",
     fontWeight: 500,
     lineHeight: "20px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
   },
   viewAllButton: {
     fontFamily: "Inter, sans-serif",
@@ -144,7 +147,7 @@ const useStyles = createUseStyles({
     fontStyle: "normal",
     fontWeight: 600,
     lineHeight: "20px",
-    color: "#6941C6",
+    color: "var(--app-brand)",
     background: "none",
     border: "none",
     padding: "16px 24px",
@@ -343,7 +346,7 @@ export const SwotAnalyzTable = ({
               <button
                 className={classes.viewAllButton}
                 onClick={() => {
-                  window.location.href = `http://akinda.io/symbol/${symbol}?tab=6`;
+                  window.location.href = `http://akinda.io/symbol/${symbol}?tab=7`;
                 }}
               >
                 View all

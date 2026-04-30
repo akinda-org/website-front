@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useTrackTabAccess } from "../../../../../../../api/services/tabs.hooks";
 import { is402Error } from "../../../../../../../api/utils/error.utils";
 import { useAuth } from "../../../../../../../api/auth/hooks";
@@ -14,6 +15,7 @@ import { AkindaRankingScore } from "./components/AkindaRankingScore";
 import styles from "./index.module.css";
 
 export default function Ranking() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { symbol = "" } = useParams<{ symbol: string }>();
   const tabType = "akinda_ranking";
@@ -35,9 +37,14 @@ export default function Ranking() {
     return (
       <div className={styles.wrapper} style={{ minHeight: "400px" }}>
         <div
-          style={{ display: "flex", justifyContent: "center", padding: "40px" }}
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            padding: "40px",
+            color: "var(--app-text-heading)",
+          }}
         >
-          Loading...
+          {t("pages.common.loading")}
         </div>
       </div>
     );

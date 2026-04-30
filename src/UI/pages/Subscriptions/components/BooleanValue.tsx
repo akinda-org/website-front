@@ -8,7 +8,7 @@ const NoValue = () => {
     return (
         <div className={styles.noValue} >
             <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20" fill="none">
-                <path d="M4.91797 10H16.5846" stroke="#A4A7AE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M4.91797 10H16.5846" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
         </div>
     )

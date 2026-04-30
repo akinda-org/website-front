@@ -20,8 +20,8 @@ const useStyles = createUseStyles({
     top: "100%",
     maxHeight: "200px",
     overflowY: "auto",
-    border: "1px solid #eaecf0",
-    background: "#fff",
+    border: "1px solid var(--app-border-muted)",
+    background: "var(--app-surface)",
     zIndex: 1000,
     borderRadius: "8px",
     marginTop: "4px",
@@ -43,13 +43,13 @@ const useStyles = createUseStyles({
     transition: "background-color 0.2s",
     minHeight: "24px",
     "&:hover": {
-      background: "#f9fafb",
+      background: "var(--app-bg)",
     },
   },
   optionActive: {
-    background: "#f2f4f7",
+    background: "var(--app-segmented-track)",
     "&:hover": {
-      background: "#f2f4f7",
+      background: "var(--app-segmented-track)",
     },
   },
   optionLabel: {
@@ -58,7 +58,7 @@ const useStyles = createUseStyles({
     fontSize: "16px",
     fontWeight: 400,
     lineHeight: "24px",
-    color: "#101828",
+    color: "var(--app-text)",
     whiteSpace: "nowrap",
     overflow: "hidden",
     textOverflow: "ellipsis",

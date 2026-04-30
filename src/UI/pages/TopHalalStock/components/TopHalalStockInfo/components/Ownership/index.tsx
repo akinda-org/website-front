@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import type { TabsProps } from "antd";
 import { useSecFilingsBySector } from "../../../../../../../api/services/financial-integration.hooks";
@@ -20,6 +21,7 @@ import styles from "./index.module.css";
 
 export default function Ownership() {
   const { symbol } = useParams();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
@@ -76,7 +78,7 @@ export default function Ownership() {
           <CustomSelect
             value={selectedYear.toString()}
             onChange={handleYearSelectChange}
-            placeholder="Select year"
+            placeholder={t("pages.topHalal.info.ownership.selectYear")}
             options={yearOptions}
             disabled={isLoading}
           />

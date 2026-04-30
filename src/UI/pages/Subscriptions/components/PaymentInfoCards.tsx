@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
 import dayjs from "dayjs";
 import InfoCard from "./InfoCard";
@@ -11,7 +12,7 @@ const useStyles = createUseStyles({
     gap: "32px",
   },
   valueInfoCard: {
-    color: "var(--colors-foreground-fg-brand-primary-600, #7F56D9)",
+    color: "var(--app-text-heading)",
     fontFamily: "var(--Font-family-font-family-body, Inter)",
     fontSize: "var(--Font-size-text-sm, 14px)",
     fontStyle: "normal",
@@ -19,7 +20,7 @@ const useStyles = createUseStyles({
     lineHeight: "var(--Line-height-text-sm, 20px)",
   },
   labelInfoCard: {
-    color: "var(--colors-text-text-tertiary-600, #535862)",
+    color: "var(--app-text-muted)",
     fontFamily: "var(--Font-family-font-family-body, Inter)",
     fontSize: "var(--Font-size-text-sm, 14px)",
     fontStyle: "normal",
@@ -43,6 +44,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
   paymentInfo,
   onCancelSubscription,
 }) => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const isPaidPlan = paymentInfo.current_plan.price > 0;
 
@@ -50,23 +52,27 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
     <div className={classes.container}>
       {isPaidPlan && (
         <InfoCard
-          title="Next Payment"
+          title={t("pages.subscriptions.payment.nextPayment")}
           desc={formatAmount(
             paymentInfo.next_payment.amount,
             paymentInfo.next_payment.currency,
           )}
         >
           <div className={classes.valueInfoCard}>
-            {`Plan expires: ${dayjs(paymentInfo.plan_expires_at).format("MMM DD, YYYY")}`}
+            {t("pages.subscriptions.payment.planExpires", {
+              date: dayjs(paymentInfo.plan_expires_at).format("MMM DD, YYYY"),
+            })}
           </div>
         </InfoCard>
       )}
-      <InfoCard title="Payment Details">
+      <InfoCard title={t("pages.subscriptions.payment.paymentDetails")}>
         <div>
-          <div className={classes.labelInfoCard}>Payment Method</div>
+          <div className={classes.labelInfoCard}>
+            {t("pages.subscriptions.payment.paymentMethod")}
+          </div>
           <div className={classes.valueInfoCard}>
             {paymentInfo.payment_details.payment_method ??
-              "No payment method on file"}
+              t("pages.subscriptions.payment.noPaymentMethod")}
           </div>
         </div>
       </InfoCard>
@@ -74,10 +80,12 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
       {isPaidPlan && (
         <InfoCard
           onClick={onCancelSubscription}
-          title="Cancel Subscription"
-          desc="If you cancel, your credit card will not be charged in the future."
+          title={t("pages.subscriptions.payment.cancelCardTitle")}
+          desc={t("pages.subscriptions.payment.cancelCardDesc")}
         >
-          <div className={classes.valueInfoCard}>Cancel Subscription</div>
+          <div className={classes.valueInfoCard}>
+            {t("pages.subscriptions.payment.cancelCardCta")}
+          </div>
         </InfoCard>
       )}
     </div>

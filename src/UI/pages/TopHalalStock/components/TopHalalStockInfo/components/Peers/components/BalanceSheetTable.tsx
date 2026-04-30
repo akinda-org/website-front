@@ -3,17 +3,17 @@ import type { ColumnType } from "antd/es/table";
 import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Spin } from "antd";
+import { useTranslation } from "react-i18next";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
 import { useBulkBalanceSheet } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { BalanceSheetItem } from "../../../../../../../../api/services/financial-integration.type";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -21,14 +21,14 @@ const useStyles = createUseStyles({
     justifyContent: "space-between",
     alignItems: "center",
     padding: "20px 24px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    backgroundColor: "white",
+    borderBottom: "1px solid var(--app-border)",
+    backgroundColor: "var(--app-surface)",
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   financialTable: {
@@ -36,11 +36,11 @@ const useStyles = createUseStyles({
       textAlign: "center",
       fontWeight: 600,
       fontSize: "12px",
-      color: Color.text.quaternary["500"],
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      color: "var(--app-text-muted)",
+      borderBottom: "1px solid var(--app-border)",
     },
     "& .ant-table-tbody > tr > td": {
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--app-border)",
       padding: "12px 16px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
@@ -51,12 +51,12 @@ const useStyles = createUseStyles({
     textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
-    color: "#181d27",
+    color: "var(--app-text-heading)",
   },
   stateMessage: {
     padding: "24px",
     textAlign: "center",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -66,24 +66,24 @@ interface BalanceSheetRow {
   [symbol: string]: string | number;
 }
 
-// Map of balance sheet attributes to display labels
-// Ordered according to user requirements
-const BALANCE_SHEET_ATTRIBUTES: Array<{
+const BALANCE_SHEET_ATTR_DEFS: Array<{
   key: keyof BalanceSheetItem | "cashGrows";
-  label: string;
+  labelKey: string;
   isPercentage?: boolean;
 }> = [
-  { key: "cashAndCashEquivalents", label: "Cash & Equivalents" },
-  { key: "shortTermInvestments", label: "Short-Term Investment" },
-  { key: "cashAndShortTermInvestments", label: "Cash - Short Term Investment" },
-  { key: "cashGrows", label: "Cash Grows", isPercentage: true },
-  { key: "accountsReceivables", label: "Accounts Receivable" },
-  { key: "otherReceivables", label: "Other Receivable" },
-  { key: "netReceivables", label: "Receivable" },
-  { key: "inventory", label: "Inventory" },
-  { key: "prepaids", label: "Prepaid Expenses" },
-  // Restricted cash - not available in API, skipped
-  { key: "totalCurrentAssets", label: "Total Current Assets" },
+  { key: "cashAndCashEquivalents", labelKey: "cashAndEquivalents" },
+  { key: "shortTermInvestments", labelKey: "shortTermInvestment" },
+  {
+    key: "cashAndShortTermInvestments",
+    labelKey: "cashAndShortTermInvestment",
+  },
+  { key: "cashGrows", labelKey: "cashGrows", isPercentage: true },
+  { key: "accountsReceivables", labelKey: "accountsReceivable" },
+  { key: "otherReceivables", labelKey: "otherReceivable" },
+  { key: "netReceivables", labelKey: "receivable" },
+  { key: "inventory", labelKey: "inventory" },
+  { key: "prepaids", labelKey: "prepaidExpenses" },
+  { key: "totalCurrentAssets", labelKey: "totalCurrentAssets" },
 ];
 
 // Format number to readable format (e.g., 3698000000 -> "3.70B")
@@ -135,9 +135,19 @@ const calculatePercentageChange = (
 
 export const BalanceSheetTable = () => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
+
+  const balanceSheetAttributes = useMemo(
+    () =>
+      BALANCE_SHEET_ATTR_DEFS.map((def) => ({
+        ...def,
+        label: t(`pages.topHalal.info.financials.labels.${def.labelKey}`),
+      })),
+    [t],
+  );
 
   const { data, isLoading, error } = useBulkBalanceSheet(
     { symbols: requestSymbols },
@@ -174,7 +184,7 @@ export const BalanceSheetTable = () => {
 
   // Create table rows from balance sheet attributes
   const tableData: BalanceSheetRow[] = useMemo(() => {
-    return BALANCE_SHEET_ATTRIBUTES.map(({ key, label, isPercentage }) => {
+    return balanceSheetAttributes.map(({ key, label, isPercentage }) => {
       const row: BalanceSheetRow = {
         key: key as string,
         attribute: label,
@@ -213,12 +223,14 @@ export const BalanceSheetTable = () => {
 
       return row;
     });
-  }, [balanceSheetData, allSymbols]);
+  }, [balanceSheetData, allSymbols, balanceSheetAttributes]);
+
+  const metricTitle = t("pages.topHalal.info.financials.metric");
 
   // Create dynamic columns based on available symbols
   const columns: ColumnType<BalanceSheetRow>[] = useMemo(() => {
     const baseColumn: ColumnType<BalanceSheetRow> = {
-      title: "",
+      title: metricTitle,
       dataIndex: "attribute",
       key: "attribute",
       width: 150,
@@ -227,7 +239,7 @@ export const BalanceSheetTable = () => {
         <div
           style={{
             fontWeight: 600,
-            color: "#181d27",
+            color: "var(--app-text-heading)",
             textAlign: "left",
           }}
         >
@@ -250,7 +262,7 @@ export const BalanceSheetTable = () => {
     );
 
     return [baseColumn, ...symbolColumns];
-  }, [allSymbols, classes.valueCell]);
+  }, [allSymbols, classes.valueCell, metricTitle]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -264,7 +276,9 @@ export const BalanceSheetTable = () => {
     if (error) {
       return (
         <div className={classes.stateMessage}>
-          {`Failed to load balance sheet data: ${error.message}`}
+          {t("pages.topHalal.info.peers.failedBalanceSheet", {
+            message: error.message,
+          })}
         </div>
       );
     }
@@ -272,7 +286,7 @@ export const BalanceSheetTable = () => {
     if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>
-          No balance sheet data available.
+          {t("pages.topHalal.info.peers.noBalanceSheet")}
         </div>
       );
     }
@@ -296,7 +310,7 @@ export const BalanceSheetTable = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Balance Sheet</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.peers.balanceSheetTitle")}</h3>
       </div>
 
       {renderContent()}

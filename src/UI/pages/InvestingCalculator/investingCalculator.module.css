@@ -1,0 +1,227 @@
+/* Investing calculator — Akinda lavender / Inter, matches mission & methodology pages */
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--app-text);
+}
+
+.hero {
+  position: relative;
+  margin-bottom: 28px;
+  padding: 36px 28px 40px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--app-accent-border);
+  background:
+    radial-gradient(
+      ellipse 85% 70% at 0% -20%,
+      rgba(159, 119, 237, 0.22),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 100% 0%,
+      rgba(127, 86, 217, 0.14),
+      transparent 50%
+    ),
+    linear-gradient(165deg, var(--app-surface-warm) 0%, var(--app-surface) 45%, var(--app-surface) 100%);
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 16px 40px -20px rgba(105, 65, 198, 0.12);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--app-brand-muted);
+}
+
+.title {
+  margin: 0 0 14px;
+  font-size: clamp(26px, 3.5vw, 34px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--app-text);
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--app-text-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  padding: 22px 20px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--app-border-muted);
+  background: var(--app-surface);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+}
+
+.panelTitle {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-heading-muted);
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.fieldLast {
+  margin-bottom: 0;
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-heading-muted);
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 640px) {
+  .statsRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.statCard {
+  padding: 16px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--app-accent-border);
+  background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-warm) 100%);
+}
+
+.statLabel {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-text-subtle);
+}
+
+.statValue {
+  margin: 0;
+  font-size: clamp(18px, 2.5vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #53389e;
+}
+
+.statValueAccent {
+  color: #079455;
+}
+
+.chartWrap {
+  padding: 20px 16px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--app-border-muted);
+  background: var(--app-surface);
+  min-height: 320px;
+}
+
+.outcomeHeadline {
+  margin: 0 0 16px;
+  font-size: clamp(17px, 2.2vw, 20px);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--app-text);
+}
+
+.chartTitle {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-heading-muted);
+}
+
+.breakdownTitle {
+  margin: 20px 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-heading-muted);
+}
+
+.tableSection {
+  margin-top: 4px;
+}
+
+.tableSection :global(.ant-table) {
+  font-size: 13px;
+}
+
+.growthPositive {
+  color: #079455;
+  font-weight: 600;
+}
+
+.growthNegative {
+  color: #d92d20;
+  font-weight: 600;
+}
+
+.chartInner {
+  width: 100%;
+  height: 300px;
+}
+
+.disclaimer {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px dashed #d0d5dd;
+  background: var(--app-surface);
+}
+
+.disclaimer p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--app-text-subtle);
+}
+

@@ -3,6 +3,7 @@ import styles from "./ArticleCard.module.css";
 import { Link } from "react-router-dom";
 import { PathGenerators } from "../../../router/paths";
 import type { Article } from "../../pages/Articles/types";
+import { normalizeNullableText } from "../../../utils/textEncoding";
 
 interface ArticleCardProps {
   article: Article;
@@ -11,6 +12,7 @@ interface ArticleCardProps {
 export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const safeTitle = normalizeNullableText(article.title);
 
   const handleImageLoad = () => {
     setImageLoaded(true);
@@ -23,7 +25,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
 
   return (
     <Link to={PathGenerators.ARTICLE_DETAIL(article.slug)}>
-      <div className={styles.card} key={article.title}>
+      <div className={styles.card} key={safeTitle}>
         <div className={styles.cardImage}>
           {!imageLoaded && !imageError && (
             <div className={styles.imageSkeleton} />
@@ -46,7 +48,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
           ) : (
             <img
               src={article.image}
-              alt={article.title}
+              alt={safeTitle}
               loading="lazy"
               onLoad={handleImageLoad}
               onError={handleImageError}
@@ -58,12 +60,12 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
           <div className={styles.tag}>
             {article.category.map((c, index) => (
               <div key={index} className={styles.category}>
-                {c}
+                {normalizeNullableText(c)}
               </div>
             ))}
             <div className={styles.readTime}>{article.readTime}</div>
           </div>
-          <div className={styles.cardTitle}>{article.title}</div>
+          <div className={styles.cardTitle}>{safeTitle}</div>
         </div>
       </div>
     </Link>

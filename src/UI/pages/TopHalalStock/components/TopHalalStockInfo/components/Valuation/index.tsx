@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../../../../../api/auth/hooks";
 import { useMarginOfSafety } from "../../../../../../../api/services/financial-integration.hooks";
 import { useTrackTabAccess } from "../../../../../../../api/services/tabs.hooks";
@@ -8,6 +9,7 @@ import { BusinessPredictability } from "../Financials/components/BusinessPredict
 import { ValuationRatios } from "./components/ValuationRatios";
 
 export default function Valuation() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { symbol = "" } = useParams<{ symbol: string }>();
   const tabType = "valuation";
@@ -41,7 +43,7 @@ export default function Valuation() {
           padding: "40px",
         }}
       >
-        Loading...
+        {t("pages.common.loading")}
       </div>
     );
   }

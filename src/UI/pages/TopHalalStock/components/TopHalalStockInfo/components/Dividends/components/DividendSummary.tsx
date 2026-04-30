@@ -1,14 +1,14 @@
 import React, { useMemo } from "react";
 import { createUseStyles } from "react-jss";
+import { useTranslation } from "react-i18next";
 
-import { Color } from "../../../../../../../../assets/colors";
 import { useDividendSummary } from "../../../../../../../../api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -18,12 +18,12 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   divider: {
     height: "1px",
-    backgroundColor: Color.border.secondary,
+    backgroundColor: "var(--app-border)",
     margin: "16px 0 20px 0",
   },
   metricsContainer: {
@@ -42,7 +42,7 @@ const useStyles = createUseStyles({
     fontSize: "16px",
     fontWeight: 400,
     lineHeight: "24px",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
     marginBottom: "8px",
     textAlign: "center",
   },
@@ -50,7 +50,7 @@ const useStyles = createUseStyles({
     lineHeight: "38px",
     fontSize: "30px",
     fontWeight: 600,
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     textAlign: "center",
   },
   statusMessageContainer: {
@@ -59,7 +59,7 @@ const useStyles = createUseStyles({
   statusMessage: {
     fontSize: "14px",
     lineHeight: "20px",
-    color: Color.text.quaternary[500],
+    color: "var(--app-text-muted)",
     textAlign: "center",
   },
   errorMessage: {
@@ -95,6 +95,7 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
   symbol = "AMZN",
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
 
   const { data, isLoading, error } = useDividendSummary(
     {
@@ -111,19 +112,19 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
   const dividendMetrics = useMemo(
     () => [
       {
-        label: "Div Yield (FWD)",
+        label: t("pages.topHalal.info.dividendSummary.divYieldFwd"),
         value: formatPercentage(summary?.divYield),
       },
       {
-        label: "Annual Payout (FWD)",
+        label: t("pages.topHalal.info.dividendSummary.annualPayoutFwd"),
         value: formatCurrency(summary?.annualPayout),
       },
       {
-        label: "Payout Ratio",
+        label: t("pages.topHalal.info.dividendSummary.payoutRatio"),
         value: formatPercentage(summary?.payoutRatio),
       },
       {
-        label: "5 Year Growth Rate",
+        label: t("pages.topHalal.info.dividendSummary.fiveYearGrowthRate"),
         value: formatPercentage(summary?.fiveYearGrowthRate),
       },
     ],
@@ -132,6 +133,7 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
       summary?.divYield,
       summary?.fiveYearGrowthRate,
       summary?.payoutRatio,
+      t,
     ]
   );
 
@@ -142,7 +144,7 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Dividend Summary</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.dividendSummary.title")}</h3>
         <div className={classes.divider} />
       </div>
 
@@ -151,7 +153,7 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
           <div key={metric.label} className={classes.metricItem}>
             <div className={classes.metricLabel}>{metric.label}</div>
             <div className={classes.metricValue}>
-              {isLoading ? "Loading..." : metric.value}
+              {isLoading ? t("pages.common.loading") : metric.value}
             </div>
           </div>
         ))}
@@ -160,7 +162,9 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
       {error ? (
         <div className={classes.statusMessageContainer}>
           <div className={`${classes.statusMessage} ${classes.errorMessage}`}>
-            Error loading dividend summary: {error.message}
+            {t("pages.topHalal.info.dividendSummary.failed", {
+              message: error.message,
+            })}
           </div>
         </div>
       ) : null}
@@ -168,7 +172,7 @@ export const DividendSummary: React.FC<DividendSummaryProps> = ({
       {shouldShowEmptyState ? (
         <div className={classes.statusMessageContainer}>
           <div className={classes.statusMessage}>
-            No dividend data available
+            {t("pages.topHalal.info.dividendSummary.noData")}
           </div>
         </div>
       ) : null}

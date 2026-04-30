@@ -38,7 +38,7 @@ const timeRanges = [
 
 const useStyles = createUseStyles({
   container: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     border: "1px solid #e9eaeb",
     borderRadius: "12px",
     padding: "20px",
@@ -71,7 +71,7 @@ const useStyles = createUseStyles({
     minWidth: "fit-content",
   },
   badge: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     border: "1px solid #d5d7da",
     borderRadius: "6px",
     padding: "2px 6px",
@@ -136,7 +136,7 @@ const useStyles = createUseStyles({
       },
     },
     "& .ant-segmented-item-selected": {
-      background: "#ffffff",
+      background: "var(--app-surface)",
       border: "1px solid #d5d7da",
       color: "#414651",
     },

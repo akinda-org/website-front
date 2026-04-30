@@ -15,26 +15,27 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  color: #414651;
+  color: var(--app-text-heading);
   font-family: "Inter", sans-serif;
 }
 
 .portfolio-input {
   width: 100%;
   height: 44px;
-  border: 1px solid #d5d7da;
+  border: 1px solid var(--app-border);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
-  color: #181d27;
+  color: var(--app-text);
+  background: var(--app-surface);
   font-family: "Inter", sans-serif;
 }
 
 .portfolio-input:focus,
 .portfolio-input:focus-within {
-  border-color: #7f56d9;
+  border-color: var(--app-brand);
   box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1);
 }
 
@@ -45,9 +46,9 @@
   height: 40px;
   padding: 0 16px;
   border-radius: 8px;
-  border: 1px solid #d5d7da;
-  background: #ffffff;
-  color: #414651;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text-heading);
   font-weight: 600;
   font-size: 16px;
   line-height: 24px;
@@ -59,9 +60,9 @@
 }
 
 .upload-button:hover {
-  background: #f6f8fa;
-  border-color: #d5d7da;
-  color: #414651;
+  background: var(--app-surface-muted);
+  border-color: var(--app-border);
+  color: var(--app-text-heading);
 }
 
 .create-button {
@@ -69,7 +70,7 @@
   height: 40px;
   padding: 0 16px;
   border-radius: 8px;
-  background: #7f56d9;
+  background: var(--app-brand);
   border: 2px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
   font-weight: 600;
@@ -83,21 +84,21 @@
 }
 
 .create-button:hover:not(:disabled) {
-  background: #6941c6;
+  background: var(--app-brand-muted);
   border-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
 .create-button:disabled {
-  background: #d5d7da;
-  border-color: #d5d7da;
-  color: #9ca3af;
+  background: var(--app-surface-muted);
+  border-color: var(--app-border);
+  color: var(--app-text-muted);
   cursor: not-allowed;
   opacity: 0.6;
 }
 
 .create-button:focus {
-  background: #6941c6;
+  background: var(--app-brand-muted);
   border-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }

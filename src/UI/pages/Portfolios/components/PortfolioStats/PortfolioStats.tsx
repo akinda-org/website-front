@@ -1,20 +1,22 @@
 import React from "react";
 import { Skeleton } from "antd";
+import { useTranslation } from "react-i18next";
 import styles from "./PortfolioStats.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../../../api/services/portfolio.type";
 import { usePortfoliosContext } from "../../Portfolios.context";
 
-export interface PortfolioStatsViewProps {
+interface PortfolioStatsProps {
   analyticsData?: PortfolioAnalyticsResponse["data"];
   isLoading?: boolean;
-  totalPositions: number;
 }
 
-export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
+export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
   analyticsData,
   isLoading,
-  totalPositions,
 }) => {
+  const { t } = useTranslation();
+  const { stocksPagination } = usePortfoliosContext();
+
   if (!analyticsData && !isLoading) {
     return null;
   }
@@ -48,13 +50,18 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
     }).format(value || 0);
 
   const formatPercent = (value: number) =>
-    `${value > 0 ? "+" : ""}${(value ?? 0)?.toFixed(2)}%`;
+    `${value > 0 ? "+" : ""}${value?.toFixed(2)}%`;
 
   return (
-    <section className={styles.wrapper} aria-label="Portfolio statistics">
+    <section
+      className={styles.wrapper}
+      aria-label={t("pages.portfolios.stats.ariaLabel")}
+    >
       <div className={styles.metricGroup}>
         <div className={styles.metricItem}>
-          <span className={styles.metricTitle}>Portfolio</span>
+          <span className={styles.metricTitle}>
+            {t("pages.portfolios.stats.portfolio")}
+          </span>
           <div className={styles.metricContent}>
             <span className={styles.metricValue}>
               {isLoading ? (
@@ -71,7 +78,9 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
         </div>
 
         <div className={styles.metricItem}>
-          <span className={styles.metricTitle}>Total P/L</span>
+          <span className={styles.metricTitle}>
+            {t("pages.portfolios.stats.totalPL")}
+          </span>
           <div className={styles.metricContent}>
             <span className={styles.metricValue}>
               {isLoading ? (
@@ -87,19 +96,20 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
             {!isLoading && (
               <span
                 className={
-                  isTotalChangePositive
-                    ? styles.metricPositive
-                    : styles.metricNegative
+                  isTotalChangePositive ? styles.metricPositive : styles.metricNegative
                 }
               >
-                {formatPercent(change_percentage)}
+                {change_percentage >= 0 ? "+" : "-"}
+                {Math.abs(change_percentage)?.toFixed(2)}%
               </span>
             )}
           </div>
         </div>
 
         <div className={styles.metricItem}>
-          <span className={styles.metricTitle}>Today Change</span>
+          <span className={styles.metricTitle}>
+            {t("pages.portfolios.stats.todayChange")}
+          </span>
           <div className={styles.metricContent}>
             <span className={styles.metricValue}>
               {isLoading ? (
@@ -115,9 +125,7 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
             {!isLoading && today_profit_loss_percentage !== 0 && (
               <span
                 className={
-                  isTodayChangePositive
-                    ? styles.metricPositive
-                    : styles.metricNegative
+                  isTodayChangePositive ? styles.metricPositive : styles.metricNegative
                 }
               >
                 {formatPercent(today_profit_loss_percentage ?? 0)}
@@ -127,7 +135,9 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
         </div>
 
         <div className={styles.metricItem}>
-          <span className={styles.metricTitle}>Total positions</span>
+          <span className={styles.metricTitle}>
+            {t("pages.portfolios.stats.totalPositions")}
+          </span>
           <div className={styles.metricContent}>
             <span className={styles.metricValue}>
               {isLoading ? (
@@ -137,32 +147,12 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
                   style={{ width: 48, height: 24 }}
                 />
               ) : (
-                totalPositions
+                stocksPagination?.total ?? 0
               )}
             </span>
           </div>
         </div>
       </div>
     </section>
-  );
-};
-
-interface PortfolioStatsProps {
-  analyticsData?: PortfolioAnalyticsResponse["data"];
-  isLoading?: boolean;
-}
-
-export const PortfolioStats: React.FC<PortfolioStatsProps> = ({
-  analyticsData,
-  isLoading,
-}) => {
-  const { stocksPagination } = usePortfoliosContext();
-
-  return (
-    <PortfolioStatsView
-      analyticsData={analyticsData}
-      isLoading={isLoading}
-      totalPositions={stocksPagination?.total ?? 0}
-    />
   );
 };

@@ -10,9 +10,11 @@
 }
 .title {
   margin-bottom: 24px !important;
+  color: var(--app-text-heading) !important;
 }
 .subtitle {
   font-size: 16px;
+  color: var(--app-text-secondary) !important;
 }
 
 .authHeaderSignUp {

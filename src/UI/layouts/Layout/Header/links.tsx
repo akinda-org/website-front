@@ -11,43 +11,43 @@ import { Paths } from "../../../../router/paths";
 
 export const PersonalInfoMenuItem = {
   icon: <UserIcon />,
-  label: "Personal info",
+  labelKey: "layout.profileMenu.personalInfo",
   path: Paths.PERSONAL_INFO,
 };
 
 export const MySubscriptionMenuItem = {
   icon: <CheckVerifiedIcon />,
-  label: "My subscription",
+  labelKey: "layout.profileMenu.mySubscription",
   path: Paths.SUBSCRIPTIONS,
 };
 
 export const NotificationSettingsMenuItem = {
   icon: <BellIcon />,
-  label: "Notification settings",
+  labelKey: "layout.profileMenu.notificationSettings",
   path: Paths.NOTIFICATIONS_SETTINGS,
 };
 
 export const MyTicketsMenuItem = {
   icon: <HelpCircleIcon />,
-  label: "My Tickets",
+  labelKey: "layout.profileMenu.myTickets",
   path: Paths.SUPPORT_TICKETS,
 };
 
 export const MyCoursesMenuItem = {
   icon: <BookOpenIcon />,
-  label: "My Courses",
+  labelKey: "layout.profileMenu.myCourses",
   path: Paths.ACADEMY,
 };
 
 export const MyPortfolioMenuItem = {
   icon: <BriefCaseIcon />,
-  label: "My Portfolio",
+  labelKey: "layout.profileMenu.myPortfolio",
   path: Paths.PORTFOLIOS,
 };
 
 export const MyCardsMenuItem = {
   icon: <CreditCardIcon />,
-  label: "My Cards",
+  labelKey: "layout.profileMenu.myCards",
   path: Paths.MY_CARDS,
 };
 

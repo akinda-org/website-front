@@ -1,17 +1,23 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { HomeStaticAssets } from "../../figmaAssets";
 import styles from "./Landing.module.css";
 
 const { media } = HomeStaticAssets;
 
 export const MediaRecognition: React.FC = () => {
+  const { t } = useTranslation();
+
   return (
-    <section className={styles.mediaSection} aria-labelledby="media-heading">
+    <section
+      className={`${styles.mediaSection} landingFeaturedBand`}
+      aria-labelledby="media-heading"
+    >
       <div className={styles.mediaInner}>
         <div className={styles.mediaHeader}>
-          <span className={styles.mediaBadge}>Featured In</span>
+          <span className={styles.mediaBadge}>{t("home.media.badge")}</span>
           <h2 id="media-heading" className={styles.mediaHeading}>
-            Recognized by leading financial media.
+            {t("home.media.heading")}
           </h2>
         </div>
         <div className={styles.mediaLogos}>
@@ -22,7 +28,7 @@ export const MediaRecognition: React.FC = () => {
               <img
                 className={styles.mediaLogoImg}
                 src={media.yahooFinance}
-                alt="Yahoo Finance"
+                alt={t("home.media.yahoo")}
                 loading="lazy"
               />
             </div>
@@ -32,7 +38,7 @@ export const MediaRecognition: React.FC = () => {
               <img
                 className={styles.mediaLogoImg}
                 src={media.globeMail}
-                alt="The Globe and Mail"
+                alt={t("home.media.globe")}
                 loading="lazy"
               />
             </div>
@@ -42,7 +48,7 @@ export const MediaRecognition: React.FC = () => {
               <img
                 className={styles.mediaLogoImg}
                 src={media.digitalJournal}
-                alt="Digital Journal"
+                alt={t("home.media.digitalJournal")}
                 loading="lazy"
               />
             </div>
@@ -54,7 +60,7 @@ export const MediaRecognition: React.FC = () => {
               <img
                 className={styles.mediaLogoImg}
                 src={media.businesswire}
-                alt="Business Wire"
+                alt={t("home.media.businessWire")}
                 loading="lazy"
               />
             </div>
@@ -64,7 +70,7 @@ export const MediaRecognition: React.FC = () => {
               <img
                 className={styles.mediaLogoImg}
                 src={media.barchart}
-                alt="Barchart"
+                alt={t("home.media.barchart")}
                 loading="lazy"
               />
             </div>

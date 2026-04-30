@@ -44,7 +44,9 @@ body {
   -webkit-text-size-adjust: 100%;
   font-family: var(--font-product);
   font-family: Inter;
-  background: #FFFFFF;
+  background: var(--app-bg);
+  color: var(--app-text);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 input,
@@ -101,6 +103,13 @@ h6 {
   text-decoration: underline;
 }
 
+[data-theme="dark"] .linkText {
+  color: var(--app-brand-muted);
+}
+[data-theme="dark"] .linkText:hover {
+  color: var(--app-brand);
+}
+
 /* ant form styles */
 .ant-form-item {
   margin-bottom: 20px;
@@ -110,6 +119,10 @@ h6 {
   font-weight: 400;
   color: #535862;
   margin-top: 6px;
+}
+
+[data-theme="dark"] .ant-form-item-extra {
+  color: var(--app-text-secondary);
 }
 
 .ant-form-item-required::before {

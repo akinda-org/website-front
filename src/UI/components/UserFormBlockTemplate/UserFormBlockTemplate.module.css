@@ -8,19 +8,19 @@
 
 }
 .title{
-    color:  #414651;
+    color: var(--app-text-heading);
     font-weight: 600;
     line-height: 20px;
 }
 .subtitle{
-    color:  #535862;
+    color: var(--app-text-muted);
     line-height: 20px; /* 142.857% */
 }
 
 .formBlock{
     border-radius: 12px;
-    border: 1px solid  #E9EAEB;
-    box-shadow: 0 1px 2px 0  rgba(10, 13, 18, 0.05);
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-card-shadow);
 }
 
 .formBody{
@@ -31,7 +31,7 @@
     display: flex;
     justify-content: end;
     gap: 12px;
-    border-top: 1px solid  #E9EAEB;
+    border-top: 1px solid var(--app-border);
     padding: 16px 24px;
 
 }

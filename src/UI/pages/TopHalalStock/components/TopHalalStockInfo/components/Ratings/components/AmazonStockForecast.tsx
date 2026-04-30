@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { createUseStyles } from "react-jss";
 import dayjs from "dayjs";
 import { Spin } from "antd";
+import { useTranslation } from "react-i18next";
 import type { DotProps } from "recharts";
 import type { ColumnsType } from "antd/es/table";
 import { Color } from "../../../../../../../../assets/colors";
@@ -19,9 +20,9 @@ const useStyles = createUseStyles({
   container: {
     padding: "24px",
     marginBottom: "32px",
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     display: "grid",
     gridTemplateColumns: "1fr 315px",
     gap: "24px",
@@ -35,7 +36,7 @@ const useStyles = createUseStyles({
     fontSize: "24px",
     fontWeight: 600,
     lineHeight: "32px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
     "@media (max-width: 768px)": {
       fontSize: "20px",
@@ -59,9 +60,16 @@ const useStyles = createUseStyles({
   },
   tableContainer: {
     "& .ant-table": {
-      border: `1px solid ${Color.border.secondary}`,
+      border: "1px solid var(--app-border)",
       borderRadius: "8px",
     },
+  },
+  metricCell: {
+    fontWeight: 500,
+    color: "var(--app-text-heading)",
+  },
+  priceCell: {
+    color: "var(--app-text-heading)",
   },
   changeCell: {
     fontWeight: 400,
@@ -75,7 +83,7 @@ const useStyles = createUseStyles({
   stateMessage: {
     padding: "40px 24px",
     textAlign: "center",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
     "@media (max-width: 768px)": {
       padding: "30px 16px",
     },
@@ -134,7 +142,7 @@ const CustomDotWithLabel = (props: CustomDotProps) => {
           x={cx - 25}
           y={cy + 5}
           textAnchor="middle"
-          fill="#181d27"
+          fill="var(--app-text-heading)"
           fontSize="11px"
           fontWeight={600}
           style={{ pointerEvents: "none" }}
@@ -154,6 +162,7 @@ export const AmazonStockForecast = ({
   tabAccessToken,
 }: AmazonStockForecastProps) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { symbol = "AMZN" } = useParams<{ symbol: string }>();
 
@@ -251,7 +260,7 @@ export const AmazonStockForecast = ({
     return [
       {
         key: "price",
-        metric: "Price",
+        metric: t("pages.topHalal.info.stockForecast.price"),
         low,
         average,
         median,
@@ -260,7 +269,7 @@ export const AmazonStockForecast = ({
       },
       {
         key: "change",
-        metric: "Change",
+        metric: t("pages.topHalal.info.stockForecast.change"),
         low,
         average,
         median,
@@ -268,35 +277,35 @@ export const AmazonStockForecast = ({
         predict,
       },
     ];
-  }, [data]);
+  }, [data, t]);
 
   const columns: ColumnsType<TableRowData> = useMemo(
     () => [
       {
-        title: "Target",
+        title: t("pages.topHalal.info.stockForecast.target"),
         dataIndex: "metric",
         key: "metric",
         width: 80,
         fixed: "left" as const,
         render: (text: string) => (
-          <span style={{ fontWeight: 500, color: "#181d27" }}>{text}</span>
+          <span className={classes.metricCell}>{text}</span>
         ),
       },
       {
-        title: "Low",
+        title: t("pages.topHalal.info.stockForecast.low"),
         key: "low",
         width: 80,
         sorter: (a, b) => {
           const metric = a.metric;
-          if (metric === "Price") {
+          if (metric === t("pages.topHalal.info.stockForecast.price")) {
             return a.low.price - b.low.price;
           }
           return a.low.change - b.low.change;
         },
         render: (_: unknown, record: TableRowData) => {
-          if (record.metric === "Price") {
+          if (record.metric === t("pages.topHalal.info.stockForecast.price")) {
             return (
-              <span style={{ color: Color.text.tertiary["600"] }}>
+              <span className={classes.priceCell}>
                 {formatPrice(record.low.price)}
               </span>
             );
@@ -313,20 +322,20 @@ export const AmazonStockForecast = ({
         },
       },
       {
-        title: "Average",
+        title: t("pages.topHalal.info.stockForecast.average"),
         key: "average",
         width: 90,
         sorter: (a, b) => {
           const metric = a.metric;
-          if (metric === "Price") {
+          if (metric === t("pages.topHalal.info.stockForecast.price")) {
             return a.average.price - b.average.price;
           }
           return a.average.change - b.average.change;
         },
         render: (_: unknown, record: TableRowData) => {
-          if (record.metric === "Price") {
+          if (record.metric === t("pages.topHalal.info.stockForecast.price")) {
             return (
-              <span style={{ color: Color.text.tertiary["600"] }}>
+              <span className={classes.priceCell}>
                 {formatPrice(record.average.price)}
               </span>
             );
@@ -343,20 +352,20 @@ export const AmazonStockForecast = ({
         },
       },
       {
-        title: "Median",
+        title: t("pages.topHalal.info.stockForecast.median"),
         key: "median",
         width: 90,
         sorter: (a, b) => {
           const metric = a.metric;
-          if (metric === "Price") {
+          if (metric === t("pages.topHalal.info.stockForecast.price")) {
             return a.median.price - b.median.price;
           }
           return a.median.change - b.median.change;
         },
         render: (_: unknown, record: TableRowData) => {
-          if (record.metric === "Price") {
+          if (record.metric === t("pages.topHalal.info.stockForecast.price")) {
             return (
-              <span style={{ color: Color.text.tertiary["600"] }}>
+              <span className={classes.priceCell}>
                 {formatPrice(record.median.price)}
               </span>
             );
@@ -373,20 +382,20 @@ export const AmazonStockForecast = ({
         },
       },
       {
-        title: "High",
+        title: t("pages.topHalal.info.stockForecast.high"),
         key: "high",
         width: 90,
         sorter: (a, b) => {
           const metric = a.metric;
-          if (metric === "Price") {
+          if (metric === t("pages.topHalal.info.stockForecast.price")) {
             return a.high.price - b.high.price;
           }
           return a.high.change - b.high.change;
         },
         render: (_: unknown, record: TableRowData) => {
-          if (record.metric === "Price") {
+          if (record.metric === t("pages.topHalal.info.stockForecast.price")) {
             return (
-              <span style={{ color: Color.text.tertiary["600"] }}>
+              <span className={classes.priceCell}>
                 {formatPrice(record.high.price)}
               </span>
             );
@@ -403,7 +412,7 @@ export const AmazonStockForecast = ({
         },
       },
     ],
-    [classes.changeCell],
+    [classes.changeCell, classes.metricCell, classes.priceCell, t],
   );
 
   const displaySymbol = useMemo(() => {
@@ -442,7 +451,9 @@ export const AmazonStockForecast = ({
   if (isLoading) {
     return (
       <div className={classes.container}>
-        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+        <h3 className={classes.title}>
+          {t("pages.topHalal.info.stockForecast.title", { symbol: displaySymbol })}
+        </h3>
         <div className={classes.loadingContainer}>
           <Spin size="large" />
         </div>
@@ -453,9 +464,13 @@ export const AmazonStockForecast = ({
   if (error) {
     return (
       <div className={classes.container}>
-        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+        <h3 className={classes.title}>
+          {t("pages.topHalal.info.stockForecast.title", { symbol: displaySymbol })}
+        </h3>
         <div className={classes.stateMessage}>
-          Failed to load stock forecast data: {error.message}
+          {t("pages.topHalal.info.stockForecast.failedLoad", {
+            message: error.message,
+          })}
         </div>
       </div>
     );
@@ -464,9 +479,11 @@ export const AmazonStockForecast = ({
   if (!data?.data || !tableData.length) {
     return (
       <div className={classes.container}>
-        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+        <h3 className={classes.title}>
+          {t("pages.topHalal.info.stockForecast.title", { symbol: displaySymbol })}
+        </h3>
         <div className={classes.stateMessage}>
-          No stock forecast data available.
+          {t("pages.topHalal.info.stockForecast.noData")}
         </div>
       </div>
     );
@@ -475,15 +492,18 @@ export const AmazonStockForecast = ({
   return (
     <div className={classes.container}>
       <div>
-        <h3 className={classes.title}>{displaySymbol} Stock Forecast</h3>
+        <h3 className={classes.title}>
+          {t("pages.topHalal.info.stockForecast.title", { symbol: displaySymbol })}
+        </h3>
 
         <div className={classes.chartContainer}>
           <LineChart
+            embedded
             data={chartData}
             series={[
               {
                 dataKey: "historical",
-                name: "Historical",
+                name: t("pages.topHalal.info.stockForecast.historical"),
                 stroke: Color.brand.solid,
                 strokeWidth: 3,
                 dot: (props: CustomDotProps) => (
@@ -502,7 +522,7 @@ export const AmazonStockForecast = ({
               },
               {
                 dataKey: "high",
-                name: "High",
+                name: t("pages.topHalal.info.stockForecast.high"),
                 stroke: Color.success[600],
                 strokeWidth: 2,
                 strokeDasharray: "5 5",
@@ -520,8 +540,8 @@ export const AmazonStockForecast = ({
               },
               {
                 dataKey: "average",
-                name: "Average",
-                stroke: "#000000",
+                name: t("pages.topHalal.info.stockForecast.average"),
+                stroke: "var(--app-text-muted)",
                 strokeWidth: 2,
                 strokeDasharray: "5 5",
                 dot: (props: CustomDotProps) => (
@@ -530,7 +550,7 @@ export const AmazonStockForecast = ({
                     value={
                       (props.payload as LineChartData)?.average as number | null
                     }
-                    fill="#000000"
+                    fill="var(--app-text-muted)"
                     showLabel={!isMobile}
                   />
                 ),
@@ -538,7 +558,7 @@ export const AmazonStockForecast = ({
               },
               {
                 dataKey: "low",
-                name: "Low",
+                name: t("pages.topHalal.info.stockForecast.low"),
                 stroke: Color.error[500],
                 strokeWidth: 2,
                 strokeDasharray: "5 5",
@@ -563,6 +583,11 @@ export const AmazonStockForecast = ({
             yAxisProps={{
               domain: yAxisDomain,
               tickFormatter: (value: number) => Math.round(value).toString(),
+            }}
+            legendProps={{
+              align: "center",
+              verticalAlign: "bottom",
+              wrapperStyle: { paddingTop: 16, color: "var(--app-text-muted)" },
             }}
           />
         </div>

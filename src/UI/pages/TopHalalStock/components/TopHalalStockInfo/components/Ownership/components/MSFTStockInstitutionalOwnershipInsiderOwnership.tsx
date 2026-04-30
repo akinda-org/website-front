@@ -1,13 +1,12 @@
 import React from "react";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     padding: "24px",
     display: "grid",
     gridTemplateColumns: "1fr 277px",
@@ -18,7 +17,7 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: "0 0 24px 0",
     gridColumn: "1 / -1",
   },
@@ -30,30 +29,30 @@ const useStyles = createUseStyles({
   dataCard: {
     borderRadius: "8px",
     padding: "16px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
   },
   cardValue: {
     fontSize: "24px",
     fontWeight: 700,
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     lineHeight: "32px",
     margin: "0 0 4px 0",
   },
   cardUnit: {
     fontSize: "14px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: 500,
     marginLeft: "4px",
   },
   cardAdditionalValue: {
     fontSize: "14px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: 500,
     margin: "4px 0 0 0",
   },
   cardLabel: {
     fontSize: "14px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: 500,
     margin: "8px 0 0 0",
   },

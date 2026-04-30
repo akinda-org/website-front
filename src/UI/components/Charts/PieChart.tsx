@@ -62,9 +62,10 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
               formatter={tooltipFormatter}
               labelFormatter={(label: string) => label}
               contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #e8e8e8",
+                backgroundColor: "var(--app-surface)",
+                border: "1px solid var(--app-border)",
                 borderRadius: "4px",
+                color: "var(--app-text-heading)",
               }}
             />
             <Pie
@@ -88,7 +89,10 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
                 align="center"
                 verticalAlign="bottom"
                 iconType="circle"
-                wrapperStyle={{ paddingTop: "20px" }}
+                wrapperStyle={{
+                  paddingTop: "20px",
+                  color: "var(--app-text-heading)",
+                }}
               />
             )}
           </PieChart>

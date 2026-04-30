@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { HomeStaticAssets } from "../../figmaAssets";
 import styles from "./Landing.module.css";
 
@@ -17,13 +18,17 @@ function BrokerLogo({ src }: { src: string }) {
 }
 
 export const TrustedBrokers: React.FC = () => {
+  const { t } = useTranslation();
   const logos = HomeStaticAssets.brokers;
 
   return (
-    <section className={styles.brokersSection} aria-labelledby="brokers-heading">
+    <section
+      className={`${styles.brokersSection} landingTrustedBand`}
+      aria-labelledby="brokers-heading"
+    >
       <div className={styles.inner}>
         <p id="brokers-heading" className={styles.brokersLabel}>
-          Trusted Brokers
+          {t("home.brokers.label")}
         </p>
         <div className={styles.brokersMarqueeViewport} role="presentation">
           <div className={styles.brokersMarqueeTrack}>
