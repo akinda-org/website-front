@@ -20,7 +20,6 @@ interface ArticlesGalleryProps {
   isLoading?: boolean;
   pagination?: PaginationType;
   currentPage: number;
-  pageSize: number;
   onPageChange: (page: number, pageSize?: number) => void;
 }
 
@@ -29,7 +28,6 @@ export function ArticlesGallery({
   isLoading = false,
   pagination,
   currentPage,
-  pageSize,
   onPageChange,
 }: ArticlesGalleryProps) {
   const isMobile = useIsMobile();
@@ -75,7 +73,7 @@ export function ArticlesGallery({
         }
       }
     },
-    [categories, setActiveCategory]
+    [categories, setActiveCategory],
   );
 
   // Handle CustomSelect change (mobile)
@@ -83,7 +81,7 @@ export function ArticlesGallery({
     (value: string | undefined) => {
       setActiveCategory(value || "all");
     },
-    [setActiveCategory]
+    [setActiveCategory],
   );
 
   // Get active category name for display
@@ -107,7 +105,7 @@ export function ArticlesGallery({
       // Scroll to top of articles section
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    [onPageChange]
+    [onPageChange],
   );
 
   return (
@@ -157,15 +155,15 @@ export function ArticlesGallery({
               ))
             )}
           </div>
-          
-          <Divider/>
+
+          <Divider />
 
           {!isLoading && pagination && pagination.total > 0 && (
             <CustomPagination
               current={currentPage}
               total={pagination.total}
-              pageSize={pageSize}
               onChange={handlePageChange}
+              className={styles.pagination}
             />
           )}
         </aside>
