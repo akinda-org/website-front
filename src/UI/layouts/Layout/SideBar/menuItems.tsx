@@ -219,6 +219,17 @@ export const backtestingMenuItem = {
   icon: <BeakerIcon />,
 };
 
+// Promo codes icon
+const PromocodeIcon = () => (
+  <img src="/promocode.svg" alt="Promo codes" width={20} height={20} />
+);
+
+export const promocodesMenuItem = {
+  key: Paths.PROMOCODES,
+  label: "Promo codes",
+  icon: <PromocodeIcon />,
+};
+
 export const menuItems = {
   "super-admin": [
     [
@@ -229,6 +240,7 @@ export const menuItems = {
       adminRolesMenuItem,
       subscriptionsMenuItem,
       subscriptionMatrixMenuItem,
+      promocodesMenuItem,
       websiteAnalyticsMenuItem,
     ],
     [
@@ -259,7 +271,12 @@ export const menuItems = {
       readyMadePortfolioMenuItem,
     ],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
-    [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
+    [
+      webinarsMenuItem,
+      supportTicketsMenuItem,
+      notificationsMenuItem,
+      promocodesMenuItem,
+    ],
     [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
   editor: [
@@ -306,7 +323,7 @@ export const menuItems = {
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
       articlesMenuItem,
-      subscriptionsMenuItem
+      subscriptionsMenuItem,
     ],
     [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
