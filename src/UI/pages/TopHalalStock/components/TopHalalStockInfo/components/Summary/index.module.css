@@ -2,6 +2,48 @@
   display: grid;
   gap: 32px;
 }
+
+.chartRankingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: start;
+}
+
+.chartColumn {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Fills fixed chart column height so TradingView stretches to match ranking column */
+.chartFill {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rankingColumn {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 900px) {
+  .chartRankingRow {
+    grid-template-columns: 1fr;
+  }
+
+  .chartColumn {
+    min-height: 400px;
+  }
+}
+
 .rankingContainer {
   display: grid;
   gap: 24px;
