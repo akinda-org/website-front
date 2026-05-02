@@ -1,0 +1,163 @@
+.top {
+  margin-bottom: 0;
+}
+
+.divider {
+  margin: 16px 0;
+}
+
+/* Type badges */
+.badgeDiscount {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #f9f5ff;
+  border: 1px solid #e9d7fe;
+  color: #6941c6;
+}
+
+.badgeFreeTrial {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #eff8ff;
+  border: 1px solid #b2ddff;
+  color: #175cd3;
+}
+
+/* Status badges */
+.badgeActive {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #ecfdf3;
+  border: 1px solid #abefc6;
+  color: #067647;
+}
+
+.badgeLimitReached {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #fffaeb;
+  border: 1px solid #fedf89;
+  color: #b54708;
+}
+
+.badgeExpired {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #b42318;
+}
+
+.badgeInactive {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #fafafa;
+  border: 1px solid #e9eaeb;
+  color: #414651;
+}
+
+/* Usage progress bar */
+.usageCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 8px;
+  background-color: #e9eaeb;
+  border-radius: 9999px;
+  position: relative;
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 8px;
+  border-radius: 9999px;
+}
+
+.usageCount {
+  font-size: 14px;
+  line-height: 20px;
+  color: #414651;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  text-align: right;
+}
+
+/* Name cell */
+.codeName {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #181d27;
+  white-space: nowrap;
+}
+
+.codeDescription {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+  white-space: nowrap;
+}
+
+/* Validity text */
+.validity {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+/* Responsive: hide columns on mobile, show only Name + actions */
+@media (max-width: 767px) {
+  :global(.promocodes-col-type),
+  :global(.promocodes-col-validity),
+  :global(.promocodes-col-usage),
+  :global(.promocodes-col-status) {
+    display: none !important;
+  }
+}
