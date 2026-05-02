@@ -94,16 +94,19 @@ interface KeyStatsRow {
   value: React.ReactNode;
 }
 
-// Matches Akinda ranking score table card (AkindaRankingScore container + bordered Table)
+/* Fills summary grid cell; table body scrolls so row height matches SWOT */
 const useCustomStyles = createUseStyles({
-  container: {
+  outer: {
+    height: "100%",
+    minHeight: 0,
+    width: "100%",
+    display: "flex",
+    flexDirection: "column",
     backgroundColor: "white",
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
-    width: "100%",
-    display: "flex",
-    flexDirection: "column",
+    boxSizing: "border-box",
   },
   tableTitle: {
     fontFamily: "Inter, sans-serif",
@@ -125,10 +128,48 @@ const useCustomStyles = createUseStyles({
     textAlign: "center",
     color: "#6B7280",
   },
-  tableRoot: {
+  tableArea: {
+    flex: 1,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
     width: "100%",
-    height: "fit-content",
-    alignSelf: "flex-start",
+  },
+  keyStatsTable: {
+    flex: 1,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
+    "& .ant-table-wrapper": {
+      flex: 1,
+      minHeight: 0,
+      display: "flex",
+      flexDirection: "column",
+    },
+    "& .ant-spin-nested-loading": {
+      flex: 1,
+      minHeight: 0,
+      display: "flex",
+      flexDirection: "column",
+    },
+    "& .ant-spin-container": {
+      flex: 1,
+      minHeight: 0,
+      display: "flex",
+      flexDirection: "column",
+    },
+    "& .ant-table": {
+      flex: 1,
+      display: "flex",
+      flexDirection: "column",
+      minHeight: 0,
+    },
+    "& .ant-table-container": {
+      flex: 1,
+      minHeight: 0,
+      overflow: "auto",
+    },
   },
   empty: {
     padding: "40px",
@@ -172,15 +213,14 @@ interface KeyStatsTableProps {
   tabAccessToken?: string;
 }
 
-export const KeyStatsTable = ({
-  tabAccessToken,
-}: KeyStatsTableProps) => {
+export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
   const classes = useCustomStyles();
   const { symbol } = useParams();
 
-  const { data: keyStatsResponse, isLoading } = useKeyStats(
-    { symbol: symbol || "", tabAccessToken }
-  );
+  const { data: keyStatsResponse, isLoading } = useKeyStats({
+    symbol: symbol || "",
+    tabAccessToken,
+  });
 
   const keyStatsData = keyStatsResponse?.data;
 
@@ -316,7 +356,7 @@ export const KeyStatsTable = ({
 
   if (isLoading) {
     return (
-      <div className={classes.container}>
+      <div className={classes.outer}>
         <div className={classes.tableTitle}>Key stats</div>
         <div className={classes.loading}>Loading...</div>
       </div>
@@ -325,7 +365,7 @@ export const KeyStatsTable = ({
 
   if (!keyStatsData) {
     return (
-      <div className={classes.container}>
+      <div className={classes.outer}>
         <div className={classes.tableTitle}>Key stats</div>
         <div className={classes.empty}>No data available</div>
       </div>
@@ -333,15 +373,18 @@ export const KeyStatsTable = ({
   }
 
   return (
-    <div className={classes.tableRoot}>
-      <Table
-        title={() => <div className={classes.tableTitle}>Key stats</div>}
-        columns={columns}
-        dataSource={tableData}
-        pagination={false}
-        showHeader={false}
-        bordered
-      />
+    <div className={classes.outer}>
+      <div className={classes.tableArea}>
+        <Table
+          className={classes.keyStatsTable}
+          title={() => <div className={classes.tableTitle}>Key stats</div>}
+          columns={columns}
+          dataSource={tableData}
+          pagination={false}
+          showHeader={false}
+          bordered={false}
+        />
+      </div>
     </div>
   );
 };

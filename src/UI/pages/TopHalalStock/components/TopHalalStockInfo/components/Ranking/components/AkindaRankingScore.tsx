@@ -11,13 +11,22 @@ import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
 
 const useStyles = createUseStyles({
-  container: {
+  tableShell: {
+    height: "100%",
+    minHeight: 0,
+    width: "100%",
+    display: "flex",
+    flexDirection: "column",
     backgroundColor: "white",
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
-    padding: "24px",
-    marginTop: "24px",
+    boxSizing: "border-box",
+  },
+  shellFill: {
+    flex: 1,
+    minHeight: 0,
+    pointerEvents: "none",
   },
   title: {
     fontSize: "18px",
@@ -25,31 +34,6 @@ const useStyles = createUseStyles({
     lineHeight: "28px",
     color: "#181d27",
     padding: "20px 24px",
-  },
-  tableContainer: {
-    "& .ant-table": {
-      border: "none",
-      "& .ant-table-thead > tr > th": {
-        border: "none",
-        backgroundColor: "transparent",
-        padding: "0 0 16px 0",
-        color: "#6B7280",
-        fontSize: "12px",
-        fontWeight: "600",
-        textTransform: "uppercase",
-      },
-      "& .ant-table-tbody > tr > td": {
-        border: "none",
-        padding: "16px 0",
-        verticalAlign: "middle",
-      },
-      "& .ant-table-tbody > tr": {
-        borderBottom: "1px solid #E5E7EB",
-        "&:last-child": {
-          borderBottom: "none",
-        },
-      },
-    },
   },
   metricLabel: {
     color: "#181d27",
@@ -205,7 +189,7 @@ export const AkindaRankingScore = ({
 
   // Get average score for title
   const averageScore = overallRankData?.data.find(
-    (item) => item.name === "average score"
+    (item) => item.name === "average score",
   )?.total_score;
 
   const columns: ColumnsType<RankingDataItem> = [
@@ -240,7 +224,7 @@ export const AkindaRankingScore = ({
 
   if (isLoading) {
     return (
-      <div className={classes.container}>
+      <div className={classes.tableShell}>
         <div className={classes.loadingContainer}>Loading...</div>
       </div>
     );
@@ -248,7 +232,7 @@ export const AkindaRankingScore = ({
 
   if (error) {
     return (
-      <div className={classes.container}>
+      <div className={classes.tableShell}>
         <div className={classes.errorContainer}>
           Error loading ranking data: {error.message}
         </div>
@@ -262,13 +246,16 @@ export const AkindaRankingScore = ({
       : "Akinda ranking score";
 
   return (
-    <Table
-      title={() => <div className={classes.title}>{titleText}</div>}
-      columns={columns}
-      dataSource={rankingData}
-      pagination={false}
-      showHeader={false}
-      bordered
-    />
+    <div className={classes.tableShell}>
+      <Table
+        title={() => <div className={classes.title}>{titleText}</div>}
+        columns={columns}
+        dataSource={rankingData}
+        pagination={false}
+        showHeader={false}
+        bordered={false}
+      />
+      <div className={classes.shellFill} aria-hidden />
+    </div>
   );
 };

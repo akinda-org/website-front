@@ -1,4 +1,5 @@
-import { Typography, Segmented } from "antd";
+import { Typography } from "antd";
+import classNames from "classnames";
 import { createUseStyles } from "react-jss";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -23,6 +24,19 @@ const COLORS = {
   threats: "#EF4444",
 };
 
+type SwotCategory =
+  | "strengths"
+  | "weaknesses"
+  | "opportunities"
+  | "threats";
+
+const SWOT_TAB_ITEMS: { key: SwotCategory; label: string }[] = [
+  { key: "strengths", label: "Strength" },
+  { key: "weaknesses", label: "Weakness" },
+  { key: "opportunities", label: "Opportunities" },
+  { key: "threats", label: "Threats" },
+];
+
 const useStyles = createUseStyles({
   container: {
     backgroundColor: "#ffffff",
@@ -30,6 +44,8 @@ const useStyles = createUseStyles({
     borderRadius: "12px",
     width: "100%",
     maxWidth: "100%",
+    height: "100%",
+    minHeight: 0,
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
@@ -38,6 +54,7 @@ const useStyles = createUseStyles({
   cardHeader: {
     padding: "20px 24px",
     borderBottom: `1px solid ${Color.border.secondary}`,
+    flexShrink: 0,
   },
   title: {
     fontFamily: "Inter, sans-serif",
@@ -50,7 +67,10 @@ const useStyles = createUseStyles({
   cardBody: {
     display: "flex",
     flexDirection: "column",
-    "@media (min-width: 992px)": {
+    flex: 1,
+    minHeight: 0,
+    overflow: "hidden",
+    "@media (min-width: 1024px)": {
       flexDirection: "row",
       alignItems: "stretch",
       padding: "24px",
@@ -61,15 +81,16 @@ const useStyles = createUseStyles({
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    padding: "24px 20px",
+    justifyContent: "center",
+    padding: "20px 16px",
     borderBottom: `1px solid ${Color.border.secondary}`,
-    "@media (min-width: 992px)": {
-      flex: "0 0 auto",
-      width: "200px",
+    flexShrink: 0,
+    "@media (min-width: 1024px)": {
+      flex: "0 0 min(220px, 40%)",
+      maxWidth: "240px",
       padding: 0,
       borderBottom: "none",
-      alignItems: "center",
-      justifyContent: "center",
+      alignSelf: "stretch",
     },
   },
   chartCluster: {
@@ -110,8 +131,9 @@ const useStyles = createUseStyles({
     flexDirection: "column",
     flex: 1,
     minWidth: 0,
+    minHeight: 0,
     padding: "16px 20px 20px",
-    "@media (min-width: 992px)": {
+    "@media (min-width: 1024px)": {
       padding: 0,
       paddingLeft: "24px",
       marginLeft: 0,
@@ -121,33 +143,66 @@ const useStyles = createUseStyles({
   controls: {
     width: "100%",
     marginBottom: "16px",
+    flexShrink: 0,
   },
   selectContainer: {
     width: "100%",
   },
-  segment: {
+  pillTrack: {
+    display: "flex",
+    flexWrap: "nowrap",
+    gap: "4px",
     width: "100%",
-    backgroundColor: "#f4f4f6 !important",
-    borderRadius: "9999px !important",
-    padding: "4px !important",
-    border: "none !important",
-    "& .ant-segmented-item": {
-      borderRadius: "9999px !important",
-      fontWeight: 500,
+    maxWidth: "100%",
+    overflowX: "auto",
+    overflowY: "hidden",
+    borderRadius: "9999px",
+    backgroundColor: "#f4f4f6",
+    padding: "4px",
+    boxSizing: "border-box",
+    scrollbarWidth: "thin",
+  },
+  pillBtn: {
+    flex: "0 0 auto",
+    whiteSpace: "nowrap",
+    border: "none",
+    cursor: "pointer",
+    borderRadius: "9999px",
+    fontFamily: "Inter, sans-serif",
+    fontSize: "12px",
+    fontWeight: 500,
+    lineHeight: 1.2,
+    padding: "10px 12px",
+    color: "#535862",
+    backgroundColor: "transparent",
+    transition: "color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: "36px",
+    boxSizing: "border-box",
+    "@media (min-width: 1280px)": {
       fontSize: "13px",
-      lineHeight: "20px",
-      color: "#535862",
-      border: "none !important",
-      transition: "color 0.15s, background 0.15s",
+      padding: "10px 16px",
     },
-    "& .ant-segmented-item-selected": {
-      backgroundColor: "#ffffff !important",
-      color: "#181d27 !important",
-      boxShadow: "0 1px 2px rgba(16, 24, 40, 0.08)",
-    },
-    "& .ant-segmented-thumb": {
-      borderRadius: "9999px !important",
-    },
+  },
+  pillBtnActive: {
+    backgroundColor: "#ffffff",
+    color: "#181d27",
+    boxShadow: "0 1px 2px rgba(16, 24, 40, 0.08)",
+  },
+  detailBody: {
+    flex: 1,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
+  },
+  listScroll: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: "auto",
+    paddingRight: "4px",
   },
   bulletList: {
     listStyle: "none",
@@ -168,13 +223,13 @@ const useStyles = createUseStyles({
     height: "8px",
     borderRadius: "50%",
     flexShrink: 0,
-    marginTop: "6px",
+    marginTop: "7px",
   },
   bulletText: {
     fontFamily: "Inter, sans-serif",
     fontSize: "14px",
     fontWeight: 400,
-    lineHeight: "22px",
+    lineHeight: "1.625",
     color: "#414651",
     flex: 1,
     minWidth: 0,
@@ -182,15 +237,15 @@ const useStyles = createUseStyles({
   emptyLine: {
     fontFamily: "Inter, sans-serif",
     fontSize: "14px",
-    lineHeight: "22px",
+    lineHeight: "1.625",
     color: "#717680",
   },
   cardFooter: {
     display: "flex",
     justifyContent: "flex-end",
     alignItems: "center",
-    paddingTop: "16px",
-    marginTop: "auto",
+    paddingTop: "12px",
+    flexShrink: 0,
   },
   viewAllLink: {
     fontFamily: "Inter, sans-serif",
@@ -218,15 +273,41 @@ const useStyles = createUseStyles({
   },
 });
 
-type SwotCategory = "strengths" | "weaknesses" | "opportunities" | "threats";
-
 interface SwotAnalyzTableProps {
   tabAccessToken?: string;
 }
 
-export const SwotAnalyzTable = ({
-  tabAccessToken,
-}: SwotAnalyzTableProps) => {
+function SwotPillTabs({
+  classes,
+  value,
+  onChange,
+}: {
+  classes: ReturnType<typeof useStyles>;
+  value: SwotCategory;
+  onChange: (v: SwotCategory) => void;
+}) {
+  return (
+    <div className={classes.pillTrack} role="tablist" aria-label="SWOT categories">
+      {SWOT_TAB_ITEMS.map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          role="tab"
+          aria-selected={value === tab.key}
+          className={classNames(
+            classes.pillBtn,
+            value === tab.key && classes.pillBtnActive,
+          )}
+          onClick={() => onChange(tab.key)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
   const { user } = useAuth();
   const classes = useStyles();
   const isMobile = useIsMobile();
@@ -234,7 +315,11 @@ export const SwotAnalyzTable = ({
   const [selectedCategory, setSelectedCategory] =
     useState<SwotCategory>("strengths");
 
-  const { data: swotData, isLoading, error } = useSwotScore({
+  const {
+    data: swotData,
+    isLoading,
+    error,
+  } = useSwotScore({
     symbol: symbol || "",
     tabAccessToken,
   });
@@ -245,7 +330,7 @@ export const SwotAnalyzTable = ({
     () => [
       { label: "Strength", value: "strengths" },
       { label: "Weakness", value: "weaknesses" },
-      { label: "Opportunity", value: "opportunities" },
+      { label: "Opportunities", value: "opportunities" },
       { label: "Threats", value: "threats" },
     ],
     [],
@@ -260,7 +345,7 @@ export const SwotAnalyzTable = ({
       return [
         { name: "Strength", value: 0, color: COLORS.strengths },
         { name: "Weakness", value: 0, color: COLORS.weaknesses },
-        { name: "Opportunity", value: 0, color: COLORS.opportunities },
+        { name: "Opportunities", value: 0, color: COLORS.opportunities },
         { name: "Threats", value: 0, color: COLORS.threats },
       ];
     }
@@ -274,7 +359,7 @@ export const SwotAnalyzTable = ({
         color: COLORS.weaknesses,
       },
       {
-        name: "Opportunity",
+        name: "Opportunities",
         value: data.opportunities ?? 0,
         color: COLORS.opportunities,
       },
@@ -340,11 +425,7 @@ export const SwotAnalyzTable = ({
       <div className={classes.cardBody}>
         <aside className={classes.chartSide}>
           <div className={classes.chartCluster}>
-            <PieChartComponent
-              data={chartData}
-              legen={false}
-              size="compact"
-            />
+            <PieChartComponent data={chartData} legen={false} size="compact" />
             <div className={classes.legend}>
               {chartData.map((item, index) => (
                 <div key={index} className={classes.legendItem}>
@@ -371,49 +452,48 @@ export const SwotAnalyzTable = ({
                 />
               </div>
             ) : (
-              <Segmented
-                block
-                className={classes.segment}
-                options={[
-                  { label: "Strength", value: "strengths" },
-                  { label: "Weakness", value: "weaknesses" },
-                  { label: "Opportunity", value: "opportunities" },
-                  { label: "Threats", value: "threats" },
-                ]}
+              <SwotPillTabs
+                classes={classes}
                 value={selectedCategory}
-                onChange={(value) =>
-                  setSelectedCategory(value as SwotCategory)
-                }
+                onChange={setSelectedCategory}
               />
             )}
           </div>
 
-          {descriptions.length > 0 ? (
-            <>
-              <ul className={classes.bulletList}>
-                {descriptions.slice(0, 4).map((item, index) => (
-                  <li key={index} className={classes.bulletItem}>
-                    <span
-                      className={classes.bulletDot}
-                      style={{ backgroundColor: COLORS[selectedCategory] }}
-                    />
-                    <span className={classes.bulletText}>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              {descriptions.length > 4 && (
-                <div className={classes.cardFooter}>
-                  <Link to={swotFullUrl} className={classes.viewAllLink}>
-                    View all
-                  </Link>
+          <div className={classes.detailBody}>
+            {descriptions.length > 0 ? (
+              <>
+                <div className={classes.listScroll}>
+                  <ul className={classes.bulletList}>
+                    {descriptions.slice(0, 4).map((item, index) => (
+                      <li key={index} className={classes.bulletItem}>
+                        <span
+                          className={classes.bulletDot}
+                          style={{
+                            backgroundColor: COLORS[selectedCategory],
+                          }}
+                        />
+                        <span className={classes.bulletText}>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              )}
-            </>
-          ) : (
-            <p className={classes.emptyLine}>
-              No {selectedCategory} data available
-            </p>
-          )}
+                {descriptions.length > 4 && (
+                  <div className={classes.cardFooter}>
+                    <Link to={swotFullUrl} className={classes.viewAllLink}>
+                      View all
+                    </Link>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className={classes.listScroll}>
+                <p className={classes.emptyLine}>
+                  No {selectedCategory} data available
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
