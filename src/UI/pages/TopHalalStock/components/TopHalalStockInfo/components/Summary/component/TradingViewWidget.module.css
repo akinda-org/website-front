@@ -1,0 +1,37 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.widget {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+/* TradingView injects nested wrappers + iframe; force chart area to fill slot above copyright */
+.widget :global(iframe) {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+}
+
+.widget :global(> *) {
+  height: 100% !important;
+  min-height: 100% !important;
+}
+
+.copyright {
+  flex-shrink: 0;
+  padding-top: 4px;
+  font-size: 12px;
+  line-height: 20px;
+}

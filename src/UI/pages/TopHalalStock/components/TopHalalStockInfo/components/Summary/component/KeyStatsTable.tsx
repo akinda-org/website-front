@@ -1,6 +1,7 @@
 import { Typography } from "antd";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
+import { Color } from "../../../../../../../../assets/colors";
 import { useKeyStats } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { ColumnType } from "antd/es/table";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
@@ -93,47 +94,24 @@ interface KeyStatsRow {
   value: React.ReactNode;
 }
 
-// Стили для кастомной таблицы
+// Matches Akinda ranking score table card (AkindaRankingScore container + bordered Table)
 const useCustomStyles = createUseStyles({
   container: {
-    background: "#fdfdfd",
+    backgroundColor: "white",
     borderRadius: "12px",
+    border: `1px solid ${Color.border.secondary}`,
+    overflow: "hidden",
     width: "100%",
     display: "flex",
     flexDirection: "column",
   },
-  header: {
-    background: "#ffffff",
-    borderRadius: "12px 12px 0 0",
-    padding: "20px 24px",
-  },
-  title: {
+  tableTitle: {
     fontFamily: "Inter, sans-serif",
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
     color: "#181d27",
-    margin: 0,
-  },
-  table: {
-    background: "#ffffff",
-    borderTop: "1px solid #e9eaeb",
-    borderRadius: "0 0 12px 12px",
-  },
-  tableRow: {
-    display: "flex",
-  },
-  tableColumn: {
-    flex: 1,
-  },
-  tableCell: {
-    padding: "16px 24px",
-    borderBottom: "1px solid #e9eaeb",
-    display: "flex",
-    alignItems: "center",
-  },
-  tableCellLast: {
-    borderBottom: "none",
+    padding: "20px 24px",
   },
   metricName: {
     fontFamily: "Inter, sans-serif",
@@ -141,11 +119,6 @@ const useCustomStyles = createUseStyles({
     fontWeight: 500,
     lineHeight: "20px",
     color: "#181d27",
-  },
-  tableContainer: {
-    background: "#ffffff",
-    borderTop: "1px solid #e9eaeb",
-    borderRadius: "0 0 12px 12px",
   },
   loading: {
     padding: "40px",
@@ -339,9 +312,7 @@ export const KeyStatsTable = ({
   if (isLoading) {
     return (
       <div className={classes.container}>
-        <div className={classes.header}>
-          <h3 className={classes.title}>Key Stats</h3>
-        </div>
+        <div className={classes.tableTitle}>Key stats</div>
         <div className={classes.loading}>Loading...</div>
       </div>
     );
@@ -350,9 +321,7 @@ export const KeyStatsTable = ({
   if (!keyStatsData) {
     return (
       <div className={classes.container}>
-        <div className={classes.header}>
-          <h3 className={classes.title}>Key Stats</h3>
-        </div>
+        <div className={classes.tableTitle}>Key stats</div>
         <div className={classes.empty}>No data available</div>
       </div>
     );
@@ -360,11 +329,12 @@ export const KeyStatsTable = ({
 
   return (
     <Table
-      title={() => <div style={{ padding: "20px 24px" }}>Key stats</div>}
+      title={() => <div className={classes.tableTitle}>Key stats</div>}
       columns={columns}
       dataSource={tableData}
       pagination={false}
       showHeader={false}
+      bordered
     />
   );
 };
