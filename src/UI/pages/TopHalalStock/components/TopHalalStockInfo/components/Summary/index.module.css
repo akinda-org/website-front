@@ -53,9 +53,16 @@
 
 .separateTwoContainer {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   width: 100%;
+  align-items: start;
+}
+
+@media (max-width: 991px) {
+  .separateTwoContainer {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 1400px) {
