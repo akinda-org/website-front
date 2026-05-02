@@ -7,6 +7,8 @@ import { Color } from "../../../../../assets/colors";
 import { formatNumberWithSuffix } from "../TopHalalStockInfo/components/Ownership/utils";
 import {
   type ExtendedStockAnalysis,
+  formatPeRatioForTable,
+  parsePeRatioValue,
   sortByMarketCap,
   sortByPrice,
   sortByRanking,
@@ -14,9 +16,15 @@ import {
 
 // Helper function to determine if value is positive or negative and return color
 const getValueColor = (value: string | number | undefined): string | null => {
-  if (!value || value === "-") return null;
+  if (value === undefined || value === null || value === "-") return null;
+
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return null;
+    return value >= 0 ? "#10B981" : "#EF4444";
+  }
 
   const valueStr = String(value);
+  if (valueStr.trim() === "") return null;
 
   // For formatted change values (like "+1.23%" or "-1.23%")
   // Check if string contains "+" (positive change)
@@ -169,8 +177,10 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     key: "pe",
     width: 90,
     render: (pe: string | number) => {
-      const displayText = pe ? String(pe) : "-";
-      const color = getValueColor(pe);
+      const numericPe = parsePeRatioValue(pe);
+      const displayText = formatPeRatioForTable(pe);
+      const color =
+        numericPe !== null ? getValueColor(numericPe) : getValueColor(displayText);
       return color ? (
         <span style={{ color, fontWeight: "500" }}>{displayText}</span>
       ) : (
