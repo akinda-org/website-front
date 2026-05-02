@@ -54,4 +54,3 @@ export const DeletePortfolioModal: React.FC = () => {
     </BaseModal>
   );
 };
-

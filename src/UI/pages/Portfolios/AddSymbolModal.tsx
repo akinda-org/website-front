@@ -148,20 +148,25 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
       iconWithBorder={isAddStockLimit402}
       footer={
         isAddStockLimit402 ? undefined : (
-          <>
-            <Button onClick={handleCancel} className={styles["cancel-button"]}>
-              Cancel
-            </Button>
+          <div className={styles["footer-stacked"]}>
             <Button
               type="primary"
               onClick={handleAddSymbols}
-              className={styles["done-button"]}
+              className={styles["add-button"]}
               disabled={!selectedStock || isAddingStock || !currentPortfolio}
               loading={isAddingStock}
+              block
             >
-              Done
+              Add Stocks
             </Button>
-          </>
+            <Button
+              onClick={handleCancel}
+              className={styles["cancel-button"]}
+              block
+            >
+              Cancel
+            </Button>
+          </div>
         )
       }
     >
@@ -210,7 +215,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
                 disabled={!!selectedStock}
               >
                 <Input
-                  placeholder="Search stocks"
+                  placeholder="Search for stock"
                   prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
                   disabled={!!selectedStock}
                 />
@@ -235,7 +240,7 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
               ]}
             >
               <InputNumber
-                placeholder="Enter quantity"
+                placeholder="0.0"
                 style={{ width: "100%" }}
                 min={0.01}
                 step={0.1}

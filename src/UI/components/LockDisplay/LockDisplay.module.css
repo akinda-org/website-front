@@ -66,9 +66,19 @@
   color: #181d27;
   text-align: center;
   margin: 0;
-  white-space: nowrap;
 }
 
 .button {
   margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 32px 16px;
+  }
+
+  .text {
+    font-size: 14px;
+    line-height: 20px;
+  }
 }

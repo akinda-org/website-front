@@ -38,7 +38,16 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
     <div className={styles.container}>
       <div className={styles.leftSection}>
         <div className={styles.titleRow}>
-          <span className={styles.titleText}>{currentPortfolioName}</span>
+          <div className={styles.titleLeft}>
+            <span className={styles.titleText}>{currentPortfolioName}</span>
+            {showPortfolioActions && currentSelectionBadge && (
+              <span
+                className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
+              >
+                {currentSelectionBadge}
+              </span>
+            )}
+          </div>
           <div ref={dropdownTriggerRef}>
             <Button
               type="default"
@@ -59,13 +68,6 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
               triggerRef={dropdownTriggerRef}
             />
           </div>
-          {showPortfolioActions && currentSelectionBadge && (
-            <span
-              className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
-            >
-              {currentSelectionBadge}
-            </span>
-          )}
         </div>
         <p className={styles.subtitle}>
           Manage your personal halal investments, holdings, and compliance
