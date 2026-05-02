@@ -3,44 +3,68 @@
   gap: 32px;
 }
 
-.chartRankingRow {
+/* Strict 2×2: row heights match (max of the two); columns share vertical midline */
+.dashboardGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
   gap: 24px;
   width: 100%;
-  align-items: start;
+  align-items: stretch;
 }
 
-.chartColumn {
+.gridCell {
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+.chartCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 260px;
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
-/* Fills fixed chart column height so TradingView stretches to match ranking column */
-.chartFill {
-  flex: 1 1 auto;
+.chartInner {
+  flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  padding: 16px;
+  box-sizing: border-box;
 }
 
-.rankingColumn {
+.rankingCell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 260px;
+}
+
+.bottomCell {
+  flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-@media (max-width: 900px) {
-  .chartRankingRow {
+@media (max-width: 1023px) {
+  .dashboardGrid {
     grid-template-columns: 1fr;
   }
 
-  .chartColumn {
-    min-height: 400px;
+  .chartCard,
+  .rankingCell {
+    min-height: 360px;
   }
 }
 
@@ -49,20 +73,6 @@
   gap: 24px;
   grid-template-columns: 2fr 1fr;
   width: 100%;
-}
-
-.separateTwoContainer {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  width: 100%;
-  align-items: start;
-}
-
-@media (max-width: 991px) {
-  .separateTwoContainer {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 1400px) {
