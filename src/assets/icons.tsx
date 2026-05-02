@@ -1001,8 +1001,6 @@ export const CreditCardIcon = (props: Partial<CustomIconComponentProps>) => (
   />
 );
 
-
-
 const CheckCircle = () => (
   <svg
     width="19"
@@ -1020,7 +1018,6 @@ const CheckCircle = () => (
     />
   </svg>
 );
-
 
 // Arrow Up Icon
 const ArrowUp = () => (
@@ -1043,7 +1040,7 @@ const ArrowUp = () => (
 
 export const CheckCircleIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={CheckCircle} {...props} />
-)
+);
 
 export const ArrowUpIcon = (props: Partial<CustomIconComponentProps>) => (
   <Icon component={ArrowUp} {...props} />

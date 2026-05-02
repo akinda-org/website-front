@@ -3,18 +3,19 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import styles from "./ChartsBlock.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
 
-const PIE_CHART_HEIGHT = 300;
+const PIE_CHART_HEIGHT_DESKTOP = 300;
+const PIE_CHART_HEIGHT_MOBILE = 200;
 
 /**
  * Custom hook to detect mobile screen.
  * @returns {boolean}
  */
 const useIsMobile = (): boolean => {
-  const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth <= 600);
+  const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth <= 768);
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 600);
+      setIsMobile(window.innerWidth <= 768);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -132,19 +133,19 @@ export default function ChartsBlock({
     <div className={styles.row}>
       {sectorData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>Sector Allocation</h1>
+          <h1 className={styles.heading}>Stock Sectors</h1>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>
                 <div className={styles.chartWrapper}>
-                  <ResponsiveContainer width="100%" height={PIE_CHART_HEIGHT}>
+                  <ResponsiveContainer width="100%" height={isMobile ? PIE_CHART_HEIGHT_MOBILE : PIE_CHART_HEIGHT_DESKTOP}>
                     <PieChart>
                       <Pie
                         data={sectorData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={60}
-                        outerRadius={98}
+                        innerRadius={isMobile ? 45 : 60}
+                        outerRadius={isMobile ? 80 : 98}
                         dataKey="value"
                       >
                         {sectorData.map((_, index) => (
@@ -178,19 +179,19 @@ export default function ChartsBlock({
 
       {industryData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>Industry Allocation</h1>
+          <h1 className={styles.heading}>Industries</h1>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>
                 <div className={styles.chartWrapper}>
-                  <ResponsiveContainer width="100%" height={PIE_CHART_HEIGHT}>
+                  <ResponsiveContainer width="100%" height={isMobile ? PIE_CHART_HEIGHT_MOBILE : PIE_CHART_HEIGHT_DESKTOP}>
                     <PieChart>
                       <Pie
                         data={industryData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={60}
-                        outerRadius={98}
+                        innerRadius={isMobile ? 45 : 60}
+                        outerRadius={isMobile ? 80 : 98}
                         dataKey="value"
                       >
                         {industryData.map((_, index) => (
