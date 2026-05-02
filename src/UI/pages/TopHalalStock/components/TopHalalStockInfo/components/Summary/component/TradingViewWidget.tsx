@@ -1,5 +1,6 @@
 // TradingViewWidget.jsx
 import { useEffect, useRef, memo } from "react";
+import styles from "./TradingViewWidget.module.css";
 
 function TradingViewWidget({ symbol }: { symbol: string }) {
   const container = useRef<HTMLDivElement>(null);
@@ -65,21 +66,13 @@ function TradingViewWidget({ symbol }: { symbol: string }) {
   return (
     <div
       key={symbol}
-      className="tradingview-widget-container"
+      className={`tradingview-widget-container ${styles.root}`}
       ref={container}
-      style={{
-        height: "100vh",
-        minHeight: "450px",
-        width: "100vw",
-        margin: 0,
-        padding: 0,
-      }}
     >
       <div
-        className="tradingview-widget-container__widget"
-        style={{ height: "calc(100% - 32px)", width: "100%" }}
-      ></div>
-      <div className="tradingview-widget-copyright">
+        className={`tradingview-widget-container__widget ${styles.widget}`}
+      />
+      <div className={`tradingview-widget-copyright ${styles.copyright}`}>
         <a
           href={`https://www.tradingview.com/symbols/${tradingViewUrlSymbol}/`}
           rel="noopener nofollow"
