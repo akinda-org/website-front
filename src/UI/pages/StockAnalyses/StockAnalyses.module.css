@@ -212,6 +212,17 @@
   white-space: nowrap;
 }
 
+.tickerLink {
+  text-decoration: none;
+  color: inherit;
+  align-self: flex-start;
+}
+
+.tickerLink:hover .companyTicker,
+.tickerLink:hover .mobileCardTicker {
+  text-decoration: underline;
+}
+
 /* ===== Signal/Updated Badge Cell ===== */
 .signalCell {
   display: flex;
