@@ -125,6 +125,11 @@ const useCustomStyles = createUseStyles({
     textAlign: "center",
     color: "#6B7280",
   },
+  tableRoot: {
+    width: "100%",
+    height: "fit-content",
+    alignSelf: "flex-start",
+  },
   empty: {
     padding: "40px",
     textAlign: "center",
@@ -328,13 +333,15 @@ export const KeyStatsTable = ({
   }
 
   return (
-    <Table
-      title={() => <div className={classes.tableTitle}>Key stats</div>}
-      columns={columns}
-      dataSource={tableData}
-      pagination={false}
-      showHeader={false}
-      bordered
-    />
+    <div className={classes.tableRoot}>
+      <Table
+        title={() => <div className={classes.tableTitle}>Key stats</div>}
+        columns={columns}
+        dataSource={tableData}
+        pagination={false}
+        showHeader={false}
+        bordered
+      />
+    </div>
   );
 };
