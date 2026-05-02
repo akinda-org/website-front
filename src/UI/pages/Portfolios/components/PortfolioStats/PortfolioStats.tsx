@@ -50,6 +50,8 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
   const formatPercent = (value: number) =>
     `${value > 0 ? "+" : ""}${(value ?? 0)?.toFixed(2)}%`;
 
+  const updatedAtText = `Upd: Today, ${new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
+
   return (
     <section className={styles.wrapper} aria-label="Portfolio statistics">
       <div className={styles.metricGroup}>
@@ -67,6 +69,9 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
                 formatCurrency(total_portfolio_value)
               )}
             </span>
+            {!isLoading && (
+              <span className={styles.metricSubText}>{updatedAtText}</span>
+            )}
           </div>
         </div>
 
@@ -140,6 +145,11 @@ export const PortfolioStatsView: React.FC<PortfolioStatsViewProps> = ({
                 totalPositions
               )}
             </span>
+            {!isLoading && totalPositions > 0 && (
+              <span className={styles.metricPositive}>
+                +{totalPositions} holdings
+              </span>
+            )}
           </div>
         </div>
       </div>
