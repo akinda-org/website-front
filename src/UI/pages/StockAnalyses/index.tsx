@@ -130,7 +130,13 @@ const CompanyCell: React.FC<CompanyCellProps> = ({ company, ticker }) => {
         <span className={styles.companyName} title={company}>
           {company}
         </span>
-        <span className={styles.companyTicker}>{ticker}</span>
+        {ticker ? (
+          <Link className={styles.tickerLink} to={PathGenerators.SYMBOL(ticker)}>
+            <span className={styles.companyTicker}>{ticker}</span>
+          </Link>
+        ) : (
+          <span className={styles.companyTicker}>{ticker}</span>
+        )}
       </div>
     </div>
   );
@@ -284,7 +290,17 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
           </Avatar>
           <div className={styles.mobileCardInfo}>
             <span className={styles.mobileCardName}>{record.company}</span>
-            <span className={styles.mobileCardTicker}>{record.ticket}</span>
+            {record.ticket ? (
+              <Link
+                className={styles.tickerLink}
+                to={PathGenerators.SYMBOL(record.ticket)}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span className={styles.mobileCardTicker}>{record.ticket}</span>
+              </Link>
+            ) : (
+              <span className={styles.mobileCardTicker}>{record.ticket}</span>
+            )}
           </div>
         </div>
         <div className={styles.mobileCardSignal}>
