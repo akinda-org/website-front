@@ -9,6 +9,8 @@ export interface StockAnalysis {
   sector: string;
   market_cap: string;
   signal: string;
+  /** Latest analyst update (e.g. hold, buy, sell, strong-sell); list "Update" column */
+  updated_result?: string;
   result: string;
   url: string;
   user_id: string;

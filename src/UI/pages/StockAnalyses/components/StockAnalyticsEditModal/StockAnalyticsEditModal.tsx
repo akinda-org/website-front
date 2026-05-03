@@ -17,6 +17,30 @@ import {
 import styles from "./StockAnalyticsEditModal.module.css";
 import { EditIcon } from "../../../../../assets/icons";
 
+const UPDATE_SELECT_VALUES = new Set(
+  UPDATE_OPTIONS.map((o) => String(o.value)),
+);
+
+/** Map API / table strings to an UPDATE_OPTIONS value for the form Select */
+function coalesceUpdateSelectValue(
+  updatedResult: string | undefined,
+  signal: string,
+): string {
+  const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "-");
+
+  if (updatedResult?.trim()) {
+    const n = normalize(updatedResult);
+    if (UPDATE_SELECT_VALUES.has(n)) return n;
+    if (n === "strong-buy") return "buy";
+  }
+
+  const nSig = normalize(signal);
+  if (UPDATE_SELECT_VALUES.has(nSig)) return nSig;
+  if (nSig === "strong-buy") return "buy";
+
+  return "hold";
+}
+
 interface StockAnalyticsEditModalProps {
   open: boolean;
   onCancel: () => void;
@@ -45,7 +69,10 @@ export const StockAnalyticsEditModal = ({
       form.setFieldsValue({
         ticket: analysis.ticket,
         signal: analysis.signal,
-        update: analysis.signal, // Using signal as update for now
+        update: coalesceUpdateSelectValue(
+          analysis.updated_result,
+          analysis.signal,
+        ),
         result: analysis.result,
       });
       setSelectedStock({
@@ -64,14 +91,12 @@ export const StockAnalyticsEditModal = ({
         return;
       }
 
-      // Map UPDATE_OPTIONS values to signal format
-      // Update field values: "Hold", "Sell", "Strong Sell", "Buy"
-      // Signal format: "strong-buy", "buy", "sell", "strong-sell"
+      // Map UPDATE_OPTIONS values (see constants) to API signal slugs
       const updateToSignalMap: Record<string, string> = {
-        Hold: analysis.signal, // Keep existing signal for Hold
-        Buy: "buy",
-        Sell: "sell",
-        "Strong Sell": "strong-sell",
+        hold: analysis.signal,
+        buy: "buy",
+        sell: "sell",
+        "strong-sell": "strong-sell",
       };
 
       const updatedSignal =
