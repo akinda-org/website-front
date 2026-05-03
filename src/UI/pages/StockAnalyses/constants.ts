@@ -19,6 +19,19 @@ export const UPDATE_OPTIONS = [
   { value: "buy", label: "Buy" },
 ];
 
+const UPDATE_OPTION_VALUES = new Set(
+  UPDATE_OPTIONS.map((o) => String(o.value)),
+);
+
+/** Map API text to an UPDATE_OPTIONS value. Uses only `updated_result` semantics — not `signal`. */
+export function toUpdateOptionValue(raw: string | undefined): string {
+  if (!raw?.trim()) return "hold";
+  const n = raw.trim().toLowerCase().replace(/\s+/g, "-");
+  if (UPDATE_OPTION_VALUES.has(n)) return n;
+  if (n === "strong-buy") return "buy";
+  return "hold";
+}
+
 export const RESULT_OPTIONS = [
   { value: "Take 1", label: "Take 1" },
   { value: "Take 2", label: "Take 2" },

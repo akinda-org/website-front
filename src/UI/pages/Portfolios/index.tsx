@@ -7,6 +7,7 @@ import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
 import { EmptyStocksState } from "./components/EmptyStocksState/EmptyStocksState";
 import { PortfolioStats } from "./components/PortfolioStats";
 import { getPortfolioColumns } from "./components/PortfolioTableColumns";
+import { MobileStockList } from "./components/MobileStockList";
 import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
 import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
@@ -17,10 +18,12 @@ import { Flex } from "antd";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import { LoadingSpinner } from "../../../router/LoadingSpinner";
 import { ConnectBroker } from "./ConnectBroker";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 
 const PortfoliosContent: React.FC = () => {
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = React.useState(false);
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const {
     isEmpty,
     stocks,
@@ -134,7 +137,7 @@ const PortfoliosContent: React.FC = () => {
         {isEmpty ? (
           <EmptyPortfolioState />
         ) : (
-          <Flex vertical gap={24}>
+          <Flex vertical gap={isMobile ? 16 : 24}>
             {!isBrokerAccountActive && (
               <PortfolioStats
                 analyticsData={analyticsResponse?.data}
@@ -144,6 +147,23 @@ const PortfoliosContent: React.FC = () => {
             {isStocksEmpty ? (
               <EmptyStocksState
                 onAddSymbol={() => setIsAddSymbolModalOpen(true)}
+              />
+            ) : isMobile ? (
+              <MobileStockList
+                stocks={tableData}
+                isLoading={isTableLoading}
+                showActions={!isBrokerAccountActive}
+                onDeleteStock={deleteStock}
+                pagination={
+                  !isBrokerAccountActive && pagination
+                    ? {
+                        current: pagination.current,
+                        total: pagination.total,
+                        pageSize: pagination.pageSize,
+                      }
+                    : undefined
+                }
+                onPageChange={(page) => handleTableChange({ current: page })}
               />
             ) : (
               <div>

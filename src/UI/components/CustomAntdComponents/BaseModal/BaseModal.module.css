@@ -8,6 +8,22 @@
   padding: 0;
 }
 
+@media (max-width: 768px) {
+  .base-modal :global(.ant-modal) {
+    max-width: calc(100vw - 32px) !important;
+    width: calc(100vw - 32px) !important;
+    margin: 16px auto;
+  }
+
+  .modal-content {
+    gap: 20px;
+  }
+
+  .modal-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
 .modal-content {
   display: flex;
   flex-direction: column;

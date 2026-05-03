@@ -122,12 +122,17 @@ export const getPortfolioColumns = ({
   },
   {
     dataIndex: "current_price",
-    key: "price",
+    key: "current_price",
     title: "Price",
     align: "right",
-    render: (price: number) => {
-      const displayText = price ? `$${price.toFixed(2)}` : "-";
-      const color = getValueColor(price);
+    render: (_: unknown, record: PortfolioStock) => {
+      const raw = record.current_price;
+      const num =
+        raw !== undefined && raw !== null && raw !== ""
+          ? Number(raw)
+          : NaN;
+      const displayText = Number.isFinite(num) ? `$${num.toFixed(2)}` : "-";
+      const color = Number.isFinite(num) ? getValueColor(num) : null;
 
       return color ? (
         <span style={{ color, fontWeight: "500" }}>{displayText}</span>

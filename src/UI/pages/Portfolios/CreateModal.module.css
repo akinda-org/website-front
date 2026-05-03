@@ -38,7 +38,6 @@
   box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1);
 }
 
-
 /* Footer Button Styles */
 .upload-button {
   flex: 1;
@@ -54,7 +53,8 @@
   font-family: "Inter", sans-serif;
   transition: all 0.2s ease;
   position: relative;
-  box-shadow: inset 0px 0px 0px 1px rgba(10, 13, 18, 0.18),
+  box-shadow:
+    inset 0px 0px 0px 1px rgba(10, 13, 18, 0.18),
     inset 0px -2px 0px 0px rgba(10, 13, 18, 0.05);
 }
 
@@ -78,7 +78,8 @@
   font-family: "Inter", sans-serif;
   transition: all 0.2s ease;
   position: relative;
-  box-shadow: inset 0px 0px 0px 1px rgba(10, 13, 18, 0.18),
+  box-shadow:
+    inset 0px 0px 0px 1px rgba(10, 13, 18, 0.18),
     inset 0px -2px 0px 0px rgba(10, 13, 18, 0.05);
 }
 
@@ -101,4 +102,3 @@
   border-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
-

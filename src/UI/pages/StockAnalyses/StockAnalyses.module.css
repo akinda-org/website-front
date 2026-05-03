@@ -1,0 +1,684 @@
+/* ===== Page Layout ===== */
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.titleSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 320px;
+  flex: 1 0 0;
+}
+
+.pageTitle {
+  font-family: "Inter", sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  color: #181d27;
+  margin: 0;
+}
+
+.pageSubtitle {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #535862;
+  margin: 0;
+}
+
+/* ===== Button Group Filter ===== */
+.headerActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.buttonGroup {
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid #d5d7da;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0px 1px 2px rgba(10, 13, 18, 0.05);
+}
+
+.buttonGroupItem {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 8px 16px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  border-right: 1px solid #d5d7da;
+  background: white;
+  color: #414651;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.buttonGroupItem:last-child {
+  border-right: none;
+}
+
+.buttonGroupItem:hover {
+  background: #fafafa;
+}
+
+.buttonGroupItemActive {
+  background: #f5f5f5;
+  color: #252b37;
+}
+
+.buttonGroupItemActive:hover {
+  background: #f0f0f0;
+}
+
+/* ===== Table Container ===== */
+.tableContainer {
+  margin-top: 24px;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fdfdfd;
+  box-shadow: 0px 1px 1px rgba(10, 13, 18, 0.05);
+}
+
+.tableContainer :global(.ant-table) {
+  background: transparent;
+}
+
+.tableContainer :global(.ant-table-wrapper) {
+  border-radius: 0;
+}
+
+.tableContainer :global(.ant-table-container) {
+  border-radius: 0;
+}
+
+.tableContainer :global(.ant-table-thead > tr > th) {
+  background: white;
+  border-bottom: 1px solid #e9eaeb;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #717680;
+  padding: 12px 16px;
+  height: 44px;
+  white-space: nowrap;
+}
+
+.tableContainer :global(.ant-table-thead > tr > th::before) {
+  display: none !important;
+}
+
+.tableContainer :global(.ant-table-tbody > tr > td) {
+  border-bottom: 1px solid #e9eaeb;
+  padding: 10px 16px;
+  height: 60px;
+  vertical-align: middle;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.tableContainer :global(.ant-table-tbody > tr:nth-child(odd) > td) {
+  background: #fafafa;
+}
+
+.tableContainer :global(.ant-table-tbody > tr:nth-child(even) > td) {
+  background: white;
+}
+
+.tableContainer :global(.ant-table-tbody > tr:hover > td) {
+  background: #f5f5f5 !important;
+}
+
+.tableContainer :global(.ant-table-tbody > tr:last-child > td) {
+  border-bottom: none;
+}
+
+.tableContainer :global(.ant-table-bordered .ant-table-container) {
+  border: none;
+}
+
+.tableContainer :global(.ant-table) {
+  border-radius: 0;
+}
+
+.tableContainer :global(.ant-table-cell) {
+  border-right: none !important;
+}
+
+.tableContainer :global(.ant-table-bordered .ant-table-thead > tr > th) {
+  border-right: none !important;
+}
+
+.tableContainer :global(.ant-table-bordered .ant-table-tbody > tr > td) {
+  border-right: none !important;
+}
+
+.tableContainer :global(.ant-spin-nested-loading) {
+  border-radius: 0;
+}
+
+.tableContainer :global(.ant-table-content) {
+  border-radius: 0;
+}
+
+/* ===== Company Cell ===== */
+.companyCell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.companyInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 0 0;
+  line-height: 20px;
+  font-size: 14px;
+}
+
+.companyName {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  color: #181d27;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.companyTicker {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+  color: #6941c6;
+  white-space: nowrap;
+}
+
+.tickerLink {
+  text-decoration: none;
+  color: inherit;
+  align-self: flex-start;
+}
+
+.tickerLink:hover .companyTicker,
+.tickerLink:hover .mobileCardTicker {
+  text-decoration: underline;
+}
+
+/* ===== Signal/Updated Badge Cell ===== */
+.signalCell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+}
+
+.signalBadge {
+  display: flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.strongBuy {
+  background: #f0f9ff;
+  border-color: #b9e6fe;
+  color: #026aa2;
+}
+
+.buy {
+  background: #ecfdf3;
+  border-color: #abefc6;
+  color: #067647;
+}
+
+.hold {
+  background: #fafafa;
+  border-color: #e9eaeb;
+  color: #414651;
+}
+
+.sell {
+  background: #fef6ee;
+  border-color: #f9dbaf;
+  color: #b93815;
+}
+
+.strongSell {
+  background: #fef3f2;
+  border-color: #fecdca;
+  color: #b42318;
+}
+
+.signalDate {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 12px;
+  color: #717680;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Result Badge (Solid) ===== */
+.resultBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: white;
+  white-space: nowrap;
+  text-align: center;
+  border: 1px solid transparent;
+  flex: 1 0 0;
+  min-width: 0;
+}
+
+.resultTake {
+  background: #17b26a;
+  border-color: #17b26a;
+}
+
+.resultHold {
+  background: #717680;
+  border-color: #717680;
+}
+
+.resultStoploss {
+  background: #f04438;
+  border-color: #f04438;
+}
+
+.resultDefault {
+  background: #d5d7da;
+  border-color: #d5d7da;
+}
+
+/* ===== Report Link ===== */
+.reportLink {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #6941c6;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.reportLink:hover {
+  color: #7f56d9;
+}
+
+/* ===== Custom Pagination ===== */
+.paginationWrapper {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px 16px;
+  border-top: 1px solid #e9eaeb;
+}
+
+
+.paginationActions {
+  display: flex;
+  flex: 1 0 0;
+  gap: 0;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.paginationGroup {
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid #d5d7da;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0px 1px 1px rgba(10, 13, 18, 0.05);
+}
+
+.paginationBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 8px;
+  border: none;
+  border-right: 1px solid #d5d7da;
+  background: white;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #717680;
+  transition: background 0.15s, color 0.15s;
+}
+
+.paginationBtn:last-child {
+  border-right: none;
+}
+
+.paginationBtn:hover:not(:disabled) {
+  background: #fafafa;
+}
+
+.paginationBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.paginationBtnActive {
+  background: #fafafa;
+  color: #252b37;
+}
+
+.paginationBtnPrev {
+  padding-left: 14px;
+  padding-right: 16px;
+  color: #414651;
+}
+
+.paginationBtnNext {
+  padding-left: 16px;
+  padding-right: 14px;
+  color: #414651;
+}
+
+.paginationBtnPrev svg,
+.paginationBtnNext svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* ===== Signal Column Padding Override ===== */
+.tableContainer :global(.ant-table-thead > tr > th.signalCol),
+.tableContainer :global(.ant-table-tbody > tr > td.signalCol) {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* ===== Mobile Card List ===== */
+.mobileList {
+  display: flex;
+  flex-direction: column;
+  margin-top: 24px;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+
+.mobileListHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e9eaeb;
+}
+
+.mobileListHeaderLabel {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #717680;
+}
+
+.mobileCard {
+  border-bottom: 1px solid #e9eaeb;
+}
+
+.mobileCard:last-child {
+  border-bottom: none;
+}
+
+.mobileCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobileCardCompany {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mobileCardInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.mobileCardName {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #181d27;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobileCardTicker {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #6941c6;
+}
+
+.mobileCardSignal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mobileCardSignalBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.mobileCardSignalDate {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #717680;
+}
+
+.mobileCardChevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid #e9eaeb;
+  border-radius: 8px;
+  background: white;
+  color: #717680;
+  transition: transform 0.2s;
+}
+
+.mobileCardChevronOpen {
+  transform: rotate(180deg);
+}
+
+.mobileCardChevron svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mobileCardBody {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobileCardRow {
+  display: flex;
+  gap: 16px;
+}
+
+.mobileCardField {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobileCardLabel {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #717680;
+  margin-bottom: 2px;
+}
+
+.mobileCardValue {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.mobileCardUpdated {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mobileCardReport {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+/* ===== Mobile Pagination ===== */
+.mobilePagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #e9eaeb;
+}
+
+.mobilePaginationArrows {
+  display: flex;
+  gap: 8px;
+}
+
+.mobilePaginationArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d5d7da;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  color: #414651;
+  box-shadow: 0px 1px 2px rgba(10, 13, 18, 0.05);
+}
+
+.mobilePaginationArrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mobilePaginationArrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ===== Mobile Responsive ===== */
+@media (max-width: 768px) {
+  .pageHeader {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .titleSection {
+    min-width: unset;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+    line-height: 30px;
+  }
+
+  .headerActions {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .headerActions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .buttonGroup {
+    flex-shrink: 0;
+  }
+}
