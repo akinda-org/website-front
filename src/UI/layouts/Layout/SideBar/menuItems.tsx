@@ -306,7 +306,8 @@ export const menuItems = {
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
       articlesMenuItem,
-      subscriptionsMenuItem
+      webinarsMenuItem,
+      subscriptionsMenuItem,
     ],
     [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
@@ -319,6 +320,7 @@ export const menuItems = {
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
       articlesMenuItem,
+      webinarsMenuItem,
     ],
     [akindaAiMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],

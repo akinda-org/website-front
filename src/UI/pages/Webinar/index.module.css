@@ -6,7 +6,10 @@
 
 .cards{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    /* Cap column width so a lone card matches multi-card size (1fr alone would stretch full width). */
+    grid-template-columns: repeat(auto-fit, minmax(340px, 400px));
+    justify-content: start;
+    align-content: start;
     gap: 24px;
     height: calc(100vh - 250px);
     overflow: auto;

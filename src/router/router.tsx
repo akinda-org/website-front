@@ -580,7 +580,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINAR_DETAIL_ID,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <WebinarDetail />
                 </Suspense>
@@ -590,7 +590,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "user"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Webinars />
                 </Suspense>
