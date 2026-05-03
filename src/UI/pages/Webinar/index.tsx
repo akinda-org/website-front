@@ -22,7 +22,8 @@ export default function Webinars() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
-  const isSuperAdmin = userRole === "super-admin";
+  const canManageWebinars =
+    userRole === "super-admin" || userRole === "admin";
   const [activeCategory, setActiveCategory] = useState(categories[0].name);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -67,7 +68,7 @@ export default function Webinars() {
   const webinarsData = (webinarsResponse as GetWebinarsResponse)?.data || [];
 
   const filteredWebinars = webinarsData.map((webinar) => ({
-    id: Number(webinar.id),
+    id: webinar.id,
     title: webinar.title,
     category: webinar.categories,
     image: webinar.img_url || "/Image.png",
@@ -83,7 +84,7 @@ export default function Webinars() {
     <div>
       <Flex align="center" justify="space-between" className={styles.top}>
         <PageTitle withoutMb>Akinda Webinars</PageTitle>
-        {isSuperAdmin && (
+        {canManageWebinars && (
           <Link to={Paths.WEBINARS_CREATE}>
             <Button size="large" type="primary" icon={<PlusOutlined />}>
               Add Webinar
@@ -95,13 +96,13 @@ export default function Webinars() {
 
       {isLoading ? (
         <div>Loading webinars...</div>
-      ) : isSuperAdmin ? (
+      ) : canManageWebinars ? (
         <div>
           <CategoryFilter
             categories={categories}
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
-            isSuperAdmin={true}
+            isSuperAdmin
           />
           <WebinarsTable
             webinars={filteredWebinars}
