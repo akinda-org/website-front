@@ -22,10 +22,14 @@ export const webinarKeys = {
 };
 
 // Get webinars list query
-export const useWebinars = (query: GetWebinarsQuery = {}) => {
+export const useWebinars = (
+  query: GetWebinarsQuery = {},
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: webinarKeys.list(query),
     queryFn: () => getWebinars(query),
+    enabled: options?.enabled ?? true,
   });
 };
 
