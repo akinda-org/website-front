@@ -13,6 +13,7 @@ import {
   RESULT_OPTIONS,
   SIGNAL_DISPLAY_MAP,
   UPDATE_OPTIONS,
+  toUpdateOptionValue,
 } from "../../constants";
 import styles from "./StockAnalyticsEditModal.module.css";
 import { EditIcon } from "../../../../../assets/icons";
@@ -45,7 +46,7 @@ export const StockAnalyticsEditModal = ({
       form.setFieldsValue({
         ticket: analysis.ticket,
         signal: analysis.signal,
-        update: analysis.signal, // Using signal as update for now
+        update: toUpdateOptionValue(analysis.updated_result),
         result: analysis.result,
       });
       setSelectedStock({
@@ -64,27 +65,13 @@ export const StockAnalyticsEditModal = ({
         return;
       }
 
-      // Map UPDATE_OPTIONS values to signal format
-      // Update field values: "Hold", "Sell", "Strong Sell", "Buy"
-      // Signal format: "strong-buy", "buy", "sell", "strong-sell"
-      const updateToSignalMap: Record<string, string> = {
-        Hold: analysis.signal, // Keep existing signal for Hold
-        Buy: "buy",
-        Sell: "sell",
-        "Strong Sell": "strong-sell",
-      };
-
-      const updatedSignal =
-        values.update && updateToSignalMap[values.update]
-          ? updateToSignalMap[values.update]
-          : analysis.signal;
-
+      // Signal stays as set at report creation; only Update / Result change here.
       const updateData: UpdateStockAnalysisRequest = {
         id: analysis.id,
         body: analysis.body,
         category_id: analysis.category_id || "",
         given_by: analysis.given_by,
-        signal: updatedSignal,
+        signal: analysis.signal,
         ticket: analysis.ticket,
         title: analysis.title,
         url: analysis.url,
