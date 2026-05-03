@@ -76,6 +76,13 @@ const CreateArticleCategory = lazy(
 );
 const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
 const Cards = lazy(() => import("../UI/pages/Cards"));
+const Promocodes = lazy(() => import("../UI/pages/Promocodes"));
+const PromocodesDetail = lazy(
+  () => import("../UI/pages/Promocodes/components/PromocodesDetail"),
+);
+const PromocodesCreate = lazy(
+  () => import("../UI/pages/Promocodes/components/PromocodesCreate"),
+);
 const DashboardPage = lazy(() => import("../UI/pages/Dashboard"));
 
 export const router = createBrowserRouter([
@@ -88,6 +95,46 @@ export const router = createBrowserRouter([
           <Suspense fallback={<LoadingSpinner />}>
             <PublicPortfolio />
           </Suspense>
+        ),
+      },
+      {
+        path: Paths.PROMOCODES,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <Promocodes />
+            </Suspense>
+          </RoleRoute>
+        ),
+      },
+      {
+        path: Paths.PROMOCODES_DETAILS_ID,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <PromocodesDetail />
+            </Suspense>
+          </RoleRoute>
+        ),
+      },
+      {
+        path: Paths.PROMOCODES_CREATE,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <PromocodesCreate />
+            </Suspense>
+          </RoleRoute>
+        ),
+      },
+      {
+        path: Paths.PROMOCODES_CREATE_ID,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <PromocodesCreate />
+            </Suspense>
+          </RoleRoute>
         ),
       },
       {

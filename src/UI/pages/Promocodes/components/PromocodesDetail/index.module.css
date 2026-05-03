@@ -1,0 +1,349 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 48px;
+}
+
+/* Page header */
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 0;
+}
+
+.breadcrumbIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #717680;
+}
+
+.breadcrumbSeparator {
+  color: #717680;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.breadcrumbCurrent {
+  background: #fafafa;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #414651;
+  line-height: 20px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #181d27;
+  line-height: 32px;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 16px;
+  font-weight: 400;
+  color: #535862;
+  line-height: 24px;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Content area */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1280px;
+  width: 100%;
+}
+
+/* Cards row */
+.cardsRow {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+}
+
+.card {
+  flex: 1;
+  background: #fff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05);
+  overflow: hidden;
+}
+
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+.cardTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #181d27;
+  line-height: 28px;
+  margin: 0;
+}
+
+.fieldsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: fit-content;
+}
+
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #667085;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.fieldValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: #181d27;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* Badges */
+.badgeDiscount {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #f9f5ff;
+  border: 1px solid #e9d7fe;
+  color: #6941c6;
+}
+
+.badgeFixed {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #eff8ff;
+  border: 1px solid #b2ddff;
+  color: #175cd3;
+}
+
+/* Progress bar */
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 8px;
+  background: #e9eaeb;
+  border-radius: 9999px;
+  position: relative;
+  overflow: hidden;
+  max-width: 278px;
+}
+
+.progressFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 8px;
+  background: #17b26a;
+  border-radius: 9999px;
+}
+
+.progressCount {
+  font-size: 14px;
+  font-weight: 600;
+  color: #181d27;
+  line-height: 20px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
+
+/* Usages table section */
+.usagesSection {
+  background: #fdfdfd;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05);
+  overflow: hidden;
+  width: 100%;
+}
+
+.usagesSectionHeader {
+  padding: 12px 20px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #181d27;
+  line-height: 20px;
+}
+
+/* User cell in table */
+.userCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatarWrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #535862;
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.userName {
+  font-size: 14px;
+  font-weight: 500;
+  color: #181d27;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.userEmail {
+  font-size: 14px;
+  font-weight: 400;
+  color: #535862;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.dateCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.dateMain {
+  font-size: 14px;
+  font-weight: 500;
+  color: #181d27;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.dateTime {
+  font-size: 14px;
+  font-weight: 400;
+  color: #535862;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.amountCell {
+  font-size: 14px;
+  font-weight: 500;
+  color: #181d27;
+  line-height: 20px;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableCellText {
+  font-size: 14px;
+  font-weight: 400;
+  color: #535862;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .cardsRow {
+    flex-direction: column;
+  }
+
+  .titleRow {
+    padding: 0 16px;
+  }
+
+  .content {
+    padding: 0 16px;
+  }
+
+  .breadcrumb {
+    padding: 8px 16px 0;
+  }
+}

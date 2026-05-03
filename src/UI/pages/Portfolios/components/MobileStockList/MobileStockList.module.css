@@ -1,0 +1,355 @@
+.table {
+  width: 100%;
+  background: #fff;
+  border-top: 1px solid #e9eaeb;
+  border-bottom: 1px solid #e9eaeb;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  border-bottom: 1px solid #e9eaeb;
+}
+
+.headerCellCompany {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #717680;
+  white-space: nowrap;
+}
+
+.headerCellValue {
+  width: 128px;
+  padding: 12px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #717680;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.headerCellAction {
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.stockRow {
+  border-bottom: 1px solid #e9eaeb;
+}
+
+.stockRowExpanded {
+  border-bottom: 1px solid #d5d7da;
+}
+
+.stockRowMain {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  cursor: pointer;
+}
+
+.stockRowEven {
+  background: #fff;
+}
+
+.stockRowOdd {
+  background: #fff;
+}
+
+.stockRowExpandedBg {
+  background: #fafafa;
+}
+
+.companyCell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 8px 16px 16px;
+  height: 56px;
+  box-sizing: border-box;
+}
+
+.avatar {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatarFallback {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #cfcbdc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.companyInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.companyName {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #181d27;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.companyTicker {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #6941c6;
+  text-decoration: none;
+}
+
+.companyTicker:hover {
+  text-decoration: underline;
+}
+
+.valueCell {
+  width: 128px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 8px;
+  height: 56px;
+  box-sizing: border-box;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.valueAmount {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #181d27;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.changePositive {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #079455;
+}
+
+.changeNegative {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #d92d20;
+}
+
+.expandCell {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 16px 16px 16px 8px;
+  height: 56px;
+  box-sizing: border-box;
+  gap: 2px;
+}
+
+.expandButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #d5d7da;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  cursor: pointer;
+  padding: 0;
+  color: #414651;
+  font-size: 12px;
+  transition: background 0.15s;
+}
+
+.expandButton:hover {
+  background: #f9fafb;
+}
+
+.expandedContent {
+  background: #fafafa;
+  padding: 0 16px;
+}
+
+.detailsRow {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.detailMetric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  min-width: 0;
+}
+
+.detailLabel {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #717680;
+}
+
+.detailValue {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #535862;
+}
+
+.detailValuePositive {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #079455;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+}
+
+.statusCell {
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  width: 50%;
+}
+
+.halalBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.rankingText {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.deleteRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px 16px;
+  border-bottom: 1px solid #e9eaeb;
+  background: #fafafa;
+}
+
+.deleteButton {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #d92d20;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.deleteButton:hover {
+  text-decoration: underline;
+}
+
+.paginationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-top: 1px solid #e9eaeb;
+}
+
+.paginationInfo {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #414651;
+}
+
+.paginationButtons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.paginationButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d5d7da;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  cursor: pointer;
+  padding: 0;
+  color: #414651;
+  font-size: 14px;
+}
+
+.paginationButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.paginationButton:not(:disabled):hover {
+  background: #f9fafb;
+}
+
+.loading {
+  padding: 48px 16px;
+  text-align: center;
+  color: #717680;
+  font-size: 14px;
+}

@@ -73,6 +73,10 @@ export const Paths = {
   SUBSCRIPTION_RESULT: "/subscription-result",
   SUBSCRIBE_PLAN_TYPE: "/subscribe/:planType",
   MY_CARDS: "/my-cards",
+  PROMOCODES: "/promocodes",
+  PROMOCODES_DETAILS_ID: "/promocodes/details/:id",
+  PROMOCODES_CREATE: "/promocodes/create",
+  PROMOCODES_CREATE_ID: "/promocodes/create/:id",
 };
 
 export const PathGenerators = {
@@ -98,6 +102,10 @@ export const PathGenerators = {
   CREATE_REPORT_ID: (id: string) => Paths.CREATE_REPORT_ID.replace(":id", id),
   ARTICLE_CATEGORIES_CREATE_ID: (id: string) =>
     Paths.ARTICLE_CATEGORIES_CREATE_ID.replace(":id", id),
+  PROMOCODES_CREATE_ID: (id: string) =>
+    Paths.PROMOCODES_CREATE_ID.replace(":id", id),
+  PROMOCODES_DETAILS_ID: (id: string) =>
+    Paths.PROMOCODES_DETAILS_ID.replace(":id", id),
   PUBLIC_PORTFOLIO: (hash: string) =>
     Paths.PUBLIC_PORTFOLIO.replace(":hash", hash),
   SUBSCRIBE_PLAN_TYPE: (planType: string) =>

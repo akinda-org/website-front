@@ -1,5 +1,36 @@
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
 
+/** Parse P/E from API (string or number); supports comma as decimal separator when no dot is present. */
+export const parsePeRatioValue = (
+  pe: string | number | undefined | null,
+): number | null => {
+  if (pe === undefined || pe === null) return null;
+  if (typeof pe === "number") {
+    return Number.isFinite(pe) ? pe : null;
+  }
+  const s = String(pe).trim();
+  if (!s || s === "-") return null;
+  let normalized = s.replace(/\s/g, "");
+  if (normalized.includes(",") && !normalized.includes(".")) {
+    normalized = normalized.replace(",", ".");
+  } else {
+    normalized = normalized.replace(/,/g, "");
+  }
+  const n = parseFloat(normalized);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Display P/E with two fractional digits and a period as decimal separator (e.g. 5.20, -1.75). */
+export const formatPeRatioForTable = (
+  pe: string | number | undefined | null,
+): string => {
+  const n = parsePeRatioValue(pe);
+  if (n !== null) return n.toFixed(2);
+  if (pe === undefined || pe === null) return "-";
+  const raw = String(pe).trim();
+  return raw || "-";
+};
+
 // Helper function to parse numeric values for sorting
 export const parseNumericValue = (
   value: string | number | undefined,
