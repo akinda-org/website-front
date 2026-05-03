@@ -8,6 +8,9 @@ export interface Webinar {
   url: string;
   created_at: string;
   updated_at: string;
+  start_date?: string;
+  end_date?: string;
+  is_active?: boolean;
 }
 
 export interface Pagination {
@@ -31,6 +34,9 @@ export interface CreateWebinarRequest {
   categories: string;
   img_url: string;
   url: string;
+  start_date: string;
+  end_date: string;
+  is_active: boolean;
 }
 
 export interface UpdateWebinarRequest {
@@ -40,6 +46,9 @@ export interface UpdateWebinarRequest {
   categories: string;
   img_url: string;
   url: string;
+  start_date: string;
+  end_date: string;
+  is_active: boolean;
 }
 
 // API Response types

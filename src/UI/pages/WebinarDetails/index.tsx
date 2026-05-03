@@ -1,31 +1,114 @@
-import { Divider } from "antd";
+import { Divider, Flex, Spin, Typography } from "antd";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { useWebinar } from "../../../api/services/webinar.hooks";
+import { Paths } from "../../../router/paths";
+import { Button } from "../../components/CustomAntdComponents/Button";
+import { LegacyCourseDetail } from "./LegacyCourseDetail";
+import { getYouTubeEmbedSrc } from "./youtubeEmbed";
 import styles from "./index.module.css";
-import { ProgressBlock } from "./ProgressBlock";
-import { CourseContentBlock } from "./CourseContentBlock";
 
+const { Text } = Typography;
 
 export default function WebinarDetails() {
-    return (
-        <div className={styles.container}>
-            <div className={styles.right}>
-                <video className={styles.video} width="640" height="360" controls>
-                    <source src="https://www.youtube.com/watch?v=vXZrMhfUJPQ" type="video/mp4" />
-                    Your browser does not support the video tag.
-                </video>
-                <h1 className={styles.title}>The Complete Foundation Stock Trading Course</h1>
-                <Divider />
-                <h1 className={styles.heading}>About</h1>
-                <p className={styles.text}>
-                    Mohsen has a deep passion for finance and computer science. Having studied and worked in the field, he has developed a deep understanding of the financial industry's many facets: Long-term investing, shorter-term trading, and automation.
-                    Mohsen has started Bloom Trading because of his passion for the financial field and teaching others about the financial markets and programming.
-                </p>
-                <span className="linkText">Read more</span>
-            </div>
-            <div className={styles.left}>
-                <ProgressBlock />
-                <CourseContentBlock />
+  const { id = "" } = useParams<{ id: string }>();
+  const { pathname } = useLocation();
+  const isWebinarRoute = pathname.includes("/webinar-detail");
 
+  if (!isWebinarRoute) {
+    return <LegacyCourseDetail />;
+  }
+
+  return <WebinarDetailFromApi webinarId={id} />;
+}
+
+function WebinarDetailFromApi({ webinarId }: { webinarId: string }) {
+  const { data, isLoading, isError, error } = useWebinar(webinarId);
+  const webinar = data?.data;
+
+  if (isLoading) {
+    return (
+      <Flex align="center" justify="center" style={{ minHeight: 320 }}>
+        <Spin size="large" />
+      </Flex>
+    );
+  }
+
+  if (isError || !webinar) {
+    return (
+      <div className={styles.errorWrap}>
+        <Text type="danger">
+          {error instanceof Error ? error.message : "Webinar could not be loaded."}
+        </Text>
+        <Link to={Paths.WEBINARS}>
+          <Button type="primary" style={{ marginTop: 16 }}>
+            Back to webinars
+          </Button>
+        </Link>
+      </div>
+    );
+  }
+
+  const embedSrc = getYouTubeEmbedSrc(webinar.url);
+  const published = webinar.created_at
+    ? new Date(webinar.created_at).toLocaleDateString()
+    : null;
+
+  return (
+    <div className={styles.detailPage}>
+      <div className={styles.detailHeader}>
+        <Link to={Paths.WEBINARS}>
+          <Button type="default">← Back to webinars</Button>
+        </Link>
+      </div>
+      <div className={styles.detailGrid}>
+        <div className={styles.detailMain}>
+          {embedSrc ? (
+            <div className={styles.embedWrap}>
+              <iframe
+                title={webinar.title}
+                src={embedSrc}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
             </div>
-        </div >
-    )
+          ) : webinar.url ? (
+            <p>
+              <a href={webinar.url} target="_blank" rel="noopener noreferrer">
+                Open webinar recording
+              </a>
+            </p>
+          ) : null}
+          <h1 className={styles.title}>{webinar.title}</h1>
+          <Divider />
+          <h2 className={styles.heading}>About</h2>
+          <div
+            className={styles.bodyHtml}
+            dangerouslySetInnerHTML={{ __html: webinar.body }}
+          />
+        </div>
+        <aside className={styles.detailAside}>
+          <div className={styles.metaCard}>
+            <Text type="secondary">Category</Text>
+            <div className={styles.metaValue}>{webinar.categories || "—"}</div>
+            {published ? (
+              <>
+                <Text type="secondary">Published</Text>
+                <div className={styles.metaValue}>{published}</div>
+              </>
+            ) : null}
+            {webinar.url ? (
+              <>
+                <Text type="secondary">Link</Text>
+                <div className={styles.metaValue}>
+                  <a href={webinar.url} target="_blank" rel="noopener noreferrer">
+                    Original URL
+                  </a>
+                </div>
+              </>
+            ) : null}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
 }

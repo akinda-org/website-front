@@ -1,5 +1,5 @@
 export type Webinar = {
-  id: number;
+  id: number | string;
   title: string;
   category: string;
   image: string;

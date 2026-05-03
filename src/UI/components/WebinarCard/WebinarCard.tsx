@@ -7,6 +7,7 @@ import { UserIcon } from "../../../assets/icons"
 
 interface props {
     webinar: {
+        id: number | string
         title: string
         category: string
         image: string
@@ -18,7 +19,7 @@ interface props {
 
 export const WebinarCard: React.FC<props> = ({ webinar }) => {
     return (
-        <Link to={PathGenerators.WEBINAR_DETAIL_ID("1")}>
+        <Link to={PathGenerators.WEBINAR_DETAIL_ID(String(webinar.id))}>
             <div className={styles.card} key={webinar.title}>
                 <div className={styles.cardImage}>
                     <img src={webinar.image} alt={webinar.title} />
