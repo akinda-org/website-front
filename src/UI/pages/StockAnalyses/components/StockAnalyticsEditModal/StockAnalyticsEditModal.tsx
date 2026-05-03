@@ -13,33 +13,10 @@ import {
   RESULT_OPTIONS,
   SIGNAL_DISPLAY_MAP,
   UPDATE_OPTIONS,
+  toUpdateOptionValue,
 } from "../../constants";
 import styles from "./StockAnalyticsEditModal.module.css";
 import { EditIcon } from "../../../../../assets/icons";
-
-const UPDATE_SELECT_VALUES = new Set(
-  UPDATE_OPTIONS.map((o) => String(o.value)),
-);
-
-/** Map API / table strings to an UPDATE_OPTIONS value for the form Select */
-function coalesceUpdateSelectValue(
-  updatedResult: string | undefined,
-  signal: string,
-): string {
-  const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "-");
-
-  if (updatedResult?.trim()) {
-    const n = normalize(updatedResult);
-    if (UPDATE_SELECT_VALUES.has(n)) return n;
-    if (n === "strong-buy") return "buy";
-  }
-
-  const nSig = normalize(signal);
-  if (UPDATE_SELECT_VALUES.has(nSig)) return nSig;
-  if (nSig === "strong-buy") return "buy";
-
-  return "hold";
-}
 
 interface StockAnalyticsEditModalProps {
   open: boolean;
@@ -69,10 +46,7 @@ export const StockAnalyticsEditModal = ({
       form.setFieldsValue({
         ticket: analysis.ticket,
         signal: analysis.signal,
-        update: coalesceUpdateSelectValue(
-          analysis.updated_result,
-          analysis.signal,
-        ),
+        update: toUpdateOptionValue(analysis.updated_result),
         result: analysis.result,
       });
       setSelectedStock({
@@ -91,25 +65,13 @@ export const StockAnalyticsEditModal = ({
         return;
       }
 
-      // Map UPDATE_OPTIONS values (see constants) to API signal slugs
-      const updateToSignalMap: Record<string, string> = {
-        hold: analysis.signal,
-        buy: "buy",
-        sell: "sell",
-        "strong-sell": "strong-sell",
-      };
-
-      const updatedSignal =
-        values.update && updateToSignalMap[values.update]
-          ? updateToSignalMap[values.update]
-          : analysis.signal;
-
+      // Signal stays as set at report creation; only Update / Result change here.
       const updateData: UpdateStockAnalysisRequest = {
         id: analysis.id,
         body: analysis.body,
         category_id: analysis.category_id || "",
         given_by: analysis.given_by,
-        signal: updatedSignal,
+        signal: analysis.signal,
         ticket: analysis.ticket,
         title: analysis.title,
         url: analysis.url,
