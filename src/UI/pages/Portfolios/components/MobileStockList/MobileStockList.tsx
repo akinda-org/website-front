@@ -36,8 +36,12 @@ const getHalalBadgeColor = (status: string): string => {
 const formatHalalStatus = (status: string): string =>
   status.replace(/[_-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-const getChangeColor = (value: number): string =>
-  value >= 0 ? "#079455" : "#d92d20";
+const formatSharePrice = (stock: PortfolioStock): string => {
+  const raw = stock.current_price;
+  const num =
+    raw !== undefined && raw !== null && raw !== "" ? Number(raw) : NaN;
+  return Number.isFinite(num) ? `$${num.toFixed(2)}` : "-";
+};
 
 export const MobileStockList: React.FC<MobileStockListProps> = ({
   stocks,
@@ -77,8 +81,6 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
         const isExpanded = expandedId === stock.id;
         const changeValue = stock.change ?? 0;
         const changeText = `${changeValue >= 0 ? "+" : ""}${changeValue.toFixed(2)}%`;
-        const priceChange = stock.current_price - stock.price;
-        const priceChangeText = `${priceChange >= 0 ? "+" : ""}${priceChange.toFixed(2)}`;
         const akindaScore = (stock as Record<string, unknown>)["akinda_score"];
         const rankingValue = akindaScore
           ? String(akindaScore)
@@ -157,11 +159,8 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
                   <div className={styles.detailsRow}>
                     <div className={styles.detailMetric}>
                       <span className={styles.detailLabel}>Price</span>
-                      <span
-                        className={styles.detailValuePositive}
-                        style={{ color: getChangeColor(priceChange) }}
-                      >
-                        {priceChangeText}
+                      <span className={styles.detailValue}>
+                        {formatSharePrice(stock)}
                       </span>
                     </div>
                     <div className={styles.detailMetric}>
