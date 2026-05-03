@@ -31,6 +31,11 @@ export const categories: Category[] = [
   },
 ];
 
+/** Admin create/edit webinar — same labels as filters and API `categories`. */
+export const webinarCategorySelectOptions = categories
+  .filter((c) => c.id !== "all")
+  .map((c) => ({ label: c.name, value: c.name }));
+
 export const webinars: Webinar[] = [
   {
     id: 1,
