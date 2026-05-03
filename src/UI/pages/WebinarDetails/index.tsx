@@ -1,8 +1,10 @@
 import { Divider, Flex, Spin, Typography } from "antd";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { useAuth } from "../../../api/auth/hooks";
 import { useWebinar } from "../../../api/services/webinar.hooks";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { LegacyCourseDetail } from "./LegacyCourseDetail";
 import { getYouTubeEmbedSrc } from "./youtubeEmbed";
 import styles from "./index.module.css";
@@ -10,9 +12,14 @@ import styles from "./index.module.css";
 const { Text } = Typography;
 
 export default function WebinarDetails() {
+  const { user } = useAuth();
   const { id = "" } = useParams<{ id: string }>();
   const { pathname } = useLocation();
   const isWebinarRoute = pathname.includes("/webinar-detail");
+
+  if (!user) {
+    return <LockDisplay />;
+  }
 
   if (!isWebinarRoute) {
     return <LegacyCourseDetail />;

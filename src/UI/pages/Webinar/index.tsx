@@ -2,9 +2,10 @@ import { PlusOutlined } from "@ant-design/icons";
 import { Divider, Flex, App } from "antd";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../../../api/auth/AuthProvider";
+import { useAuth } from "../../../api/auth/hooks";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { WebinarsGallery } from "./components/WebinarsGallery";
 import { WebinarsTable } from "./components/WebinarsTable";
@@ -33,11 +34,14 @@ export default function Webinars() {
     data: webinarsResponse,
     isLoading,
     error,
-  } = useWebinars({
-    page: currentPage,
-    limit: pageSize,
-    category: activeCategory === "View all" ? undefined : activeCategory,
-  });
+  } = useWebinars(
+    {
+      page: currentPage,
+      limit: pageSize,
+      category: activeCategory === "View all" ? undefined : activeCategory,
+    },
+    { enabled: !!user },
+  );
 
   const deleteWebinarMutation = useDeleteWebinar();
 
@@ -60,6 +64,10 @@ export default function Webinars() {
     console.log("View webinar:", record);
     // Navigation handled by WebinarsTable component
   };
+
+  if (!user) {
+    return <LockDisplay />;
+  }
 
   if (error) {
     return <div>Error loading webinars: {error.message}</div>;
