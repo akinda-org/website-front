@@ -40,7 +40,7 @@ export const AuthHeader: FC<AuthHeaderProps> = ({
           )}
         </div>
         {subtitle && (
-          <Typography.Text className={styles.subtitle} type="secondary">
+          <Typography.Text className={styles.subtitle}>
             {subtitle}
             <div>{email}</div>
           </Typography.Text>

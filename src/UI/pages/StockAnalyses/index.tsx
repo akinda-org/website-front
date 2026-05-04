@@ -25,6 +25,7 @@ import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/T
 import styles from "./StockAnalyses.module.css";
 import { StockAnalysesPageHeader } from "./StockAnalysesTableTitle";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
+import { useTranslation } from "react-i18next";
 
 const PAGE_SIZE = 10;
 
@@ -419,6 +420,7 @@ const MobilePagination: React.FC<MobilePaginationProps> = ({
 };
 
 export default function StockAnalyses() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
@@ -490,9 +492,10 @@ export default function StockAnalyses() {
   const handleDeleteStockAnalysis = async (analysisId: string) => {
     try {
       await deleteStockAnalysisMutation.mutateAsync(analysisId);
-      message.success("Stock analysis deleted successfully");
-    } catch {
-      message.error("Failed to delete stock analysis");
+      message.success(t("pages.stockAnalyses.deleteSuccess"));
+    } catch (error) {
+      message.error(t("pages.stockAnalyses.deleteError"));
+      console.error("Delete stock analysis error:", error);
     }
   };
 
@@ -636,7 +639,11 @@ export default function StockAnalyses() {
     : baseColumns;
 
   if (error && !is402Error(error)) {
-    return <div>Error loading stock analyses: {error.message}</div>;
+    return (
+      <div style={{ color: "var(--app-text)" }}>
+        {t("pages.stockAnalyses.errorLoading", { message: error.message })}
+      </div>
+    );
   }
 
   const tableData =
@@ -733,3 +740,5 @@ export default function StockAnalyses() {
     </>
   );
 }
+
+

@@ -8,6 +8,7 @@ import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import styles from "./StockAnalyses.module.css";
+import { useTranslation } from "react-i18next";
 
 interface StockAnalysesPageHeaderProps {
   last_updated: string;
@@ -16,6 +17,7 @@ interface StockAnalysesPageHeaderProps {
 export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = ({
   last_updated,
 }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = showDataMonipulationButtonsByRole(
@@ -42,7 +44,7 @@ export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = (
   };
 
   const tabsItems = [
-    { label: "All", key: "all" },
+    { label: t("pages.stockAnalyses.all"), key: "all" },
     ...(categoriesResponse?.data.map((category) => ({
       label: category.name,
       key: category.id,
@@ -94,3 +96,5 @@ export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = (
     </div>
   );
 };
+
+

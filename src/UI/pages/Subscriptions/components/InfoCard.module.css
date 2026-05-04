@@ -6,12 +6,13 @@
   gap: 16px;
   align-self: stretch;
   border-radius: 12px;
-  border: 1px solid #E9EAEB;
+  border: 1px solid var(--app-border);
   max-width: 720px;
+  background: var(--app-surface);
 }
 
 .title {
-  color: var(--colors-text-text-primary-900, #181D27);
+  color: var(--app-text-heading);
   /* Text lg/Semibold */
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-lg, 18px);
@@ -21,7 +22,7 @@
 }
 
 .desc {
-  color: var(--colors-text-text-tertiary-600, #535862);
+  color: var(--app-text);
   /* Text md/Regular */
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-md, 16px);

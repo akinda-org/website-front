@@ -9,6 +9,7 @@ import type {
   IncomeStatementItem,
   RatiosItem,
 } from "../../../../../../../../api/services/financial-integration.type";
+import i18n from "../../../../../../../../i18n/i18n";
 import { formatNumberWithSuffix } from "../../Ownership/utils";
 
 type ReportType = "Income" | "Balance Sheet" | "Cash Flow" | "Ratios";
@@ -18,6 +19,8 @@ type FinancialData =
   | GetBalanceSheetResponse
   | GetCashFlowStatementResponse
   | GetRatiosResponse;
+
+const tl = (key: string) => i18n.t(`pages.topHalal.info.financials.labels.${key}`);
 
 // Helper function to format numbers in millions (for most metrics)
 const formatNumber = (value: number | null | undefined): string => {
@@ -115,10 +118,12 @@ const groupByFiscalYear = <
           const year = new Date(item.date).getFullYear();
           key = year.toString();
         } catch {
-          key = item.period || "Unknown";
+          key =
+            item.period ||
+            i18n.t("pages.topHalal.info.financials.unknownPeriod");
         }
       } else {
-        key = item.period || "Unknown";
+        key = item.period || i18n.t("pages.topHalal.info.financials.unknownPeriod");
       }
     }
 
@@ -201,35 +206,35 @@ export const useFinancialsTableData = ({
         const metrics = [
           {
             key: "fiscalYear",
-            label: "Fiscal year",
+            label: tl("fiscalYear"),
             getValue: (item: BalanceSheetItem) => item.fiscalYear || "-",
           },
           {
             key: "periodEnding",
-            label: "Period ending",
+            label: tl("periodEnding"),
             getValue: (item: BalanceSheetItem) => formatDate(item.acceptedDate),
           },
           {
             key: "cashAndCashEquivalents",
-            label: "Cash & equivalents",
+            label: tl("cashAndEquivalents"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.cashAndCashEquivalents),
           },
           {
             key: "shortTermInvestments",
-            label: "Short - Term investment",
+            label: tl("shortTermInvestment"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.shortTermInvestments),
           },
           {
             key: "cashAndShortTermInvestments",
-            label: "Cash - short term investment",
+            label: tl("cashAndShortTermInvestment"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.cashAndShortTermInvestments),
           },
           {
             key: "cashGrows",
-            label: "Cash grows",
+            label: tl("cashGrows"),
             getValue: (
               item: BalanceSheetItem,
               previousItem?: BalanceSheetItem
@@ -245,41 +250,41 @@ export const useFinancialsTableData = ({
           },
           {
             key: "accountsReceivables",
-            label: "Accounts receivable",
+            label: tl("accountsReceivable"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.accountsReceivables),
           },
           {
             key: "otherReceivables",
-            label: "Other receivable",
+            label: tl("otherReceivable"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.otherReceivables),
           },
           {
             key: "netReceivables",
-            label: "Receivable",
+            label: tl("receivable"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.netReceivables),
           },
           {
             key: "inventory",
-            label: "Inventory",
+            label: tl("inventory"),
             getValue: (item: BalanceSheetItem) => formatNumber(item.inventory),
           },
           {
             key: "prepaids",
-            label: "Prepaid expenses",
+            label: tl("prepaidExpenses"),
             getValue: (item: BalanceSheetItem) => formatNumber(item.prepaids),
           },
           {
             key: "otherCurrentAssets",
-            label: "Other current Assets",
+            label: tl("otherCurrentAssets"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.otherCurrentAssets),
           },
           {
             key: "totalCurrentAssets",
-            label: "Total current assets",
+            label: tl("totalCurrentAssets"),
             getValue: (item: BalanceSheetItem) =>
               formatNumber(item.totalCurrentAssets),
           },
@@ -316,77 +321,77 @@ export const useFinancialsTableData = ({
         const metrics = [
           {
             key: "fiscalYear",
-            label: "Fiscal Year",
+            label: tl("fiscalYear"),
             getValue: (item: CashFlowStatementItem) => item.fiscalYear || "-",
           },
           {
             key: "periodEnding",
-            label: "Period Ending",
+            label: tl("periodEnding"),
             getValue: (item: CashFlowStatementItem) =>
               formatDate(item.acceptedDate),
           },
           {
             key: "netIncome",
-            label: "Net income",
+            label: tl("netIncome"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.netIncome),
           },
           {
             key: "depreciationAndAmortization",
-            label: "Depreciation & Amortization",
+            label: tl("depreciationAndAmortization"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.depreciationAndAmortization),
           },
           {
             key: "assetWritedown",
-            label: "Asset Writedown & Restructuring Costs",
+            label: tl("assetWritedownRestructuringCosts"),
             getValue: () => "-",
           },
           {
             key: "stockBasedCompensation",
-            label: "Stock-Based Compensation",
+            label: tl("stockBasedCompensation"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.stockBasedCompensation),
           },
           {
             key: "otherNonCashItems",
-            label: "Other Operating Activities",
+            label: tl("otherOperatingActivities"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.otherNonCashItems),
           },
           {
             key: "changeInAccountsReceivable",
-            label: "Change in Accounts Receivable",
+            label: tl("changeInAccountsReceivable"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.changeInAccountsReceivable),
           },
           {
             key: "changeInInventory",
-            label: "Change in Inventory",
+            label: tl("changeInInventory"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.changeInInventory),
           },
           {
             key: "changeInAccountsPayable",
-            label: "Change in Accounts Payable",
+            label: tl("changeInAccountsPayable"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.changeInAccountsPayable),
           },
           {
             key: "changeInUnearnedRevenue",
-            label: "Change in Unearned Revenue",
+            label: tl("changeInUnearnedRevenue"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.changeInUnearnedRevenue),
           },
           {
             key: "changeInOtherNetOperatingAssets",
-            label: "Change in Other Net Operating Assets",
+            label: tl("changeInOtherNetOperatingAssets"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.changeInOtherNetOperatingAssets),
           },
           {
             key: "operatingCashFlow",
-            label: "Operating Cash Flow",
+            label: tl("operatingCashFlow"),
             getValue: (item: CashFlowStatementItem) =>
               formatNumber(item.operatingCashFlow),
           },
@@ -415,7 +420,7 @@ export const useFinancialsTableData = ({
         const metrics = [
           {
             key: "fiscalYear",
-            label: "Fiscal Year",
+            label: tl("fiscalYear"),
             getValue: (item: RatiosItem) => {
               // For Ratios, extract year from date if fiscalYear is not available
               if (item.fiscalYear) return item.fiscalYear;
@@ -436,12 +441,12 @@ export const useFinancialsTableData = ({
           },
           {
             key: "periodEnding",
-            label: "Period Ending",
+            label: tl("periodEnding"),
             getValue: (item: RatiosItem) => formatDate(item.date),
           },
           {
             key: "marketCap",
-            label: "Market Capitalization",
+            label: tl("marketCapitalization"),
             getValue: (item: RatiosItem) =>
               item.marketCap !== undefined && item.marketCap !== null
                 ? formatNumber(item.marketCap)
@@ -449,7 +454,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "marketCapGrowth",
-            label: "Market Cap Growth",
+            label: tl("marketCapGrowth"),
             getValue: (item: RatiosItem) =>
               item.marketCap !== undefined && item.marketCap !== null
                 ? formatNumber(item.marketCapGrowth)
@@ -457,13 +462,13 @@ export const useFinancialsTableData = ({
           },
           {
             key: "enterpriseValueMultiple",
-            label: "Enterprise Value",
+            label: tl("enterpriseValue"),
             getValue: (item: RatiosItem) =>
               formatNumber(item.enterpriseValueMultiple * 1_000_000),
           },
           {
             key: "previousClose",
-            label: "Last Close Price",
+            label: tl("lastClosePrice"),
             getValue: (item: RatiosItem) =>
               item.previousClose !== undefined && item.previousClose !== null
                 ? formatNumber(item.previousClose)
@@ -471,7 +476,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "priceToEarningsRatio",
-            label: "PE Ratio",
+            label: tl("peRatio"),
             getValue: (item: RatiosItem) =>
               item.priceToEarningsRatio !== undefined &&
               item.priceToEarningsRatio !== null
@@ -480,7 +485,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "forwardPriceToEarningsGrowthRatio",
-            label: "Forward PE",
+            label: tl("forwardPe"),
             getValue: (item: RatiosItem) =>
               item.forwardPriceToEarningsGrowthRatio !== undefined &&
               item.forwardPriceToEarningsGrowthRatio !== null
@@ -489,7 +494,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "priceToSalesRatio",
-            label: "PS Ratio",
+            label: tl("psRatio"),
             getValue: (item: RatiosItem) =>
               item.priceToSalesRatio !== undefined &&
               item.priceToSalesRatio !== null
@@ -498,7 +503,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "priceToBookRatio",
-            label: "PB Ratio",
+            label: tl("pbRatio"),
             getValue: (item: RatiosItem) =>
               item.priceToBookRatio !== undefined &&
               item.priceToBookRatio !== null
@@ -507,7 +512,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "priceToBookValueRatio",
-            label: "P/TBV Ratio",
+            label: tl("ptbvRatio"),
             getValue: (item: RatiosItem) =>
               item.priceToBookValueRatio !== undefined &&
               item.priceToBookValueRatio !== null
@@ -516,7 +521,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "priceToFreeCashFlowRatio",
-            label: "P/FCF Ratio",
+            label: tl("pfcfRatio"),
             getValue: (item: RatiosItem) =>
               item.priceToFreeCashFlowRatio !== undefined &&
               item.priceToFreeCashFlowRatio !== null
@@ -525,7 +530,7 @@ export const useFinancialsTableData = ({
           },
           {
             key: "priceToOperatingCashFlowRatio",
-            label: "P/OCF Ratio",
+            label: tl("pocfRatio"),
             getValue: (item: RatiosItem) =>
               item.priceToOperatingCashFlowRatio !== undefined &&
               item.priceToOperatingCashFlowRatio !== null
@@ -558,76 +563,76 @@ export const useFinancialsTableData = ({
         const metrics = [
           {
             key: "fiscalYear",
-            label: "Fiscal Year",
+            label: tl("fiscalYear"),
             getValue: (item: IncomeStatementItem) => item.fiscalYear || "-",
           },
           {
             key: "date",
-            label: "Period Ending",
+            label: tl("periodEnding"),
             getValue: (item: IncomeStatementItem) => formatDate(item.date),
           },
           {
             key: "revenue",
-            label: "Revenue",
+            label: tl("revenue"),
             getValue: (item: IncomeStatementItem) => formatNumber(item.revenue),
           },
           {
             key: "revenueGrowth",
-            label: "Revenue Growth (YoY)",
+            label: tl("revenueGrowthYoy"),
             getValue: (item: IncomeStatementItem) =>
               item.growthRevenue?.toFixed(2),
           },
           {
             key: "costOfRevenue",
-            label: "Cost of Revenue",
+            label: tl("costOfRevenue"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.costOfRevenue),
           },
           {
             key: "grossProfit",
-            label: "Gross Profit",
+            label: tl("grossProfit"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.grossProfit),
           },
           {
             key: "sellingGeneralAndAdministrativeExpenses",
-            label: "Selling, General & Admin",
+            label: tl("sellingGeneralAdmin"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.sellingGeneralAndAdministrativeExpenses),
           },
           {
             key: "researchAndDevelopmentExpenses",
-            label: "Research & Development",
+            label: tl("researchDevelopment"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.researchAndDevelopmentExpenses),
           },
           {
             key: "otherExpenses",
-            label: "Other Operating Expenses",
+            label: tl("otherOperatingExpenses"),
             getValue: (item: IncomeStatementItem) =>
               formatNumberWithSuffix(item?.otherExpenses),
           },
           {
             key: "operatingExpenses",
-            label: "Operating Expenses",
+            label: tl("operatingExpenses"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.operatingExpenses),
           },
           {
             key: "operatingIncome",
-            label: "Operating Income",
+            label: tl("operatingIncome"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.operatingIncome),
           },
           {
             key: "interestExpense",
-            label: "Interest Expense",
+            label: tl("interestExpense"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.interestExpense),
           },
           {
             key: "interestIncome",
-            label: "Interest & Investment Income",
+            label: tl("interestInvestmentIncome"),
             getValue: (item: IncomeStatementItem) =>
               formatNumber(item.interestIncome),
           },

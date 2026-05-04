@@ -19,7 +19,9 @@ function PaymentDetails() {
   const { planId: planIdParam } = useParams<{ planId: string }>();
 
   const planId = planIdParam ? parseInt(planIdParam, 10) : undefined;
-  const { data: plan, isLoading: isPlanLoading } = usePricingPlan(planId || 0);
+  const { data: plan, isLoading: isPlanLoading } = usePricingPlan(
+    planId || 0
+  );
   const { data: cards, isLoading: isCardsLoading } = useCards();
 
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -100,10 +102,8 @@ function PaymentDetails() {
   if (!plan) {
     return (
       <div>
-        <PageTitle withoutMb>
-          <div style={{ marginBottom: "20px" }}>Payment Details</div>
-        </PageTitle>
-        <div style={{ textAlign: "center", padding: "48px" }}>
+        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
+        <div style={{ textAlign: "center", padding: "48px",  }}>
           <Text>Plan not found</Text>
         </div>
       </div>
@@ -114,8 +114,8 @@ function PaymentDetails() {
     plan.plan.duration === 30
       ? "monthly"
       : plan.plan.duration === 365
-        ? "yearly"
-        : "monthly";
+      ? "yearly"
+      : "monthly";
 
   return (
     <div className={styles.container}>
@@ -123,16 +123,14 @@ function PaymentDetails() {
         <img src="/Background_pattern_decorative.png" alt="Background" />
       </div>
       <div className={styles.content}>
-        <PageTitle withoutMb>
-          <div style={{ marginBottom: "20px" }}>Payment Details</div>
-        </PageTitle>
+        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
 
-        <div className={styles.planInfo}>
-          <Title level={4}>{plan.plan.name}</Title>
-          <Text className={styles.price}>
-            ${plan.plan.price} {period === "monthly" ? "per month" : "per year"}
-          </Text>
-        </div>
+      <div className={styles.planInfo}>
+        <Title level={4}>{plan.plan.name}</Title>
+        <Text className={styles.price}>
+          ${plan.plan.price} {period === "monthly" ? "per month" : "per year"}
+        </Text>
+      </div>
 
         <div className={styles.cardSelection}>
           <Title level={5}>Select Payment Method</Title>

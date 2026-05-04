@@ -32,16 +32,41 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     padding: "20px 24px",
   },
+  tableContainer: {
+    "& .ant-table": {
+      border: "none",
+      "& .ant-table-thead > tr > th": {
+        border: "none",
+        backgroundColor: "transparent",
+        padding: "0 0 16px 0",
+        color: "var(--app-text-heading)",
+        fontSize: "12px",
+        fontWeight: "600",
+        textTransform: "uppercase",
+      },
+      "& .ant-table-tbody > tr > td": {
+        border: "none",
+        padding: "16px 0",
+        verticalAlign: "middle",
+      },
+      "& .ant-table-tbody > tr": {
+        borderBottom: "1px solid #E5E7EB",
+        "&:last-child": {
+          borderBottom: "none",
+        },
+      },
+    },
+  },
   metricLabel: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     fontSize: "14px",
   },
   scoreLabel: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     fontSize: "14px",
     minWidth: "40px",
@@ -52,13 +77,14 @@ const useStyles = createUseStyles({
     display: "flex",
     alignItems: "center",
     gap: "12px",
+    color: "var(--app-text-heading)",
   },
   loadingContainer: {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
     padding: "40px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
   },
   errorContainer: {
     display: "flex",

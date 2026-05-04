@@ -25,7 +25,7 @@ export default function Webinars() {
   const userRole = user?.role?.name;
   const canManageWebinars =
     userRole === "super-admin" || userRole === "admin";
-  const [activeCategory, setActiveCategory] = useState(categories[0].name);
+  const [activeCategoryId, setActiveCategoryId] = useState(categories[0].id);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -38,7 +38,10 @@ export default function Webinars() {
     {
       page: currentPage,
       limit: pageSize,
-      category: activeCategory === "View all" ? undefined : activeCategory,
+      category:
+        activeCategoryId === "all"
+          ? undefined
+          : categories.find((c) => c.id === activeCategoryId)?.name,
     },
     { enabled: !!user },
   );
@@ -108,9 +111,9 @@ export default function Webinars() {
         <div>
           <CategoryFilter
             categories={categories}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
-            isSuperAdmin
+            activeCategoryId={activeCategoryId}
+            onCategoryChange={setActiveCategoryId}
+            isSuperAdmin={true}
           />
           <WebinarsTable
             webinars={filteredWebinars}
@@ -135,14 +138,14 @@ export default function Webinars() {
         <>
           <CategoryFilter
             categories={categories}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
+            activeCategoryId={activeCategoryId}
+            onCategoryChange={setActiveCategoryId}
           />
           <WebinarsGallery
             webinars={filteredWebinars}
             categories={categories}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
+            activeCategoryId={activeCategoryId}
+            onCategoryChange={setActiveCategoryId}
           />
         </>
       )}

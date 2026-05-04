@@ -20,7 +20,7 @@ interface AnalysisItem {
 // Стили для компонента
 const useStyles = createUseStyles({
   container: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     border: "1px solid #e9eaeb",
     borderRadius: "12px",
     padding: "20px",

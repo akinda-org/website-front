@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { useQueryState } from "nuqs";
+import { useTranslation } from "react-i18next";
 import { Table } from "../../../../../../../components/CustomAntdComponents/Table";
 import {
   useIncomeStatement,
@@ -11,7 +12,6 @@ import { FinancialsTableTitle } from "./FinancialsTableTitle";
 import { getFinancialsTableColumns } from "./tableColumns";
 import { useFinancialsTableData } from "./useFinancialsTableData";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../../../../../../assets/colors";
 
 interface FinancialsTableProps {
   symbol: string;
@@ -23,24 +23,26 @@ type ReportType = "Income" | "Balance Sheet" | "Cash Flow" | "Ratios";
 const useStyles = createUseStyles({
   metricCell: {
     fontWeight: "500",
-    color: Color.text.secondary[700],
-  },
-  valueCell: {
-    color: Color.text.tertiary[600],
-  },
-  positiveChange: {
-    color: "#079455",
-  },
-  negativeChange: {
-    color: "#EF4444",
+    color: "var(--app-text-heading)",
   },
 });
+
+const reportTypeI18nKey: Record<
+  ReportType,
+  "income" | "balanceSheet" | "cashFlow" | "ratios"
+> = {
+  Income: "income",
+  "Balance Sheet": "balanceSheet",
+  "Cash Flow": "cashFlow",
+  Ratios: "ratios",
+};
 
 export const FinancialsTable: React.FC<FinancialsTableProps> = ({
   symbol,
   companyName,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
 
   // Map URL values to ReportType
   const reportTypeMap: Record<string, ReportType> = {
@@ -194,9 +196,13 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
     if (is400Error) {
       // Continue to render empty table below
     } else {
+      const reportKey = reportTypeI18nKey[selectedReportType];
       return (
-        <div>
-          Error loading {selectedReportType.toLowerCase()}: {error.message}
+        <div style={{ color: "var(--app-text-heading)" }}>
+          {t("pages.topHalal.info.financials.errorLoading", {
+            report: t(`pages.topHalal.info.financials.reportTypes.${reportKey}`),
+            message: error.message,
+          })}
         </div>
       );
     }
@@ -218,15 +224,18 @@ export const FinancialsTable: React.FC<FinancialsTableProps> = ({
   };
 
   const getReportTitle = () => {
+    const name = companyName || symbol;
     switch (selectedReportType) {
       case "Balance Sheet":
-        return `${companyName || symbol} Balance Sheet`;
+        return t("pages.topHalal.info.financials.headings.balanceSheet", {
+          name,
+        });
       case "Cash Flow":
-        return `${companyName || symbol} Cash Flow Statement`;
+        return t("pages.topHalal.info.financials.headings.cashFlow", { name });
       case "Ratios":
-        return `${companyName || symbol} Ratios`;
+        return t("pages.topHalal.info.financials.headings.ratios", { name });
       default:
-        return `${companyName || symbol} Income Statement`;
+        return t("pages.topHalal.info.financials.headings.income", { name });
     }
   };
 

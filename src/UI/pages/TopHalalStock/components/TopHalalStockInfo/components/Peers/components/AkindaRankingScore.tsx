@@ -4,7 +4,6 @@ import type { ColumnType } from "antd/es/table";
 import { Spin } from "antd";
 import { useParams } from "react-router-dom";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../assets/colors";
 import { useRankingScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import type {
   RankingScoreDetail,
@@ -15,21 +14,21 @@ import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
     padding: "20px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    backgroundColor: "white",
+    borderBottom: "1px solid var(--app-border)",
+    backgroundColor: "var(--app-surface)",
   },
   title: {
     fontSize: "20px",
     fontWeight: 600,
     lineHeight: "30px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   rankingTable: {
@@ -37,13 +36,13 @@ const useStyles = createUseStyles({
       borderRadius: 0,
     },
     "& .ant-table-thead > tr > th": {
-      backgroundColor: "white",
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      backgroundColor: "var(--app-surface)",
+      borderBottom: "1px solid var(--app-border)",
       padding: "16px",
       height: "50px",
     },
     "& .ant-table-tbody > tr > td": {
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--app-border)",
       padding: "16px 24px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
@@ -54,13 +53,13 @@ const useStyles = createUseStyles({
     fontWeight: 500,
     fontSize: "14px",
     lineHeight: "20px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     textAlign: "left",
   },
   stateMessage: {
     padding: "32px",
     textAlign: "center",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
   scoreCell: {
     display: "flex",
@@ -74,7 +73,7 @@ const useStyles = createUseStyles({
     height: "8px",
     position: "relative",
     borderRadius: "9999px",
-    backgroundColor: Color.border.secondary,
+    backgroundColor: "var(--app-border)",
     overflow: "hidden",
   },
   progressBar: {
@@ -86,7 +85,7 @@ const useStyles = createUseStyles({
     fontSize: "14px",
     fontWeight: 500,
     lineHeight: "20px",
-    color: "#414651",
+    color: "var(--app-text-secondary)",
     whiteSpace: "nowrap",
   },
   headerCell: {
@@ -98,13 +97,13 @@ const useStyles = createUseStyles({
     fontSize: "12px",
     fontWeight: 600,
     lineHeight: "18px",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
   peerCell: {
     fontSize: "14px",
     fontWeight: 500,
     lineHeight: "20px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     textAlign: "left",
   },
 });

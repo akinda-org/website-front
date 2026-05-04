@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import styles from "./ChartsBlock.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
 
 const PIE_CHART_HEIGHT_DESKTOP = 300;
 const PIE_CHART_HEIGHT_MOBILE = 200;
+
+const tooltipStyles = {
+  backgroundColor: "var(--app-surface)",
+  border: "1px solid var(--app-border)",
+  borderRadius: 8,
+  color: "var(--app-text)",
+} as const;
 
 /**
  * Custom hook to detect mobile screen.
@@ -79,6 +87,7 @@ export default function ChartsBlock({
   analyticsResponse?: PortfolioAnalyticsResponse;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   const sectorData =
@@ -96,9 +105,13 @@ export default function ChartsBlock({
   if (isLoading) {
     return (
       <div className={styles.wrapper}>
-        <h1 className={styles.heading}>Symbol Distribution</h1>
+        <h1 className={styles.heading}>
+          {t("pages.portfolios.charts.symbolDistribution")}
+        </h1>
         <div className={styles.blocks}>
-          <div className={styles.block}>Loading...</div>
+          <div className={styles.block}>
+            {t("pages.portfolios.charts.loading")}
+          </div>
         </div>
       </div>
     );
@@ -133,7 +146,9 @@ export default function ChartsBlock({
     <div className={styles.row}>
       {sectorData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>Stock Sectors</h1>
+          <h1 className={styles.heading}>
+            {t("pages.portfolios.charts.sectorAllocation")}
+          </h1>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>
@@ -156,6 +171,7 @@ export default function ChartsBlock({
                         ))}
                       </Pie>
                       <Tooltip
+                        contentStyle={tooltipStyles}
                         formatter={(value: number) => formatPercentage(value)}
                       />
                     </PieChart>
@@ -179,7 +195,9 @@ export default function ChartsBlock({
 
       {industryData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>Industries</h1>
+          <h1 className={styles.heading}>
+            {t("pages.portfolios.charts.industryAllocation")}
+          </h1>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>
@@ -202,6 +220,7 @@ export default function ChartsBlock({
                         ))}
                       </Pie>
                       <Tooltip
+                        contentStyle={tooltipStyles}
                         formatter={(value: number) => formatPercentage(value)}
                       />
                     </PieChart>

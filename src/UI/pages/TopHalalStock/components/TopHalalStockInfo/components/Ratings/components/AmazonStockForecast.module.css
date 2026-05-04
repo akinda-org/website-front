@@ -2,8 +2,8 @@
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
   gap: 20px;
-  background: #ffffff;
-  border: 1px solid #e9eaeb;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 32px;
@@ -11,7 +11,7 @@
 
 .descContainer {
   padding-left: 20px;
-  border-left: 1px solid #e9eaeb;
+  border-left: 1px solid var(--app-border);
 }
 
 @media (max-width: 1300px) {
@@ -60,7 +60,7 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 28px;
-  color: black;
+  color: var(--app-text-heading);
 }
 
 .label {
@@ -68,13 +68,13 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 20px;
-  color: #535862;
+  color: var(--app-text-heading);
   white-space: nowrap;
 }
 
 .table {
-  background: #ffffff;
-  border: 1px solid #e9eaeb;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: inherit;
   width: 100%;
 }
@@ -97,7 +97,7 @@
   align-items: center;
   height: 54px;
   padding: 16px 24px;
-  border-bottom: 1px solid #e9eaeb;
+  border-bottom: 1px solid var(--app-border);
   box-sizing: border-box;
 }
 
@@ -113,7 +113,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 20px;
-  color: #181d27;
+  color: var(--app-text-heading);
   white-space: nowrap;
 }
 
@@ -122,7 +122,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 20px;
-  color: #535862;
+  color: var(--app-text-heading);
   white-space: nowrap;
 }
 
@@ -160,7 +160,7 @@
   font-weight: 600;
   font-size: 20px;
   line-height: 30px;
-  color: #181d27;
+  color: var(--app-text-heading);
   white-space: nowrap;
 }
 
@@ -246,7 +246,7 @@
 }
 
 .progressbarPrice .label {
-  color: #535862;
+  color: var(--app-text-heading);
   text-align: center;
   font-size: 12px;
   font-weight: 500;
@@ -254,7 +254,7 @@
 }
 
 .progressbarPrice .price {
-  color: #181d27;
+  color: var(--app-text-heading);
   text-align: center;
   font-size: 20px;
   font-weight: 600;
@@ -324,18 +324,18 @@
   font-weight: 400;
   font-size: 16px;
   line-height: 24px;
-  color: #535862;
+  color: var(--app-text-heading);
 }
 
 .loadingContainer {
   display: flex;
-  justifycontent: center;
-  alignitems: center;
-  minheight: 300px;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
 }
 
 .stateMessage {
   padding: 40px 24px;
-  textalign: center;
-  color: #717680;
+  text-align: center;
+  color: var(--app-text-muted);
 }

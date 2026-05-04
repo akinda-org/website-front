@@ -1,6 +1,6 @@
 /* Стили для кастомной таблицы */
 .customTable {
-  background: #ffffff;
+  background: var(--app-surface);
   border-radius: 0 0 12px 12px;
 }
 
@@ -10,20 +10,20 @@
 }
 
 .customTable :global(.ant-table-thead > tr > th) {
-  background: #ffffff;
-  border-bottom: 1px solid #e9eaeb;
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
   border-right: none;
   padding: 12px 24px;
   font-family: "Inter", sans-serif;
   font-size: 12px;
   font-weight: 600;
   line-height: 18px;
-  color: #717680;
+  color: var(--menu-link);
   text-align: left;
 }
 
 .customTable :global(.ant-table-tbody > tr > td) {
-  border-bottom: 1px solid #e9eaeb;
+  border-bottom: 1px solid var(--app-border);
   border-right: none;
   padding: 16px 24px;
   vertical-align: middle;
@@ -35,11 +35,11 @@
 
 /* Стили для строки с данными */
 .customTable :global(.ant-table-tbody > tr) {
-  background: #ffffff;
+  background: var(--app-surface);
 }
 
 .customTable :global(.ant-table-tbody > tr:hover) {
-  background: #f8f9fa;
+  background: var(--app-surface-muted);
 }
 
 /* Убираем стандартные стили Antd для таблицы */
@@ -67,24 +67,24 @@
 .customTable :global(.ant-checkbox) {
   width: 16px;
   height: 16px;
-  border: 1px solid #d5d7da;
+  border: 1px solid var(--app-border);
   border-radius: 4px;
 }
 
 .customTable :global(.ant-checkbox-inner) {
   width: 16px;
   height: 16px;
-  border: 1px solid #d5d7da;
+  border: 1px solid var(--app-border);
   border-radius: 4px;
 }
 
 .customTable :global(.ant-checkbox-checked .ant-checkbox-inner) {
-  background-color: #7f56d9;
-  border-color: #7f56d9;
+  background-color: var(--app-brand);
+  border-color: var(--app-brand);
 }
 
 .customTable :global(.ant-checkbox-checked .ant-checkbox-inner::after) {
-  border-color: #ffffff;
+  border-color: var(--app-surface);
 }
 
 /* Адаптивность для мобильных устройств */

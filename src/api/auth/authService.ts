@@ -1,17 +1,27 @@
-export const getAccessToken = () => {
-  return localStorage.getItem("accessToken");
+const STORAGE_KEY = "accessToken";
+
+/**
+ * Get access token from localStorage
+ */
+export const getAccessToken = (): string | null => {
+  return localStorage.getItem(STORAGE_KEY);
 };
 
+/**
+ * Set access token in localStorage
+ */
 export const setAccessToken = (token: string | null) => {
   if (token) {
-    localStorage.setItem("accessToken", token);
+    localStorage.setItem(STORAGE_KEY, token);
   } else {
-    localStorage.removeItem("accessToken");
+    localStorage.removeItem(STORAGE_KEY);
   }
 };
 
+/**
+ * Logout - clear all auth data from localStorage
+ */
 export const logout = () => {
-  localStorage.removeItem("accessToken");
+  localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem("user");
-  localStorage.clear();
 };

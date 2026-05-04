@@ -38,7 +38,7 @@
   font-size: 24px;
   font-weight: 600;
   line-height: 28px;
-  color: #101828;
+  color: var(--app-text-heading);
 }
 
 .dropdownTrigger {
@@ -55,7 +55,7 @@
 
 .subtitle {
   margin-top: 4px;
-  color: #717680;
+  color: var(--app-text-muted);
   font-size: 16px;
   line-height: 20px;
 }
@@ -73,14 +73,14 @@
 }
 
 .brokerBadge {
-  background-color: #f2f4f7;
-  color: #414651;
+  background-color: var(--app-surface-muted);
+  color: var(--app-text-secondary);
 }
 
 .accountBadge {
-  color: #6941c6;
-  background: #f9f5ff;
-  border-color: #e9d7fe;
+  color: var(--app-brand-muted);
+  background: var(--app-accent-tint);
+  border-color: var(--app-accent-border);
 }
 
 .iconButton {

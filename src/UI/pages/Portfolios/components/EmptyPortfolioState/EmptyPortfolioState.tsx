@@ -5,8 +5,10 @@ import { CreateModal } from "../../CreateModal";
 import { usePortfoliosContext } from "../../Portfolios.context";
 import styles from "./EmptyPortfolioState.module.css";
 import { Flex } from "antd";
+import { useTranslation } from "react-i18next";
 
 export const EmptyPortfolioState: React.FC = () => {
+  const { t } = useTranslation();
   const { openCreateModal, openConnectBrokerModal } = usePortfoliosContext();
 
   return (
@@ -40,11 +42,10 @@ export const EmptyPortfolioState: React.FC = () => {
                 </div>
                 <div className={styles.textBlock}>
                   <p className={styles.title}>
-                    You haven&apos;t created a portfolio yet.
+                    {t("pages.portfolios.emptyPortfolio.title")}
                   </p>
                   <p className={styles.description}>
-                    As soon as you create your portfolio, it&apos;ll appear
-                    here.
+                    {t("pages.portfolios.emptyPortfolio.description")}
                   </p>
                 </div>
               </Flex>
@@ -56,7 +57,7 @@ export const EmptyPortfolioState: React.FC = () => {
                   className={styles.secondaryCta}
                   onClick={() => void openConnectBrokerModal()}
                 >
-                  Connect Broker
+                  {t("pages.portfolios.emptyPortfolio.connectBroker")}
                 </Button>
                 <Button
                   size="large"
@@ -65,7 +66,7 @@ export const EmptyPortfolioState: React.FC = () => {
                   className={styles.primaryCta}
                   onClick={() => openCreateModal()}
                 >
-                  Create Manually
+                  {t("pages.portfolios.emptyPortfolio.createManually")}
                 </Button>
               </div>
             </div>

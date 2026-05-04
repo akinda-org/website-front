@@ -1,4 +1,5 @@
 import { Avatar, Flex } from "antd";
+import type { TFunction } from "i18next";
 import type { ColumnType } from "antd/es/table";
 import { Link } from "react-router-dom";
 import type { StockAnalysis } from "../../../../../api/services/stock-analysis.type";
@@ -14,7 +15,6 @@ import {
   sortByRanking,
 } from "./utils";
 
-// Helper function to determine if value is positive or negative and return color
 const getValueColor = (value: string | number | undefined): string | null => {
   if (value === undefined || value === null || value === "-") return null;
 
@@ -26,29 +26,25 @@ const getValueColor = (value: string | number | undefined): string | null => {
   const valueStr = String(value);
   if (valueStr.trim() === "") return null;
 
-  // For formatted change values (like "+1.23%" or "-1.23%")
-  // Check if string contains "+" (positive change)
-  if (valueStr.includes("+")) {
-    return "#10B981"; // positive (green)
-  }
-  // Check if string starts with "-" or contains "-" without "+" (negative change)
+  if (valueStr.includes("+")) return "#10B981";
   if (
     valueStr.startsWith("-") ||
     (valueStr.includes("-") && !valueStr.includes("+"))
   ) {
-    return "#EF4444"; // negative (red)
+    return "#EF4444";
   }
 
-  // Parse numeric value for Price and P/E
   const numValue = typeof value === "number" ? value : parseFloat(valueStr);
   if (isNaN(numValue)) return null;
 
   return numValue >= 0 ? "#10B981" : "#EF4444";
 };
 
-export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
+export const getBaseColumns = (
+  t: TFunction,
+): ColumnType<ExtendedStockAnalysis>[] => [
   {
-    title: "Company",
+    title: t("pages.topHalal.columns.company"),
     dataIndex: "companyName",
     key: "companyName",
     ellipsis: true,
@@ -77,7 +73,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
               style={{
                 fontSize: 14,
                 fontWeight: 500,
-                color: Color.text.secondary["700"],
+                color: "var(--app-text-heading)",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -90,7 +86,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
               <span
                 style={{
                   fontSize: 12,
-                  color: Color.brand.secondary,
+                  color: "var(--app-brand-muted)",
                 }}
               >
                 {symbol}
@@ -102,20 +98,19 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     },
   },
   {
-    title: "Sector",
+    title: t("pages.topHalal.columns.sector"),
     dataIndex: "sector",
     key: "sector",
     width: 110,
     render: (sector: string) => <TextTableValue text={sector || "-"} />,
   },
   {
-    title: "Market cap",
+    title: t("pages.topHalal.columns.marketCap"),
     dataIndex: "marketCap",
     key: "marketCap",
     sorter: sortByMarketCap,
     width: 120,
     render: (marketCap: string, record: StockAnalysis) => {
-      // Convert string to number for formatNumberWithSuffix
       const marketCapNum =
         marketCap && !isNaN(Number(marketCap)) ? Number(marketCap) : null;
       const marketCapAltNum =
@@ -132,7 +127,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     },
   },
   {
-    title: "Price",
+    title: t("pages.topHalal.columns.price"),
     dataIndex: "price",
     key: "price",
     width: 90,
@@ -148,7 +143,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     },
   },
   {
-    title: "Change",
+    title: t("pages.topHalal.columns.change"),
     dataIndex: "change",
     key: "change",
     width: 110,
@@ -163,7 +158,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     },
   },
   {
-    title: "Target price",
+    title: t("pages.topHalal.columns.targetPrice"),
     dataIndex: "targetConsensus",
     key: "targetConsensus",
     width: 90,
@@ -172,7 +167,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     ),
   },
   {
-    title: "P/E",
+    title: t("pages.topHalal.columns.pe"),
     dataIndex: "pe",
     key: "pe",
     width: 90,
@@ -189,7 +184,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     },
   },
   {
-    title: "Halal Status",
+    title: t("pages.topHalal.columns.halalStatus"),
     dataIndex: "halal_status",
     key: "halal_status",
     width: 100,
@@ -229,7 +224,7 @@ export const baseColumns: ColumnType<ExtendedStockAnalysis>[] = [
     },
   },
   {
-    title: "Ranking",
+    title: t("pages.topHalal.columns.ranking"),
     dataIndex: "ranking",
     key: "ranking",
     sorter: sortByRanking,

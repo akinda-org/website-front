@@ -2,16 +2,15 @@ import { useMemo } from "react";
 import type { ColumnType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../assets/colors";
 import { PieChartComponent } from "../../../../../../../components/Charts/PieChart";
 import { useInsiderTrading } from "../../../../../../../../api/services/financial-integration.hooks";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
     display: "grid",
     gridTemplateColumns: "minmax(200px, 2fr) minmax(200px, 1fr)",
@@ -31,7 +30,7 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: "0 0 16px 0",
     "@media (max-width: 991px)": {
       fontSize: "16px",
@@ -49,33 +48,33 @@ const useStyles = createUseStyles({
     "@media (max-width: 991px)": {
       padding: "16px",
       gap: "16px",
-      borderTop: `1px solid ${Color.border.secondary}`,
+      borderTop: "1px solid var(--app-border)",
       justifySelf: "start",
     },
   },
   holderName: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     "@media (max-width: 991px)": {
       fontSize: "12px",
     },
   },
   position: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     "@media (max-width: 991px)": {
       fontSize: "12px",
     },
   },
   shares: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     "@media (max-width: 991px)": {
       fontSize: "12px",
     },
   },
   reportDate: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     "@media (max-width: 991px)": {
       fontSize: "12px",
@@ -84,9 +83,9 @@ const useStyles = createUseStyles({
   disclaimer: {
     gridColumn: "1 / -1",
     padding: "16px 24px",
-    borderTop: `1px solid ${Color.border.secondary}`,
+    borderTop: "1px solid var(--app-border)",
     fontSize: "12px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     lineHeight: "18px",
     "@media (max-width: 991px)": {
       padding: "12px 16px",

@@ -4,7 +4,6 @@ import type { FC } from "react";
 import type { RcFile } from "antd/es/upload";
 import React from "react";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../assets/colors";
 import { FormIds, Roles, type FormTypeType } from "../../../type";
 import { Input } from "../CustomAntdComponents/Input";
 import Select from "../CustomAntdComponents/Select";
@@ -74,7 +73,7 @@ const useStyles = createUseStyles({
   avatarInitials: {
     fontWeight: 600,
     fontSize: 20,
-    color: Color.brand.secondary,
+    color: "var(--app-text-heading)",
   },
 });
 

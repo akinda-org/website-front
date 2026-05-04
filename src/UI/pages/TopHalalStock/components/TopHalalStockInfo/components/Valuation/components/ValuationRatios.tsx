@@ -4,8 +4,8 @@ import { Table } from "../../../../../../../components/CustomAntdComponents/Tabl
 import { useFinancialRatios } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { FinancialRatiosItem } from "../../../../../../../../api/services/financial-integration.type";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../../../../../../assets/colors";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
+import { useTranslation } from "react-i18next";
 
 interface ValuationRatiosProps {
   symbol: string;
@@ -32,7 +32,7 @@ const useStyles = createUseStyles({
   },
 
   chartBar: {
-    backgroundColor: Color.brand[500],
+    backgroundColor: "var(--app-brand)",
     borderRadius: "20px",
     minWidth: "12px",
     "@media (max-width: 991px)": {
@@ -42,6 +42,9 @@ const useStyles = createUseStyles({
   },
   tableTitle: {
     padding: "12px 20px 8px",
+    color: "var(--app-text-heading)",
+    fontWeight: 600,
+    fontSize: "18px",
     "@media (max-width: 991px)": {
       padding: "8px 12px 4px",
       fontSize: "14px",
@@ -135,6 +138,7 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
   tabAccessToken,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   const { data, isLoading, error } = useFinancialRatios({
@@ -158,18 +162,19 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
     // Get latest 4 years
     const latestData = sortedData.slice(0, 4);
 
-    // Define metrics mapping
     const metrics = [
       {
         key: "priceToBookValue",
-        label: "Price to Book Value",
+        label: t("pages.topHalal.info.valuation.metrics.priceToBookValue"),
         width: 630,
         getValue: (item: FinancialRatiosItem) =>
           formatNumber(item.priceToBookRatio),
       },
       {
         key: "priceToTangibleBookValue",
-        label: "Price to Tangible Book Value",
+        label: t(
+          "pages.topHalal.info.valuation.metrics.priceToTangibleBookValue",
+        ),
         getValue: (item: FinancialRatiosItem) => {
           if (
             item.priceToBookRatio !== null &&
@@ -192,31 +197,33 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       },
       {
         key: "priceToRevenue",
-        label: "Price to Revenue",
+        label: t("pages.topHalal.info.valuation.metrics.priceToRevenue"),
         getValue: (item: FinancialRatiosItem) =>
           formatNumber(item.priceToSalesRatio),
       },
       {
         key: "priceToEarnings",
-        label: "Price to Earnings",
+        label: t("pages.topHalal.info.valuation.metrics.priceToEarnings"),
         getValue: (item: FinancialRatiosItem) =>
           formatNumber(item.priceToEarningsRatio),
       },
       {
         key: "dividendYield",
-        label: "Dividend Yield",
+        label: t("pages.topHalal.info.valuation.metrics.dividendYield"),
         getValue: (item: FinancialRatiosItem) =>
           formatPercentage(item.dividendYield),
       },
       {
         key: "earningsYield",
-        label: "Earnings Yield",
+        label: t("pages.topHalal.info.valuation.metrics.earningsYield"),
         getValue: (item: FinancialRatiosItem) =>
           formatPercentage(calculateEarningsYield(item.priceToEarningsRatio)),
       },
       {
         key: "enterpriseValueToInvestedCapital",
-        label: "Enterprise Value to Invested Capital",
+        label: t(
+          "pages.topHalal.info.valuation.metrics.enterpriseValueToInvestedCapital",
+        ),
         getValue: (item: FinancialRatiosItem) => {
           // New field from backend: enterpriseValueToInvestedCapital
           return formatNumber(item.enterpriseValueToInvestedCapital);
@@ -224,7 +231,9 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       },
       {
         key: "enterpriseValueToRevenue",
-        label: "Enterprise Value to Revenue",
+        label: t(
+          "pages.topHalal.info.valuation.metrics.enterpriseValueToRevenue",
+        ),
         getValue: (item: FinancialRatiosItem) => {
           // New field from backend: enterpriseValueToRevenue
           return formatNumber(item.enterpriseValueToRevenue);
@@ -232,7 +241,9 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       },
       {
         key: "enterpriseValueToEBITDA",
-        label: "Enterprise Value to EBITDA",
+        label: t(
+          "pages.topHalal.info.valuation.metrics.enterpriseValueToEBITDA",
+        ),
         getValue: (item: FinancialRatiosItem) => {
           // New field from backend: enterpriseValueToEBITDA
           return formatNumber(item.enterpriseValueToEBITDA);
@@ -240,7 +251,9 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       },
       {
         key: "enterpriseValueToOperatingCashFlow",
-        label: "Enterprise Value to Operating Cash Flow",
+        label: t(
+          "pages.topHalal.info.valuation.metrics.enterpriseValueToOperatingCashFlow",
+        ),
         getValue: (item: FinancialRatiosItem) => {
           // New field from backend: enterpriseValueToOperatingCashFlow
           return formatNumber(item.enterpriseValueToOperatingCashFlow);
@@ -248,7 +261,9 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       },
       {
         key: "enterpriseValueToFreeCashFlow",
-        label: "Enterprise Value to Free Cash Flow",
+        label: t(
+          "pages.topHalal.info.valuation.metrics.enterpriseValueToFreeCashFlow",
+        ),
         getValue: (item: FinancialRatiosItem) => {
           // New field from backend: enterpriseValueToFreeCashFlow
           return formatNumber(item.enterpriseValueToFreeCashFlow);
@@ -352,7 +367,7 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
         ),
       };
     });
-  }, [data]);
+  }, [data, t]);
 
   const columns: ColumnsType<any> = useMemo(() => {
     const baseColumns: ColumnsType<any> = [
@@ -366,6 +381,7 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
           <div
             style={{
               fontSize: isMobile ? "12px" : "14px",
+              color: "var(--app-text-heading)",
             }}
           >
             {text}
@@ -409,7 +425,9 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       latestYears.forEach((_item, index) => {
         const item = latestYears[index];
         baseColumns.push({
-          title: `FY ${item.fiscalYear}`,
+          title: t("pages.topHalal.info.financials.fyPeriod", {
+            period: item.fiscalYear,
+          }),
           dataIndex: `year${index + 1}`,
           key: `year${index + 1}`,
           width: isMobile ? 60 : 87,
@@ -418,6 +436,7 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
               style={{
                 fontSize: isMobile ? "12px" : "14px",
                 whiteSpace: "nowrap",
+                color: "var(--app-text-heading)",
               }}
             >
               {value}
@@ -433,7 +452,7 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
     }
 
     return baseColumns;
-  }, [data, isMobile, classes]);
+  }, [data, isMobile, classes, t]);
 
   // Handle error - show empty table for 400 errors (no data)
   if (error) {
@@ -444,13 +463,17 @@ export const ValuationRatios: React.FC<ValuationRatiosProps> = ({
       error.message?.includes("status code 400");
 
     if (!is400Error) {
-      return <div>Error loading valuation ratios: {error.message}</div>;
+      return (
+        <div>
+          {t("pages.topHalal.info.valuation.failed", { message: error.message })}
+        </div>
+      );
     }
   }
 
   return (
     <Table
-      title={() => <div className={classes.tableTitle}>Valuation Ratios</div>}
+      title={() => <div className={classes.tableTitle}>{t("pages.topHalal.info.valuation.title")}</div>}
       bordered
       columns={columns}
       dataSource={tableData}

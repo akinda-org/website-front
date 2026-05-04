@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { Avatar, Flex } from "antd";
 import type { ColumnType } from "antd/es/table";
 import type { PortfolioStock } from "../../../../../api/services/portfolio.type";
@@ -15,6 +16,7 @@ interface GetPortfolioColumnsParams {
     ticker?: PortfolioStock["ticker"],
   ) => void | Promise<void>;
   showActions?: boolean;
+  t: TFunction;
 }
 
 const getValueColor = (value: string | number | undefined): string | null => {
@@ -42,9 +44,10 @@ const getValueColor = (value: string | number | undefined): string | null => {
 export const getPortfolioColumns = ({
   onDeleteStock,
   showActions = true,
+  t,
 }: GetPortfolioColumnsParams): ColumnType<PortfolioStock>[] => [
   {
-    title: "Company",
+    title: t("pages.portfolios.columns.company"),
     dataIndex: "company",
     key: "company",
     ellipsis: true,
@@ -63,7 +66,7 @@ export const getPortfolioColumns = ({
               minWidth: 40,
               height: 40,
               borderRadius: "50%",
-              border: "1px solid rgba(0,0,0,0.08)",
+              border: "1px solid var(--app-border)",
             }}
           >
             {companyName.charAt(0)}
@@ -74,7 +77,7 @@ export const getPortfolioColumns = ({
               style={{
                 fontSize: 14,
                 fontWeight: 500,
-                color: Color.text.secondary["700"],
+                color: "var(--app-text-heading)",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -99,7 +102,7 @@ export const getPortfolioColumns = ({
     },
   },
   {
-    title: "Sector",
+    title: t("pages.portfolios.columns.sector"),
     dataIndex: "sector",
     key: "sector",
     ellipsis: true,
@@ -122,8 +125,8 @@ export const getPortfolioColumns = ({
   },
   {
     dataIndex: "current_price",
-    key: "current_price",
-    title: "Price",
+    key: "price",
+    title: t("pages.portfolios.columns.price"),
     align: "right",
     render: (_: unknown, record: PortfolioStock) => {
       const raw = record.current_price;
@@ -142,20 +145,20 @@ export const getPortfolioColumns = ({
     },
   },
   {
-    title: "Quantity",
+    title: t("pages.portfolios.columns.quantity"),
     dataIndex: "quantity",
     key: "quantity",
     align: "right",
   },
   {
-    title: "Value",
+    title: t("pages.portfolios.columns.value"),
     dataIndex: "value",
     key: "value",
     align: "right",
     render: (value: number) => `$${value?.toFixed(2)}`,
   },
   {
-    title: "Change",
+    title: t("pages.portfolios.columns.change"),
     dataIndex: "change",
     key: "change",
     align: "right",
@@ -199,7 +202,7 @@ export const getPortfolioColumns = ({
     },
   },
   {
-    title: "Halal Status",
+    title: t("pages.portfolios.columns.halalStatus"),
     dataIndex: "halal_status",
     key: "halal_status",
     align: "center",
@@ -243,7 +246,7 @@ export const getPortfolioColumns = ({
     },
   },
   {
-    title: "Ranking",
+    title: t("pages.portfolios.columns.ranking"),
     dataIndex: "akinda_score",
     key: "ranking",
     align: "right",
@@ -261,7 +264,7 @@ export const getPortfolioColumns = ({
           render: (_, record) => (
             <TableActionButton
               icon={<TrashtIcon />}
-              title="Delete"
+              title={t("pages.portfolios.columns.delete")}
               onClick={() => onDeleteStock(record.id, record.ticker)}
             />
           ),
@@ -269,3 +272,4 @@ export const getPortfolioColumns = ({
       ]
     : []),
 ];
+
