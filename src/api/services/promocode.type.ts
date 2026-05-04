@@ -9,6 +9,9 @@ export interface Promocode {
   status: string;
   created_at: string;
   updated_at: string;
+  start_date: string;
+  end_date: string;
+  title: string;
 }
 
 export interface GetPromocodesQuery {

@@ -19,10 +19,14 @@ import type {
 import { PathGenerators } from "../../../router/paths";
 import { PromocodesTableTitle } from "./components/PromocodesTableTitle";
 import styles from "./index.module.css";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 
 const STATUS_STYLE_MAP: Record<string, { label: string; className: string }> = {
   Active: { label: "Active", className: styles.badgeActive },
-  "Limit reached": { label: "Limit reached", className: styles.badgeLimitReached },
+  "Limit reached": {
+    label: "Limit reached",
+    className: styles.badgeLimitReached,
+  },
   Expired: { label: "Expired", className: styles.badgeExpired },
   Inactive: { label: "Inactive", className: styles.badgeInactive },
 };
@@ -65,6 +69,8 @@ export default function Promocodes() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  const isMobile = useIsMobile();
+
   const {
     data: promocodesResponse,
     isLoading,
@@ -86,9 +92,11 @@ export default function Promocodes() {
     {
       title: "Name",
       key: "name",
+      width: isMobile ? "100%" : undefined,
       render: (record: Promocode) => (
         <div>
           <div className={styles.codeName}>{record.code}</div>
+          <div className={styles.promocodeTitle}>{record.title}</div>
         </div>
       ),
     },
@@ -100,50 +108,25 @@ export default function Promocodes() {
       render: (record: Promocode) => <TypeBadge type={record.type} />,
     },
     {
-      title: "Billing Cycles",
-      key: "billing_cycles",
+      title: "Validity",
+      key: "validity",
       onHeaderCell: () => ({ className: "promocodes-col-validity" }),
       onCell: () => ({ className: "promocodes-col-validity" }),
       render: (record: Promocode) => (
-        <span className={styles.validity}>
-          {record.billing_cycles} {record.billing_cycles === 1 ? "cycle" : "cycles"}
-        </span>
+        <div className={styles.validity}>
+          {dayjs(record.start_date).format("D.MM.YYYY")} —{" "}
+          {dayjs(record.end_date).format("D.MM.YYYY")}
+        </div>
       ),
     },
     {
-      title: "Discount",
-      key: "discount_value",
-      onHeaderCell: () => ({ className: "promocodes-col-usage" }),
-      onCell: () => ({ className: "promocodes-col-usage" }),
-      render: (record: Promocode) => (
-        <span className={styles.validity}>
-          {record.type === "free_period" || record.type === "fixed"
-            ? "Free"
-            : record.type === "discount"
-              ? `${record.discount_value}%`
-              : `${record.discount_value}%`}
-        </span>
-      ),
-    },
-    {
-      title: "Usage limit",
+      title: "Usage",
       key: "usage_limit",
       onHeaderCell: () => ({ className: "promocodes-col-usage" }),
       onCell: () => ({ className: "promocodes-col-usage" }),
       width: 180,
       render: (record: Promocode) => (
         <UsageCell usageLimit={record.usage_limit} />
-      ),
-    },
-    {
-      title: "Created",
-      key: "created_at",
-      onHeaderCell: () => ({ className: "promocodes-col-validity" }),
-      onCell: () => ({ className: "promocodes-col-validity" }),
-      render: (record: Promocode) => (
-        <span className={styles.validity}>
-          {dayjs(record.created_at).format("DD.MM.YYYY")}
-        </span>
       ),
     },
     {
@@ -171,7 +154,8 @@ export default function Promocodes() {
                     Edit
                   </Flex>
                 ),
-                onClick: () => navigate(PathGenerators.PROMOCODES_CREATE_ID(record.id)),
+                onClick: () =>
+                  navigate(PathGenerators.PROMOCODES_CREATE_ID(record.id)),
               },
               {
                 key: "delete",
@@ -221,7 +205,8 @@ export default function Promocodes() {
       title={() => <PromocodesTableTitle />}
       loading={isLoading}
       onRow={(record) => ({
-        onClick: () => navigate(PathGenerators.PROMOCODES_DETAILS_ID(record.id)),
+        onClick: () =>
+          navigate(PathGenerators.PROMOCODES_DETAILS_ID(record.id)),
         style: { cursor: "pointer" },
       })}
       pagination={{

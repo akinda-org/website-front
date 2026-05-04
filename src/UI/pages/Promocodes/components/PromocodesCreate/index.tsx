@@ -1,8 +1,8 @@
 import { App, DatePicker, Form, Input, InputNumber, Popconfirm } from "antd";
 import { Select } from "../../../../components/CustomAntdComponents/Select";
-import Icon from "@ant-design/icons";
+import Icon, { DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import {
@@ -12,6 +12,7 @@ import {
   useDeletePromocode,
 } from "../../../../../api/services/promocode.hooks";
 import type { CreatePromocodeRequest } from "../../../../../api/services/promocode.type";
+import { usePricingPlans } from "../../../../../api/services/pricing-plan.hooks";
 import { Paths, PathGenerators } from "../../../../../router/paths";
 import styles from "./index.module.css";
 
@@ -20,6 +21,8 @@ type DurationTab = 1 | 2 | 3 | "custom";
 type BillingPeriod = "monthly" | "yearly" | "both";
 type ExpirationMode = "specific_date" | "n_days";
 type PlansMode = "all" | "select";
+
+const TODAY = new Date();
 
 const TagIconSvg = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -157,12 +160,24 @@ export default function PromocodesCreate() {
   const titleValue: string = Form.useWatch("title", form) ?? "";
 
   const { data: promoResponse, isLoading } = usePromocode(id ?? "");
+  const { data: pricingPlans, isLoading: pricingPlansLoading } =
+    usePricingPlans();
   const createMutation = useCreatePromocode();
   const updateMutation = useUpdatePromocode();
   const deleteMutation = useDeletePromocode();
 
   const promocode = promoResponse?.data;
   const isMutating = createMutation.isPending || updateMutation.isPending;
+
+  const pricingPlanSelectOptions = useMemo(() => {
+    if (!pricingPlans?.length) return [];
+    return [...pricingPlans]
+      .sort((a, b) => a.plan.position - b.plan.position)
+      .map((item) => ({
+        value: String(item.plan.id),
+        label: item.plan.name,
+      }));
+  }, [pricingPlans]);
 
   useEffect(() => {
     if (isEdit && promocode) {
@@ -330,7 +345,12 @@ export default function PromocodesCreate() {
                 okText="Yes"
                 cancelText="No"
               >
-                <Button danger loading={deleteMutation.isPending}>
+                <Button
+                  variant="solid"
+                  color={"danger"}
+                  icon={<DeleteOutlined />}
+                  loading={deleteMutation.isPending}
+                >
                   Delete
                 </Button>
               </Popconfirm>
@@ -620,6 +640,7 @@ export default function PromocodesCreate() {
                         showTime
                         format="DD/MM/YYYY, HH:mm"
                         placeholder="dd/mm/yyyy, --:--"
+                        minDate={dayjs(TODAY)}
                       />
                     </Form.Item>
                     <div className={styles.fieldHint}>e.g., Feb 28, 2026</div>
@@ -690,9 +711,13 @@ export default function PromocodesCreate() {
                       style={{ marginBottom: 0 }}
                     >
                       <Select
-                        mode="tags"
-                        placeholder="Enter plan IDs (e.g., 1, 2, 3)"
-                        tokenSeparators={[","]}
+                        mode="multiple"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Select pricing plans"
+                        options={pricingPlanSelectOptions}
+                        loading={pricingPlansLoading}
                       />
                     </Form.Item>
                   </div>

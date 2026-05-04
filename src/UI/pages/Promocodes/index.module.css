@@ -21,6 +21,13 @@
   color: #6941c6;
 }
 
+.promocodeTitle {
+  color: #535862;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
 .badgeFreeTrial {
   display: inline-flex;
   align-items: center;
@@ -136,6 +143,10 @@
   white-space: nowrap;
 }
 
+.validity {
+  white-space: nowrap;
+}
+
 .codeDescription {
   font-size: 14px;
   font-weight: 400;
@@ -155,6 +166,7 @@
 /* Responsive: hide columns on mobile, show only Name + actions */
 @media (max-width: 767px) {
   :global(.promocodes-col-type),
+  :global(.promocodes-col-validity),
   :global(.promocodes-col-validity),
   :global(.promocodes-col-usage),
   :global(.promocodes-col-status) {

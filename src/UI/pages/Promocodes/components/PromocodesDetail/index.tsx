@@ -1,5 +1,9 @@
 import { App, Popconfirm } from "antd";
-import { PoweroffOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PoweroffOutlined,
+} from "@ant-design/icons";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
@@ -78,9 +82,22 @@ export default function PromocodesDetail() {
   const handleToggleActive = async () => {
     if (!promocode) return;
     try {
+      const payload = {
+        code: promocode.code,
+        type: promocode.type,
+        discount_value: promocode.discount_value,
+        billing_cycles: promocode.billing_cycles,
+        usage_limit: promocode.usage_limit,
+        is_active: !promocode.is_active,
+        title: promocode.title,
+        start_date: promocode.start_date,
+        end_date: promocode.end_date,
+        pricing_plan_ids: promocode.pricing_plan_ids,
+      };
+
       await updatePromocodeMutation.mutateAsync({
         id: id!,
-        data: { is_active: !promocode.is_active },
+        data: payload,
       });
       message.success(
         `Promo code ${promocode.is_active ? "deactivated" : "activated"} successfully`,
@@ -212,7 +229,12 @@ export default function PromocodesDetail() {
               okText="Yes"
               cancelText="No"
             >
-              <Button danger loading={deletePromocodeMutation.isPending}>
+              <Button
+                icon={<DeleteOutlined />}
+                color="danger"
+                variant="solid"
+                loading={deletePromocodeMutation.isPending}
+              >
                 Delete
               </Button>
             </Popconfirm>
@@ -227,6 +249,7 @@ export default function PromocodesDetail() {
 
             <Button
               type="primary"
+              icon={<EditOutlined />}
               onClick={() => navigate(PathGenerators.PROMOCODES_CREATE_ID(id!))}
             >
               Edit
