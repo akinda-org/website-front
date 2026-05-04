@@ -25,4 +25,5 @@ export const nav = {
   portfolioBacktesting: "Portfolio Backtesting",
   akindaAi: "Akinda AI",
   community: "Community",
+  promocodes: "Promocodes",
 } as const;

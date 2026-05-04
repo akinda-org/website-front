@@ -214,7 +214,7 @@ const PromocodeIcon = () => (
 
 export const promocodesMenuItem = {
   key: Paths.PROMOCODES,
-  label: "Promo codes",
+  labelKey: "nav.promocodes",
   icon: <PromocodeIcon />,
 };
 
@@ -228,6 +228,7 @@ export const menuItems = {
       adminRolesMenuItem,
       subscriptionsMenuItem,
       subscriptionMatrixMenuItem,
+      promocodesMenuItem,
     ],
     [stockAnalysesMenuItem, topHalalStocksMenuItem, myPortfolioMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
@@ -272,7 +273,12 @@ export const menuItems = {
     [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   support: [
-    [academyMenuItem, marketNewsMenuItem, supportTicketsMenuItem, usersMenuItem],
+    [
+      academyMenuItem,
+      marketNewsMenuItem,
+      supportTicketsMenuItem,
+      usersMenuItem,
+    ],
     [akindaAiMenuItem, communityMenuItem, investingCalculatorMenuItem],
   ],
   user: [
