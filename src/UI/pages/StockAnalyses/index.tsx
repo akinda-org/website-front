@@ -41,9 +41,7 @@ const getSignalBadgeClass = (signal?: string): string => {
 };
 
 const formatSignalLabel = (signal: string): string =>
-  signal
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+  signal.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 
 const getResultBadgeClass = (result?: string): string => {
   if (!result) return styles.resultDefault;
@@ -88,12 +86,8 @@ const ResultCell: React.FC<ResultCellProps> = ({ result }) => {
   }
 
   return (
-    <div
-      className={`${styles.resultBadge} ${getResultBadgeClass(result)}`}
-    >
-      {result
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase())}
+    <div className={`${styles.resultBadge} ${getResultBadgeClass(result)}`}>
+      {result.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())}
     </div>
   );
 };
@@ -132,7 +126,10 @@ const CompanyCell: React.FC<CompanyCellProps> = ({ company, ticker }) => {
           {company}
         </span>
         {ticker ? (
-          <Link className={styles.tickerLink} to={PathGenerators.SYMBOL(ticker)}>
+          <Link
+            className={styles.tickerLink}
+            to={PathGenerators.SYMBOL(ticker)}
+          >
             <span className={styles.companyTicker}>{ticker}</span>
           </Link>
         ) : (
@@ -256,8 +253,20 @@ const CustomPagination: React.FC<PaginationProps> = ({
 };
 
 const ChevronDownIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M4 6L8 10L12 6"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -267,8 +276,14 @@ interface MobileCardProps {
   onToggle: () => void;
 }
 
-const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle }) => {
-  const initial = (record.company || record.ticket || "?").charAt(0).toUpperCase();
+const MobileCard: React.FC<MobileCardProps> = ({
+  record,
+  isExpanded,
+  onToggle,
+}) => {
+  const initial = (record.company || record.ticket || "?")
+    .charAt(0)
+    .toUpperCase();
 
   return (
     <div className={styles.mobileCard}>
@@ -306,7 +321,9 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
         </div>
         <div className={styles.mobileCardSignal}>
           {record.signal ? (
-            <span className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(record.signal)}`}>
+            <span
+              className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(record.signal)}`}
+            >
               {formatSignalLabel(record.signal)}
             </span>
           ) : (
@@ -318,7 +335,9 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
             </span>
           )}
         </div>
-        <div className={`${styles.mobileCardChevron} ${isExpanded ? styles.mobileCardChevronOpen : ""}`}>
+        <div
+          className={`${styles.mobileCardChevron} ${isExpanded ? styles.mobileCardChevronOpen : ""}`}
+        >
           <ChevronDownIcon />
         </div>
       </div>
@@ -328,21 +347,27 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
           <div className={styles.mobileCardRow}>
             <div className={styles.mobileCardField}>
               <div className={styles.mobileCardLabel}>Sector</div>
-              <div className={styles.mobileCardValue}>{record.sector || "-"}</div>
+              <div className={styles.mobileCardValue}>
+                {record.sector || "-"}
+              </div>
             </div>
             <div className={styles.mobileCardField}>
               <div className={styles.mobileCardLabel}>Given By</div>
-              <div className={styles.mobileCardValue}>{record.given_by || "-"}</div>
+              <div className={styles.mobileCardValue}>
+                {record.given_by || "-"}
+              </div>
             </div>
           </div>
           <div className={styles.mobileCardRow}>
             <div className={styles.mobileCardField}>
               <div className={styles.mobileCardLabel}>Updated</div>
               <div className={styles.mobileCardUpdated}>
-                {(record as Record<string, unknown>).updated_result ? (
+                {record.updated_result ? (
                   <>
-                    <span className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(String((record as Record<string, unknown>).updated_result))}`}>
-                      {formatSignalLabel(String((record as Record<string, unknown>).updated_result))}
+                    <span
+                      className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(String(record.updated_result))}`}
+                    >
+                      {formatSignalLabel(String(record.updated_at))}
                     </span>
                     {record.data_analytic_updated && (
                       <span className={styles.mobileCardSignalDate}>
@@ -366,7 +391,10 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
           </div>
           {record.report_id && (
             <div className={styles.mobileCardReport}>
-              <Link to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`} className={styles.reportLink}>
+              <Link
+                to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`}
+                className={styles.reportLink}
+              >
                 Report
               </Link>
             </div>
@@ -400,8 +428,20 @@ const MobilePagination: React.FC<MobilePaginationProps> = ({
           disabled={current === 1}
           onClick={() => onPageChange(current - 1)}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.8334 10H4.16675M4.16675 10L10.0001 15.8333M4.16675 10L10.0001 4.16667" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M15.8334 10H4.16675M4.16675 10L10.0001 15.8333M4.16675 10L10.0001 4.16667"
+              stroke="currentColor"
+              strokeWidth="1.67"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         <button
@@ -410,8 +450,20 @@ const MobilePagination: React.FC<MobilePaginationProps> = ({
           disabled={current === totalPages}
           onClick={() => onPageChange(current + 1)}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4.16675 10H15.8334M15.8334 10L10.0001 4.16667M15.8334 10L10.0001 15.8333" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4.16675 10H15.8334M15.8334 10L10.0001 4.16667M15.8334 10L10.0001 15.8333"
+              stroke="currentColor"
+              strokeWidth="1.67"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>
@@ -518,7 +570,6 @@ export default function StockAnalyses() {
     setCurrentPage(page);
   }, []);
 
-
   const baseColumns: ColumnType<StockAnalysis>[] = useMemo(
     () => [
       {
@@ -527,10 +578,7 @@ export default function StockAnalyses() {
         key: "company",
         width: 220,
         render: (_: string, record: StockAnalysis) => (
-          <CompanyCell
-            company={record.company}
-            ticker={record.ticket}
-          />
+          <CompanyCell company={record.company} ticker={record.ticket} />
         ),
       },
       {
@@ -558,10 +606,7 @@ export default function StockAnalyses() {
         width: 128,
         className: "signalCol",
         render: (signal: string, record: StockAnalysis) => (
-          <SignalCell
-            signal={signal}
-            date={record.data_analytic_created}
-          />
+          <SignalCell signal={signal} date={record.data_analytic_created} />
         ),
       },
       {
@@ -740,5 +785,3 @@ export default function StockAnalyses() {
     </>
   );
 }
-
-

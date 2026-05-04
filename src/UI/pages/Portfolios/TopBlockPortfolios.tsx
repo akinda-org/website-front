@@ -31,9 +31,10 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
   } = usePortfoliosContext();
 
   const hasCurrentPortfolio = Boolean(currentPortfolio);
+  const isBrokerAccountActive = activeSelectionType === "account";
   const currentPortfolioName =
     currentSelectionName ?? t("pages.portfolios.defaultPortfolioName");
-  const isBrokerAccountActive = activeSelectionType === "account";
+  const showPortfolioActions = hasCurrentPortfolio && !isBrokerAccountActive;
   const isBrokerBadge = currentSelectionBadge === "Broker";
 
   return (

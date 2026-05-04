@@ -38,8 +38,7 @@ const formatHalalStatus = (status: string): string =>
 
 const formatSharePrice = (stock: PortfolioStock): string => {
   const raw = stock.current_price;
-  const num =
-    raw !== undefined && raw !== null && raw !== "" ? Number(raw) : NaN;
+  const num = typeof raw === "number" ? raw : Number(raw);
   return Number.isFinite(num) ? `$${num.toFixed(2)}` : "-";
 };
 
@@ -81,7 +80,8 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
         const isExpanded = expandedId === stock.id;
         const changeValue = stock.change ?? 0;
         const changeText = `${changeValue >= 0 ? "+" : ""}${changeValue.toFixed(2)}%`;
-        const akindaScore = (stock as Record<string, unknown>)["akinda_score"];
+        const akindaScore =
+          "akinda_score" in stock ? stock.akinda_score : undefined;
         const rankingValue = akindaScore
           ? String(akindaScore)
           : stock.ranking

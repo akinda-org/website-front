@@ -1,5 +1,5 @@
 import { AutoComplete, Form, Spin, message } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchStocks } from "../../../api/services/stock-analysis.hooks";
 import type { StockSearchResult } from "../../../api/services/stock-analysis.type";
@@ -11,6 +11,7 @@ import { Tag } from "../../components/Tag/Tag";
 import styles from "./AddSymbolModal.module.css";
 import { usePortfoliosContext } from "./Portfolios.context";
 import { InputNumber } from "../../components/CustomAntdComponents/InputNumber";
+import { is402Error } from "../../../api/utils/error.utils";
 
 interface AddSymbolModalProps {
   isAddSymbolModalOpen: boolean;
@@ -28,8 +29,9 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState<string>("");
+  const [isAddStockLimit402, setIsAddStockLimit402] = useState(false);
   const [selectedStock, setSelectedStock] = useState<StockSearchResult | null>(
-    null
+    null,
   );
   const [form] = Form.useForm<AddSymbolFormFields>();
   const { currentPortfolio, addStocks, isAddingStock } = usePortfoliosContext();
@@ -71,7 +73,9 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
     try {
       await form.validateFields();
       if (!currentPortfolio) {
-        message.warning(t("pages.portfolios.addSymbolModal.selectPortfolioFirst"));
+        message.warning(
+          t("pages.portfolios.addSymbolModal.selectPortfolioFirst"),
+        );
         return;
       }
 
@@ -94,17 +98,27 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
       setSelectedStock(null);
       setSearchValue("");
       form.resetFields();
-    } catch {
-      // Do not close modal or clear state if form is not valid
+    } catch (error) {
+      if (is402Error(error)) {
+        setIsAddStockLimit402(true);
+        return;
+      }
     }
   };
 
   const handleCancel = () => {
+    setIsAddStockLimit402(false);
     setIsAddSymbolModalOpen(false);
     setSelectedStock(null);
     setSearchValue("");
     form.resetFields();
   };
+
+  useEffect(() => {
+    if (isAddSymbolModalOpen) {
+      setIsAddStockLimit402(false);
+    }
+  }, [isAddSymbolModalOpen]);
 
   return (
     <BaseModal
@@ -173,8 +187,8 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
                 searchValue.length > 0 && !isSearching
                   ? t("pages.portfolios.addSymbolModal.noStocksFound")
                   : isSearching
-                  ? t("pages.portfolios.addSymbolModal.searching")
-                  : null
+                    ? t("pages.portfolios.addSymbolModal.searching")
+                    : null
               }
               filterOption={false}
               allowClear
@@ -182,7 +196,9 @@ export const AddSymbolModal: React.FC<AddSymbolModalProps> = ({
               disabled={!!selectedStock}
             >
               <Input
-                placeholder={t("pages.portfolios.addSymbolModal.searchPlaceholder")}
+                placeholder={t(
+                  "pages.portfolios.addSymbolModal.searchPlaceholder",
+                )}
                 prefix={isSearching ? <Spin size="small" /> : <SearchIcon />}
                 disabled={!!selectedStock}
               />

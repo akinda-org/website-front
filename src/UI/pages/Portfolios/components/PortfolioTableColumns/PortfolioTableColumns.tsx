@@ -130,10 +130,7 @@ export const getPortfolioColumns = ({
     align: "right",
     render: (_: unknown, record: PortfolioStock) => {
       const raw = record.current_price;
-      const num =
-        raw !== undefined && raw !== null && raw !== ""
-          ? Number(raw)
-          : NaN;
+      const num = typeof raw === "number" ? raw : Number(raw);
       const displayText = Number.isFinite(num) ? `$${num.toFixed(2)}` : "-";
       const color = Number.isFinite(num) ? getValueColor(num) : null;
 
@@ -272,4 +269,3 @@ export const getPortfolioColumns = ({
       ]
     : []),
 ];
-
