@@ -20,18 +20,6 @@ const AlertCircleIcon = () => (
   </svg>
 );
 
-const ArrowCircleRightIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path
-      d="M8 1.333A6.667 6.667 0 1 1 8 14.667 6.667 6.667 0 0 1 8 1.333ZM8 10.667 10.667 8 8 5.333M5.333 8h5.334"
-      stroke="#a4a7ae"
-      strokeWidth="1.33"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 type PromoStatus = "idle" | "validating" | "success" | "error";
 
 interface Props {
@@ -162,7 +150,8 @@ export default function OrderSummaryModal({
   };
 
   const inputHasError = promoStatus === "error";
-  const showFocusBorder = isFocused && promoStatus !== "error" && promoStatus !== "success";
+  const showFocusBorder =
+    isFocused && promoStatus !== "error" && promoStatus !== "success";
   const inputClass = [
     styles.inputWrapper,
     showFocusBorder ? styles.inputWrapperFocused : "",
@@ -197,11 +186,11 @@ export default function OrderSummaryModal({
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               placeholder="Enter code"
-              disabled={promoStatus === "validating" || promoStatus === "success"}
+              disabled={
+                promoStatus === "validating" || promoStatus === "success"
+              }
             />
-            {promoStatus === "validating" && (
-              <Spin size="small" />
-            )}
+            {promoStatus === "validating" && <Spin size="small" />}
             {promoStatus === "idle" && promoCode && (
               <button
                 className={styles.inputIconBtn}
@@ -209,7 +198,7 @@ export default function OrderSummaryModal({
                 type="button"
                 aria-label="Apply promo code"
               >
-                <ArrowCircleRightIcon />
+                Apply
               </button>
             )}
             {promoStatus === "error" && <AlertCircleIcon />}
@@ -237,7 +226,9 @@ export default function OrderSummaryModal({
         {promoStatus === "success" && discountAmount != null && (
           <div className={styles.row}>
             <span className={styles.rowLabel}>Discount</span>
-            <span className={styles.rowValue}>-${discountAmount.toFixed(2)}</span>
+            <span className={styles.rowValue}>
+              -${discountAmount.toFixed(2)}
+            </span>
           </div>
         )}
 

@@ -274,11 +274,10 @@ export default function PromocodesDetail() {
 
                 <div className={styles.field}>
                   <span className={styles.fieldLabel}>Type</span>
-                  {promocode.type === "percent" ? (
-                    <span className={styles.badgeDiscount}>Discount</span>
-                  ) : (
-                    <span className={styles.badgeFixed}>Fixed</span>
-                  )}
+                  <span className={styles.badgeDiscount}>
+                    {promocode.type.at(0)?.toUpperCase() +
+                      promocode.type.substring(1)}
+                  </span>
                 </div>
 
                 <div className={styles.field}>
@@ -364,32 +363,34 @@ export default function PromocodesDetail() {
         </div>
 
         {/* Usages table */}
-        <div className={styles.usagesSection}>
-          <div className={styles.usagesSectionHeader}>
-            Who used this promo code
+        {usages.length > 0 ? (
+          <div className={styles.usagesSection}>
+            <div className={styles.usagesSectionHeader}>
+              Who used this promo code
+            </div>
+            <Table
+              columns={usagesColumns}
+              dataSource={usages.map((u) => ({ ...u, key: u.id }))}
+              loading={usagesLoading}
+              pagination={{
+                current: usagesPage,
+                pageSize: usagesPageSize,
+                total: usagesData?.total ?? 0,
+                showSizeChanger: true,
+                showTotal: (total, range) =>
+                  `${range[0]}-${range[1]} of ${total} usages`,
+                onChange: (page, size) => {
+                  setUsagesPage(page);
+                  setUsagesPageSize(size ?? 10);
+                },
+                onShowSizeChange: (_, size) => {
+                  setUsagesPageSize(size);
+                  setUsagesPage(1);
+                },
+              }}
+            />
           </div>
-          <Table
-            columns={usagesColumns}
-            dataSource={usages.map((u) => ({ ...u, key: u.id }))}
-            loading={usagesLoading}
-            pagination={{
-              current: usagesPage,
-              pageSize: usagesPageSize,
-              total: usagesData?.total ?? 0,
-              showSizeChanger: true,
-              showTotal: (total, range) =>
-                `${range[0]}-${range[1]} of ${total} usages`,
-              onChange: (page, size) => {
-                setUsagesPage(page);
-                setUsagesPageSize(size ?? 10);
-              },
-              onShowSizeChange: (_, size) => {
-                setUsagesPageSize(size);
-                setUsagesPage(1);
-              },
-            }}
-          />
-        </div>
+        ) : null}
       </div>
     </div>
   );
