@@ -87,6 +87,14 @@
 .inputIconBtn:hover {
   color: #7f56d9;
 }
+
+.inputIconBtnClear {
+  color: #d92d20;
+}
+
+.inputIconBtnClear:hover {
+  color: #b42318;
+}
 .successText {
   font-size: 14px;
   font-weight: 400;

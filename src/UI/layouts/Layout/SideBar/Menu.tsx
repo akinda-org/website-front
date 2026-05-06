@@ -35,6 +35,9 @@ const useStyle = createUseStyles(() => ({
       "& $menuItemIcon svg path": {
         stroke: "var(--menu-link-hover)",
       },
+      "& $menuItemIcon img": {
+        filter: "brightness(0)",
+      },
     },
   },
   menuLinkCollapsed: {
@@ -53,6 +56,9 @@ const useStyle = createUseStyles(() => ({
     "& $menuItemIcon svg path": {
       stroke: "var(--menu-link-hover)",
     },
+    "& $menuItemIcon img": {
+      filter: "brightness(0)",
+    },
   },
   menuItem: {
     display: "flex",
@@ -66,6 +72,11 @@ const useStyle = createUseStyles(() => ({
   },
   menuItemIcon: {
     marginRight: "10px",
+    "& img": {
+      filter:
+        "invert(72%) sepia(6%) saturate(350%) hue-rotate(182deg) brightness(88%) contrast(85%)",
+      transition: "filter 0.3s ease",
+    },
   },
   menuItemIconCollapsed: {
     marginRight: "0",

@@ -7,18 +7,7 @@ import { useBuyPricingPlan } from "../../../../api/services/pricing-plan.hooks";
 import type { PricingPlanWithFeatures } from "../../../../api/services/pricing-plan.type";
 import { Paths } from "../../../../router/paths";
 import styles from "./OrderSummaryModal.module.css";
-
-const AlertCircleIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path
-      d="M8 5.33V8M8 10.67H8.007M14.667 8A6.667 6.667 0 1 1 1.333 8a6.667 6.667 0 0 1 13.334 0Z"
-      stroke="#d92d20"
-      strokeWidth="1.33"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+import { AlertCircleIcon, XIcon } from "../../../../assets/icons";
 
 type PromoStatus = "idle" | "validating" | "success" | "error";
 
@@ -92,6 +81,14 @@ export default function OrderSummaryModal({
       setPromoStatus("error");
       setPromoError("Does not exist");
     }
+  };
+
+  const handleClearPromo = () => {
+    setPromoCode("");
+    setPromoStatus("idle");
+    setPromoError("");
+    setDiscountAmount(null);
+    inputRef.current?.focus();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -199,6 +196,16 @@ export default function OrderSummaryModal({
                 aria-label="Apply promo code"
               >
                 Apply
+              </button>
+            )}
+            {promoStatus === "success" && (
+              <button
+                className={`${styles.inputIconBtn} ${styles.inputIconBtnClear}`}
+                onClick={handleClearPromo}
+                type="button"
+                aria-label="Clear promo code"
+              >
+                <XIcon />
               </button>
             )}
             {promoStatus === "error" && <AlertCircleIcon />}
