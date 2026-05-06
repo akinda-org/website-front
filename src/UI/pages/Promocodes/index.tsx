@@ -46,7 +46,13 @@ function TypeBadge({ type }: { type: string }) {
   return <span className={styles.badgeDiscount}>Discount</span>;
 }
 
-function UsageCell({ usageLimit }: { usageLimit: number | null }) {
+function UsageCell({
+  usageLimit,
+  usageCount = 0,
+}: {
+  usageLimit: number | null;
+  usageCount: number;
+}) {
   if (usageLimit === null) {
     return <span className={styles.validity}>Unlimited</span>;
   }
@@ -55,7 +61,10 @@ function UsageCell({ usageLimit }: { usageLimit: number | null }) {
       <div className={styles.progressTrack}>
         <div
           className={styles.progressFill}
-          style={{ width: "0%", backgroundColor: "#17b26a" }}
+          style={{
+            width: (usageCount / usageLimit) * 100 + "%",
+            backgroundColor: "#17b26a",
+          }}
         />
       </div>
       <span className={styles.usageCount}>{usageLimit}</span>
@@ -126,7 +135,10 @@ export default function Promocodes() {
       onCell: () => ({ className: "promocodes-col-usage" }),
       width: 180,
       render: (record: Promocode) => (
-        <UsageCell usageLimit={record.usage_limit} />
+        <UsageCell
+          usageLimit={record.usage_limit}
+          usageCount={record.usage_count}
+        />
       ),
     },
     {
@@ -191,8 +203,9 @@ export default function Promocodes() {
   }
 
   const responseData = (promocodesResponse as GetPromocodesResponse)?.data;
+
   const tableData =
-    responseData?.promo_codes?.map((item: Promocode) => ({
+    responseData?.map((item: Promocode) => ({
       ...item,
       key: item.id,
     })) ?? [];
@@ -212,7 +225,7 @@ export default function Promocodes() {
       pagination={{
         current: currentPage,
         pageSize: pageSize,
-        total: responseData?.total ?? 0,
+        total: promocodesResponse?.pagination.total ?? 0,
         showSizeChanger: true,
         showQuickJumper: true,
         showTotal: (total, range) =>

@@ -12,6 +12,7 @@ export interface Promocode {
   start_date: string;
   end_date: string;
   title: string;
+  usage_count: number;
 }
 
 export interface GetPromocodesQuery {
@@ -22,8 +23,8 @@ export interface GetPromocodesQuery {
 
 export interface GetPromocodesResponse {
   success: boolean;
-  data: {
-    promo_codes: Promocode[];
+  data: Promocode[];
+  pagination: {
     total: number;
     page: number;
     limit: number;
@@ -72,15 +73,12 @@ export interface UpdatePromocodeResponse {
 }
 
 export interface PromocodeDetail extends Promocode {
-  title?: string;
   description?: string;
   applies_to?: string[];
   valid_from?: string | null;
   valid_until?: string | null;
   plan?: string | null;
   used_count?: number;
-  start_date?: string | null;
-  end_date?: string | null;
   pricing_plan_ids?: number[];
 }
 
