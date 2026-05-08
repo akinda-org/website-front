@@ -72,7 +72,7 @@ export default function OrderSummaryModal({
       });
       if (res.success || res.data?.valid) {
         setPromoStatus("success");
-        setDiscountAmount(res.data?.discount_amount ?? 0);
+        setDiscountAmount(res.data?.discounted_price ?? 0);
       } else {
         setPromoStatus("error");
         setPromoError(res.data?.message ?? "Does not exist");

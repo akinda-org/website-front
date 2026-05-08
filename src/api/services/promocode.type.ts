@@ -127,7 +127,7 @@ export interface ValidatePromocodeResponse {
   success: boolean;
   data: {
     valid: boolean;
-    discount_amount?: number;
+    discounted_price?: number;
     discount_value?: number;
     type?: string;
     message?: string;

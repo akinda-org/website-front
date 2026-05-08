@@ -274,10 +274,7 @@ export default function PromocodesDetail() {
 
                 <div className={styles.field}>
                   <span className={styles.fieldLabel}>Type</span>
-                  <span className={styles.badgeDiscount}>
-                    {promocode.type.at(0)?.toUpperCase() +
-                      promocode.type.substring(1)}
-                  </span>
+                  <span className={styles.badgeDiscount}>{promocode.type}</span>
                 </div>
 
                 <div className={styles.field}>

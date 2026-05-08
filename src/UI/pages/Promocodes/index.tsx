@@ -40,10 +40,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function TypeBadge({ type }: { type: string }) {
-  if (type === "free_period" || type === "fixed") {
-    return <span className={styles.badgeFreeTrial}>Free period</span>;
-  }
-  return <span className={styles.badgeDiscount}>Discount</span>;
+  return <span className={styles.badgeDiscount}>{type}</span>;
 }
 
 function UsageCell({
