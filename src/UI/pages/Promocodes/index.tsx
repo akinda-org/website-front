@@ -123,8 +123,10 @@ export default function Promocodes() {
       onCell: () => ({ className: "promocodes-col-validity" }),
       render: (record: Promocode) => (
         <div className={styles.validity}>
-          {dayjs(record.start_date).format("D.MM.YYYY")} —{" "}
-          {dayjs(record.end_date).format("D.MM.YYYY")}
+          {record.start_date
+            ? dayjs(record.start_date).format("D.MM.YYYY")
+            : "-"}{" "}
+          — {record.end_date ? dayjs(record.end_date).format("D.MM.YYYY") : "-"}
         </div>
       ),
     },

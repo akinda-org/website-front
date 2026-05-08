@@ -1,3 +1,4 @@
+import axios from "axios";
 import { App, DatePicker, Form, Input, InputNumber, Popconfirm } from "antd";
 import { Select } from "../../../../components/CustomAntdComponents/Select";
 import Icon, { DeleteOutlined } from "@ant-design/icons";
@@ -155,6 +156,8 @@ export default function PromocodesCreate() {
   const [plansMode, setPlansMode] = useState<PlansMode>("all");
 
   const startDateValue = Form.useWatch("start_date", form);
+  const endDateValue = Form.useWatch("end_date", form);
+  const eitherDateSet = !!startDateValue || !!endDateValue;
 
   const { data: promoResponse, isLoading } = usePromocode(id ?? "");
   const { data: pricingPlans, isLoading: pricingPlansLoading } =
@@ -257,8 +260,11 @@ export default function PromocodesCreate() {
         message.success("Promo code created successfully");
       }
       navigate(Paths.PROMOCODES);
-    } catch {
-      // form validation errors shown inline
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const msg = err.response?.data?.error ?? "An unexpected error occurred";
+        message.error(msg);
+      }
     }
   };
 
@@ -605,12 +611,35 @@ export default function PromocodesCreate() {
 
                 {/* Start date */}
                 <div>
-                  <FieldLabel>Start date/time</FieldLabel>
-                  <Form.Item name="start_date" style={{ marginBottom: 0 }}>
+                  <FieldLabel required={eitherDateSet}>
+                    Start date/time
+                  </FieldLabel>
+                  <Form.Item
+                    name="start_date"
+                    rules={[
+                      {
+                        validator: (_, value) => {
+                          if (endDateValue && !value) {
+                            return Promise.reject(
+                              "Start date is required when end date is set",
+                            );
+                          }
+                          return Promise.resolve();
+                        },
+                      },
+                    ]}
+                    style={{ marginBottom: 0 }}
+                  >
                     <DatePicker
                       showTime
                       format="DD/MM/YYYY, HH:mm"
                       placeholder="dd/mm/yyyy, --:--"
+                      minDate={dayjs(TODAY)}
+                      maxDate={
+                        endDateValue
+                          ? dayjs(endDateValue).subtract(1, "day").endOf("day")
+                          : undefined
+                      }
                       onChange={() =>
                         form.validateFields(["end_date"]).catch(() => {})
                       }
@@ -620,7 +649,7 @@ export default function PromocodesCreate() {
 
                 {/* End date */}
                 <div>
-                  <FieldLabel required={!!startDateValue}>
+                  <FieldLabel required={eitherDateSet}>
                     End date/time
                   </FieldLabel>
                   <Form.Item
@@ -643,12 +672,19 @@ export default function PromocodesCreate() {
                       showTime
                       format="DD/MM/YYYY, HH:mm"
                       placeholder="dd/mm/yyyy, --:--"
-                      minDate={dayjs(TODAY)}
+                      minDate={
+                        startDateValue
+                          ? dayjs(startDateValue).add(1, "day").startOf("day")
+                          : dayjs(TODAY)
+                      }
+                      onChange={() =>
+                        form.validateFields(["start_date"]).catch(() => {})
+                      }
                     />
                   </Form.Item>
                 </div>
 
-                {!startDateValue && (
+                {!eitherDateSet && (
                   <p className={styles.infoNote}>
                     No validity period set — this promo code will work
                     indefinitely.
