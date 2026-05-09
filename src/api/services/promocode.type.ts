@@ -12,7 +12,8 @@ export interface Promocode {
   start_date: string;
   end_date: string;
   title: string;
-  usage_count: number;
+  used_count?: number;
+  usage_count?: number;
 }
 
 export interface GetPromocodesQuery {
@@ -78,7 +79,6 @@ export interface PromocodeDetail extends Promocode {
   valid_from?: string | null;
   valid_until?: string | null;
   plan?: string | null;
-  used_count?: number;
   pricing_plan_ids?: number[];
 }
 
@@ -87,18 +87,15 @@ export interface GetPromocodeDetailResponse {
   data: PromocodeDetail;
 }
 
-export interface PromocodeUsageUser {
-  id: string;
-  name: string;
-  email: string;
-  avatar?: string | null;
-}
-
 export interface PromocodeUsage {
   id: string;
-  user: PromocodeUsageUser;
-  plan_name: string;
-  billing_period: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  user_avatar?: string | null;
+  pricing_plan_id: number;
+  pricing_plan_name: string;
+  plan_billing_period: string;
   used_at: string;
   discount_amount: number;
 }

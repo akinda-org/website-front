@@ -109,14 +109,14 @@ export default function OrderSummaryModal({
         card_id?: string;
         card_token?: string;
         phone_number?: string;
-        promo_code?: string;
+        promocode?: string;
       } = { pricing_plan_id: plan.plan.id };
 
       if (selectedCardId) buyData.card_id = selectedCardId;
       else if (newCardToken) buyData.card_token = newCardToken;
       if (phoneNumber) buyData.phone_number = phoneNumber;
       if (promoStatus === "success" && promoCode)
-        buyData.promo_code = promoCode.trim();
+        buyData.promocode = promoCode.trim();
 
       await buyPlanMutation.mutateAsync(buyData);
 

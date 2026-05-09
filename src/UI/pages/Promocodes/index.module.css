@@ -99,41 +99,6 @@
   color: #414651;
 }
 
-/* Usage progress bar */
-.usageCell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-
-.progressTrack {
-  flex: 1;
-  height: 8px;
-  background-color: #e9eaeb;
-  border-radius: 9999px;
-  position: relative;
-  overflow: hidden;
-}
-
-.progressFill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 8px;
-  border-radius: 9999px;
-}
-
-.usageCount {
-  font-size: 14px;
-  line-height: 20px;
-  color: #414651;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  min-width: 44px;
-  text-align: right;
-}
-
 /* Name cell */
 .codeName {
   font-size: 14px;

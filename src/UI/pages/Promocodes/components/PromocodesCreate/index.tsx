@@ -153,11 +153,11 @@ export default function PromocodesCreate() {
   const [durationTab, setDurationTab] = useState<DurationTab>(1);
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("both");
   const [unlimited, setUnlimited] = useState(false);
+  const [validityIndefinite, setValidityIndefinite] = useState(false);
   const [plansMode, setPlansMode] = useState<PlansMode>("all");
 
   const startDateValue = Form.useWatch("start_date", form);
   const endDateValue = Form.useWatch("end_date", form);
-  const eitherDateSet = !!startDateValue || !!endDateValue;
 
   const { data: promoResponse, isLoading } = usePromocode(id ?? "");
   const { data: pricingPlans, isLoading: pricingPlansLoading } =
@@ -205,6 +205,8 @@ export default function PromocodesCreate() {
           : "all",
       );
 
+      setValidityIndefinite(!promocode.start_date && !promocode.end_date);
+
       form.setFieldsValue({
         code: promocode.code,
         title: promocode.title ?? promocode.description ?? "",
@@ -238,12 +240,14 @@ export default function PromocodesCreate() {
         usage_limit: unlimited ? null : (values.usage_limit ?? null),
         is_active: values.is_active === "active",
         title: values.title ?? undefined,
-        start_date: values.start_date
-          ? (values.start_date as dayjs.Dayjs).toISOString()
-          : null,
-        end_date: values.end_date
-          ? (values.end_date as dayjs.Dayjs).toISOString()
-          : null,
+        start_date:
+          validityIndefinite || !values.start_date
+            ? null
+            : (values.start_date as dayjs.Dayjs).toISOString(),
+        end_date:
+          validityIndefinite || !values.end_date
+            ? null
+            : (values.end_date as dayjs.Dayjs).toISOString(),
         pricing_plan_ids:
           plansMode === "all"
             ? []
@@ -260,10 +264,17 @@ export default function PromocodesCreate() {
         message.success("Promo code created successfully");
       }
       navigate(Paths.PROMOCODES);
-    } catch (err) {
+    } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const msg = err.response?.data?.error ?? "An unexpected error occurred";
         message.error(msg);
+        return;
+      }
+      const errorFields = (err as { errorFields?: unknown })?.errorFields;
+      if (Array.isArray(errorFields) && errorFields.length > 0) {
+        message.error(
+          "Please fill in all required fields before continuing.",
+        );
       }
     }
   };
@@ -611,23 +622,17 @@ export default function PromocodesCreate() {
 
                 {/* Start date */}
                 <div>
-                  <FieldLabel required={eitherDateSet}>
+                  <FieldLabel required={!validityIndefinite}>
                     Start date/time
                   </FieldLabel>
                   <Form.Item
                     name="start_date"
-                    rules={[
-                      {
-                        validator: (_, value) => {
-                          if (endDateValue && !value) {
-                            return Promise.reject(
-                              "Start date is required when end date is set",
-                            );
-                          }
-                          return Promise.resolve();
-                        },
-                      },
-                    ]}
+                    dependencies={["end_date"]}
+                    rules={
+                      validityIndefinite
+                        ? []
+                        : [{ required: true, message: "Enter start date" }]
+                    }
                     style={{ marginBottom: 0 }}
                   >
                     <DatePicker
@@ -640,32 +645,27 @@ export default function PromocodesCreate() {
                           ? dayjs(endDateValue).subtract(1, "day").endOf("day")
                           : undefined
                       }
-                      onChange={() =>
-                        form.validateFields(["end_date"]).catch(() => {})
-                      }
+                      disabled={validityIndefinite}
+                      onChange={() => {
+                        form.validateFields(["end_date"]).catch(() => {});
+                      }}
                     />
                   </Form.Item>
                 </div>
 
                 {/* End date */}
                 <div>
-                  <FieldLabel required={eitherDateSet}>
+                  <FieldLabel required={!validityIndefinite}>
                     End date/time
                   </FieldLabel>
                   <Form.Item
                     name="end_date"
-                    rules={[
-                      {
-                        validator: (_, value) => {
-                          if (startDateValue && !value) {
-                            return Promise.reject(
-                              "End date is required when start date is set",
-                            );
-                          }
-                          return Promise.resolve();
-                        },
-                      },
-                    ]}
+                    dependencies={["start_date"]}
+                    rules={
+                      validityIndefinite
+                        ? []
+                        : [{ required: true, message: "Enter end date" }]
+                    }
                     style={{ marginBottom: 0 }}
                   >
                     <DatePicker
@@ -677,19 +677,31 @@ export default function PromocodesCreate() {
                           ? dayjs(startDateValue).add(1, "day").startOf("day")
                           : dayjs(TODAY)
                       }
-                      onChange={() =>
-                        form.validateFields(["start_date"]).catch(() => {})
-                      }
+                      disabled={validityIndefinite}
+                      onChange={() => {
+                        form.validateFields(["start_date"]).catch(() => {});
+                      }}
                     />
                   </Form.Item>
                 </div>
 
-                {!eitherDateSet && (
-                  <p className={styles.infoNote}>
-                    No validity period set — this promo code will work
-                    indefinitely.
-                  </p>
-                )}
+                <CheckboxField
+                  checked={validityIndefinite}
+                  label="No validity period (works indefinitely)"
+                  onChange={(v) => {
+                    setValidityIndefinite(v);
+                    if (v) {
+                      form.setFieldsValue({
+                        start_date: null,
+                        end_date: null,
+                      });
+                      form.setFields([
+                        { name: "start_date", errors: [] },
+                        { name: "end_date", errors: [] },
+                      ]);
+                    }
+                  }}
+                />
 
                 <div className={styles.cardDivider} />
 

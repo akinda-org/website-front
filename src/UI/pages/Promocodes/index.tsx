@@ -18,6 +18,7 @@ import type {
 } from "../../../api/services/promocode.type";
 import { PathGenerators } from "../../../router/paths";
 import { PromocodesTableTitle } from "./components/PromocodesTableTitle";
+import { PromocodeUsageProgress } from "./components/PromocodeUsageProgress/PromocodeUsageProgress";
 import styles from "./index.module.css";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 
@@ -41,32 +42,6 @@ function StatusBadge({ status }: { status: string }) {
 
 function TypeBadge({ type }: { type: string }) {
   return <span className={styles.badgeDiscount}>{type}</span>;
-}
-
-function UsageCell({
-  usageLimit,
-  usageCount = 0,
-}: {
-  usageLimit: number | null;
-  usageCount: number;
-}) {
-  if (usageLimit === null) {
-    return <span className={styles.validity}>Unlimited</span>;
-  }
-  return (
-    <div className={styles.usageCell}>
-      <div className={styles.progressTrack}>
-        <div
-          className={styles.progressFill}
-          style={{
-            width: (usageCount / usageLimit) * 100 + "%",
-            backgroundColor: "#17b26a",
-          }}
-        />
-      </div>
-      <span className={styles.usageCount}>{usageLimit}</span>
-    </div>
-  );
 }
 
 export default function Promocodes() {
@@ -129,14 +104,19 @@ export default function Promocodes() {
     },
     {
       title: "Usage",
-      key: "usage_limit",
+      key: "usage",
+      dataIndex: "usage_limit",
       onHeaderCell: () => ({ className: "promocodes-col-usage" }),
       onCell: () => ({ className: "promocodes-col-usage" }),
-      width: 180,
-      render: (record: Promocode) => (
-        <UsageCell
-          usageLimit={record.usage_limit}
-          usageCount={record.usage_count}
+      width: 200,
+      render: (_: unknown, record: Promocode) => (
+        <PromocodeUsageProgress
+          variant="table"
+          currentUsage={
+            record?.used_count ?? record?.usage_count ?? 0
+          }
+          usageLimit={record?.usage_limit ?? null}
+          unlimitedTextClassName={styles.validity}
         />
       ),
     },
