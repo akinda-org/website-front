@@ -22,7 +22,12 @@ import { Paths, PathGenerators } from "../../../../../router/paths";
 import styles from "./index.module.css";
 
 import PromocodeIcon from "/promocode.svg";
+import { PromocodeTypeBadge } from "../PromocodeTypeBadge/PromocodeTypeBadge";
 import { PromocodeUsageProgress } from "../PromocodeUsageProgress/PromocodeUsageProgress";
+import {
+  formatPromocodeDurationPart,
+  formatPromocodeValueDisplay,
+} from "../../utils/formatPromocodeValueDisplay";
 
 const ChevronRightSvg = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -185,15 +190,14 @@ export default function PromocodesDetail() {
     },
   ];
 
-  const cycleLabel = promocode
-    ? `${promocode.billing_cycles} ${promocode.billing_cycles === 1 ? "cycle" : "cycles"}`
-    : "";
+  const billingCycles = promocode?.billing_cycles ?? 1;
   const valueDisplay = promocode
-    ? promocode.type === "free_period" || promocode.type === "fixed"
-      ? `Free for ${cycleLabel}`
-      : promocode.type === "discount" || promocode.type === "percent"
-        ? `-${promocode.discount_value}% for ${cycleLabel}`
-        : `-${promocode.discount_value} for ${cycleLabel}`
+    ? formatPromocodeValueDisplay(
+        promocode.type,
+        promocode.discount_value,
+        billingCycles,
+        { durationUnit: "cycle" },
+      )
     : "—";
 
   if (isLoading) {
@@ -289,7 +293,7 @@ export default function PromocodesDetail() {
 
                 <div className={styles.field}>
                   <span className={styles.fieldLabel}>Type</span>
-                  <span className={styles.badgeDiscount}>{promocode.type}</span>
+                  <PromocodeTypeBadge type={promocode.type} />
                 </div>
 
                 <div className={styles.field}>
@@ -351,8 +355,7 @@ export default function PromocodesDetail() {
                 <div className={styles.field}>
                   <span className={styles.fieldLabel}>Billing</span>
                   <span className={styles.fieldValue}>
-                    {promocode.billing_cycles}{" "}
-                    {promocode.billing_cycles === 1 ? "cycle" : "cycles"}
+                    {formatPromocodeDurationPart(billingCycles, "cycle")}
                   </span>
                 </div>
 

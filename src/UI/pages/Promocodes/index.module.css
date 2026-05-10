@@ -6,40 +6,11 @@
   margin: 16px 0;
 }
 
-/* Type badges */
-.badgeDiscount {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  background-color: #f9f5ff;
-  border: 1px solid #e9d7fe;
-  color: #6941c6;
-}
-
 .promocodeTitle {
   color: #535862;
   font-size: 14px;
   line-height: 20px;
   white-space: nowrap;
-}
-
-.badgeFreeTrial {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  background-color: #eff8ff;
-  border: 1px solid #b2ddff;
-  color: #175cd3;
 }
 
 /* Status badges */

@@ -15,6 +15,7 @@ import {
 import type { CreatePromocodeRequest } from "../../../../../api/services/promocode.type";
 import { usePricingPlans } from "../../../../../api/services/pricing-plan.hooks";
 import { Paths, PathGenerators } from "../../../../../router/paths";
+import { formatPromocodeValueDisplay } from "../../utils/formatPromocodeValueDisplay";
 import styles from "./index.module.css";
 
 type PromoType = "free_plan" | "percent_discount" | "fixed_discount";
@@ -158,6 +159,13 @@ export default function PromocodesCreate() {
 
   const startDateValue = Form.useWatch("start_date", form);
   const endDateValue = Form.useWatch("end_date", form);
+  const discountValueWatch = Form.useWatch("discount_value", form) as
+    | number
+    | undefined;
+  const billingCyclesCustomWatch = Form.useWatch(
+    "billing_cycles_custom",
+    form,
+  ) as number | undefined;
 
   const { data: promoResponse, isLoading } = usePromocode(id ?? "");
   const { data: pricingPlans, isLoading: pricingPlansLoading } =
@@ -168,6 +176,28 @@ export default function PromocodesCreate() {
 
   const promocode = promoResponse?.data;
   const isMutating = createMutation.isPending || updateMutation.isPending;
+
+  const resolvedBillingCycles = useMemo(() => {
+    if (durationTab === "custom") {
+      return Math.max(1, Math.floor(billingCyclesCustomWatch ?? 1));
+    }
+    return Math.max(1, durationTab as number);
+  }, [durationTab, billingCyclesCustomWatch]);
+
+  const promocodeValuePreview = useMemo(() => {
+    const discountForFormat =
+      promoType === "free_plan"
+        ? discountValueWatch != null && discountValueWatch > 0
+          ? discountValueWatch
+          : 100
+        : (discountValueWatch ?? 0);
+    return formatPromocodeValueDisplay(
+      promoType,
+      discountForFormat,
+      resolvedBillingCycles,
+      { durationUnit: "month" },
+    );
+  }, [promoType, discountValueWatch, resolvedBillingCycles]);
 
   const pricingPlanSelectOptions = useMemo(() => {
     if (!pricingPlans?.length) return [];
@@ -568,6 +598,12 @@ export default function PromocodesCreate() {
                     <span className={styles.exampleLabel}>Example:</span>
                     <span className={styles.exampleText}>
                       Fixed discount $3 → $10 plan costs $7 for N months
+                    </span>
+                  </div>
+                  <div className={styles.exampleRow}>
+                    <span className={styles.exampleLabel}>Value:</span>
+                    <span className={styles.exampleText}>
+                      {promocodeValuePreview}
                     </span>
                   </div>
                 </div>

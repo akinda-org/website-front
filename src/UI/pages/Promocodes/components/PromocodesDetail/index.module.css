@@ -163,35 +163,6 @@
   white-space: nowrap;
 }
 
-/* Badges */
-.badgeDiscount {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  background-color: #f9f5ff;
-  border: 1px solid #e9d7fe;
-  color: #6941c6;
-}
-
-.badgeFixed {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  background-color: #eff8ff;
-  border: 1px solid #b2ddff;
-  color: #175cd3;
-}
-
 /* Usages table section */
 .usagesSection {
   background: #fdfdfd;

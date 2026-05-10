@@ -18,6 +18,7 @@ import type {
 } from "../../../api/services/promocode.type";
 import { PathGenerators } from "../../../router/paths";
 import { PromocodesTableTitle } from "./components/PromocodesTableTitle";
+import { PromocodeTypeBadge } from "./components/PromocodeTypeBadge/PromocodeTypeBadge";
 import { PromocodeUsageProgress } from "./components/PromocodeUsageProgress/PromocodeUsageProgress";
 import styles from "./index.module.css";
 import { useIsMobile } from "../../../hooks/useIsMobile";
@@ -38,10 +39,6 @@ function StatusBadge({ status }: { status: string }) {
     className: styles.badgeInactive,
   };
   return <span className={style.className}>{style.label}</span>;
-}
-
-function TypeBadge({ type }: { type: string }) {
-  return <span className={styles.badgeDiscount}>{type}</span>;
 }
 
 export default function Promocodes() {
@@ -86,7 +83,7 @@ export default function Promocodes() {
       key: "type",
       onHeaderCell: () => ({ className: "promocodes-col-type" }),
       onCell: () => ({ className: "promocodes-col-type" }),
-      render: (record: Promocode) => <TypeBadge type={record.type} />,
+      render: (record: Promocode) => <PromocodeTypeBadge type={record.type} />,
     },
     {
       title: "Validity",
