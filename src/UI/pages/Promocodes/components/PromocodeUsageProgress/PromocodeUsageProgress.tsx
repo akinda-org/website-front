@@ -10,7 +10,7 @@ export interface PromocodeUsageProgressProps {
   currentUsage?: number | null;
   usageLimit?: number | null;
   variant?: PromocodeUsageProgressVariant;
-  /** Applied to the "Unlimited" label (list vs detail typography differ). */
+  /** Optional extra class for the `used/∞` ratio text (e.g. detail field typography). Avoid muted body styles on list rows. */
   unlimitedTextClassName?: string;
   className?: string;
 }
@@ -30,6 +30,19 @@ function fillClassForUsage(
   return styles.fillGreen;
 }
 
+/** Backend uses `0` (and legacy `null`) for unlimited usage. */
+export function isUnlimitedUsageLimit(
+  usageLimit: number | null | undefined,
+): boolean {
+  return usageLimit == null || usageLimit === 0;
+}
+
+function hasFinitePositiveUsageLimit(
+  usageLimit: number | null | undefined,
+): usageLimit is number {
+  return typeof usageLimit === "number" && usageLimit > 0;
+}
+
 export function PromocodeUsageProgress({
   currentUsage,
   usageLimit,
@@ -37,16 +50,31 @@ export function PromocodeUsageProgress({
   unlimitedTextClassName,
   className,
 }: PromocodeUsageProgressProps) {
-  if (usageLimit == null) {
+  const used = Math.max(0, Number(currentUsage ?? 0));
+
+  if (!hasFinitePositiveUsageLimit(usageLimit)) {
     return (
-      <span className={unlimitedTextClassName}>Unlimited</span>
+      <div
+        className={classNames(styles.root, className)}
+        role="group"
+        aria-label={`Usage ${used} of unlimited`}
+      >
+        <div
+          className={classNames(
+            styles.track,
+            variant === "detail" && styles.trackDetail,
+          )}
+          aria-hidden
+        />
+        <span className={classNames(styles.count, unlimitedTextClassName)}>
+          {used}/∞
+        </span>
+      </div>
     );
   }
 
-  const used = Math.max(0, Number(currentUsage ?? 0));
-  const limit = Math.max(0, usageLimit);
-  const percent =
-    limit > 0 ? Math.min((used / limit) * 100, 100) : used > 0 ? 100 : 0;
+  const limit = usageLimit;
+  const percent = Math.min((used / limit) * 100, 100);
 
   return (
     <div className={classNames(styles.root, className)}>

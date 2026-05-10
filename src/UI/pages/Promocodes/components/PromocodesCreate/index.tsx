@@ -16,6 +16,7 @@ import type { CreatePromocodeRequest } from "../../../../../api/services/promoco
 import { usePricingPlans } from "../../../../../api/services/pricing-plan.hooks";
 import { Paths, PathGenerators } from "../../../../../router/paths";
 import { formatPromocodeValueDisplay } from "../../utils/formatPromocodeValueDisplay";
+import { isUnlimitedUsageLimit } from "../PromocodeUsageProgress/PromocodeUsageProgress";
 import styles from "./index.module.css";
 
 type PromoType = "free_plan" | "percent_discount" | "fixed_discount";
@@ -227,7 +228,7 @@ export default function PromocodesCreate() {
         form.setFieldValue("billing_cycles_custom", cycles);
       }
 
-      setUnlimited(promocode.usage_limit === null);
+      setUnlimited(isUnlimitedUsageLimit(promocode.usage_limit));
 
       setPlansMode(
         promocode.pricing_plan_ids && promocode.pricing_plan_ids.length > 0
@@ -242,7 +243,9 @@ export default function PromocodesCreate() {
         title: promocode.title ?? promocode.description ?? "",
         is_active: promocode.is_active ? "active" : "inactive",
         discount_value: promocode.discount_value,
-        usage_limit: promocode.usage_limit,
+        usage_limit: isUnlimitedUsageLimit(promocode.usage_limit)
+          ? undefined
+          : promocode.usage_limit,
         start_date: promocode.start_date ? dayjs(promocode.start_date) : null,
         end_date: promocode.end_date ? dayjs(promocode.end_date) : null,
         pricing_plan_ids: (promocode.pricing_plan_ids ?? []).map(String),
@@ -267,7 +270,7 @@ export default function PromocodesCreate() {
             ? (values.discount_value ?? 0)
             : 0,
         billing_cycles,
-        usage_limit: unlimited ? null : (values.usage_limit ?? null),
+        usage_limit: unlimited ? 0 : (values.usage_limit ?? null),
         is_active: values.is_active === "active",
         title: values.title ?? undefined,
         start_date:

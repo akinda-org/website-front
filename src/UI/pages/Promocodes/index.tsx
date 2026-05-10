@@ -113,7 +113,6 @@ export default function Promocodes() {
             record?.used_count ?? record?.usage_count ?? 0
           }
           usageLimit={record?.usage_limit ?? null}
-          unlimitedTextClassName={styles.validity}
         />
       ),
     },
