@@ -34,7 +34,10 @@ export default function OrderSummaryModal({
   const [promoCode, setPromoCode] = useState("");
   const [promoStatus, setPromoStatus] = useState<PromoStatus>("idle");
   const [promoError, setPromoError] = useState("");
-  const [discountAmount, setDiscountAmount] = useState<number | null>(null);
+  /** Final subscription price after promo (`discounted_price` from validate API). */
+  const [promoFinalPrice, setPromoFinalPrice] = useState<number | null>(null);
+  /** Dollar amount off, from validate (`original_price` − `discounted_price` when API sends both). */
+  const [promoSavings, setPromoSavings] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -48,8 +51,8 @@ export default function OrderSummaryModal({
   const periodCycle = plan.plan.duration === 365 ? "year" : "month";
 
   const totalPrice =
-    promoStatus === "success" && discountAmount != null
-      ? Math.max(0, planPrice - discountAmount)
+    promoStatus === "success" && promoFinalPrice != null
+      ? promoFinalPrice
       : planPrice;
 
   const handlePromoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,7 +61,8 @@ export default function OrderSummaryModal({
     if (promoStatus !== "idle") {
       setPromoStatus("idle");
       setPromoError("");
-      setDiscountAmount(null);
+      setPromoFinalPrice(null);
+      setPromoSavings(null);
     }
   };
 
@@ -70,9 +74,18 @@ export default function OrderSummaryModal({
         code: promoCode.trim(),
         pricing_plan_id: plan.plan.id,
       });
-      if (res.success || res.data?.valid) {
+      const data = res.data;
+      const accepted =
+        res.success || data?.valid || data?.is_valid;
+      if (accepted && data?.discounted_price != null) {
         setPromoStatus("success");
-        setDiscountAmount(res.data?.discounted_price ?? 0);
+        const basis = data.original_price ?? planPrice;
+        setPromoFinalPrice(data.discounted_price);
+        setPromoSavings(Math.max(0, basis - data.discounted_price));
+      } else if (accepted) {
+        setPromoStatus("success");
+        setPromoFinalPrice(planPrice);
+        setPromoSavings(0);
       } else {
         setPromoStatus("error");
         setPromoError(res.data?.message ?? "Does not exist");
@@ -87,7 +100,8 @@ export default function OrderSummaryModal({
     setPromoCode("");
     setPromoStatus("idle");
     setPromoError("");
-    setDiscountAmount(null);
+    setPromoFinalPrice(null);
+    setPromoSavings(null);
     inputRef.current?.focus();
   };
 
@@ -142,7 +156,8 @@ export default function OrderSummaryModal({
     setPromoCode("");
     setPromoStatus("idle");
     setPromoError("");
-    setDiscountAmount(null);
+    setPromoFinalPrice(null);
+    setPromoSavings(null);
     onClose();
   };
 
@@ -230,11 +245,13 @@ export default function OrderSummaryModal({
         </div>
 
         {/* Discount row */}
-        {promoStatus === "success" && discountAmount != null && (
+        {promoStatus === "success" &&
+          promoSavings != null &&
+          promoSavings > 0 && (
           <div className={styles.row}>
             <span className={styles.rowLabel}>Discount</span>
             <span className={styles.rowValue}>
-              -${discountAmount.toFixed(2)}
+              -${promoSavings.toFixed(2)}
             </span>
           </div>
         )}

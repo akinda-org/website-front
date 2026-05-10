@@ -123,7 +123,11 @@ export interface ValidatePromocodeRequest {
 export interface ValidatePromocodeResponse {
   success: boolean;
   data: {
-    valid: boolean;
+    valid?: boolean;
+    is_valid?: boolean;
+    /** List price before the promo (when returned by validate). */
+    original_price?: number;
+    /** Price to charge after applying the promo (not the dollar amount off). */
     discounted_price?: number;
     discount_value?: number;
     type?: string;
