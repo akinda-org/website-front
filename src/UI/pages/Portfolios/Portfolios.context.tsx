@@ -410,9 +410,6 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         message.success("Portfolio created.");
         return undefined;
       } catch (error) {
-        if (is402Error(error)) {
-          throw error;
-        }
         const errorMessage =
           error instanceof Error
             ? error.message
@@ -441,9 +438,6 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
         message.success("Portfolio updated.");
         return undefined;
       } catch (error) {
-        if (is402Error(error)) {
-          throw error;
-        }
         const errorMessage =
           error instanceof Error
             ? error.message
@@ -500,9 +494,6 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
             quantity: item.quantity,
           });
         } catch (error) {
-          if (is402Error(error)) {
-            throw error;
-          }
           const errorMessage =
             error instanceof Error ? error.message : "Failed to add stock.";
           message.error(errorMessage);
@@ -604,7 +595,7 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const currentSelectionName = currentAccount?.name ?? currentPortfolio?.name;
   const currentSelectionBadge =
-    activeSelectionType === "account" ? "Broker" : "Manual";
+    activeSelectionType === "account" ? "Broker" : undefined;
 
   const value = React.useMemo<PortfoliosContextValue>(
     () => ({

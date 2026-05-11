@@ -1,0 +1,58 @@
+/* Shared usage progress — aligns with Promocodes detail/list design tokens */
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.track {
+  flex: 1;
+  height: 8px;
+  background-color: #e9eaeb;
+  border-radius: 9999px;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.trackDetail {
+  flex: 1 1 auto;
+  min-width: 120px;
+  max-width: 278px;
+}
+
+.fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 8px;
+  border-radius: 9999px;
+  transition: width 0.2s ease;
+}
+
+.fillGreen {
+  background-color: #17b26a;
+}
+
+.fillOrange {
+  background-color: #f79009;
+}
+
+.fillPurple {
+  background-color: #6938ef;
+}
+
+.count {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #181d27;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 44px;
+  text-align: right;
+}

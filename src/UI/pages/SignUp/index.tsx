@@ -1,11 +1,11 @@
 import { App, Divider, Form, Typography } from "antd";
 import classNames from "classnames";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
-import { Color } from "../../../assets/colors";
 import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { useIsMobile } from "../../../hooks/useIsMobile";
@@ -27,10 +27,10 @@ const useStyles = createUseStyles({
     gap: "8px",
   },
   valid: {
-    color: Color.brand.solid,
+    color: "var(--app-brand)",
   },
   invalid: {
-    color: "#D0D5DD",
+    color: "var(--app-text-muted)",
   },
   checkCircle: {
     fontSize: "20px",
@@ -50,16 +50,17 @@ const useStyles = createUseStyles({
   divider: {
     margin: "24px 0",
     "&::before, &::after": {
-      borderColor: "#E9EAEB",
+      borderColor: "var(--app-border)",
     },
     "& .ant-divider-inner-text": {
-      color: "#717680",
+      color: "var(--app-text-muted)",
       fontSize: "14px",
     },
   },
 });
 
 export const SignUp = () => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const { message } = App.useApp();
   const [form] = Form.useForm();
@@ -98,15 +99,15 @@ export const SignUp = () => {
         navigate(Paths.VERIFY_EMAIL, {
           state: { email: values.email },
         });
-        message.success("Registration successful! Please verify your email.");
+        message.success(t("pages.auth.signUp.success"));
       } else {
         message.error(
-          response.error || "Registration failed. Please try again.",
+          response.error || t("pages.auth.signUp.errorGeneric"),
         );
       }
     } catch (error) {
       console.error("Registration error:", error);
-      message.error("Registration failed. Please try again.");
+      message.error(t("pages.auth.signUp.errorGeneric"));
     } finally {
       setIsLoading(false);
     }
@@ -127,10 +128,14 @@ export const SignUp = () => {
             }}
           >
             <ArrowLeftIcon />
-            <Typography.Text>Back</Typography.Text>
+            <Typography.Text>{t("pages.auth.signUp.back")}</Typography.Text>
           </div>
         )}
-        <AuthHeader title="Sign up" logo="/Logomark.png" isSignUp={true} />
+        <AuthHeader
+          title={t("pages.auth.signUp.title")}
+          logo="/Logomark.png"
+          isSignUp={true}
+        />
         <Form
           className={styles.authForm}
           layout="vertical"
@@ -140,35 +145,49 @@ export const SignUp = () => {
         >
           <Form.Item
             required={false}
-            label="Name"
+            label={t("pages.auth.signUp.name")}
             name="first_name"
             validateTrigger="onSubmit"
-            rules={[{ required: true, message: "Please input your name!" }]}
+            rules={[
+              { required: true, message: t("pages.auth.signUp.nameRequired") },
+            ]}
           >
-            <Input placeholder="Enter your name" size="large" />
+            <Input
+              placeholder={t("pages.auth.signUp.namePlaceholder")}
+              size="large"
+            />
           </Form.Item>
 
           <Form.Item
             required={false}
-            label="Email"
+            label={t("pages.auth.login.email")}
             name="email"
             validateTrigger="onSubmit"
             rules={[
-              { required: true, message: "Please input your email!" },
-              { type: "email", message: "Please enter a valid email address" },
+              {
+                required: true,
+                message: t("pages.auth.login.emailRequired"),
+              },
+              {
+                type: "email",
+                message: t("pages.auth.login.emailInvalid"),
+              },
             ]}
           >
-            <Input placeholder="Enter your email" size="large" />
+            <Input
+              placeholder={t("pages.auth.signUp.emailPlaceholder")}
+              size="large"
+            />
           </Form.Item>
 
           <Form.Item
             required={false}
-            label="Password"
+            label={t("pages.auth.login.password")}
             name="password"
             validateTrigger={[]}
           >
             <Input.Password
-              placeholder="Create a password"
+              placeholder={t("pages.auth.signUp.passwordPlaceholder")}
               size="large"
               onChange={handlePasswordChange}
             />
@@ -181,7 +200,7 @@ export const SignUp = () => {
                 [classes.invalid]: !hasMinLength,
               })}
             >
-              Must be at least 8 characters
+              {t("pages.auth.signUp.passwordMin")}
             </div>
             <div
               className={classNames(classes.checkItem, {
@@ -189,7 +208,7 @@ export const SignUp = () => {
                 [classes.invalid]: !hasSpecialChar,
               })}
             >
-              Must contain one special character (!@#$%^&*?/)
+              {t("pages.auth.signUp.passwordSpecial")}
             </div>
             <div
               className={classNames(classes.checkItem, {
@@ -197,7 +216,7 @@ export const SignUp = () => {
                 [classes.invalid]: !hasUpperCase,
               })}
             >
-              Must contain one uppercase letter
+              {t("pages.auth.signUp.passwordUpper")}
             </div>
             <div
               className={classNames(classes.checkItem, {
@@ -205,7 +224,7 @@ export const SignUp = () => {
                 [classes.invalid]: !hasLowerCase,
               })}
             >
-              Must contain one lowercase letter
+              {t("pages.auth.signUp.passwordLower")}
             </div>
             <div
               className={classNames(classes.checkItem, {
@@ -213,7 +232,7 @@ export const SignUp = () => {
                 [classes.invalid]: !hasNumber,
               })}
             >
-              Must contain one number
+              {t("pages.auth.signUp.passwordNumber")}
             </div>
           </div>
 
@@ -240,7 +259,9 @@ export const SignUp = () => {
           </Form.Item>
         </Form>
 
-        <Divider className={classes.divider}>or</Divider>
+        <Divider className={classes.divider}>
+          {t("pages.auth.signUp.or")}
+        </Divider>
 
         <div
           style={{
@@ -273,7 +294,7 @@ export const SignUp = () => {
               icon={<GoogleIcon />}
               onClick={isWebView ? openGoogleSignInInBrowser : undefined}
             >
-              Sign up with Google
+              {t("pages.auth.signUp.signUpWithGoogle")}
             </Button>
           </div>
 
@@ -287,13 +308,15 @@ export const SignUp = () => {
             icon={<AppleIcon />}
             onClick={handleAppleAuth}
           >
-            Sign up with Apple
+            {t("pages.auth.signUp.signUpWithApple")}
           </Button>
         </div>
         <div className={styles.authFooter}>
-          <Typography.Text>Already have an account? </Typography.Text>
+          <Typography.Text>{t("pages.auth.signUp.hasAccount")} </Typography.Text>
           <Link to={Paths.LOGIN}>
-            <Typography.Text className="linkText">Log in</Typography.Text>
+            <Typography.Text className="linkText">
+              {t("pages.auth.signUp.logInLink")}
+            </Typography.Text>
           </Link>
         </div>
       </div>

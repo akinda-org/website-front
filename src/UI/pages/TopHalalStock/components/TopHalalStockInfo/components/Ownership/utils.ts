@@ -56,7 +56,8 @@ export const getSignalTagColor = (signalRaw?: string) => {
   const signal = signalRaw.trim().toLowerCase();
   if (signal.startsWith("strong-buy")) return "blue";
   if (signal.startsWith("buy")) return "success";
-  if (signal.startsWith("hold")) return "gray";
+  /** Yellow / gold chip — visible on dark backgrounds (avoid invalid "gray" preset) */
+  if (signal.startsWith("hold")) return "gold";
   if (signal.startsWith("sell")) return "orange";
   if (signal.startsWith("strong-sell")) return "error";
   return "default";

@@ -1,6 +1,7 @@
 import { Form, App } from "antd";
 import { CheckCircleFilled } from "@ant-design/icons";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import classNames from "classnames";
 import { createUseStyles } from "react-jss";
 import { FormIds } from "../../../type";
@@ -53,6 +54,7 @@ export const ChangePasswordForm = ({
   requireOldPassword = true,
 }: ChangePasswordFormProps) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const [form] = Form.useForm<ChangePasswordFormValues>();
   const changePasswordMutation = useChangePassword();
@@ -71,9 +73,7 @@ export const ChangePasswordForm = ({
   const handleSubmit = async (values: ChangePasswordFormValues) => {
     // Validate password requirements
     if (!(hasMinLength && hasSpecialChar && hasUpperCase && hasNumber)) {
-      message.error(
-        "Password must meet all requirements: at least 8 characters, one special character, one uppercase letter, and one number."
-      );
+      message.error(t("pages.personalInfo.passwordChange.requirementsError"));
       return;
     }
 
@@ -93,7 +93,7 @@ export const ChangePasswordForm = ({
       };
 
       await changePasswordMutation.mutateAsync(passwordData);
-      message.success("Password changed successfully");
+      message.success(t("pages.personalInfo.passwordChange.success"));
       form.resetFields();
       setNewPassword("");
 
@@ -107,9 +107,7 @@ export const ChangePasswordForm = ({
         onSubmit(values);
       }
     } catch (error) {
-      message.error(
-        "Failed to change password. Please check your old password."
-      );
+      message.error(t("pages.personalInfo.passwordChange.errorGeneric"));
       console.error("Change password error:", error);
     }
   };
@@ -122,20 +120,30 @@ export const ChangePasswordForm = ({
       id={FormIds.ChangePassword}
     >
       {requireOldPassword && (
-      <Form.Item
-        name="oldPassword"
-        label="Old Password"
-        rules={[{ required: true, message: "Please input your old password!" }]}
-      >
-        <Input.Password />
-      </Form.Item>
+        <Form.Item
+          name="oldPassword"
+          label={t("pages.personalInfo.passwordChange.oldPassword")}
+          rules={[
+            {
+              required: true,
+              message: t("pages.personalInfo.passwordChange.oldPasswordRequired"),
+            },
+          ]}
+        >
+          <Input.Password />
+        </Form.Item>
       )}
 
       <Form.Item
         name="newPassword"
-        label="New Password"
+        label={t("pages.personalInfo.passwordChange.newPassword")}
         validateTrigger={[]}
-        rules={[{ required: true, message: "Please input your new password!" }]}
+        rules={[
+          {
+            required: true,
+            message: t("pages.personalInfo.passwordChange.newPasswordRequired"),
+          },
+        ]}
       >
         <Input.Password onChange={handleNewPasswordChange} />
       </Form.Item>
@@ -147,8 +155,8 @@ export const ChangePasswordForm = ({
             [classes.invalid]: !hasMinLength,
           })}
         >
-          <CheckCircleFilled className={classes.checkCircle} /> Must be at least
-          8 characters
+          <CheckCircleFilled className={classes.checkCircle} />{" "}
+          {t("pages.personalInfo.passwordChange.checkMinLength")}
         </div>
         <div
           className={classNames(classes.checkItem, {
@@ -156,8 +164,8 @@ export const ChangePasswordForm = ({
             [classes.invalid]: !hasSpecialChar,
           })}
         >
-          <CheckCircleFilled className={classes.checkCircle} /> Must contain one
-          special character
+          <CheckCircleFilled className={classes.checkCircle} />{" "}
+          {t("pages.personalInfo.passwordChange.checkSpecial")}
         </div>
         <div
           className={classNames(classes.checkItem, {
@@ -165,8 +173,8 @@ export const ChangePasswordForm = ({
             [classes.invalid]: !hasUpperCase,
           })}
         >
-          <CheckCircleFilled className={classes.checkCircle} /> Must contain one
-          uppercase letter
+          <CheckCircleFilled className={classes.checkCircle} />{" "}
+          {t("pages.personalInfo.passwordChange.checkUpper")}
         </div>
         <div
           className={classNames(classes.checkItem, {
@@ -174,24 +182,27 @@ export const ChangePasswordForm = ({
             [classes.invalid]: !hasNumber,
           })}
         >
-          <CheckCircleFilled className={classes.checkCircle} /> Must contain one
-          number
+          <CheckCircleFilled className={classes.checkCircle} />{" "}
+          {t("pages.personalInfo.passwordChange.checkNumber")}
         </div>
       </div>
 
       <Form.Item
         name="confirmPassword"
-        label="Confirm New Password"
+        label={t("pages.personalInfo.passwordChange.confirmNewPassword")}
         dependencies={["newPassword"]}
         rules={[
-          { required: true, message: "Please confirm your new password!" },
+          {
+            required: true,
+            message: t("pages.personalInfo.passwordChange.confirmRequired"),
+          },
           ({ getFieldValue }) => ({
             validator(_, value) {
               if (!value || getFieldValue("newPassword") === value) {
                 return Promise.resolve();
               }
               return Promise.reject(
-                new Error("The two passwords do not match!")
+                new Error(t("pages.personalInfo.passwordChange.passwordsMismatch")),
               );
             },
           }),

@@ -2,11 +2,14 @@ import styles from "./Plan.module.css";
 import { CheckCircleIcon } from "../../../../assets/icons";
 import { ArrowRightOutlined } from "@ant-design/icons";
 
+export type PlanButtonVariant = "current" | "upgrade" | "downgrade" | "start";
+
 interface PlanProps {
   name: string;
   price: number;
-  period: "monthly" | "yearly";
-  buttonText?: string;
+  periodLabel: string;
+  buttonText: string;
+  buttonVariant: PlanButtonVariant;
   isCurrentPlan?: boolean;
   hideButton?: boolean;
   onButtonClick?: () => void;
@@ -15,8 +18,9 @@ interface PlanProps {
 export const Plan = ({
   name,
   price,
-  period,
-  buttonText = "Get started",
+  periodLabel,
+  buttonText,
+  buttonVariant,
   isCurrentPlan = false,
   hideButton = false,
   onButtonClick,
@@ -30,13 +34,14 @@ export const Plan = ({
     }).format(price);
   };
 
-  // Determine button class based on text
   const getButtonClassName = () => {
-    if (buttonText === "Current Plan") {
+    if (buttonVariant === "current") {
       return `${styles.getStartedButton} ${styles.currentPlan}`;
-    } else if (buttonText === "Downgrade") {
+    }
+    if (buttonVariant === "downgrade") {
       return `${styles.getStartedButton} ${styles.downgrade}`;
-    } else if (buttonText === "Upgrade") {
+    }
+    if (buttonVariant === "upgrade") {
       return `${styles.getStartedButton} ${styles.upgrade}`;
     }
     return styles.getStartedButton;
@@ -46,9 +51,7 @@ export const Plan = ({
     <div className={styles.root}>
       <div className={styles.title}>{name}</div>
       <div className={styles.price}>{formatPrice(price)}</div>
-      <div className={styles.period}>
-        {period === "monthly" ? "per month" : "per year"}
-      </div>
+      <div className={styles.period}>{periodLabel}</div>
       {!hideButton && (
         <button
           className={getButtonClassName()}

@@ -2,7 +2,6 @@ import { createUseStyles } from "react-jss";
 import type { ColumnType } from "antd/es/table";
 import { Spin } from "antd";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
 import { useParams } from "react-router-dom";
 import { useBulkProfile } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { BulkProfileItem } from "../../../../../../../../api/services/financial-integration.type";
@@ -12,9 +11,9 @@ import { formatNumberWithSuffix } from "../../Ownership/utils";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -22,14 +21,14 @@ const useStyles = createUseStyles({
     justifyContent: "space-between",
     alignItems: "center",
     padding: "20px 24px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    backgroundColor: "white",
+    borderBottom: "1px solid var(--app-border)",
+    backgroundColor: "var(--app-surface)",
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   profileTable: {
@@ -37,21 +36,30 @@ const useStyles = createUseStyles({
       textAlign: "center",
       fontWeight: 600,
       fontSize: "12px",
-      color: Color.text.quaternary["500"],
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      color: "var(--app-text-muted)",
+      borderBottom: "1px solid var(--app-border)",
     },
     "& .ant-table-tbody > tr > td": {
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--app-border)",
       padding: "12px 16px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
       borderBottom: "none",
     },
+    "& a": {
+      color: "var(--app-brand)",
+      fontWeight: 600,
+      textDecoration: "none",
+      "&:hover": {
+        color: "var(--app-brand-muted)",
+        textDecoration: "underline",
+      },
+    },
   },
   stateMessage: {
     padding: "24px",
     textAlign: "center",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -149,7 +157,7 @@ export const ProfileTable = () => {
         <div
           style={{
             fontWeight: 600,
-            color: "#181d27",
+            color: "var(--app-text-heading)",
             textAlign: "left",
           }}
         >
@@ -159,9 +167,7 @@ export const ProfileTable = () => {
     },
     ...uniqueProfiles.map((profile) => ({
       title: (
-        <Link to={`/symbol/${profile.symbol}`} color={"#181d27"}>
-          {profile.symbol}
-        </Link>
+        <Link to={`/symbol/${profile.symbol}`}>{profile.symbol}</Link>
       ),
       dataIndex: profile.symbol,
       key: profile.symbol,

@@ -141,6 +141,12 @@
   width: fit-content;
 }
 
+/* Usage progress needs horizontal space; fit-content collapses the bar to 0 width */
+.fieldFullWidth {
+  width: 100%;
+  max-width: 100%;
+}
+
 .fieldLabel {
   font-size: 14px;
   font-weight: 500;
@@ -155,71 +161,6 @@
   color: #181d27;
   line-height: 20px;
   white-space: nowrap;
-}
-
-/* Badges */
-.badgeDiscount {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  background-color: #f9f5ff;
-  border: 1px solid #e9d7fe;
-  color: #6941c6;
-}
-
-.badgeFixed {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  background-color: #eff8ff;
-  border: 1px solid #b2ddff;
-  color: #175cd3;
-}
-
-/* Progress bar */
-.progressRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.progressTrack {
-  flex: 1;
-  height: 8px;
-  background: #e9eaeb;
-  border-radius: 9999px;
-  position: relative;
-  overflow: hidden;
-  max-width: 278px;
-}
-
-.progressFill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 8px;
-  background: #17b26a;
-  border-radius: 9999px;
-}
-
-.progressCount {
-  font-size: 14px;
-  font-weight: 600;
-  color: #181d27;
-  line-height: 20px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  min-width: 44px;
 }
 
 /* Usages table section */

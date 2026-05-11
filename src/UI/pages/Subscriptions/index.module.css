@@ -5,7 +5,7 @@
   margin-bottom: 48px;
   gap: 24px;
   min-height: 320px;
-  background: white;
+  background: var(--app-plans-band-bg);
   grid-template-columns: 300px repeat(var(--plan-count, 1), 1fr);
 }
 
@@ -14,7 +14,7 @@
   position: absolute;
   width: 100%;
   height: 1px;
-  background-color: #e9eaeb;
+  background-color: var(--app-border);
   top: 46px;
   left: 0;
 }
@@ -34,8 +34,7 @@
 .sectionTitle {
   font-weight: 600;
   font-size: 16px;
-  color: #333;
-  color: var(--colors-text-text-brand-secondary-700, #6941c6);
+  color: var(--app-text-heading);
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-sm, 14px);
   font-style: normal;
@@ -55,7 +54,7 @@
   grid-template-columns: 300px repeat(var(--plan-count, 1), 1fr);
 }
 .sectionRow:nth-child(odd) {
-  background: #fafafa;
+  background: var(--app-surface-muted);
 }
 
 .sectionRowTitle {
@@ -63,12 +62,40 @@
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: #666;
+  color: var(--app-text-heading);
   padding: 22px 24px;
 }
 
+.sectionRowTitle svg {
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+}
+
+.featureTextFallback {
+  color: var(--app-text);
+  font-weight: 500;
+}
+
+.emptyPlans {
+  text-align: center;
+  padding: 48px;
+  color: var(--app-text);
+}
+
+.emptyPlansTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--app-text-heading);
+  margin-bottom: 8px;
+}
+
+.emptyPlansHint {
+  font-size: 14px;
+  color: var(--app-text-muted);
+}
+
 .value {
-  color: var(--colors-text-text-tertiary-600, #535862);
+  color: var(--app-text);
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-sm, 14px);
   font-style: normal;
@@ -93,7 +120,7 @@
   align-self: stretch;
   border-radius: var(--radius-md, 8px);
   border: none;
-  background: #7f56d9;
+  background: var(--app-brand);
   box-shadow:
     0 0 0 1px
       var(
@@ -121,48 +148,48 @@
 }
 
 .getStartedButton:hover {
-  background: #6941c6;
+  background: var(--app-brand-muted);
   color: white;
 }
 
 .getStartedButton:disabled {
-  background: #d5d7da;
-  color: #717680;
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
   cursor: not-allowed;
 }
 
 /* Current Plan button style */
 .getStartedButton.currentPlan {
-  background: white;
-  border: 1px solid white;
-  color: #414651;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-heading);
   box-shadow: none;
   cursor: not-allowed;
   opacity: 0.5;
 }
 
 .getStartedButton.currentPlan:hover {
-  background: white;
-  color: #414651;
+  background: var(--app-surface-muted);
+  color: var(--app-text-heading);
 }
 
 /* Downgrade button style */
 .getStartedButton.downgrade {
-  background: #ffffff;
-  border: 1px solid #d5d7da;
-  color: #414651;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-heading);
   box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
 }
 
 .getStartedButton.downgrade:hover {
-  background: #f9fafb;
-  border-color: #9e77ed;
-  color: #414651;
+  background: var(--app-bg);
+  border-color: var(--app-brand-muted);
+  color: var(--app-text-heading);
 }
 
 /* Upgrade button style (default primary) */
 .getStartedButton.upgrade {
-  background: #7f56d9;
+  background: var(--app-brand);
   border: none;
   color: white;
   box-shadow:
@@ -172,7 +199,7 @@
 }
 
 .getStartedButton.upgrade:hover {
-  background: #6941c6;
+  background: var(--app-brand-muted);
   color: white;
 }
 
@@ -224,13 +251,14 @@
     font-size: var(--Font-size-text-sm, 14px);
     line-height: var(--Line-height-text-sm, 20px);
     font-weight: 500;
-    color: var(--colors-text-text-primary-900, #181d27);
+    color: var(--app-text-heading);
   }
 
   .sectionRow .sectionRowTitle svg {
     width: 16px;
     height: 16px;
     flex-shrink: 0;
+    color: var(--app-text-muted);
   }
 
   .sectionRow .value {

@@ -16,11 +16,12 @@ const useStyles = createUseStyles({
     height: "300px",
   },
   customTooltip: {
-    backgroundColor: "white",
-    border: "1px solid #E5E7EB",
+    backgroundColor: "var(--app-surface)",
+    border: "1px solid var(--app-border)",
     borderRadius: "8px",
     padding: "12px",
-    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+    boxShadow: "var(--app-card-shadow)",
+    color: "var(--app-text-heading)",
   },
 });
 
@@ -58,16 +59,21 @@ export const DividendLineChart: React.FC<DividendLineChartProps> = ({
     <div className={classes.chartContainer} style={{ height: `${height}px` }}>
       <ResponsiveContainer width="100%" height="100%">
         <RechartsLineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="var(--app-border-muted)"
+          />
           <XAxis
             dataKey="month"
-            stroke="#6B7280"
+            stroke="var(--app-text-muted)"
+            tick={{ fill: "var(--app-text-muted)" }}
             fontSize={12}
             tickLine={false}
             axisLine={false}
           />
           <YAxis
-            stroke="#6B7280"
+            stroke="var(--app-text-muted)"
+            tick={{ fill: "var(--app-text-muted)" }}
             fontSize={12}
             tickLine={false}
             axisLine={false}

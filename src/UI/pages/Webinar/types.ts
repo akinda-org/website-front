@@ -9,7 +9,18 @@ export type Webinar = {
   attendees?: number;
 };
 
+export type WebinarCategoryLabelKey =
+  | "viewAll"
+  | "financeFundamentals"
+  | "stockScreening"
+  | "strategies"
+  | "instruments"
+  | "riskManagement"
+  | "caseStudies";
+
 export type Category = {
   id: string;
+  /** Sent to the webinars API as `category` (English). */
   name: string;
+  labelKey: WebinarCategoryLabelKey;
 };

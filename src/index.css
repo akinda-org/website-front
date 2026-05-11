@@ -44,7 +44,9 @@ body {
   -webkit-text-size-adjust: 100%;
   font-family: var(--font-product);
   font-family: Inter;
-  background: #ffffff;
+  background: var(--app-bg);
+  color: var(--app-text);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 input,

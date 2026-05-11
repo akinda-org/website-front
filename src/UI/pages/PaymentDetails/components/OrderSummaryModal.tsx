@@ -7,30 +7,7 @@ import { useBuyPricingPlan } from "../../../../api/services/pricing-plan.hooks";
 import type { PricingPlanWithFeatures } from "../../../../api/services/pricing-plan.type";
 import { Paths } from "../../../../router/paths";
 import styles from "./OrderSummaryModal.module.css";
-
-const AlertCircleIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path
-      d="M8 5.33V8M8 10.67H8.007M14.667 8A6.667 6.667 0 1 1 1.333 8a6.667 6.667 0 0 1 13.334 0Z"
-      stroke="#d92d20"
-      strokeWidth="1.33"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const ArrowCircleRightIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path
-      d="M8 1.333A6.667 6.667 0 1 1 8 14.667 6.667 6.667 0 0 1 8 1.333ZM8 10.667 10.667 8 8 5.333M5.333 8h5.334"
-      stroke="#a4a7ae"
-      strokeWidth="1.33"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+import { AlertCircleIcon, XIcon } from "../../../../assets/icons";
 
 type PromoStatus = "idle" | "validating" | "success" | "error";
 
@@ -57,7 +34,10 @@ export default function OrderSummaryModal({
   const [promoCode, setPromoCode] = useState("");
   const [promoStatus, setPromoStatus] = useState<PromoStatus>("idle");
   const [promoError, setPromoError] = useState("");
-  const [discountAmount, setDiscountAmount] = useState<number | null>(null);
+  /** Final subscription price after promo (`discounted_price` from validate API). */
+  const [promoFinalPrice, setPromoFinalPrice] = useState<number | null>(null);
+  /** Dollar amount off, from validate (`original_price` − `discounted_price` when API sends both). */
+  const [promoSavings, setPromoSavings] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -71,8 +51,8 @@ export default function OrderSummaryModal({
   const periodCycle = plan.plan.duration === 365 ? "year" : "month";
 
   const totalPrice =
-    promoStatus === "success" && discountAmount != null
-      ? Math.max(0, planPrice - discountAmount)
+    promoStatus === "success" && promoFinalPrice != null
+      ? promoFinalPrice
       : planPrice;
 
   const handlePromoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,7 +61,8 @@ export default function OrderSummaryModal({
     if (promoStatus !== "idle") {
       setPromoStatus("idle");
       setPromoError("");
-      setDiscountAmount(null);
+      setPromoFinalPrice(null);
+      setPromoSavings(null);
     }
   };
 
@@ -93,9 +74,18 @@ export default function OrderSummaryModal({
         code: promoCode.trim(),
         pricing_plan_id: plan.plan.id,
       });
-      if (res.success || res.data?.valid) {
+      const data = res.data;
+      const accepted =
+        res.success || data?.valid || data?.is_valid;
+      if (accepted && data?.discounted_price != null) {
         setPromoStatus("success");
-        setDiscountAmount(res.data?.discount_amount ?? 0);
+        const basis = data.original_price ?? planPrice;
+        setPromoFinalPrice(data.discounted_price);
+        setPromoSavings(Math.max(0, basis - data.discounted_price));
+      } else if (accepted) {
+        setPromoStatus("success");
+        setPromoFinalPrice(planPrice);
+        setPromoSavings(0);
       } else {
         setPromoStatus("error");
         setPromoError(res.data?.message ?? "Does not exist");
@@ -104,6 +94,15 @@ export default function OrderSummaryModal({
       setPromoStatus("error");
       setPromoError("Does not exist");
     }
+  };
+
+  const handleClearPromo = () => {
+    setPromoCode("");
+    setPromoStatus("idle");
+    setPromoError("");
+    setPromoFinalPrice(null);
+    setPromoSavings(null);
+    inputRef.current?.focus();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -124,14 +123,14 @@ export default function OrderSummaryModal({
         card_id?: string;
         card_token?: string;
         phone_number?: string;
-        promo_code?: string;
+        promocode?: string;
       } = { pricing_plan_id: plan.plan.id };
 
       if (selectedCardId) buyData.card_id = selectedCardId;
       else if (newCardToken) buyData.card_token = newCardToken;
       if (phoneNumber) buyData.phone_number = phoneNumber;
       if (promoStatus === "success" && promoCode)
-        buyData.promo_code = promoCode.trim();
+        buyData.promocode = promoCode.trim();
 
       await buyPlanMutation.mutateAsync(buyData);
 
@@ -157,12 +156,14 @@ export default function OrderSummaryModal({
     setPromoCode("");
     setPromoStatus("idle");
     setPromoError("");
-    setDiscountAmount(null);
+    setPromoFinalPrice(null);
+    setPromoSavings(null);
     onClose();
   };
 
   const inputHasError = promoStatus === "error";
-  const showFocusBorder = isFocused && promoStatus !== "error" && promoStatus !== "success";
+  const showFocusBorder =
+    isFocused && promoStatus !== "error" && promoStatus !== "success";
   const inputClass = [
     styles.inputWrapper,
     showFocusBorder ? styles.inputWrapperFocused : "",
@@ -197,11 +198,11 @@ export default function OrderSummaryModal({
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               placeholder="Enter code"
-              disabled={promoStatus === "validating" || promoStatus === "success"}
+              disabled={
+                promoStatus === "validating" || promoStatus === "success"
+              }
             />
-            {promoStatus === "validating" && (
-              <Spin size="small" />
-            )}
+            {promoStatus === "validating" && <Spin size="small" />}
             {promoStatus === "idle" && promoCode && (
               <button
                 className={styles.inputIconBtn}
@@ -209,7 +210,17 @@ export default function OrderSummaryModal({
                 type="button"
                 aria-label="Apply promo code"
               >
-                <ArrowCircleRightIcon />
+                Apply
+              </button>
+            )}
+            {promoStatus === "success" && (
+              <button
+                className={`${styles.inputIconBtn} ${styles.inputIconBtnClear}`}
+                onClick={handleClearPromo}
+                type="button"
+                aria-label="Clear promo code"
+              >
+                <XIcon />
               </button>
             )}
             {promoStatus === "error" && <AlertCircleIcon />}
@@ -234,10 +245,14 @@ export default function OrderSummaryModal({
         </div>
 
         {/* Discount row */}
-        {promoStatus === "success" && discountAmount != null && (
+        {promoStatus === "success" &&
+          promoSavings != null &&
+          promoSavings > 0 && (
           <div className={styles.row}>
             <span className={styles.rowLabel}>Discount</span>
-            <span className={styles.rowValue}>-${discountAmount.toFixed(2)}</span>
+            <span className={styles.rowValue}>
+              -${promoSavings.toFixed(2)}
+            </span>
           </div>
         )}
 

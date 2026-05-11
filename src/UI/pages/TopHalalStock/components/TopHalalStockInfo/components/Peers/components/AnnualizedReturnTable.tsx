@@ -3,29 +3,29 @@ import type { ColumnType } from "antd/es/table";
 import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Spin } from "antd";
+import { useTranslation } from "react-i18next";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
 import { useBulkAnnualizedReturn } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { AnnualizedReturnData } from "../../../../../../../../api/services/financial-integration.type";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
     padding: "20px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    backgroundColor: "white",
+    borderBottom: "1px solid var(--app-border)",
+    backgroundColor: "var(--app-surface)",
   },
   title: {
     fontSize: "16px",
     fontWeight: 600,
     lineHeight: "24px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   financialTable: {
@@ -33,13 +33,13 @@ const useStyles = createUseStyles({
       borderRadius: 0,
     },
     "& .ant-table-thead > tr > th": {
-      backgroundColor: "white",
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      backgroundColor: "var(--app-surface)",
+      borderBottom: "1px solid var(--app-border)",
       padding: "16px",
       height: "50px",
     },
     "& .ant-table-tbody > tr > td": {
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--app-border)",
       padding: "16px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
@@ -50,7 +50,7 @@ const useStyles = createUseStyles({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "20px",
-    color: "#535862",
+    color: "var(--app-text-muted)",
     textAlign: "left",
   },
   valueCell: {
@@ -74,12 +74,12 @@ const useStyles = createUseStyles({
     fontSize: "12px",
     fontWeight: 600,
     lineHeight: "18px",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
   stateMessage: {
     padding: "24px",
     textAlign: "center",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -94,15 +94,15 @@ const PERIODS: Array<{
   key: keyof AnnualizedReturnData;
   label: string;
 }> = [
-  { key: "5D", label: "1 Week" },
-  { key: "1M", label: "1 Month" },
-  { key: "3M", label: "3 Months" },
-  { key: "6M", label: "6 Months" },
-  { key: "ytd", label: "YTD" },
-  { key: "1Y", label: "1 Year" },
-  { key: "3Y", label: "3 Years" },
-  { key: "5Y", label: "5 Years" },
-  { key: "10Y", label: "10 Years" },
+  { key: "5D", label: "week1" },
+  { key: "1M", label: "month1" },
+  { key: "3M", label: "months3" },
+  { key: "6M", label: "months6" },
+  { key: "ytd", label: "ytd" },
+  { key: "1Y", label: "year1" },
+  { key: "3Y", label: "years3" },
+  { key: "5Y", label: "years5" },
+  { key: "10Y", label: "years10" },
 ];
 
 // Format percentage value
@@ -113,6 +113,7 @@ const formatPercentage = (value: number | null | undefined): string => {
 
 export const AnnualizedReturnTable = () => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
@@ -173,7 +174,7 @@ export const AnnualizedReturnTable = () => {
     const baseColumn: ColumnType<AnnualizedReturnRow> = {
       title: (
         <div className={classes.headerCell}>
-          <span className={classes.headerText}>Symbol</span>
+          <span className={classes.headerText}>{t("pages.topHalal.info.peers.symbol")}</span>
         </div>
       ),
       dataIndex: "symbol",
@@ -189,7 +190,9 @@ export const AnnualizedReturnTable = () => {
       ({ label }) => ({
         title: (
           <div className={classes.headerCell}>
-            <span className={classes.headerText}>{label}</span>
+            <span className={classes.headerText}>
+              {t(`pages.topHalal.info.peers.periods.${label}`)}
+            </span>
           </div>
         ),
         dataIndex: label,
@@ -214,7 +217,7 @@ export const AnnualizedReturnTable = () => {
     );
 
     return [baseColumn, ...periodColumns];
-  }, [classes]);
+  }, [classes, t]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -228,7 +231,9 @@ export const AnnualizedReturnTable = () => {
     if (error) {
       return (
         <div className={classes.stateMessage}>
-          {`Failed to load annualized return data: ${error.message}`}
+          {t("pages.topHalal.info.peers.failedAnnualizedReturn", {
+            message: error.message,
+          })}
         </div>
       );
     }
@@ -236,7 +241,7 @@ export const AnnualizedReturnTable = () => {
     if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>
-          No annualized return data available.
+          {t("pages.topHalal.info.peers.noAnnualizedReturn")}
         </div>
       );
     }
@@ -260,7 +265,7 @@ export const AnnualizedReturnTable = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Annualized Return %</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.peers.annualizedReturnTitle")}</h3>
       </div>
 
       {renderContent()}

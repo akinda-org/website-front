@@ -29,7 +29,7 @@ type AuthContextType = {
 };
 
 export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
+  undefined,
 );
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -48,6 +48,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       localStorage.removeItem("user");
     }
   }, [user]);
+
+  // Слушаем auth:logout (например, при 401 из api interceptor) для синхронизации состояния
+  useEffect(() => {
+    const handleAuthLogout = () => {
+      setUser(null);
+      setTokenState(null);
+    };
+    window.addEventListener("auth:logout", handleAuthLogout);
+    return () => window.removeEventListener("auth:logout", handleAuthLogout);
+  }, []);
 
   // при монтировании попробуем подтянуть пользователя
   useEffect(() => {
@@ -153,7 +163,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         user: convertedUser,
         role: convertedUser.role,
         client_type: {
-          id: convertedUser.client_type_id || "",
+          id: apiUser.client_type_id || "",
           name: "",
           created_at: "",
           updated_at: "",
@@ -222,7 +232,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         user: convertedUser,
         role: convertedUser.role,
         client_type: {
-          id: convertedUser.client_type_id || "",
+          id: apiUser.client_type_id || "",
           name: "",
           created_at: "",
           updated_at: "",
@@ -291,7 +301,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         user: convertedUser,
         role: convertedUser.role,
         client_type: {
-          id: convertedUser.client_type_id || "",
+          id: apiUser.client_type_id || "",
           name: "",
           created_at: "",
           updated_at: "",
@@ -313,7 +323,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     setTokenState(null);
     // user будет удалён из localStorage через useEffect
-    
+
     // Диспатчим событие для очистки Google SDK
     window.dispatchEvent(new Event("auth:logout"));
   };

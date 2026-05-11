@@ -2,12 +2,15 @@ import React, { useState } from "react";
 import styles from "./NewsCard.module.css";
 import type { News } from "../../../api/services/news.type";
 import { Flex } from "antd";
+import { useTranslation } from "react-i18next";
+import { normalizeNullableText } from "../../../utils/textEncoding";
 
 interface NewsCardProps {
   news: News;
 }
 
 export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
+  const { t } = useTranslation();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
@@ -36,6 +39,11 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
   };
 
   const bodyPreview = news.body ? stripHtml(news.body).substring(0, 150) : "";
+  const safeTitle = normalizeNullableText(news.title);
+  const safeBody = normalizeNullableText(news.body);
+  const safeBodyPreview = normalizeNullableText(bodyPreview);
+  const safeAuthor = normalizeNullableText(news.author);
+  const safeStatus = normalizeNullableText(news.news_status);
 
   const getStatusClassName = (status: string): string => {
     switch (status) {
@@ -74,7 +82,7 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
         ) : (
           <img
             src={imageUrl}
-            alt={news.title}
+              alt={safeTitle}
             loading="lazy"
             onLoad={handleImageLoad}
             onError={handleImageError}
@@ -83,25 +91,25 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
         )}
       </div>
       <div className={styles.cardBody}>
-        <div className={styles.cardTitle}>{news.title}</div>
+        <div className={styles.cardTitle}>{safeTitle}</div>
         {bodyPreview && (
           <div className={styles.cardBodyText}>
-            {bodyPreview}
-            {news.body}
+            {safeBodyPreview}
+            {safeBody}
           </div>
         )}
         <Flex align="center" gap={12}>
-          <div className={styles.cardAuthor}>{news.author}</div>
+          <div className={styles.cardAuthor}>{safeAuthor}</div>
           <div className={styles.tag}>
-            {news.news_status?.trim() && (
+            {safeStatus.trim() && (
               <div
-                className={`${styles.status} ${getStatusClassName(news.news_status)}`}
+                className={`${styles.status} ${getStatusClassName(safeStatus)}`}
               >
-                {news.news_status}
+                {safeStatus}
               </div>
             )}
             {news.read_time && (
-              <div className={styles.readTime}>{news.read_time} min read</div>
+              <div className={styles.readTime}>{t("pages.news.minRead", { count: news.read_time })}</div>
             )}
           </div>
         </Flex>
@@ -109,3 +117,5 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
     </div>
   );
 };
+
+

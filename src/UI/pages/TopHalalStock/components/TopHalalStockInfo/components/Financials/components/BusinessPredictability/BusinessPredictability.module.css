@@ -2,8 +2,8 @@
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
   gap: 20px;
-  background: #ffffff;
-  border: 1px solid #e9eaeb;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 32px;
@@ -50,7 +50,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 20px;
-  color: #535862;
+  color: var(--app-text-secondary);
   white-space: nowrap;
 }
 
@@ -72,7 +72,7 @@
 }
 
 .starEmpty {
-  fill: #f5f5f5;
+  fill: var(--app-border-muted);
 }
 
 .helpIcon {
@@ -84,8 +84,8 @@
 }
 
 .table {
-  background: #ffffff;
-  border: 1px solid #e9eaeb;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: inherit;
   width: 100%;
 }
@@ -108,7 +108,7 @@
   align-items: center;
   height: 54px;
   padding: 16px 24px;
-  border-bottom: 1px solid #e9eaeb;
+  border-bottom: 1px solid var(--app-border);
   box-sizing: border-box;
 }
 
@@ -124,7 +124,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 20px;
-  color: #181d27;
+  color: var(--app-text-heading);
   white-space: nowrap;
 }
 
@@ -133,7 +133,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 20px;
-  color: #535862;
+  color: var(--app-text-secondary);
   white-space: nowrap;
 }
 
@@ -167,7 +167,7 @@
   font-weight: 600;
   font-size: 20px;
   line-height: 30px;
-  color: #181d27;
+  color: var(--app-text-heading);
   white-space: nowrap;
 }
 
@@ -263,7 +263,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 18px;
-  color: #535862;
+  color: var(--app-text-secondary);
   margin-bottom: 2px;
 }
 
@@ -272,7 +272,7 @@
   font-weight: 600;
   font-size: 20px;
   line-height: 30px;
-  color: #181d27;
+  color: var(--app-text-heading);
 }
 
 .divider {
@@ -283,7 +283,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  background: #e9eaeb;
+  background: var(--app-border);
 }
 
 .description {
@@ -298,7 +298,7 @@
   font-weight: 400;
   font-size: 16px;
   line-height: 24px;
-  color: #535862;
+  color: var(--app-text-secondary);
 }
 
 .descriptionText span.highlight {
@@ -374,7 +374,7 @@
 }
 
 .progressbarPrice .label {
-  color: #535862;
+  color: var(--app-text-secondary);
   text-align: center;
   font-size: 12px;
   font-weight: 500;
@@ -383,7 +383,7 @@
 }
 
 .progressbarPrice .price {
-  color: #181d27;
+  color: var(--app-text-heading);
   text-align: center;
   font-size: 20px;
   font-weight: 600;

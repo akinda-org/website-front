@@ -1,13 +1,12 @@
 import type { ColumnsType } from "antd/es/table";
 import { TextTableValue } from "../../../../../../../components/TableValues/TextTableValue/TextTableValue";
+import i18n from "../../../../../../../../i18n/i18n";
 import type {
   IncomeStatementItem,
   BalanceSheetItem,
   CashFlowStatementItem,
   RatiosItem,
 } from "../../../../../../../../api/services/financial-integration.type";
-import { Color } from "../../../../../../../../assets/colors";
-
 type ReportType = "Income" | "Balance Sheet" | "Cash Flow" | "Ratios";
 
 interface GetColumnsParams {
@@ -215,7 +214,7 @@ const renderTableCell = (value: string, record: any) => {
       return <TextTableValue text={value} color={color} />;
     }
   }
-  return <TextTableValue text={value} color={Color.text.tertiary[600]} />;
+  return <TextTableValue text={value} color="var(--app-text-heading)" />;
 };
 
 // Create table columns
@@ -227,7 +226,7 @@ export const getFinancialsTableColumns = ({
 }: GetColumnsParams): ColumnsType<any> => {
   const baseColumns: ColumnsType<any> = [
     {
-      title: "Metric",
+      title: i18n.t("pages.topHalal.info.financials.metric"),
       dataIndex: "metric",
       key: "metric",
       fixed: "left",
@@ -247,7 +246,9 @@ export const getFinancialsTableColumns = ({
 
     periods.forEach((period) => {
       const isQuarterly = selectedPeriod === "Quarterly";
-      const title = isQuarterly ? period : `FY ${period}`;
+      const title = isQuarterly
+        ? period
+        : i18n.t("pages.topHalal.info.financials.fyPeriod", { period });
       baseColumns.push({
         title,
         dataIndex: period as string,

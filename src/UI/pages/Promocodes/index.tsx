@@ -18,11 +18,17 @@ import type {
 } from "../../../api/services/promocode.type";
 import { PathGenerators } from "../../../router/paths";
 import { PromocodesTableTitle } from "./components/PromocodesTableTitle";
+import { PromocodeTypeBadge } from "./components/PromocodeTypeBadge/PromocodeTypeBadge";
+import { PromocodeUsageProgress } from "./components/PromocodeUsageProgress/PromocodeUsageProgress";
 import styles from "./index.module.css";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 
 const STATUS_STYLE_MAP: Record<string, { label: string; className: string }> = {
   Active: { label: "Active", className: styles.badgeActive },
-  "Limit reached": { label: "Limit reached", className: styles.badgeLimitReached },
+  "Limit reached": {
+    label: "Limit reached",
+    className: styles.badgeLimitReached,
+  },
   Expired: { label: "Expired", className: styles.badgeExpired },
   Inactive: { label: "Inactive", className: styles.badgeInactive },
 };
@@ -35,35 +41,13 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={style.className}>{style.label}</span>;
 }
 
-function TypeBadge({ type }: { type: string }) {
-  if (type === "free_period" || type === "fixed") {
-    return <span className={styles.badgeFreeTrial}>Free period</span>;
-  }
-  return <span className={styles.badgeDiscount}>Discount</span>;
-}
-
-function UsageCell({ usageLimit }: { usageLimit: number | null }) {
-  if (usageLimit === null) {
-    return <span className={styles.validity}>Unlimited</span>;
-  }
-  return (
-    <div className={styles.usageCell}>
-      <div className={styles.progressTrack}>
-        <div
-          className={styles.progressFill}
-          style={{ width: "0%", backgroundColor: "#17b26a" }}
-        />
-      </div>
-      <span className={styles.usageCount}>{usageLimit}</span>
-    </div>
-  );
-}
-
 export default function Promocodes() {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  const isMobile = useIsMobile();
 
   const {
     data: promocodesResponse,
@@ -86,9 +70,11 @@ export default function Promocodes() {
     {
       title: "Name",
       key: "name",
+      width: isMobile ? "100%" : undefined,
       render: (record: Promocode) => (
         <div>
           <div className={styles.codeName}>{record.code}</div>
+          <div className={styles.promocodeTitle}>{record.title}</div>
         </div>
       ),
     },
@@ -97,53 +83,37 @@ export default function Promocodes() {
       key: "type",
       onHeaderCell: () => ({ className: "promocodes-col-type" }),
       onCell: () => ({ className: "promocodes-col-type" }),
-      render: (record: Promocode) => <TypeBadge type={record.type} />,
+      render: (record: Promocode) => <PromocodeTypeBadge type={record.type} />,
     },
     {
-      title: "Billing Cycles",
-      key: "billing_cycles",
+      title: "Validity",
+      key: "validity",
       onHeaderCell: () => ({ className: "promocodes-col-validity" }),
       onCell: () => ({ className: "promocodes-col-validity" }),
       render: (record: Promocode) => (
-        <span className={styles.validity}>
-          {record.billing_cycles} {record.billing_cycles === 1 ? "cycle" : "cycles"}
-        </span>
+        <div className={styles.validity}>
+          {record.start_date
+            ? dayjs(record.start_date).format("D.MM.YYYY")
+            : "-"}{" "}
+          — {record.end_date ? dayjs(record.end_date).format("D.MM.YYYY") : "-"}
+        </div>
       ),
     },
     {
-      title: "Discount",
-      key: "discount_value",
+      title: "Usage",
+      key: "usage",
+      dataIndex: "usage_limit",
       onHeaderCell: () => ({ className: "promocodes-col-usage" }),
       onCell: () => ({ className: "promocodes-col-usage" }),
-      render: (record: Promocode) => (
-        <span className={styles.validity}>
-          {record.type === "free_period" || record.type === "fixed"
-            ? "Free"
-            : record.type === "discount"
-              ? `${record.discount_value}%`
-              : `${record.discount_value}%`}
-        </span>
-      ),
-    },
-    {
-      title: "Usage limit",
-      key: "usage_limit",
-      onHeaderCell: () => ({ className: "promocodes-col-usage" }),
-      onCell: () => ({ className: "promocodes-col-usage" }),
-      width: 180,
-      render: (record: Promocode) => (
-        <UsageCell usageLimit={record.usage_limit} />
-      ),
-    },
-    {
-      title: "Created",
-      key: "created_at",
-      onHeaderCell: () => ({ className: "promocodes-col-validity" }),
-      onCell: () => ({ className: "promocodes-col-validity" }),
-      render: (record: Promocode) => (
-        <span className={styles.validity}>
-          {dayjs(record.created_at).format("DD.MM.YYYY")}
-        </span>
+      width: 200,
+      render: (_: unknown, record: Promocode) => (
+        <PromocodeUsageProgress
+          variant="table"
+          currentUsage={
+            record?.used_count ?? record?.usage_count ?? 0
+          }
+          usageLimit={record?.usage_limit ?? null}
+        />
       ),
     },
     {
@@ -171,7 +141,8 @@ export default function Promocodes() {
                     Edit
                   </Flex>
                 ),
-                onClick: () => navigate(PathGenerators.PROMOCODES_CREATE_ID(record.id)),
+                onClick: () =>
+                  navigate(PathGenerators.PROMOCODES_CREATE_ID(record.id)),
               },
               {
                 key: "delete",
@@ -207,8 +178,9 @@ export default function Promocodes() {
   }
 
   const responseData = (promocodesResponse as GetPromocodesResponse)?.data;
+
   const tableData =
-    responseData?.promo_codes?.map((item: Promocode) => ({
+    responseData?.map((item: Promocode) => ({
       ...item,
       key: item.id,
     })) ?? [];
@@ -221,13 +193,14 @@ export default function Promocodes() {
       title={() => <PromocodesTableTitle />}
       loading={isLoading}
       onRow={(record) => ({
-        onClick: () => navigate(PathGenerators.PROMOCODES_DETAILS_ID(record.id)),
+        onClick: () =>
+          navigate(PathGenerators.PROMOCODES_DETAILS_ID(record.id)),
         style: { cursor: "pointer" },
       })}
       pagination={{
         current: currentPage,
         pageSize: pageSize,
-        total: responseData?.total ?? 0,
+        total: promocodesResponse?.pagination.total ?? 0,
         showSizeChanger: true,
         showQuickJumper: true,
         showTotal: (total, range) =>

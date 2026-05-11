@@ -5,12 +5,12 @@
   flex-shrink: 0;
 }
 .name {
-  color: #181d27;
+  color: var(--app-text-heading);
   font-weight: 500;
   line-height: 20px;
 }
 
 .email {
-  color: #535862;
+  color: var(--app-text-muted);
   line-height: 20px;
 }

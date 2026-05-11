@@ -124,7 +124,7 @@
 }
 
 .content blockquote {
-    border-left: 4px solid #E9EAEB;
+    border-left: 4px solid var(--app-border);
     padding-left: 16px;
     margin: 24px 0;
     font-style: italic;
@@ -139,7 +139,7 @@
 
 .content table th,
 .content table td {
-    border: 1px solid #E9EAEB;
+    border: 1px solid var(--app-border);
     padding: 12px;
     text-align: left;
 }
@@ -153,6 +153,6 @@
     display: flex;
     gap: 12px;
     align-items: center;
-    border-top: 1px solid #E9EAEB;
+    border-top: 1px solid var(--app-border);
     padding-top: 24px;
 }

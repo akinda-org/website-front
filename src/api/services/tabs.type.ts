@@ -11,8 +11,12 @@ export type TabType =
   | "peers";
 
 export interface TrackTabAccessResponse {
-  data: Record<string, unknown>;
-  error: string;
-  message: string;
   success: boolean;
+  message: string;
+  data: {
+    token: string;
+    limit: number;
+    remaining: number;
+    used: number;
+  };
 }

@@ -41,7 +41,7 @@ export const CourseContentBlock = () => {
     return (
         <div className={styles.wrapper}>
             <div className={styles.title}>Course content</div>
-            <Collapse style={{ background: "white" }} items={items} defaultActiveKey={['1']} />
+            <Collapse style={{ background: "var(--app-surface)" }} items={items} defaultActiveKey={['1']} />
         </div>
     )
 }

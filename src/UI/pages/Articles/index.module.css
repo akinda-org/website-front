@@ -21,18 +21,12 @@
 .emptyText {
   font-size: 16px;
   line-height: 24px;
-  color: #535862;
+  color: var(--app-text);
   margin: 0;
 }
 
 .categoriesSelect {
   display: none;
-}
-
-.pagination {
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
 }
 
 @media (max-width: 992px) {

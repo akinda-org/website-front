@@ -1,14 +1,10 @@
 import React from "react";
 import { LockOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../CustomAntdComponents/Button";
 import { Paths } from "../../../router/paths";
 import styles from "./LockDisplay.module.css";
-
-export const LOCK_DISPLAY_402 = {
-  text: "You have reached your limit, upgrade to get more",
-  buttonText: "Upgrade Now",
-} as const;
 
 interface LockDisplayProps {
   text?: string;
@@ -24,14 +20,20 @@ export const LockDisplay: React.FC<LockDisplayProps> = ({
   height = "calc(100vh - 150px)",
   status,
 }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const isUpgrade = status === 402;
   const displayText =
     text ??
-    (isUpgrade ? LOCK_DISPLAY_402.text : "Please login to access this content");
+    (isUpgrade
+      ? t("pages.lockDisplay.upgradePrompt")
+      : t("pages.lockDisplay.loginPrompt"));
   const displayButtonText =
-    buttonText ?? (isUpgrade ? LOCK_DISPLAY_402.buttonText : "Login");
+    buttonText ??
+    (isUpgrade
+      ? t("pages.lockDisplay.upgradeButton")
+      : t("pages.lockDisplay.loginButton"));
 
   const handleClick = () => {
     if (isUpgrade) {

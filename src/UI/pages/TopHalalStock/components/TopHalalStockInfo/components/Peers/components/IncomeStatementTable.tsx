@@ -3,17 +3,17 @@ import type { ColumnType } from "antd/es/table";
 import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Spin } from "antd";
+import { useTranslation } from "react-i18next";
 import Table from "../../../../../../../../../src/UI/components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../../src/assets/colors";
 import { useBulkIncomeStatement } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { IncomeStatementItem } from "../../../../../../../../api/services/financial-integration.type";
 import { useIsMobile } from "../../../../../../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -21,14 +21,14 @@ const useStyles = createUseStyles({
     justifyContent: "space-between",
     alignItems: "center",
     padding: "20px 24px",
-    borderBottom: `1px solid ${Color.border.secondary}`,
-    backgroundColor: "white",
+    borderBottom: "1px solid var(--app-border)",
+    backgroundColor: "var(--app-surface)",
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   financialTable: {
@@ -36,11 +36,11 @@ const useStyles = createUseStyles({
       textAlign: "center",
       fontWeight: 600,
       fontSize: "12px",
-      color: Color.text.quaternary["500"],
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      color: "var(--app-text-muted)",
+      borderBottom: "1px solid var(--app-border)",
     },
     "& .ant-table-tbody > tr > td": {
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--app-border)",
       padding: "12px 16px",
     },
     "& .ant-table-tbody > tr:last-child > td": {
@@ -51,12 +51,12 @@ const useStyles = createUseStyles({
     textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
-    color: "#181d27",
+    color: "var(--app-text-heading)",
   },
   stateMessage: {
     padding: "24px",
     textAlign: "center",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -66,25 +66,23 @@ interface IncomeStatementRow {
   [symbol: string]: string | number;
 }
 
-// Map of income statement attributes to display labels
-// Ordered according to user requirements
-const INCOME_STATEMENT_ATTRIBUTES: Array<{
+const INCOME_STATEMENT_ATTR_DEFS: Array<{
   key: keyof IncomeStatementItem;
-  label: string;
+  labelKey: string;
 }> = [
-  { key: "revenue", label: "Revenue" },
-  { key: "grossProfit", label: "Revenue Grows" },
-  { key: "costOfRevenue", label: "Cost of Revenue" },
-  { key: "grossProfit", label: "Gross Profit" },
+  { key: "revenue", labelKey: "revenue" },
+  { key: "grossProfit", labelKey: "revenueGrowsShort" },
+  { key: "costOfRevenue", labelKey: "costOfRevenue" },
+  { key: "grossProfit", labelKey: "grossProfit" },
   {
     key: "generalAndAdministrativeExpenses",
-    label: "Selling, General & Admin",
+    labelKey: "sellingGeneralAdmin",
   },
-  { key: "researchAndDevelopmentExpenses", label: "Research, Development" },
-  { key: "operatingExpenses", label: "Other Operating Expenses" },
-  { key: "operatingIncome", label: "Operating Income" },
-  { key: "interestExpense", label: "Interest Expenses" },
-  { key: "interestIncome", label: "Interest Invest Income" },
+  { key: "researchAndDevelopmentExpenses", labelKey: "researchDevelopmentComma" },
+  { key: "operatingExpenses", labelKey: "otherOperatingExpenses" },
+  { key: "operatingIncome", labelKey: "operatingIncome" },
+  { key: "interestExpense", labelKey: "interestExpensePlural" },
+  { key: "interestIncome", labelKey: "interestIncomeInvest" },
 ];
 
 // Truncate number to two decimals without rounding
@@ -118,9 +116,19 @@ const formatNumber = (value: number | null | undefined): string => {
 
 export const IncomeStatementTable = () => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { symbol = "AAPL" } = useParams();
   const requestSymbols = useMemo(() => [symbol.toUpperCase()], [symbol]);
+
+  const incomeStatementAttributes = useMemo(
+    () =>
+      INCOME_STATEMENT_ATTR_DEFS.map((def) => ({
+        ...def,
+        label: t(`pages.topHalal.info.financials.labels.${def.labelKey}`),
+      })),
+    [t],
+  );
 
   const { data, isLoading, error } = useBulkIncomeStatement(
     { symbols: requestSymbols },
@@ -153,7 +161,7 @@ export const IncomeStatementTable = () => {
 
   // Create table rows from income statement attributes
   const tableData: IncomeStatementRow[] = useMemo(() => {
-    return INCOME_STATEMENT_ATTRIBUTES.map(({ key, label }, index) => {
+    return incomeStatementAttributes.map(({ key, label }, index) => {
       const row: IncomeStatementRow = {
         key: `${key}-${index}`, // Use index to make unique keys for duplicate grossProfit
         attribute: label,
@@ -176,12 +184,14 @@ export const IncomeStatementTable = () => {
 
       return row;
     });
-  }, [incomeStatementData, allSymbols]);
+  }, [incomeStatementData, allSymbols, incomeStatementAttributes]);
+
+  const metricTitle = t("pages.topHalal.info.financials.metric");
 
   // Create dynamic columns based on available symbols
   const columns: ColumnType<IncomeStatementRow>[] = useMemo(() => {
     const baseColumn: ColumnType<IncomeStatementRow> = {
-      title: "",
+      title: metricTitle,
       dataIndex: "attribute",
       key: "attribute",
       width: 150,
@@ -190,7 +200,7 @@ export const IncomeStatementTable = () => {
         <div
           style={{
             fontWeight: 600,
-            color: "#181d27",
+            color: "var(--app-text-heading)",
             textAlign: "left",
           }}
         >
@@ -213,7 +223,7 @@ export const IncomeStatementTable = () => {
     );
 
     return [baseColumn, ...symbolColumns];
-  }, [allSymbols, classes.valueCell]);
+  }, [allSymbols, classes.valueCell, metricTitle]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -227,7 +237,9 @@ export const IncomeStatementTable = () => {
     if (error) {
       return (
         <div className={classes.stateMessage}>
-          {`Failed to load income statement data: ${error.message}`}
+          {t("pages.topHalal.info.peers.failedIncomeStatement", {
+            message: error.message,
+          })}
         </div>
       );
     }
@@ -235,7 +247,7 @@ export const IncomeStatementTable = () => {
     if (!tableData.length) {
       return (
         <div className={classes.stateMessage}>
-          No income statement data available.
+          {t("pages.topHalal.info.peers.noIncomeStatement")}
         </div>
       );
     }
@@ -259,7 +271,7 @@ export const IncomeStatementTable = () => {
   return (
     <div className={classes.container}>
       <div className={classes.header}>
-        <h3 className={classes.title}>Income Statement</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.peers.incomeStatementTitle")}</h3>
       </div>
       {renderContent()}
     </div>

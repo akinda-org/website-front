@@ -12,6 +12,7 @@ import type {
   GetPricingPlanHistoryQuery,
   PricingPlanHistoryResponse,
   PaymentInfoResponse,
+  BuyPricingPlanRequest,
 } from "./pricing-plan.type";
 
 // Pricing Plans API
@@ -138,12 +139,7 @@ export const deleteFeature = async (key: string): Promise<void> => {
 };
 
 // Subscription API
-export const buyPricingPlan = async (data: {
-  card_id?: string;
-  card_token?: string;
-  phone_number?: string;
-  pricing_plan_id: number;
-}): Promise<{
+export const buyPricingPlan = async (data: BuyPricingPlanRequest): Promise<{
   data: any;
   success: boolean;
   message: string;

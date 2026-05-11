@@ -1,0 +1,55 @@
+.badgeFreePlan {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #ecfdf3;
+  border: 1px solid #abefc6;
+  color: #067647;
+}
+
+.badgeFixedDiscount {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #eff8ff;
+  border: 1px solid #b2ddff;
+  color: #175cd3;
+}
+
+.badgePercentDiscount {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: var(--app-surface-warm, #f9f5ff);
+  border: 1px solid var(--app-accent-border, #e9d7fe);
+  color: var(--app-brand-muted, #6941c6);
+}
+
+.badgeFallback {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-color: #fafafa;
+  border: 1px solid #e9eaeb;
+  color: #414651;
+}

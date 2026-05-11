@@ -1,8 +1,9 @@
+import axios from "axios";
 import { App, DatePicker, Form, Input, InputNumber, Popconfirm } from "antd";
 import { Select } from "../../../../components/CustomAntdComponents/Select";
-import Icon from "@ant-design/icons";
+import Icon, { DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import {
@@ -12,14 +13,18 @@ import {
   useDeletePromocode,
 } from "../../../../../api/services/promocode.hooks";
 import type { CreatePromocodeRequest } from "../../../../../api/services/promocode.type";
+import { usePricingPlans } from "../../../../../api/services/pricing-plan.hooks";
 import { Paths, PathGenerators } from "../../../../../router/paths";
+import { formatPromocodeValueDisplay } from "../../utils/formatPromocodeValueDisplay";
+import { isUnlimitedUsageLimit } from "../PromocodeUsageProgress/PromocodeUsageProgress";
 import styles from "./index.module.css";
 
-type PromoType = "free_period" | "discount";
+type PromoType = "free_plan" | "percent_discount" | "fixed_discount";
 type DurationTab = 1 | 2 | 3 | "custom";
 type BillingPeriod = "monthly" | "yearly" | "both";
-type ExpirationMode = "specific_date" | "n_days";
 type PlansMode = "all" | "select";
+
+const TODAY = new Date();
 
 const TagIconSvg = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -146,17 +151,26 @@ export default function PromocodesCreate() {
   const { message } = App.useApp();
   const [form] = Form.useForm();
 
-  const [promoType, setPromoType] = useState<PromoType>("free_period");
+  const [promoType, setPromoType] = useState<PromoType>("free_plan");
   const [durationTab, setDurationTab] = useState<DurationTab>(1);
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("both");
   const [unlimited, setUnlimited] = useState(false);
-  const [expirationMode, setExpirationMode] =
-    useState<ExpirationMode>("specific_date");
+  const [validityIndefinite, setValidityIndefinite] = useState(false);
   const [plansMode, setPlansMode] = useState<PlansMode>("all");
 
-  const titleValue: string = Form.useWatch("title", form) ?? "";
+  const startDateValue = Form.useWatch("start_date", form);
+  const endDateValue = Form.useWatch("end_date", form);
+  const discountValueWatch = Form.useWatch("discount_value", form) as
+    | number
+    | undefined;
+  const billingCyclesCustomWatch = Form.useWatch(
+    "billing_cycles_custom",
+    form,
+  ) as number | undefined;
 
   const { data: promoResponse, isLoading } = usePromocode(id ?? "");
+  const { data: pricingPlans, isLoading: pricingPlansLoading } =
+    usePricingPlans();
   const createMutation = useCreatePromocode();
   const updateMutation = useUpdatePromocode();
   const deleteMutation = useDeletePromocode();
@@ -164,10 +178,46 @@ export default function PromocodesCreate() {
   const promocode = promoResponse?.data;
   const isMutating = createMutation.isPending || updateMutation.isPending;
 
+  const resolvedBillingCycles = useMemo(() => {
+    if (durationTab === "custom") {
+      return Math.max(1, Math.floor(billingCyclesCustomWatch ?? 1));
+    }
+    return Math.max(1, durationTab as number);
+  }, [durationTab, billingCyclesCustomWatch]);
+
+  const promocodeValuePreview = useMemo(() => {
+    const discountForFormat =
+      promoType === "free_plan"
+        ? discountValueWatch != null && discountValueWatch > 0
+          ? discountValueWatch
+          : 100
+        : (discountValueWatch ?? 0);
+    return formatPromocodeValueDisplay(
+      promoType,
+      discountForFormat,
+      resolvedBillingCycles,
+      { durationUnit: "month" },
+    );
+  }, [promoType, discountValueWatch, resolvedBillingCycles]);
+
+  const pricingPlanSelectOptions = useMemo(() => {
+    if (!pricingPlans?.length) return [];
+    return [...pricingPlans]
+      .sort((a, b) => a.plan.position - b.plan.position)
+      .map((item) => ({
+        value: String(item.plan.id),
+        label: item.plan.name,
+      }));
+  }, [pricingPlans]);
+
   useEffect(() => {
     if (isEdit && promocode) {
       const type: PromoType =
-        promocode.type === "free_period" ? "free_period" : "discount";
+        promocode.type === "free_plan" ||
+        promocode.type === "percent_discount" ||
+        promocode.type === "fixed_discount"
+          ? (promocode.type as PromoType)
+          : "free_plan";
       setPromoType(type);
 
       const cycles = promocode.billing_cycles ?? 1;
@@ -178,11 +228,7 @@ export default function PromocodesCreate() {
         form.setFieldValue("billing_cycles_custom", cycles);
       }
 
-      setUnlimited(promocode.usage_limit === null);
-
-      if (promocode.end_date) {
-        setExpirationMode("specific_date");
-      }
+      setUnlimited(isUnlimitedUsageLimit(promocode.usage_limit));
 
       setPlansMode(
         promocode.pricing_plan_ids && promocode.pricing_plan_ids.length > 0
@@ -190,12 +236,16 @@ export default function PromocodesCreate() {
           : "all",
       );
 
+      setValidityIndefinite(!promocode.start_date && !promocode.end_date);
+
       form.setFieldsValue({
         code: promocode.code,
         title: promocode.title ?? promocode.description ?? "",
         is_active: promocode.is_active ? "active" : "inactive",
         discount_value: promocode.discount_value,
-        usage_limit: promocode.usage_limit,
+        usage_limit: isUnlimitedUsageLimit(promocode.usage_limit)
+          ? undefined
+          : promocode.usage_limit,
         start_date: promocode.start_date ? dayjs(promocode.start_date) : null,
         end_date: promocode.end_date ? dayjs(promocode.end_date) : null,
         pricing_plan_ids: (promocode.pricing_plan_ids ?? []).map(String),
@@ -216,24 +266,21 @@ export default function PromocodesCreate() {
         code: values.code,
         type: promoType,
         discount_value:
-          promoType === "discount" ? (values.discount_value ?? 0) : 0,
+          promoType === "percent_discount" || promoType === "fixed_discount"
+            ? (values.discount_value ?? 0)
+            : 0,
         billing_cycles,
-        usage_limit: unlimited ? null : (values.usage_limit ?? null),
+        usage_limit: unlimited ? 0 : (values.usage_limit ?? null),
         is_active: values.is_active === "active",
         title: values.title ?? undefined,
-        start_date: values.start_date
-          ? (values.start_date as dayjs.Dayjs).toISOString()
-          : null,
+        start_date:
+          validityIndefinite || !values.start_date
+            ? null
+            : (values.start_date as dayjs.Dayjs).toISOString(),
         end_date:
-          expirationMode === "specific_date"
-            ? values.end_date
-              ? (values.end_date as dayjs.Dayjs).toISOString()
-              : null
-            : values.end_date_days != null
-              ? dayjs()
-                  .add(values.end_date_days as number, "day")
-                  .toISOString()
-              : null,
+          validityIndefinite || !values.end_date
+            ? null
+            : (values.end_date as dayjs.Dayjs).toISOString(),
         pricing_plan_ids:
           plansMode === "all"
             ? []
@@ -250,8 +297,18 @@ export default function PromocodesCreate() {
         message.success("Promo code created successfully");
       }
       navigate(Paths.PROMOCODES);
-    } catch {
-      // form validation errors shown inline
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        const msg = err.response?.data?.error ?? "An unexpected error occurred";
+        message.error(msg);
+        return;
+      }
+      const errorFields = (err as { errorFields?: unknown })?.errorFields;
+      if (Array.isArray(errorFields) && errorFields.length > 0) {
+        message.error(
+          "Please fill in all required fields before continuing.",
+        );
+      }
     }
   };
 
@@ -330,7 +387,12 @@ export default function PromocodesCreate() {
                 okText="Yes"
                 cancelText="No"
               >
-                <Button danger loading={deleteMutation.isPending}>
+                <Button
+                  variant="solid"
+                  color={"danger"}
+                  icon={<DeleteOutlined />}
+                  loading={deleteMutation.isPending}
+                >
                   Delete
                 </Button>
               </Popconfirm>
@@ -353,6 +415,18 @@ export default function PromocodesCreate() {
             </div>
             <div className={styles.formCard}>
               <div className={styles.formCardContent}>
+                {/* Title */}
+                <div>
+                  <FieldLabel>Internal note</FieldLabel>
+                  <Form.Item name="title" style={{ marginBottom: 0 }}>
+                    <Input.TextArea
+                      placeholder="Optional internal description"
+                      rows={4}
+                      maxLength={300}
+                    />
+                  </Form.Item>
+                </div>
+
                 {/* Promo code */}
                 <div>
                   <FieldLabel required>Promo code</FieldLabel>
@@ -370,21 +444,6 @@ export default function PromocodesCreate() {
                     <Input placeholder="e.g., SAVE50" />
                   </Form.Item>
                   <div className={styles.fieldHint}>Uppercase recommended</div>
-                </div>
-
-                {/* Internal note */}
-                <div>
-                  <FieldLabel>Internal note</FieldLabel>
-                  <Form.Item name="title" style={{ marginBottom: 0 }}>
-                    <Input.TextArea
-                      placeholder="Optional internal description"
-                      rows={4}
-                      maxLength={300}
-                    />
-                  </Form.Item>
-                  <div className={styles.charCount}>
-                    {300 - titleValue.length} characters left
-                  </div>
                 </div>
 
                 {/* Status */}
@@ -429,21 +488,26 @@ export default function PromocodesCreate() {
                   <FieldLabel required>Promo type</FieldLabel>
                   <div className={styles.radioGroup}>
                     <RadioCard
-                      selected={promoType === "free_period"}
-                      label="Free period"
-                      onClick={() => setPromoType("free_period")}
+                      selected={promoType === "free_plan"}
+                      label="Free plan"
+                      onClick={() => setPromoType("free_plan")}
                     />
                     <RadioCard
-                      selected={promoType === "discount"}
-                      label="Discount"
-                      onClick={() => setPromoType("discount")}
+                      selected={promoType === "percent_discount"}
+                      label="Percent discount"
+                      onClick={() => setPromoType("percent_discount")}
+                    />
+                    <RadioCard
+                      selected={promoType === "fixed_discount"}
+                      label="Fixed discount"
+                      onClick={() => setPromoType("fixed_discount")}
                     />
                   </div>
                 </div>
 
                 {/* Duration tabs */}
                 <div>
-                  <FieldLabel required>Free duration (months)</FieldLabel>
+                  <FieldLabel required>Duration (months)</FieldLabel>
                   <SegmentedTabs<DurationTab>
                     options={[
                       { label: "1", value: 1 },
@@ -471,10 +535,15 @@ export default function PromocodesCreate() {
                   )}
                 </div>
 
-                {/* Discount value — only for "discount" type */}
-                {promoType === "discount" && (
+                {/* Discount value — only for percent/fixed discount types */}
+                {(promoType === "percent_discount" ||
+                  promoType === "fixed_discount") && (
                   <div>
-                    <FieldLabel required>Discount value</FieldLabel>
+                    <FieldLabel required>
+                      {promoType === "percent_discount"
+                        ? "Discount percent"
+                        : "Discount amount"}
+                    </FieldLabel>
                     <Form.Item
                       name="discount_value"
                       rules={[
@@ -484,10 +553,15 @@ export default function PromocodesCreate() {
                     >
                       <InputNumber
                         min={0}
-                        max={100}
-                        placeholder="e.g., 50"
+                        {...(promoType === "percent_discount"
+                          ? { max: 100, addonAfter: "%" }
+                          : {})}
+                        placeholder={
+                          promoType === "percent_discount"
+                            ? "e.g., 20"
+                            : "e.g., 10"
+                        }
                         style={{ width: "100%" }}
-                        addonAfter="%"
                       />
                     </Form.Item>
                   </div>
@@ -514,13 +588,25 @@ export default function PromocodesCreate() {
                   <div className={styles.exampleRow}>
                     <span className={styles.exampleLabel}>Example:</span>
                     <span className={styles.exampleText}>
-                      $10 subscription with free period promo → $0 for N months
+                      Free plan → $0 for N months (full discount)
                     </span>
                   </div>
                   <div className={styles.exampleRow}>
                     <span className={styles.exampleLabel}>Example:</span>
                     <span className={styles.exampleText}>
-                      $10 subscription with discount promo → $5 for N months
+                      Percent discount 20% → $10 plan costs $8 for N months
+                    </span>
+                  </div>
+                  <div className={styles.exampleRow}>
+                    <span className={styles.exampleLabel}>Example:</span>
+                    <span className={styles.exampleText}>
+                      Fixed discount $3 → $10 plan costs $7 for N months
+                    </span>
+                  </div>
+                  <div className={styles.exampleRow}>
+                    <span className={styles.exampleLabel}>Value:</span>
+                    <span className={styles.exampleText}>
+                      {promocodeValuePreview}
                     </span>
                   </div>
                 </div>
@@ -575,78 +661,86 @@ export default function PromocodesCreate() {
 
                 {/* Start date */}
                 <div>
-                  <FieldLabel>Start date/time</FieldLabel>
-                  <Form.Item name="start_date" style={{ marginBottom: 0 }}>
+                  <FieldLabel required={!validityIndefinite}>
+                    Start date/time
+                  </FieldLabel>
+                  <Form.Item
+                    name="start_date"
+                    dependencies={["end_date"]}
+                    rules={
+                      validityIndefinite
+                        ? []
+                        : [{ required: true, message: "Enter start date" }]
+                    }
+                    style={{ marginBottom: 0 }}
+                  >
                     <DatePicker
                       showTime
                       format="DD/MM/YYYY, HH:mm"
                       placeholder="dd/mm/yyyy, --:--"
+                      minDate={dayjs(TODAY)}
+                      maxDate={
+                        endDateValue
+                          ? dayjs(endDateValue).subtract(1, "day").endOf("day")
+                          : undefined
+                      }
+                      disabled={validityIndefinite}
+                      onChange={() => {
+                        form.validateFields(["end_date"]).catch(() => {});
+                      }}
                     />
                   </Form.Item>
-                  <div className={styles.fieldHint}>
-                    Optional, defaults to now
-                  </div>
                 </div>
 
-                {/* Expiration mode */}
+                {/* End date */}
                 <div>
-                  <FieldLabel required>Expiration mode</FieldLabel>
-                  <div className={styles.radioGroup}>
-                    <RadioCard
-                      selected={expirationMode === "specific_date"}
-                      label="Ends at specific date"
-                      onClick={() => setExpirationMode("specific_date")}
+                  <FieldLabel required={!validityIndefinite}>
+                    End date/time
+                  </FieldLabel>
+                  <Form.Item
+                    name="end_date"
+                    dependencies={["start_date"]}
+                    rules={
+                      validityIndefinite
+                        ? []
+                        : [{ required: true, message: "Enter end date" }]
+                    }
+                    style={{ marginBottom: 0 }}
+                  >
+                    <DatePicker
+                      showTime
+                      format="DD/MM/YYYY, HH:mm"
+                      placeholder="dd/mm/yyyy, --:--"
+                      minDate={
+                        startDateValue
+                          ? dayjs(startDateValue).add(1, "day").startOf("day")
+                          : dayjs(TODAY)
+                      }
+                      disabled={validityIndefinite}
+                      onChange={() => {
+                        form.validateFields(["start_date"]).catch(() => {});
+                      }}
                     />
-                    <RadioCard
-                      selected={expirationMode === "n_days"}
-                      label="Expires after N days"
-                      onClick={() => setExpirationMode("n_days")}
-                    />
-                  </div>
+                  </Form.Item>
                 </div>
 
-                {/* End date / N days */}
-                {expirationMode === "specific_date" ? (
-                  <div>
-                    <FieldLabel required>End date/time</FieldLabel>
-                    <Form.Item
-                      name="end_date"
-                      rules={[
-                        { required: true, message: "Please select end date" },
-                      ]}
-                      style={{ marginBottom: 0 }}
-                    >
-                      <DatePicker
-                        showTime
-                        format="DD/MM/YYYY, HH:mm"
-                        placeholder="dd/mm/yyyy, --:--"
-                      />
-                    </Form.Item>
-                    <div className={styles.fieldHint}>e.g., Feb 28, 2026</div>
-                  </div>
-                ) : (
-                  <div>
-                    <FieldLabel required>Expires after (days)</FieldLabel>
-                    <Form.Item
-                      name="end_date_days"
-                      rules={[
-                        { required: true, message: "Enter number of days" },
-                      ]}
-                      style={{ marginBottom: 0 }}
-                    >
-                      <InputNumber
-                        min={1}
-                        placeholder="e.g., 30"
-                        style={{ width: "100%" }}
-                      />
-                    </Form.Item>
-                  </div>
-                )}
-
-                <p className={styles.infoNote}>
-                  Promo code is active only within the validity window and while
-                  usage limit is not reached.
-                </p>
+                <CheckboxField
+                  checked={validityIndefinite}
+                  label="No validity period (works indefinitely)"
+                  onChange={(v) => {
+                    setValidityIndefinite(v);
+                    if (v) {
+                      form.setFieldsValue({
+                        start_date: null,
+                        end_date: null,
+                      });
+                      form.setFields([
+                        { name: "start_date", errors: [] },
+                        { name: "end_date", errors: [] },
+                      ]);
+                    }
+                  }}
+                />
 
                 <div className={styles.cardDivider} />
 
@@ -690,9 +784,13 @@ export default function PromocodesCreate() {
                       style={{ marginBottom: 0 }}
                     >
                       <Select
-                        mode="tags"
-                        placeholder="Enter plan IDs (e.g., 1, 2, 3)"
-                        tokenSeparators={[","]}
+                        mode="multiple"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Select pricing plans"
+                        options={pricingPlanSelectOptions}
+                        loading={pricingPlansLoading}
                       />
                     </Form.Item>
                   </div>
