@@ -8,6 +8,7 @@ import { PortfolioSelect } from "./components/PortfolioSelect";
 import { CreateModal } from "./CreateModal";
 import { DeletePortfolioModal } from "./DeletePortfolioModal";
 import { SharePortfolioModal } from "./SharePortfolioModal";
+import { useTranslation } from "react-i18next";
 
 interface TopBlockPortfoliosProps {
   onAddSymbol: () => void;
@@ -16,6 +17,7 @@ interface TopBlockPortfoliosProps {
 export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
   onAddSymbol,
 }) => {
+  const { t } = useTranslation();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isPortfolioSelectOpen, setIsPortfolioSelectOpen] = useState(false);
   const dropdownTriggerRef = React.useRef<HTMLDivElement | null>(null);
@@ -30,8 +32,9 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
 
   const hasCurrentPortfolio = Boolean(currentPortfolio);
   const isBrokerAccountActive = activeSelectionType === "account";
+  const currentPortfolioName =
+    currentSelectionName ?? t("pages.portfolios.defaultPortfolioName");
   const showPortfolioActions = hasCurrentPortfolio && !isBrokerAccountActive;
-  const currentPortfolioName = currentSelectionName ?? "My Portfolio";
   const isBrokerBadge = currentSelectionBadge === "Broker";
 
   return (
@@ -68,32 +71,44 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
               triggerRef={dropdownTriggerRef}
             />
           </div>
+          {currentSelectionBadge && (
+            <span
+              className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
+            >
+              {currentSelectionBadge === "Broker"
+                ? t("pages.portfolios.badgeBroker")
+                : currentSelectionBadge}
+            </span>
+          )}
         </div>
-        <p className={styles.subtitle}>
-          Manage your personal halal investments, holdings, and compliance
-          status in one secure dashboard.
-        </p>
+        <p className={styles.subtitle}>{t("pages.portfolios.pageSubtitle")}</p>
       </div>
       <CreateModal />
       <DeletePortfolioModal />
-      {showPortfolioActions && (
-        <div className={styles.rightSection}>
+      <div className={styles.rightSection}>
+        {!isBrokerAccountActive && (
           <Button
             icon={<PlusOutlined />}
             size="large"
             type="primary"
             block
             onClick={onAddSymbol}
+            disabled={!hasCurrentPortfolio}
           >
-            Add Symbol
+            {t("pages.portfolios.addSymbol")}
           </Button>
-          <div className={styles.iconButtonsRow}>
+        )}
+        <div className={styles.iconButtonsRow}>
+          {!isBrokerAccountActive && (
             <Button
               icon={<ShareIcon />}
               size="large"
               className={styles.iconButton}
               onClick={() => setIsShareModalOpen(true)}
+              disabled={!hasCurrentPortfolio}
             />
+          )}
+          {!isBrokerAccountActive && (
             <Button
               icon={<Edit2Icon />}
               onClick={() =>
@@ -101,20 +116,22 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
               }
               size="large"
               className={styles.iconButton}
+              disabled={!hasCurrentPortfolio}
             />
-            <Button
-              icon={<TrashtIcon />}
-              onClick={() =>
-                currentPortfolio && openDeleteModal(currentPortfolio)
-              }
-              size="large"
-              danger
-              className={`${styles.iconButton} ${styles.trashIcon}`}
-            />
-          </div>
+          )}
+          <Button
+            icon={<TrashtIcon />}
+            onClick={() =>
+              currentPortfolio && openDeleteModal(currentPortfolio)
+            }
+            size="large"
+            danger
+            className={`${styles.iconButton} ${styles.trashIcon}`}
+            disabled={!hasCurrentPortfolio && !isBrokerAccountActive}
+          />
         </div>
-      )}
-      {showPortfolioActions && (
+      </div>
+      {!isBrokerAccountActive && (
         <SharePortfolioModal
           open={isShareModalOpen}
           onCancel={() => setIsShareModalOpen(false)}

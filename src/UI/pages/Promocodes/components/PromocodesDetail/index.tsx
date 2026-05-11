@@ -1,5 +1,9 @@
 import { App, Popconfirm } from "antd";
-import { PoweroffOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PoweroffOutlined,
+} from "@ant-design/icons";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
@@ -18,6 +22,12 @@ import { Paths, PathGenerators } from "../../../../../router/paths";
 import styles from "./index.module.css";
 
 import PromocodeIcon from "/promocode.svg";
+import { PromocodeTypeBadge } from "../PromocodeTypeBadge/PromocodeTypeBadge";
+import { PromocodeUsageProgress } from "../PromocodeUsageProgress/PromocodeUsageProgress";
+import {
+  formatPromocodeDurationPart,
+  formatPromocodeValueDisplay,
+} from "../../utils/formatPromocodeValueDisplay";
 
 const ChevronRightSvg = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -78,9 +88,22 @@ export default function PromocodesDetail() {
   const handleToggleActive = async () => {
     if (!promocode) return;
     try {
+      const payload = {
+        code: promocode.code,
+        type: promocode.type,
+        discount_value: promocode.discount_value,
+        billing_cycles: promocode.billing_cycles,
+        usage_limit: promocode.usage_limit,
+        is_active: !promocode.is_active,
+        title: promocode.title,
+        start_date: promocode.start_date,
+        end_date: promocode.end_date,
+        pricing_plan_ids: promocode.pricing_plan_ids,
+      };
+
       await updatePromocodeMutation.mutateAsync({
         id: id!,
-        data: { is_active: !promocode.is_active },
+        data: payload,
       });
       message.success(
         `Promo code ${promocode.is_active ? "deactivated" : "activated"} successfully`,
@@ -93,75 +116,88 @@ export default function PromocodesDetail() {
   const usagesColumns: ColumnsType<PromocodeUsage> = [
     {
       title: "User",
-      key: "user",
-      render: (record: PromocodeUsage) => (
-        <div className={styles.userCell}>
-          <div className={styles.avatarWrapper}>
-            <UserAvatar name={record.user.name} avatar={record.user.avatar} />
+      key: "user_name",
+      dataIndex: "user_name",
+      render: (_: unknown, record: PromocodeUsage) => {
+        const displayName = record?.user_name ?? "—";
+        const displayEmail = record?.user_email ?? "—";
+        return (
+          <div className={styles.userCell}>
+            <div className={styles.avatarWrapper}>
+              <UserAvatar
+                name={displayName}
+                avatar={record?.user_avatar}
+              />
+            </div>
+            <div className={styles.userInfo}>
+              <span className={styles.userName}>{displayName}</span>
+              <span className={styles.userEmail}>{displayEmail}</span>
+            </div>
           </div>
-          <div className={styles.userInfo}>
-            <span className={styles.userName}>{record.user.name}</span>
-            <span className={styles.userEmail}>{record.user.email}</span>
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       title: "Plan",
-      key: "plan",
-      render: (record: PromocodeUsage) => (
-        <span className={styles.tableCellText}>{record.plan_name}</span>
+      key: "pricing_plan_name",
+      dataIndex: "pricing_plan_name",
+      render: (_: unknown, record: PromocodeUsage) => (
+        <span className={styles.tableCellText}>
+          {record?.pricing_plan_name ?? "—"}
+        </span>
       ),
     },
     {
       title: "Billing",
-      key: "billing",
-      render: (record: PromocodeUsage) => (
-        <span className={styles.tableCellText}>{record.billing_period}</span>
+      key: "plan_billing_period",
+      dataIndex: "plan_billing_period",
+      render: (_: unknown, record: PromocodeUsage) => (
+        <span className={styles.tableCellText}>
+          {record?.plan_billing_period ?? "—"}
+        </span>
       ),
     },
     {
       title: "Date/time",
       key: "used_at",
-      render: (record: PromocodeUsage) => (
-        <div className={styles.dateCell}>
-          <span className={styles.dateMain}>
-            {dayjs(record.used_at).format("MMM D, YYYY")}
-          </span>
-          <span className={styles.dateTime}>
-            {dayjs(record.used_at).format("HH:mm")}
-          </span>
-        </div>
-      ),
+      dataIndex: "used_at",
+      render: (_: unknown, record: PromocodeUsage) =>
+        record?.used_at ? (
+          <div className={styles.dateCell}>
+            <span className={styles.dateMain}>
+              {dayjs(record.used_at).format("MMM D, YYYY")}
+            </span>
+            <span className={styles.dateTime}>
+              {dayjs(record.used_at).format("HH:mm")}
+            </span>
+          </div>
+        ) : (
+          <span className={styles.tableCellText}>—</span>
+        ),
     },
     {
       title: "Discount amount",
       key: "discount_amount",
+      dataIndex: "discount_amount",
       align: "right" as const,
-      render: (record: PromocodeUsage) => (
+      render: (_: unknown, record: PromocodeUsage) => (
         <span className={styles.amountCell}>
-          ${record.discount_amount.toFixed(2)}
+          {record?.discount_amount != null
+            ? `$${record.discount_amount.toFixed(2)}`
+            : "—"}
         </span>
       ),
     },
   ];
 
-  const usedCount = promocode?.used_count ?? 0;
-  const usageLimit = promocode?.usage_limit;
-  const usagePercent =
-    usageLimit != null && usageLimit > 0
-      ? Math.min((usedCount / usageLimit) * 100, 100)
-      : 0;
-
-  const cycleLabel = promocode
-    ? `${promocode.billing_cycles} ${promocode.billing_cycles === 1 ? "cycle" : "cycles"}`
-    : "";
+  const billingCycles = promocode?.billing_cycles ?? 1;
   const valueDisplay = promocode
-    ? promocode.type === "free_period" || promocode.type === "fixed"
-      ? `Free for ${cycleLabel}`
-      : promocode.type === "discount" || promocode.type === "percent"
-        ? `-${promocode.discount_value}% for ${cycleLabel}`
-        : `-${promocode.discount_value} for ${cycleLabel}`
+    ? formatPromocodeValueDisplay(
+        promocode.type,
+        promocode.discount_value,
+        billingCycles,
+        { durationUnit: "cycle" },
+      )
     : "—";
 
   if (isLoading) {
@@ -212,7 +248,12 @@ export default function PromocodesDetail() {
               okText="Yes"
               cancelText="No"
             >
-              <Button danger loading={deletePromocodeMutation.isPending}>
+              <Button
+                icon={<DeleteOutlined />}
+                color="danger"
+                variant="solid"
+                loading={deletePromocodeMutation.isPending}
+              >
                 Delete
               </Button>
             </Popconfirm>
@@ -227,6 +268,7 @@ export default function PromocodesDetail() {
 
             <Button
               type="primary"
+              icon={<EditOutlined />}
               onClick={() => navigate(PathGenerators.PROMOCODES_CREATE_ID(id!))}
             >
               Edit
@@ -251,11 +293,7 @@ export default function PromocodesDetail() {
 
                 <div className={styles.field}>
                   <span className={styles.fieldLabel}>Type</span>
-                  {promocode.type === "percent" ? (
-                    <span className={styles.badgeDiscount}>Discount</span>
-                  ) : (
-                    <span className={styles.badgeFixed}>Fixed</span>
-                  )}
+                  <PromocodeTypeBadge type={promocode.type} />
                 </div>
 
                 <div className={styles.field}>
@@ -280,23 +318,16 @@ export default function PromocodesDetail() {
             <div className={styles.cardContent}>
               <p className={styles.cardTitle}>Limits & Validity</p>
               <div className={styles.fieldsList}>
-                <div className={styles.field}>
+                <div className={`${styles.field} ${styles.fieldFullWidth}`}>
                   <span className={styles.fieldLabel}>Usage</span>
-                  {usageLimit != null ? (
-                    <div className={styles.progressRow}>
-                      <div className={styles.progressTrack}>
-                        <div
-                          className={styles.progressFill}
-                          style={{ width: `${usagePercent}%` }}
-                        />
-                      </div>
-                      <span className={styles.progressCount}>
-                        {usedCount}/{usageLimit}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className={styles.fieldValue}>Unlimited</span>
-                  )}
+                  <PromocodeUsageProgress
+                    variant="detail"
+                    currentUsage={
+                      promocode?.used_count ?? promocode?.usage_count ?? 0
+                    }
+                    usageLimit={promocode?.usage_limit ?? null}
+                    unlimitedTextClassName={styles.fieldValue}
+                  />
                 </div>
 
                 {(promocode.start_date ||
@@ -324,8 +355,7 @@ export default function PromocodesDetail() {
                 <div className={styles.field}>
                   <span className={styles.fieldLabel}>Billing</span>
                   <span className={styles.fieldValue}>
-                    {promocode.billing_cycles}{" "}
-                    {promocode.billing_cycles === 1 ? "cycle" : "cycles"}
+                    {formatPromocodeDurationPart(billingCycles, "cycle")}
                   </span>
                 </div>
 
@@ -341,32 +371,34 @@ export default function PromocodesDetail() {
         </div>
 
         {/* Usages table */}
-        <div className={styles.usagesSection}>
-          <div className={styles.usagesSectionHeader}>
-            Who used this promo code
+        {usages.length > 0 ? (
+          <div className={styles.usagesSection}>
+            <div className={styles.usagesSectionHeader}>
+              Who used this promo code
+            </div>
+            <Table
+              columns={usagesColumns}
+              dataSource={usages.map((u) => ({ ...u, key: u.id }))}
+              loading={usagesLoading}
+              pagination={{
+                current: usagesPage,
+                pageSize: usagesPageSize,
+                total: usagesData?.total ?? 0,
+                showSizeChanger: true,
+                showTotal: (total, range) =>
+                  `${range[0]}-${range[1]} of ${total} usages`,
+                onChange: (page, size) => {
+                  setUsagesPage(page);
+                  setUsagesPageSize(size ?? 10);
+                },
+                onShowSizeChange: (_, size) => {
+                  setUsagesPageSize(size);
+                  setUsagesPage(1);
+                },
+              }}
+            />
           </div>
-          <Table
-            columns={usagesColumns}
-            dataSource={usages.map((u) => ({ ...u, key: u.id }))}
-            loading={usagesLoading}
-            pagination={{
-              current: usagesPage,
-              pageSize: usagesPageSize,
-              total: usagesData?.total ?? 0,
-              showSizeChanger: true,
-              showTotal: (total, range) =>
-                `${range[0]}-${range[1]} of ${total} usages`,
-              onChange: (page, size) => {
-                setUsagesPage(page);
-                setUsagesPageSize(size ?? 10);
-              },
-              onShowSizeChange: (_, size) => {
-                setUsagesPageSize(size);
-                setUsagesPage(1);
-              },
-            }}
-          />
-        </div>
+        ) : null}
       </div>
     </div>
   );

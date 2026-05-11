@@ -9,6 +9,11 @@ export interface Promocode {
   status: string;
   created_at: string;
   updated_at: string;
+  start_date: string;
+  end_date: string;
+  title: string;
+  used_count?: number;
+  usage_count?: number;
 }
 
 export interface GetPromocodesQuery {
@@ -19,8 +24,8 @@ export interface GetPromocodesQuery {
 
 export interface GetPromocodesResponse {
   success: boolean;
-  data: {
-    promo_codes: Promocode[];
+  data: Promocode[];
+  pagination: {
     total: number;
     page: number;
     limit: number;
@@ -69,15 +74,11 @@ export interface UpdatePromocodeResponse {
 }
 
 export interface PromocodeDetail extends Promocode {
-  title?: string;
   description?: string;
   applies_to?: string[];
   valid_from?: string | null;
   valid_until?: string | null;
   plan?: string | null;
-  used_count?: number;
-  start_date?: string | null;
-  end_date?: string | null;
   pricing_plan_ids?: number[];
 }
 
@@ -86,18 +87,15 @@ export interface GetPromocodeDetailResponse {
   data: PromocodeDetail;
 }
 
-export interface PromocodeUsageUser {
-  id: string;
-  name: string;
-  email: string;
-  avatar?: string | null;
-}
-
 export interface PromocodeUsage {
   id: string;
-  user: PromocodeUsageUser;
-  plan_name: string;
-  billing_period: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  user_avatar?: string | null;
+  pricing_plan_id: number;
+  pricing_plan_name: string;
+  plan_billing_period: string;
   used_at: string;
   discount_amount: number;
 }
@@ -125,8 +123,12 @@ export interface ValidatePromocodeRequest {
 export interface ValidatePromocodeResponse {
   success: boolean;
   data: {
-    valid: boolean;
-    discount_amount?: number;
+    valid?: boolean;
+    is_valid?: boolean;
+    /** List price before the promo (when returned by validate). */
+    original_price?: number;
+    /** Price to charge after applying the promo (not the dollar amount off). */
+    discounted_price?: number;
     discount_value?: number;
     type?: string;
     message?: string;

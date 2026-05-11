@@ -10,13 +10,11 @@ import {
   Legend,
   Tooltip,
 } from "recharts";
-import { Color } from "../../../assets/colors";
-
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
     padding: "20px 24px 24px 24px",
   },
@@ -24,7 +22,7 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: "0 0 20px 0",
   },
   chartContainer: {
@@ -32,21 +30,21 @@ const useStyles = createUseStyles({
     width: "100%",
   },
   customTooltip: {
-    backgroundColor: "white",
-    border: `1px solid ${Color.border.secondary}`,
+    backgroundColor: "var(--app-surface)",
+    border: "1px solid var(--app-border)",
     borderRadius: "8px",
     padding: "12px",
-    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+    boxShadow: "var(--app-card-shadow)",
   },
   tooltipLabel: {
     fontSize: "14px",
     fontWeight: 600,
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     marginBottom: "8px",
   },
   tooltipItem: {
     fontSize: "12px",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
     marginBottom: "4px",
     display: "flex",
     alignItems: "center",
@@ -158,19 +156,22 @@ export const BarChart: React.FC<BarChartProps> = ({
         <ResponsiveContainer width="100%" height="100%">
           <RechartsBarChart data={data} margin={margin}>
             {showGrid && (
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="var(--app-border-muted)"
+              />
             )}
             <XAxis
               dataKey={xAxisKey}
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, fill: Color.text.quaternary["500"] }}
+              tick={{ fontSize: 12, fill: "var(--app-text-muted)" }}
             />
             {showYAxis && (
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12, fill: Color.text.quaternary["500"] }}
+                tick={{ fontSize: 12, fill: "var(--app-text-muted)" }}
                 tickFormatter={formatYAxisTick}
               />
             )}
@@ -183,7 +184,10 @@ export const BarChart: React.FC<BarChartProps> = ({
               <Legend
                 align="center"
                 iconType="circle"
-                wrapperStyle={{ paddingTop: "20px" }}
+                wrapperStyle={{
+                  paddingTop: "20px",
+                  color: "var(--app-text-heading)",
+                }}
               />
             )}
             {series.map((barSeries) => (

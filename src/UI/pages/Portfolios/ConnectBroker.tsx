@@ -4,8 +4,8 @@ import React from "react";
 import type { ErrorData } from "snaptrade-react";
 import { SnapTradeReact } from "snaptrade-react";
 import { financialIntegrationKeys } from "../../../api/services/financial-integration.hooks";
-import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { usePortfoliosContext } from "./Portfolios.context";
+import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { LinkIcon } from "../../../assets/icons";
 

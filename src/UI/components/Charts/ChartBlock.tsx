@@ -1,30 +1,29 @@
 import React from "react";
 import { createUseStyles } from "react-jss";
 import { Segmented } from "antd";
-import { Color } from "../../../assets/colors";
 import CustomSelect, { type OptionType } from "../CustomSelect/CustomSelect";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     padding: "20px 24px 24px 24px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+    boxShadow: "var(--app-card-shadow)",
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: "0 0 20px 0",
   },
   segmentedContainer: {
     marginBottom: "20px",
     "& .ant-segmented": {
-      backgroundColor: "#f5f5f5",
-      border: `1px solid ${Color.border.secondary}`,
+      backgroundColor: "var(--app-segmented-track)",
+      border: "1px solid var(--app-border)",
       borderRadius: "8px",
       padding: "2px",
     },
@@ -32,7 +31,7 @@ const useStyles = createUseStyles({
       borderRadius: "6px",
       border: "none",
       "&:not(.ant-segmented-item-selected)": {
-        color: Color.text.quaternary["500"],
+        color: "var(--app-text-muted)",
         backgroundColor: "transparent",
       },
     },

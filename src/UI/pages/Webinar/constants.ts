@@ -1,40 +1,67 @@
-import { type Category, type Webinar } from "./types";
+import {
+  type Category,
+  type Webinar,
+  type WebinarCategoryLabelKey,
+} from "./types";
+
+const CATEGORY_I18N = "pages.webinars.categories.";
+
+export function webinarCategoryLabel(
+  labelKey: WebinarCategoryLabelKey,
+  t: (key: string) => string,
+): string {
+  return t(`${CATEGORY_I18N}${labelKey}`);
+}
+
+/** Admin create/edit webinar — `value` stays English for the API. */
+export function getWebinarCategorySelectOptions(
+  t: (key: string) => string,
+): { label: string; value: string }[] {
+  return categories
+    .filter((c) => c.id !== "all")
+    .map((c) => ({
+      value: c.name,
+      label: webinarCategoryLabel(c.labelKey, t),
+    }));
+}
 
 export const categories: Category[] = [
   {
     id: "all",
     name: "View all",
+    labelKey: "viewAll",
   },
   {
     id: "2",
     name: "Finance Fundamentals",
+    labelKey: "financeFundamentals",
   },
   {
     id: "3",
     name: "Stock Screening",
+    labelKey: "stockScreening",
   },
   {
     id: "4",
     name: "Strategies",
+    labelKey: "strategies",
   },
   {
     id: "5",
     name: "Instruments",
+    labelKey: "instruments",
   },
   {
     id: "6",
     name: "Risk Management",
+    labelKey: "riskManagement",
   },
   {
     id: "7",
     name: "Case Studies",
+    labelKey: "caseStudies",
   },
 ];
-
-/** Admin create/edit webinar — same labels as filters and API `categories`. */
-export const webinarCategorySelectOptions = categories
-  .filter((c) => c.id !== "all")
-  .map((c) => ({ label: c.name, value: c.name }));
 
 export const webinars: Webinar[] = [
   {

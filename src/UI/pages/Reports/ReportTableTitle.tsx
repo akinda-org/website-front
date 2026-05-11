@@ -11,7 +11,16 @@ export const ReportTableTitle = () => {
       align="center"
       style={{ padding: "20px 24px" }}
     >
-      Reports
+      <span
+        style={{
+          color: "var(--app-text-heading)",
+          fontWeight: 600,
+          fontSize: 20,
+          lineHeight: "28px",
+        }}
+      >
+        Reports
+      </span>
       <Flex align="center" gap="12px">
         <Link to={Paths.REPORTS_CREATE}>
           <Button size="large" icon={<PlusOutlined />} type="primary">

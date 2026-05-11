@@ -3,33 +3,35 @@ import { Collapse, Modal, Button, Spin } from "antd";
 import { PlusOutlined, MinusOutlined } from "@ant-design/icons";
 import { createUseStyles } from "react-jss";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useEarningsCallTranscripts } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { EarningsCallTranscriptItem } from "../../../../../../../../api/services/financial-integration.type";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+    border: "1px solid var(--app-border)",
+    boxShadow: "var(--app-card-shadow)",
     padding: "24px",
   },
   title: {
     fontSize: "18px",
     fontWeight: "600",
-    color: "#1F2937",
+    color: "var(--app-text-heading)",
     marginBottom: "16px",
   },
   collapse: {
     "& .ant-collapse-item": {
       border: "none !important",
-      borderBottom: "1px solid #E5E7EB !important",
+      borderBottom: "1px solid var(--app-border) !important",
       "&:last-child": {
         borderBottom: "none !important",
       },
     },
     "& .ant-collapse-header": {
       padding: "16px !important",
-      backgroundColor: "white !important",
+      backgroundColor: "var(--app-surface) !important",
       border: "none !important",
     },
     "& .ant-collapse-content": {
@@ -38,7 +40,7 @@ const useStyles = createUseStyles({
     },
     "& .ant-collapse-content-box": {
       padding: "16px !important",
-      backgroundColor: "white !important",
+      backgroundColor: "var(--app-surface) !important",
     },
   },
   transcriptHeader: {
@@ -49,26 +51,26 @@ const useStyles = createUseStyles({
   transcriptTitle: {
     fontSize: "16px",
     fontWeight: "600",
-    color: "#1F2937",
+    color: "var(--app-text-heading)",
   },
   transcriptDate: {
     fontSize: "14px",
-    color: "#6B7280",
+    color: "var(--app-text-muted)",
   },
   expandIcon: {
     width: "24px",
     height: "24px",
     borderRadius: "50%",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "var(--app-surface-muted)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     fontSize: "12px",
-    color: "#6B7280",
+    color: "var(--app-text-muted)",
   },
   snippet: {
     fontSize: "14px",
-    color: "#6B7280",
+    color: "var(--app-text-secondary)",
     lineHeight: "1.6",
     marginBottom: "12px",
     display: "-webkit-box",
@@ -84,14 +86,14 @@ const useStyles = createUseStyles({
   },
   modalContent: {
     fontSize: "14px",
-    color: "#6B7280",
+    color: "var(--app-text-secondary)",
     lineHeight: "1.7",
     whiteSpace: "pre-wrap",
   },
   stateMessage: {
     padding: "24px",
     textAlign: "center",
-    color: "#6B7280",
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -106,6 +108,7 @@ interface TranscriptView {
 export const Transcripts: React.FC = () => {
   const { symbol = "AAPL" } = useParams();
   const classes = useStyles();
+  const { t } = useTranslation();
   const [selectedTranscript, setSelectedTranscript] =
     useState<EarningsCallTranscriptItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -137,8 +140,14 @@ export const Transcripts: React.FC = () => {
         }
 
         const titleText = titleParts.length
-          ? `${symbol} Earnings Call Transcript (${titleParts.join(" ")})`
-          : `${symbol} Earnings Call Transcript`;
+          ? t("pages.topHalal.info.earnings.transcripts.transcriptTitleWithPeriod", {
+              symbol,
+              period: titleParts[0] ?? "",
+              year: titleParts[1] ?? "",
+            })
+          : t("pages.topHalal.info.earnings.transcripts.transcriptTitle", {
+              symbol,
+            });
 
         return {
           key: `${item.symbol}-${item.date}-${index}`,
@@ -168,7 +177,7 @@ export const Transcripts: React.FC = () => {
       <div className={classes.cardContent}>
         <p className={classes.snippet}>{item.content}</p>
         <Button type="link" onClick={() => handleViewMore(item.rawItem)}>
-          View more
+          {t("pages.topHalal.info.earnings.transcripts.viewMore")}
         </Button>
       </div>
     ),
@@ -176,7 +185,9 @@ export const Transcripts: React.FC = () => {
 
   return (
     <div className={classes.container}>
-      <h2 className={classes.title}>({symbol}) Transcripts</h2>
+      <h2 className={classes.title}>
+        {t("pages.topHalal.info.earnings.transcripts.title", { symbol })}
+      </h2>
 
       {isLoading ? (
         <div className={classes.stateMessage}>
@@ -184,10 +195,14 @@ export const Transcripts: React.FC = () => {
         </div>
       ) : error ? (
         <div className={classes.stateMessage}>
-          {`Failed to load transcripts: ${error.message}`}
+          {t("pages.topHalal.info.earnings.transcripts.failedLoad", {
+            message: error.message,
+          })}
         </div>
       ) : !collapseItems.length ? (
-        <div className={classes.stateMessage}>No transcripts available.</div>
+        <div className={classes.stateMessage}>
+          {t("pages.topHalal.info.earnings.transcripts.noData")}
+        </div>
       ) : (
         <Collapse
           items={collapseItems}
@@ -203,7 +218,7 @@ export const Transcripts: React.FC = () => {
 
       <Modal
         centered
-        title={`(${symbol}) Earnings Call Transcript`}
+        title={t("pages.topHalal.info.earnings.transcripts.modalTitle", { symbol })}
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
         footer={null}
@@ -213,7 +228,7 @@ export const Transcripts: React.FC = () => {
         {selectedTranscript ? (
           <div className={classes.modalContent}>
             <p>
-              <strong>Date:</strong>{" "}
+              <strong>{t("pages.topHalal.info.earnings.transcripts.date")}:</strong>{" "}
               {selectedTranscript.date
                 ? new Date(selectedTranscript.date).toLocaleDateString(
                     "en-US",
@@ -222,7 +237,7 @@ export const Transcripts: React.FC = () => {
                 : "—"}
             </p>
             <p>
-              <strong>Period:</strong>{" "}
+              <strong>{t("pages.topHalal.info.earnings.transcripts.period")}:</strong>{" "}
               {selectedTranscript.period
                 ? selectedTranscript.period.toUpperCase()
                 : "—"}{" "}

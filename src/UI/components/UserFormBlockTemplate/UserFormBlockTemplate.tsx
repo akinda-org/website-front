@@ -1,5 +1,6 @@
 import type React from "react";
 import type { FC } from "react";
+import { useTranslation } from "react-i18next";
 import type { FormIdsType } from "../../../type";
 import { Button } from "../CustomAntdComponents/Button";
 import styles from "./UserFormBlockTemplate.module.css";
@@ -21,6 +22,7 @@ export const UserFormBlockTemplate: FC<props> = ({
   SubmitButtonFormId,
   loading = false,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className={styles.wrapper}>
       <div className={styles.heading}>
@@ -30,7 +32,7 @@ export const UserFormBlockTemplate: FC<props> = ({
       <div className={styles.formBlock}>
         <div className={styles.formBody}>{form}</div>
         <div className={styles.footer}>
-          <Button size="large">Cancel</Button>
+          <Button size="large">{t("pages.personalInfo.cancel")}</Button>
           <Button
             type="primary"
             size="large"

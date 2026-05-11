@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from "react";
 import type { ColumnsType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
+import { useTranslation } from "react-i18next";
 
 import Table from "../../../../../../../components/CustomAntdComponents/Table";
-import { Color } from "../../../../../../../../assets/colors";
 import { useDividendHistory } from "../../../../../../../../api/services/financial-integration.hooks";
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     overflow: "hidden",
   },
   header: {
@@ -20,7 +20,7 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
 });
@@ -70,17 +70,21 @@ const formatDate = (value?: string | null) => {
   }).format(parsed);
 };
 
-const getDividendType = (frequency?: string | null) => {
+const getDividendType = (
+  frequency?: string | null,
+  regularLabel = "Regular",
+  specialLabel = "Special",
+) => {
   if (!frequency) {
-    return "Regular";
+    return regularLabel;
   }
 
   const normalized = frequency.toLowerCase();
   if (normalized.includes("special")) {
-    return "Special";
+    return specialLabel;
   }
 
-  return "Regular";
+  return regularLabel;
 };
 
 const formatFrequency = (frequency?: string | null) => {
@@ -99,6 +103,7 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
   symbol = "AMZN",
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(16);
 
@@ -135,13 +140,17 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
         year: yearDisplay,
         amount: formatCurrency(item.dividend ?? item.annualPayoutFWD),
         adjAmount: formatCurrency(item.adjDividend ?? item.dividend),
-        dividendType: getDividendType(item.frequency),
+        dividendType: getDividendType(
+          item.frequency,
+          t("pages.topHalal.info.dividends.payoutHistory.regular"),
+          t("pages.topHalal.info.dividends.payoutHistory.special"),
+        ),
         frequency: formatFrequency(item.frequency),
         exDivDate: formatDate(item.date),
         recordDate: formatDate(item.recordDate),
       };
     });
-  }, [dividends]);
+  }, [dividends, t]);
 
   const tableData = useMemo<DividendPayoutHistoryRow[]>(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -152,59 +161,61 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
   const columns = useMemo<ColumnsType<DividendPayoutHistoryRow>>(
     () => [
       {
-        title: "Year",
+        title: t("pages.topHalal.info.dividends.payoutHistory.year"),
         dataIndex: "year",
         key: "year",
         width: 200,
         render: (text: string) => <div>{text}</div>,
       },
       {
-        title: "Amount",
+        title: t("pages.topHalal.info.dividends.payoutHistory.amount"),
         dataIndex: "amount",
         key: "amount",
         width: 160,
       },
       {
-        title: "Adj. Amount",
+        title: t("pages.topHalal.info.dividends.payoutHistory.adjAmount"),
         dataIndex: "adjAmount",
         key: "adjAmount",
         width: 160,
       },
       {
-        title: "Dividend Type",
+        title: t("pages.topHalal.info.dividends.payoutHistory.dividendType"),
         dataIndex: "dividendType",
         key: "dividendType",
         width: 180,
       },
       {
-        title: "Frequency",
+        title: t("pages.topHalal.info.dividends.payoutHistory.frequency"),
         dataIndex: "frequency",
         key: "frequency",
         width: 180,
       },
       {
-        title: "Ex-Div Date",
+        title: t("pages.topHalal.info.dividends.payoutHistory.exDivDate"),
         dataIndex: "exDivDate",
         key: "exDivDate",
         width: 200,
       },
       {
-        title: "Record Date",
+        title: t("pages.topHalal.info.dividends.payoutHistory.recordDate"),
         dataIndex: "recordDate",
         key: "recordDate",
         width: 200,
       },
     ],
-    []
+    [t]
   );
 
   const tableLocale = useMemo(
     () => ({
       emptyText: error
-        ? `Error loading dividend payout history: ${error.message}`
-        : "No dividend payout history available",
+        ? t("pages.topHalal.info.dividends.payoutHistory.errorLoading", {
+            message: error.message,
+          })
+        : t("pages.topHalal.info.dividends.payoutHistory.noData"),
     }),
-    [error]
+    [error, t]
   );
 
   return (
@@ -212,7 +223,9 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
       <Table
         title={() => (
           <div className={classes.header}>
-            <h3 className={classes.title}>Dividend Payout History</h3>
+            <h3 className={classes.title}>
+              {t("pages.topHalal.info.dividends.payoutHistory.title")}
+            </h3>
           </div>
         )}
         columns={columns}
@@ -225,7 +238,11 @@ export const DividendPayoutHistory: React.FC<DividendPayoutHistoryProps> = ({
           showSizeChanger: true,
           showQuickJumper: true,
           showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} dividend records`,
+            t("pages.topHalal.info.dividends.payoutHistory.recordsTotal", {
+              from: range[0],
+              to: range[1],
+              total,
+            }),
           onChange: (page, size) => {
             setCurrentPage(page);
             setPageSize(size || 16);

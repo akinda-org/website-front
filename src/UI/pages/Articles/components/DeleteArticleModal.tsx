@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { TrashtIcon } from "../../../../assets/icons";
 import { BaseModal } from "../../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../../components/CustomAntdComponents/Button";
@@ -19,6 +20,7 @@ export const DeleteArticleModal: React.FC<DeleteArticleModalProps> = ({
   onDelete,
   isDeleting,
 }) => {
+  const { t } = useTranslation();
   const handleDelete = async () => {
     if (!article) {
       return;
@@ -27,20 +29,22 @@ export const DeleteArticleModal: React.FC<DeleteArticleModalProps> = ({
     await onDelete(article.id);
   };
 
-  const articleTitle = article?.title ?? "this article";
+  const subtitle = article?.title
+    ? t("pages.articles.deleteModal.subtitle", { title: article.title })
+    : t("pages.articles.deleteModal.subtitleFallback");
 
   return (
     <BaseModal
       open={open}
       onCancel={onCancel}
       width={400}
-      title="Delete Article"
-      subtitle={`Are you sure you want to delete "${articleTitle}"? This action cannot be undone.`}
+      title={t("pages.articles.deleteModal.title")}
+      subtitle={subtitle}
       icon={<TrashtIcon />}
       footer={
         <>
           <Button onClick={onCancel} disabled={isDeleting}>
-            Cancel
+            {t("pages.articles.deleteModal.cancel")}
           </Button>
           <Button
             type="primary"
@@ -48,15 +52,12 @@ export const DeleteArticleModal: React.FC<DeleteArticleModalProps> = ({
             onClick={handleDelete}
             loading={isDeleting}
           >
-            Delete
+            {t("pages.articles.deleteModal.delete")}
           </Button>
         </>
       }
     >
-      <p>
-        Deleting this article will remove it from the list permanently. Any
-        associated data will no longer be accessible.
-      </p>
+      <p>{t("pages.articles.deleteModal.body")}</p>
     </BaseModal>
   );
 };

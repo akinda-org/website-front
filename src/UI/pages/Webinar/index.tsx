@@ -1,6 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Divider, Flex, App } from "antd";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/hooks";
 import { Paths } from "../../../router/paths";
@@ -20,12 +21,13 @@ import {
 import type { GetWebinarsResponse } from "../../../api/services/webinar.type";
 
 export default function Webinars() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const canManageWebinars =
     userRole === "super-admin" || userRole === "admin";
-  const [activeCategory, setActiveCategory] = useState(categories[0].name);
+  const [activeCategoryId, setActiveCategoryId] = useState(categories[0].id);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -38,7 +40,10 @@ export default function Webinars() {
     {
       page: currentPage,
       limit: pageSize,
-      category: activeCategory === "View all" ? undefined : activeCategory,
+      category:
+        activeCategoryId === "all"
+          ? undefined
+          : categories.find((c) => c.id === activeCategoryId)?.name,
     },
     { enabled: !!user },
   );
@@ -53,9 +58,9 @@ export default function Webinars() {
   const handleDelete = async (record: Webinar) => {
     try {
       await deleteWebinarMutation.mutateAsync(String(record.id));
-      message.success("Webinar deleted successfully");
+      message.success(t("pages.webinars.deleteSuccess"));
     } catch (error) {
-      message.error("Failed to delete webinar");
+      message.error(t("pages.webinars.deleteError"));
       console.error("Delete webinar error:", error);
     }
   };
@@ -70,7 +75,9 @@ export default function Webinars() {
   }
 
   if (error) {
-    return <div>Error loading webinars: {error.message}</div>;
+    return (
+      <div>{t("pages.webinars.errorLoading", { message: error.message })}</div>
+    );
   }
 
   const webinarsData = (webinarsResponse as GetWebinarsResponse)?.data || [];
@@ -91,11 +98,11 @@ export default function Webinars() {
   return (
     <div>
       <Flex align="center" justify="space-between" className={styles.top}>
-        <PageTitle withoutMb>Akinda Webinars</PageTitle>
+        <PageTitle withoutMb>{t("pages.webinars.title")}</PageTitle>
         {canManageWebinars && (
           <Link to={Paths.WEBINARS_CREATE}>
             <Button size="large" type="primary" icon={<PlusOutlined />}>
-              Add Webinar
+              {t("pages.webinars.addWebinar")}
             </Button>
           </Link>
         )}
@@ -103,14 +110,14 @@ export default function Webinars() {
       <Divider className={styles.divider} />
 
       {isLoading ? (
-        <div>Loading webinars...</div>
+        <div>{t("pages.webinars.loading")}</div>
       ) : canManageWebinars ? (
         <div>
           <CategoryFilter
             categories={categories}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
-            isSuperAdmin
+            activeCategoryId={activeCategoryId}
+            onCategoryChange={setActiveCategoryId}
+            isSuperAdmin={true}
           />
           <WebinarsTable
             webinars={filteredWebinars}
@@ -135,14 +142,14 @@ export default function Webinars() {
         <>
           <CategoryFilter
             categories={categories}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
+            activeCategoryId={activeCategoryId}
+            onCategoryChange={setActiveCategoryId}
           />
           <WebinarsGallery
             webinars={filteredWebinars}
             categories={categories}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
+            activeCategoryId={activeCategoryId}
+            onCategoryChange={setActiveCategoryId}
           />
         </>
       )}

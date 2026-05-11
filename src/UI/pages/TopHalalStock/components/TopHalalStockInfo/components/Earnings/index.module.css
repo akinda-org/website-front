@@ -8,4 +8,5 @@
 .wrapper {
   display: grid;
   gap: 32px;
+  color: var(--app-text-heading);
 }

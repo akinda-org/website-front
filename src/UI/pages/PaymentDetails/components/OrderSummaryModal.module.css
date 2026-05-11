@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px;
+  margin-bottom: 24px;
 }
 
 .title {
@@ -40,7 +40,10 @@
   border-radius: 8px;
   background: #fff;
   box-shadow: 0px 1px 1px rgba(10, 13, 18, 0.05);
-  transition: border-color 0.2s, border-width 0.15s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    border-width 0.15s,
+    box-shadow 0.2s;
 }
 
 .inputWrapperError {
@@ -48,8 +51,7 @@
 }
 
 .inputWrapperFocused {
-  border: 2px solid #9e77ed;
-  padding: 9px 13px;
+  border: 1px solid #9e77ed;
 }
 
 .promoInput {
@@ -74,7 +76,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #a4a7ae;
+  color: #7f56d9;
   background: none;
   border: none;
   padding: 0;
@@ -86,6 +88,13 @@
   color: #7f56d9;
 }
 
+.inputIconBtnClear {
+  color: #d92d20;
+}
+
+.inputIconBtnClear:hover {
+  color: #b42318;
+}
 .successText {
   font-size: 14px;
   font-weight: 400;
@@ -170,7 +179,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 0 24px 24px;
 }
 
 .payBtn {

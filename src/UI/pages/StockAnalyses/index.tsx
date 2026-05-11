@@ -25,6 +25,7 @@ import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/T
 import styles from "./StockAnalyses.module.css";
 import { StockAnalysesPageHeader } from "./StockAnalysesTableTitle";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
+import { useTranslation } from "react-i18next";
 
 const PAGE_SIZE = 10;
 
@@ -40,9 +41,7 @@ const getSignalBadgeClass = (signal?: string): string => {
 };
 
 const formatSignalLabel = (signal: string): string =>
-  signal
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+  signal.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 
 const getResultBadgeClass = (result?: string): string => {
   if (!result) return styles.resultDefault;
@@ -87,12 +86,8 @@ const ResultCell: React.FC<ResultCellProps> = ({ result }) => {
   }
 
   return (
-    <div
-      className={`${styles.resultBadge} ${getResultBadgeClass(result)}`}
-    >
-      {result
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase())}
+    <div className={`${styles.resultBadge} ${getResultBadgeClass(result)}`}>
+      {result.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())}
     </div>
   );
 };
@@ -131,7 +126,10 @@ const CompanyCell: React.FC<CompanyCellProps> = ({ company, ticker }) => {
           {company}
         </span>
         {ticker ? (
-          <Link className={styles.tickerLink} to={PathGenerators.SYMBOL(ticker)}>
+          <Link
+            className={styles.tickerLink}
+            to={PathGenerators.SYMBOL(ticker)}
+          >
             <span className={styles.companyTicker}>{ticker}</span>
           </Link>
         ) : (
@@ -153,6 +151,7 @@ const CustomPagination: React.FC<PaginationProps> = ({
   total,
   onPageChange,
 }) => {
+  const { t } = useTranslation();
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
   const pages = useMemo(() => {
@@ -198,7 +197,7 @@ const CustomPagination: React.FC<PaginationProps> = ({
                 strokeLinejoin="round"
               />
             </svg>
-            Previous
+            {t("pages.stockAnalyses.pagination.previous")}
           </button>
 
           {pages.map((page, idx) =>
@@ -231,7 +230,7 @@ const CustomPagination: React.FC<PaginationProps> = ({
             disabled={current === totalPages}
             onClick={() => onPageChange(current + 1)}
           >
-            Next
+            {t("pages.stockAnalyses.pagination.next")}
             <svg
               width="20"
               height="20"
@@ -255,8 +254,20 @@ const CustomPagination: React.FC<PaginationProps> = ({
 };
 
 const ChevronDownIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M4 6L8 10L12 6"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -266,8 +277,15 @@ interface MobileCardProps {
   onToggle: () => void;
 }
 
-const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle }) => {
-  const initial = (record.company || record.ticket || "?").charAt(0).toUpperCase();
+const MobileCard: React.FC<MobileCardProps> = ({
+  record,
+  isExpanded,
+  onToggle,
+}) => {
+  const { t } = useTranslation();
+  const initial = (record.company || record.ticket || "?")
+    .charAt(0)
+    .toUpperCase();
 
   return (
     <div className={styles.mobileCard}>
@@ -305,7 +323,9 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
         </div>
         <div className={styles.mobileCardSignal}>
           {record.signal ? (
-            <span className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(record.signal)}`}>
+            <span
+              className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(record.signal)}`}
+            >
               {formatSignalLabel(record.signal)}
             </span>
           ) : (
@@ -317,7 +337,9 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
             </span>
           )}
         </div>
-        <div className={`${styles.mobileCardChevron} ${isExpanded ? styles.mobileCardChevronOpen : ""}`}>
+        <div
+          className={`${styles.mobileCardChevron} ${isExpanded ? styles.mobileCardChevronOpen : ""}`}
+        >
           <ChevronDownIcon />
         </div>
       </div>
@@ -326,22 +348,34 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
         <div className={styles.mobileCardBody}>
           <div className={styles.mobileCardRow}>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Sector</div>
-              <div className={styles.mobileCardValue}>{record.sector || "-"}</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.sector")}
+              </div>
+              <div className={styles.mobileCardValue}>
+                {record.sector || "-"}
+              </div>
             </div>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Given By</div>
-              <div className={styles.mobileCardValue}>{record.given_by || "-"}</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.givenBy")}
+              </div>
+              <div className={styles.mobileCardValue}>
+                {record.given_by || "-"}
+              </div>
             </div>
           </div>
           <div className={styles.mobileCardRow}>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Updated</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.updated")}
+              </div>
               <div className={styles.mobileCardUpdated}>
-                {(record as Record<string, unknown>).updated_result ? (
+                {record.updated_result ? (
                   <>
-                    <span className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(String((record as Record<string, unknown>).updated_result))}`}>
-                      {formatSignalLabel(String((record as Record<string, unknown>).updated_result))}
+                    <span
+                      className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(String(record.updated_result))}`}
+                    >
+                      {formatSignalLabel(String(record.updated_at))}
                     </span>
                     {record.data_analytic_updated && (
                       <span className={styles.mobileCardSignalDate}>
@@ -355,7 +389,9 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
               </div>
             </div>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Result</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.result")}
+              </div>
               {record.result ? (
                 <ResultCell result={record.result} />
               ) : (
@@ -365,8 +401,11 @@ const MobileCard: React.FC<MobileCardProps> = ({ record, isExpanded, onToggle })
           </div>
           {record.report_id && (
             <div className={styles.mobileCardReport}>
-              <Link to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`} className={styles.reportLink}>
-                Report
+              <Link
+                to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`}
+                className={styles.reportLink}
+              >
+                {t("pages.stockAnalyses.report")}
               </Link>
             </div>
           )}
@@ -399,8 +438,20 @@ const MobilePagination: React.FC<MobilePaginationProps> = ({
           disabled={current === 1}
           onClick={() => onPageChange(current - 1)}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.8334 10H4.16675M4.16675 10L10.0001 15.8333M4.16675 10L10.0001 4.16667" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M15.8334 10H4.16675M4.16675 10L10.0001 15.8333M4.16675 10L10.0001 4.16667"
+              stroke="currentColor"
+              strokeWidth="1.67"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         <button
@@ -409,8 +460,20 @@ const MobilePagination: React.FC<MobilePaginationProps> = ({
           disabled={current === totalPages}
           onClick={() => onPageChange(current + 1)}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4.16675 10H15.8334M15.8334 10L10.0001 4.16667M15.8334 10L10.0001 15.8333" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4.16675 10H15.8334M15.8334 10L10.0001 4.16667M15.8334 10L10.0001 15.8333"
+              stroke="currentColor"
+              strokeWidth="1.67"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>
@@ -419,6 +482,7 @@ const MobilePagination: React.FC<MobilePaginationProps> = ({
 };
 
 export default function StockAnalyses() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
@@ -490,9 +554,10 @@ export default function StockAnalyses() {
   const handleDeleteStockAnalysis = async (analysisId: string) => {
     try {
       await deleteStockAnalysisMutation.mutateAsync(analysisId);
-      message.success("Stock analysis deleted successfully");
-    } catch {
-      message.error("Failed to delete stock analysis");
+      message.success(t("pages.stockAnalyses.deleteSuccess"));
+    } catch (error) {
+      message.error(t("pages.stockAnalyses.deleteError"));
+      console.error("Delete stock analysis error:", error);
     }
   };
 
@@ -515,23 +580,19 @@ export default function StockAnalyses() {
     setCurrentPage(page);
   }, []);
 
-
   const baseColumns: ColumnType<StockAnalysis>[] = useMemo(
     () => [
       {
-        title: "Company",
+        title: t("pages.stockAnalyses.columns.company"),
         dataIndex: "company",
         key: "company",
         width: 220,
         render: (_: string, record: StockAnalysis) => (
-          <CompanyCell
-            company={record.company}
-            ticker={record.ticket}
-          />
+          <CompanyCell company={record.company} ticker={record.ticket} />
         ),
       },
       {
-        title: "Sector",
+        title: t("pages.stockAnalyses.columns.sector"),
         dataIndex: "sector",
         key: "sector",
         ellipsis: true,
@@ -540,7 +601,7 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Given By",
+        title: t("pages.stockAnalyses.columns.givenBy"),
         dataIndex: "given_by",
         key: "given_by",
         width: 120,
@@ -549,20 +610,17 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Signal",
+        title: t("pages.stockAnalyses.columns.signal"),
         dataIndex: "signal",
         key: "signal",
         width: 128,
         className: "signalCol",
         render: (signal: string, record: StockAnalysis) => (
-          <SignalCell
-            signal={signal}
-            date={record.data_analytic_created}
-          />
+          <SignalCell signal={signal} date={record.data_analytic_created} />
         ),
       },
       {
-        title: "Updated",
+        title: t("pages.stockAnalyses.columns.updated"),
         dataIndex: "updated_result",
         key: "updated_result",
         width: 128,
@@ -575,7 +633,7 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Result",
+        title: t("pages.stockAnalyses.columns.result"),
         dataIndex: "result",
         key: "result",
         width: 110,
@@ -592,12 +650,12 @@ export default function StockAnalyses() {
               to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`}
               className={styles.reportLink}
             >
-              Report
+              {t("pages.stockAnalyses.report")}
             </Link>
           ) : null,
       },
     ],
-    [],
+    [t],
   );
 
   const editActionColumn: ColumnType<StockAnalysis> = useMemo(
@@ -607,28 +665,28 @@ export default function StockAnalyses() {
       render: (_: unknown, record: StockAnalysis) => (
         <Flex gap={2} align="center">
           <Popconfirm
-            title="Delete Stock Analysis"
-            description="Are you sure you want to delete this stock analysis?"
+            title={t("pages.stockAnalyses.deleteTitle")}
+            description={t("pages.stockAnalyses.deleteDescription")}
             onConfirm={() => handleDeleteStockAnalysis(record.id)}
-            okText="Yes"
-            cancelText="No"
+            okText={t("pages.stockAnalyses.yes")}
+            cancelText={t("pages.stockAnalyses.no")}
           >
             <TableActionButton
               icon={<TrashtIcon />}
-              title="Delete"
+              title={t("pages.stockAnalyses.delete")}
               disabled={deleteStockAnalysisMutation.isPending}
             />
           </Popconfirm>
           <TableActionButton
             icon={<EditIcon />}
-            title="Edit"
+            title={t("pages.stockAnalyses.edit")}
             onClick={() => handleEditClick(record)}
           />
         </Flex>
       ),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [deleteStockAnalysisMutation.isPending],
+    [deleteStockAnalysisMutation.isPending, t],
   );
 
   const columns = showDataMonipulationButtons
@@ -636,7 +694,11 @@ export default function StockAnalyses() {
     : baseColumns;
 
   if (error && !is402Error(error)) {
-    return <div>Error loading stock analyses: {error.message}</div>;
+    return (
+      <div style={{ color: "var(--app-text)" }}>
+        {t("pages.stockAnalyses.errorLoading", { message: error.message })}
+      </div>
+    );
   }
 
   const tableData =
@@ -663,8 +725,12 @@ export default function StockAnalyses() {
       {isMobile ? (
         <div className={styles.mobileList}>
           <div className={styles.mobileListHeader}>
-            <span className={styles.mobileListHeaderLabel}>Company</span>
-            <span className={styles.mobileListHeaderLabel}>Signal</span>
+            <span className={styles.mobileListHeaderLabel}>
+              {t("pages.stockAnalyses.columns.company")}
+            </span>
+            <span className={styles.mobileListHeaderLabel}>
+              {t("pages.stockAnalyses.columns.signal")}
+            </span>
           </div>
 
           {isLoading ? (

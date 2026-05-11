@@ -39,8 +39,8 @@ const SWOT_TAB_ITEMS: { key: SwotCategory; label: string }[] = [
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "#ffffff",
-    border: `1px solid ${Color.border.secondary}`,
+    background: "var(--app-surface)",
+    border: "1px solid var(--app-border)",
     borderRadius: "12px",
     width: "100%",
     maxWidth: "100%",
@@ -52,6 +52,8 @@ const useStyles = createUseStyles({
     boxSizing: "border-box",
   },
   cardHeader: {
+    background: "var(--app-surface)",
+    borderRadius: "12px 12px 0 0",
     padding: "20px 24px",
     borderBottom: `1px solid ${Color.border.secondary}`,
     flexShrink: 0,
@@ -61,10 +63,12 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   cardBody: {
+    background: "var(--app-surface)",
+    padding: "24px",
     display: "flex",
     flexDirection: "column",
     flex: 1,
@@ -228,9 +232,9 @@ const useStyles = createUseStyles({
   bulletText: {
     fontFamily: "Inter, sans-serif",
     fontSize: "14px",
-    fontWeight: 400,
-    lineHeight: "1.625",
-    color: "#414651",
+    fontWeight: 500,
+    lineHeight: "20px",
+    color: "var(--app-text-heading)",
     flex: 1,
     minWidth: 0,
   },
@@ -252,7 +256,7 @@ const useStyles = createUseStyles({
     fontSize: "14px",
     fontWeight: 600,
     lineHeight: "20px",
-    color: "#6941C6",
+    color: "var(--app-brand)",
     textDecoration: "none",
     padding: "4px 0",
     "&:hover": {

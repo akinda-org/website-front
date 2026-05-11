@@ -1,4 +1,5 @@
 import { Divider, App, Spin, Alert } from "antd";
+import { useTranslation } from "react-i18next";
 import { UserFormBlockTemplate } from "../../components/UserFormBlockTemplate/UserFormBlockTemplate";
 import { FormIds } from "../../../type";
 import PersonalInfoForm from "../../components/Forms/PersonalInfoForm";
@@ -13,6 +14,7 @@ import type { UpdateUserRequest } from "../../../api/services/user.type";
 import { useState, useMemo, useEffect, useRef } from "react";
 
 function PersonalInfo() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const changePasswordMutation = useChangePassword();
   const updateUserMutation = useUpdateUser();
@@ -39,7 +41,7 @@ function PersonalInfo() {
     data: userResponse,
     isLoading: userLoading,
     error: userError,
-  } = useUser(authUser?.user?.id || "");
+  } = useUser(authUser?.user?.id ?? authUser?.id ?? "");
 
   const user = userResponse?.data;
   // Ref to track if we need to update saved values after a successful save
@@ -97,7 +99,7 @@ function PersonalInfo() {
   }) => {
     try {
       if (!authUser?.user?.id) {
-        message.error("User ID not found");
+        message.error(t("pages.personalInfo.userIdNotFound"));
         return;
       }
 
@@ -123,9 +125,9 @@ function PersonalInfo() {
 
       // On success, save the new values
       setSavedValues(pendingValuesRef.current);
-      message.success("Personal information updated successfully");
+      message.success(t("pages.personalInfo.updateSuccess"));
     } catch (error) {
-      message.error("Failed to update personal information");
+      message.error(t("pages.personalInfo.updateError"));
       // Keep previous values on error
     }
   };
@@ -135,7 +137,9 @@ function PersonalInfo() {
     return (
       <div style={{ textAlign: "center", padding: "50px" }}>
         <Spin size="large" />
-        <div style={{ marginTop: "16px" }}>Loading user data...</div>
+        <div style={{ marginTop: "16px" }}>
+          {t("pages.personalInfo.loadingUserData")}
+        </div>
       </div>
     );
   }
@@ -144,7 +148,7 @@ function PersonalInfo() {
   if (userError) {
     return (
       <Alert
-        message="Error loading user data"
+        message={t("pages.personalInfo.errorLoadingUserData")}
         description={userError.message}
         type="error"
         showIcon
@@ -156,8 +160,8 @@ function PersonalInfo() {
   if (!user) {
     return (
       <Alert
-        message="User not found"
-        description="The requested user could not be found."
+        message={t("pages.personalInfo.userNotFound")}
+        description={t("pages.personalInfo.userNotFoundDesc")}
         type="warning"
         showIcon
       />
@@ -168,9 +172,9 @@ function PersonalInfo() {
     <div>
       <UserFormBlockTemplate
         SubmitButtonFormId={FormIds.PersonalInfo}
-        title="Personal info"
-        subtitle="Update photo and personal details."
-        submitButtonText="Save changes"
+        title={t("pages.personalInfo.title")}
+        subtitle={t("pages.personalInfo.subtitle")}
+        submitButtonText={t("pages.personalInfo.saveChanges")}
         loading={updateUserMutation.isPending}
         form={
           <PersonalInfoForm
@@ -183,9 +187,9 @@ function PersonalInfo() {
       <Divider />
       <UserFormBlockTemplate
         SubmitButtonFormId={FormIds.ChangePassword}
-        title="Change Password"
-        subtitle="Update your protection."
-        submitButtonText="Change Password"
+        title={t("pages.personalInfo.changePasswordTitle")}
+        subtitle={t("pages.personalInfo.changePasswordSubtitle")}
+        submitButtonText={t("pages.personalInfo.changePasswordButton")}
         form={<ChangePasswordForm />}
         loading={changePasswordMutation.isPending}
       />

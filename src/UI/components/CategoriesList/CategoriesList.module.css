@@ -3,12 +3,12 @@
     position: sticky;
     top: 100px;
     border-radius: 12px;
-    border: 1px solid  #E9EAEB;
+    border: 1px solid var(--app-border);
     padding: 16px;
 }
 
 .categories .categoriesTitle{
-    color: #6941C6;
+    color: var(--app-brand-muted);
     font-style: normal;
     font-weight: 600;
     line-height:  20px;
@@ -25,7 +25,7 @@
     padding:  8px  12px;
     align-items: center;
     gap:  8px;
-    color:  #717680;
+    color: var(--app-text-muted);
     font-size:  16px;
     font-weight: 600;
     line-height:  24px; 
@@ -34,6 +34,6 @@
 }
 
 .categories .categoriesListItem.active{
-    background:  #F9F5FF;
-    color: #6941C6;
+    background: var(--app-accent-tint);
+    color: var(--app-text-heading);
 }

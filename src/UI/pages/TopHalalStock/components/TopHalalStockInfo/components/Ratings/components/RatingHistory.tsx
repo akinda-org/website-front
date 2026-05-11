@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { createUseStyles } from "react-jss";
+import { useTranslation } from "react-i18next";
 
 import { Color } from "../../../../../../../../assets/colors";
 import { useAnalystRatingHistory } from "../../../../../../../../api/services/financial-integration.hooks";
@@ -35,10 +36,11 @@ const PAGE_SIZE = 10;
 
 const useStyles = createUseStyles({
   container: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
     overflow: "hidden",
     padding: "24px 0",
+    border: "1px solid var(--app-border)",
   },
   header: {
     display: "flex",
@@ -50,7 +52,7 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: "0",
   },
   filtersContainer: {
@@ -60,9 +62,9 @@ const useStyles = createUseStyles({
   filterButton: {
     padding: "8px 16px",
     borderRadius: "8px",
-    border: `1px solid ${Color.border.secondary}`,
-    backgroundColor: "white",
-    color: "#6B7280",
+    border: "1px solid var(--app-border)",
+    backgroundColor: "var(--app-surface-muted)",
+    color: "var(--app-text-heading)",
     fontSize: "14px",
     fontWeight: "500",
     cursor: "pointer",
@@ -71,11 +73,11 @@ const useStyles = createUseStyles({
     gap: "4px",
     transition: "border-color 0.2s ease",
     "&:hover": {
-      borderColor: Color.border.primary,
+      borderColor: "var(--app-border)",
     },
   },
   analystName: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     marginBottom: "4px",
   },
@@ -89,7 +91,7 @@ const useStyles = createUseStyles({
     fontSize: "14px",
   },
   firmName: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   ratingTag: {
@@ -123,8 +125,9 @@ const useStyles = createUseStyles({
     color: "#DC2626",
   },
   neutral: {
-    backgroundColor: "#F4F5F7",
-    color: Color.text.secondary[700],
+    backgroundColor: "var(--app-surface-muted)",
+    color: "var(--app-text-heading)",
+    border: "1px solid var(--app-border)",
   },
   ratingDot: {
     width: "6px",
@@ -151,19 +154,19 @@ const useStyles = createUseStyles({
     backgroundColor: Color.text.quaternary[500],
   },
   action: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   previousGrade: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   priceTarget: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   date: {
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
   },
   errorMessage: {
@@ -213,6 +216,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
   tabAccessToken,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
@@ -235,10 +239,10 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         analyst:
           item.newsPublisher?.trim() ||
           item.gradingCompany?.trim() ||
-          "Unknown",
-        firm: item.gradingCompany || "Unknown",
-        rating: item.newGrade || "N/A",
-        action: item.action || "N/A",
+          t("pages.topHalal.info.ratingHistory.unknown"),
+        firm: item.gradingCompany || t("pages.topHalal.info.ratingHistory.unknown"),
+        rating: item.newGrade || t("pages.topHalal.info.keyStats.na"),
+        action: item.action || t("pages.topHalal.info.keyStats.na"),
         previousGrade: item.previousGrade,
         priceWhenPosted: item.priceWhenPosted,
         publishedDate: item.publishedDate,
@@ -335,7 +339,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
   const columns = useMemo<ColumnsType<RatingHistoryTableItem>>(
     () => [
       {
-        title: "Analyst",
+      title: t("pages.topHalal.info.ratingHistory.analyst"),
         dataIndex: "analyst",
         key: "analyst",
         width: 200,
@@ -347,7 +351,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         ),
       },
       {
-        title: "Firm",
+        title: t("pages.topHalal.info.ratingHistory.firm"),
         dataIndex: "firm",
         key: "firm",
         width: 180,
@@ -357,7 +361,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         ),
       },
       {
-        title: "Rating",
+        title: t("pages.topHalal.info.ratingHistory.rating"),
         dataIndex: "rating",
         key: "rating",
         width: 160,
@@ -370,7 +374,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         ),
       },
       {
-        title: "Action",
+        title: t("pages.topHalal.info.ratingHistory.action"),
         dataIndex: "action",
         key: "action",
         width: 140,
@@ -380,7 +384,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         ),
       },
       {
-        title: "Previous Grade",
+        title: t("pages.topHalal.info.ratingHistory.previousGrade"),
         dataIndex: "previousGrade",
         key: "previousGrade",
         width: 160,
@@ -393,7 +397,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         ),
       },
       {
-        title: "Price When Posted",
+        title: t("pages.topHalal.info.ratingHistory.priceWhenPosted"),
         dataIndex: "priceWhenPosted",
         key: "priceWhenPosted",
         width: 180,
@@ -403,7 +407,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         ),
       },
       {
-        title: "Date",
+        title: t("pages.topHalal.info.ratingHistory.date"),
         dataIndex: "publishedDate",
         key: "publishedDate",
         width: 160,
@@ -426,6 +430,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
       getRatingStyle,
       formatDate,
       formatPrice,
+      t,
     ]
   );
 
@@ -448,10 +453,10 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
         showSizeChanger: false,
         showQuickJumper: false,
         showTotal: (total, range) =>
-          `Page ${Math.ceil(range[0] / PAGE_SIZE)} of ${Math.max(
-            1,
-            Math.ceil(total / PAGE_SIZE)
-          )}`,
+          t("pages.topHalal.info.ratingHistory.pageOf", {
+            page: Math.ceil(range[0] / PAGE_SIZE),
+            totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+          }),
         onChange: handlePaginationChange,
       }
     : false;
@@ -459,10 +464,12 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
   const tableLocale = useMemo(
     () => ({
       emptyText: error
-        ? `Error loading rating history: ${error.message}`
-        : "No rating history available",
+        ? t("pages.topHalal.info.ratingHistory.errorLoading", {
+            message: error.message,
+          })
+        : t("pages.topHalal.info.ratingHistory.noData"),
     }),
-    [error]
+    [error, t]
   );
 
   const isTableLoading = isLoading || isFetching;
@@ -472,7 +479,7 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
       <Table
         title={() => (
           <div className={classes.header}>
-            <h3 className={classes.title}>Rating History</h3>
+            <h3 className={classes.title}>{t("pages.topHalal.info.ratingHistory.title")}</h3>
           </div>
         )}
         columns={columns}
@@ -487,7 +494,9 @@ export const RatingHistory: React.FC<RatingHistoryProps> = ({
       />
       {!isTableLoading && error ? (
         <div className={classes.errorMessage}>
-          Unable to refresh rating history: {error.message}
+          {t("pages.topHalal.info.ratingHistory.unableRefresh", {
+            message: error.message,
+          })}
         </div>
       ) : null}
     </div>

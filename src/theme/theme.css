@@ -1,0 +1,78 @@
+/**
+ * App design tokens — single light brand theme.
+ * Prefer these CSS variables instead of hardcoded hex values.
+ */
+:root {
+  color-scheme: light;
+  --app-bg: #f9fafb;
+  /** Alias: muted canvas / placeholders */
+  --app-muted: #f9fafb;
+  --app-surface: #ffffff;
+  --app-border: #e9eaeb;
+  /** Focus / hover ring on purple UI */
+  --app-border-focus: #d6bbfb;
+  --app-text: #101828;
+  --app-text-muted: #535862;
+  --sidebar-bg: #ffffff;
+  --sidebar-toggle-bg: #ffffff;
+  --sidebar-toggle-border: #e8e8e8;
+  --sidebar-toggle-hover: #f5f5f5;
+  --header-bg: #ffffff;
+  --menu-link: #717680;
+  --menu-link-hover: #414651;
+  --menu-link-hover-bg: #f5f5f5;
+  --menu-link-active-bg: #f5f5f5;
+  --menu-section-border: #e9eaeb;
+
+  /* Page content — typography & surfaces */
+  --app-text-secondary: #475467;
+  --app-text-subtle: #667085;
+  --app-text-heading: #181d27;
+  --app-heading-muted: #344054;
+  --app-border-muted: #eaecf0;
+  --app-surface-muted: #fafafa;
+  --app-surface-warm: #f9f5ff;
+  --app-accent-tint: #f4ebff;
+  --app-accent-ring: #f9f5ff;
+  --app-accent-border: #e9d7fe;
+  --app-brand: #7f56d9;
+  --app-brand-muted: #6941c6;
+  --app-gradient-legal: linear-gradient(
+    165deg,
+    #faf5ff 0%,
+    #ffffff 48%,
+    #fcfcfd 100%
+  );
+  --app-gradient-brand-soft: linear-gradient(
+    180deg,
+    #faf5ff 0%,
+    #ffffff 55%
+  );
+  --app-gradient-card: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+  --app-gradient-emphasis: linear-gradient(180deg, #f9fafb 0%, #f2f4f7 100%);
+  --app-warm-highlight: #fffaeb;
+  --app-promo-carousel: #101828;
+  /** Dark band CTAs (About, etc.) */
+  --app-cta-band: #101828;
+  --app-footer-dark: #1d2939;
+  /** Text/icons on intentionally dark surfaces (carousel, footer band, CTAs on dark) */
+  --app-on-dark: #ffffff;
+  --app-control-track: #d0d5dd;
+  --app-control-thumb: #98a2b3;
+  --app-footer-text: #eaecf0;
+  --app-footer-text-dim: #d5d7da;
+  --app-footer-border: #475467;
+  --app-footer-icon: #d0d5dd;
+  /** Segmented control track */
+  --app-segmented-track: #f2f4f7;
+  /** Revenue row tints (Shariah breakdown) */
+  --app-revenue-doubtful: #fffaeb;
+  --app-revenue-halal: #ecfdf3;
+  --app-revenue-haram: #fef3f2;
+  /** Subscription pricing grid — matches page canvas in light mode */
+  --app-plans-band-bg: #f9fafb;
+  /** Card / form panels (e.g. Personal info) */
+  --app-card-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  /** Focus ring on dashed upload zones */
+  --app-upload-hover-ring: rgba(127, 86, 217, 0.08);
+}

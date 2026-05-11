@@ -1,7 +1,6 @@
 import { Table as AntTable, type TableProps } from "antd";
 import classNames from "classnames";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../assets/colors";
 
 /**
  * Custom styles for Akinda Table, applied only for non-mobile (desktop/tablet).
@@ -17,16 +16,16 @@ const useStyles = createUseStyles({
       },
       "& .ant-table-cell": {
         border: "none !important",
-        borderBottom: "1px solid #E9EAEB !important",
+        borderBottom: "1px solid var(--app-border) !important",
       },
       "& .ant-table-cell:last-child": {
-        borderRight: "1px solid #E9EAEB !important",
+        borderRight: "1px solid var(--app-border) !important",
       },
       "& .ant-table-thead": {
         "& .ant-table-cell": {
-          background: "white !important",
+          background: "var(--app-surface) !important",
           padding: "12px 16px !important",
-          color: Color.text.quaternary[500],
+          color: "var(--app-text-heading)",
           fontWeight: "600",
           fontSize: "12px",
           border: "none",
@@ -36,19 +35,20 @@ const useStyles = createUseStyles({
       "& .ant-table-tbody": {
         "& .ant-table-cell": {
           padding: "6px 16px !important",
+          color: "var(--app-text)",
         },
         "& > tr:nth-child(odd) > td": {
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "var(--app-surface)",
         },
         "& > tr:nth-child(even) > td": {
-          backgroundColor: "#FAFAFA",
+          backgroundColor: "var(--app-surface-muted)",
         },
       },
       "& ant-table-row:last-child": {
         borderRadius: "12px 12px 0 0 !important",
       },
       "& .ant-table-cell-row-hover": {
-        background: "white !important",
+        background: "var(--app-surface) !important",
       },
     },
     "@media (max-width: 991px)": {
@@ -60,16 +60,16 @@ const useStyles = createUseStyles({
       },
       "& .ant-table-cell": {
         border: "none !important",
-        borderBottom: "1px solid #E9EAEB !important",
+        borderBottom: "1px solid var(--app-border) !important",
       },
       "& .ant-table-cell:last-child": {
-        borderRight: "1px solid #E9EAEB !important",
+        borderRight: "1px solid var(--app-border) !important",
       },
       "& .ant-table-thead": {
         "& .ant-table-cell": {
-          background: "white !important",
+          background: "var(--app-surface) !important",
           padding: "8px 12px !important",
-          color: Color.text.quaternary[500],
+          color: "var(--app-text-heading)",
           fontWeight: "600",
           fontSize: "11px",
           border: "none",
@@ -80,19 +80,20 @@ const useStyles = createUseStyles({
         "& .ant-table-cell": {
           padding: "12px 12px !important",
           fontSize: "12px",
+          color: "var(--app-text)",
         },
         "& > tr:nth-child(odd) > td": {
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "var(--app-surface)",
         },
         "& > tr:nth-child(even) > td": {
-          backgroundColor: "#FAFAFA",
+          backgroundColor: "var(--app-surface-muted)",
         },
       },
       "& ant-table-row:last-child": {
         borderRadius: "12px 12px 0 0 !important",
       },
       "& .ant-table-cell-row-hover": {
-        background: "white !important",
+        background: "var(--app-surface) !important",
       },
     },
   },

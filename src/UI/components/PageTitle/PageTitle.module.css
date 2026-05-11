@@ -1,5 +1,5 @@
 .pageTitle{
-    color:  #181D27;
+    color: var(--app-text-heading);
     font-size:  24px;
     font-weight: 600;
     line-height:  32px; 

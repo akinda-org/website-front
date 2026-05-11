@@ -1,10 +1,11 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { Dashboard } from "./components";
 import { Paths } from "./paths";
 import { LoadingSpinner } from "./LoadingSpinner";
 import TopHalalStock from "../UI/pages/TopHalalStock";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
 
-const MarketNews = lazy(() => import("../UI/pages/MarketNews"));
+const MarketNews = lazyWithRetry(() => import("../UI/pages/MarketNews"));
 
 export const OpenRoutes = [
   {

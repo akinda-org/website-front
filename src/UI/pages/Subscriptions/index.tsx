@@ -1,7 +1,8 @@
 import { Divider, Flex, Spin, Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
-import Plan from "./components/Plan";
+import Plan, { type PlanButtonVariant } from "./components/Plan";
 import styles from "./index.module.css";
 import { HelpCircleIcon, CheckCircleIcon } from "../../../assets/icons";
 import BooleanValue from "./components/BooleanValue";
@@ -12,7 +13,33 @@ import { useMemo, type CSSProperties } from "react";
 import { PathGenerators } from "../../../router/paths";
 import { UserSubscriptionInfo } from "./components/UserSubscriptionInfo";
 
+function getPlanButtonVariant(
+  planData: {
+    plan: { user_activated?: boolean; price: number };
+  },
+  currentActivatedPlan:
+    | { plan: { price: number } }
+    | undefined,
+): PlanButtonVariant {
+  if (planData.plan.user_activated === true) {
+    return "current";
+  }
+  if (!currentActivatedPlan) {
+    return "start";
+  }
+  const currentPrice = currentActivatedPlan.plan.price;
+  const planPrice = planData.plan.price;
+  if (planPrice > currentPrice) {
+    return "upgrade";
+  }
+  if (planPrice < currentPrice) {
+    return "downgrade";
+  }
+  return "start";
+}
+
 function Subscriptions() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: pricingPlansData, isLoading } = usePricingPlans();
 
@@ -37,14 +64,14 @@ function Subscriptions() {
     const categoryMap: Record<string, PricingPlanFeature[]> = {};
     sortedFeatures.forEach((feature) => {
       // Extract category from feature_description or use default
-      const category = "Shariah Compliance"; // Default category for now
+      const category = t("pages.subscriptions.featureCategoryDefault");
       if (!categoryMap[category]) {
         categoryMap[category] = [];
       }
       categoryMap[category].push(feature);
     });
     return categoryMap;
-  }, [sortedFeatures]);
+  }, [sortedFeatures, t]);
 
   // Find current activated plan (must be before conditional returns)
   const currentActivatedPlan = useMemo(() => {
@@ -139,21 +166,14 @@ function Subscriptions() {
   if (sortedPlans.length === 0) {
     return (
       <div>
-        <PageTitle withoutMb>Subscription Plans</PageTitle>
+        <PageTitle withoutMb>{t("pages.subscriptions.pageTitle")}</PageTitle>
         <Divider />
-        <div style={{ textAlign: "center", padding: "48px", color: "#717680" }}>
-          <div
-            style={{
-              fontSize: "16px",
-              fontWeight: 600,
-              color: "#414651",
-              marginBottom: "8px",
-            }}
-          >
-            No Pricing Plans Available
+        <div className={styles.emptyPlans}>
+          <div className={styles.emptyPlansTitle}>
+            {t("pages.subscriptions.noPlansTitle")}
           </div>
-          <div style={{ fontSize: "14px" }}>
-            Please create pricing plans in the Subscription Matrix
+          <div className={styles.emptyPlansHint}>
+            {t("pages.subscriptions.noPlansHint")}
           </div>
         </div>
       </div>
@@ -165,32 +185,20 @@ function Subscriptions() {
     "--plan-count": plansCount,
   } as CSSProperties;
 
-  // Helper function to get button text based on plan status
-  const getButtonText = (planData: (typeof sortedPlans)[0]): string => {
-    if (planData.plan.user_activated) {
-      return "Current Plan";
-    }
-
-    if (!currentActivatedPlan) {
-      return "Get started";
-    }
-
-    const currentPrice = currentActivatedPlan.plan.price;
-    const planPrice = planData.plan.price;
-
-    if (planPrice > currentPrice) {
-      return "Upgrade";
-    } else if (planPrice < currentPrice) {
-      return "Downgrade";
-    }
-
-    return "Get started";
+  const planButtonLabel = (variant: PlanButtonVariant): string => {
+    const keys: Record<PlanButtonVariant, string> = {
+      current: "pages.subscriptions.buttons.currentPlan",
+      start: "pages.subscriptions.buttons.getStarted",
+      upgrade: "pages.subscriptions.buttons.upgrade",
+      downgrade: "pages.subscriptions.buttons.downgrade",
+    };
+    return t(keys[variant]);
   };
 
   return (
     <div>
       <Flex align="center" justify="space-between">
-        <PageTitle withoutMb>Subscription Plans</PageTitle>
+        <PageTitle withoutMb>{t("pages.subscriptions.pageTitle")}</PageTitle>
       </Flex>
       <UserSubscriptionInfo />
       <Divider />
@@ -200,24 +208,27 @@ function Subscriptions() {
       >
         <div></div>
         {sortedPlans.map((planData) => {
-          const period =
-            planData.plan.duration === 30
-              ? "monthly"
-              : planData.plan.duration === 365
-                ? "yearly"
-                : "monthly";
-          const buttonText = getButtonText(planData);
+          const periodLabel =
+            planData.plan.duration === 365
+              ? t("pages.subscriptions.perYear")
+              : t("pages.subscriptions.perMonth");
+          const buttonVariant = getPlanButtonVariant(
+            planData,
+            currentActivatedPlan,
+          );
+          const buttonText = planButtonLabel(buttonVariant);
           const isCurrentPlan = planData.plan.user_activated === true;
           const shouldHideButton =
-            planData.plan.name === "Free" && buttonText === "Downgrade";
+            planData.plan.name === "Free" && buttonVariant === "downgrade";
 
           return (
             <Plan
               name={planData.plan.name}
               key={planData.plan.id}
               price={planData.plan.price}
-              period={period}
+              periodLabel={periodLabel}
               buttonText={buttonText}
+              buttonVariant={buttonVariant}
               isCurrentPlan={isCurrentPlan}
               hideButton={shouldHideButton}
               onButtonClick={() => {
@@ -271,7 +282,7 @@ function Subscriptions() {
                             value={parsed.parsed as number | null}
                           />
                         ) : (
-                          <span style={{ color: "#E53935", fontWeight: 500 }}>
+                          <span className={styles.featureTextFallback}>
                             {featureValue || "-"}
                           </span>
                         )}
@@ -290,18 +301,23 @@ function Subscriptions() {
       >
         <div></div>
         {sortedPlans.map((planData) => {
-          const buttonText = getButtonText(planData);
+          const buttonVariant = getPlanButtonVariant(
+            planData,
+            currentActivatedPlan,
+          );
+          const buttonText = planButtonLabel(buttonVariant);
           const isCurrentPlan = planData.plan.user_activated === true;
           const shouldHideButton =
-            planData.plan.name === "Free" && buttonText === "Downgrade";
+            planData.plan.name === "Free" && buttonVariant === "downgrade";
 
-          // Determine button class based on text
           const getButtonClassName = () => {
-            if (buttonText === "Current Plan") {
+            if (buttonVariant === "current") {
               return `${styles.getStartedButton} ${styles.currentPlan}`;
-            } else if (buttonText === "Downgrade") {
+            }
+            if (buttonVariant === "downgrade") {
               return `${styles.getStartedButton} ${styles.downgrade}`;
-            } else if (buttonText === "Upgrade") {
+            }
+            if (buttonVariant === "upgrade") {
               return `${styles.getStartedButton} ${styles.upgrade}`;
             }
             return styles.getStartedButton;
@@ -322,7 +338,7 @@ function Subscriptions() {
               className={getButtonClassName()}
               disabled={isCurrentPlan}
             >
-              {buttonText === "Current Plan" && (
+              {buttonVariant === "current" && (
                 <CheckCircleIcon style={{ marginRight: "8px" }} />
               )}
               {buttonText}

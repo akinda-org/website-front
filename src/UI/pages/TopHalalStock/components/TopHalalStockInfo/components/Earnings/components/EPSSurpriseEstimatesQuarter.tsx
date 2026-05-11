@@ -7,32 +7,15 @@ import {
   type BarChartData,
   type BarChartSeries,
 } from "../../../../../../../../UI/components/Charts";
-import { Color } from "../../../../../../../../assets/colors";
 import { useEarnings } from "../../../../../../../../api/services/financial-integration.hooks";
 import type { EarningsItem } from "../../../../../../../../api/services/financial-integration.type";
-
-const EPS_SERIES: BarChartSeries[] = [
-  {
-    dataKey: "actual",
-    name: "EPS Actual",
-    fill: "#8B5CF6",
-    radius: [4, 4, 4, 4],
-    barSize: 32,
-  },
-  {
-    dataKey: "estimate",
-    name: "EPS Estimated",
-    fill: "#535862",
-    radius: [4, 4, 4, 4],
-    barSize: 32,
-  },
-];
+import { useTranslation } from "react-i18next";
 
 const useStyles = createUseStyles({
   stateContainer: {
-    backgroundColor: "white",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "12px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     padding: "24px",
     minHeight: 300,
     display: "flex",
@@ -45,12 +28,12 @@ const useStyles = createUseStyles({
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     margin: 0,
   },
   stateText: {
     fontSize: "14px",
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-muted)",
     margin: 0,
     textAlign: "center",
   },
@@ -73,7 +56,28 @@ const hasEpsValues = (item: EarningsItem): boolean => {
 
 export const EPSSurpriseEstimatesQuarter: React.FC = () => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const { symbol } = useParams<{ symbol: string }>();
+
+  const epsSeries = React.useMemo<BarChartSeries[]>(
+    () => [
+      {
+        dataKey: "actual",
+        name: t("pages.topHalal.info.earnings.epsQuarterChart.epsActual"),
+        fill: "#8B5CF6",
+        radius: [4, 4, 4, 4],
+        barSize: 32,
+      },
+      {
+        dataKey: "estimate",
+        name: t("pages.topHalal.info.earnings.epsQuarterChart.epsEstimated"),
+        fill: "#535862",
+        radius: [4, 4, 4, 4],
+        barSize: 32,
+      },
+    ],
+    [t],
+  );
 
   const { data, isLoading, error } = useEarnings(
     { symbol: symbol ?? "" },
@@ -102,13 +106,15 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
     []
   );
 
+  const chartTitle = t("pages.topHalal.info.earnings.epsQuarterChart.title");
+
   if (isLoading) {
     return (
       <div className={classes.stateContainer}>
-        <h3 className={classes.stateTitle}>
-          EPS Surprise & Estimates by Quarter
-        </h3>
-        <p className={classes.stateText}>Loading earnings data...</p>
+        <h3 className={classes.stateTitle}>{chartTitle}</h3>
+        <p className={classes.stateText}>
+          {t("pages.topHalal.info.earnings.epsSurprise.loading")}
+        </p>
       </div>
     );
   }
@@ -116,11 +122,11 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
   if (error) {
     return (
       <div className={classes.stateContainer}>
-        <h3 className={classes.stateTitle}>
-          EPS Surprise & Estimates by Quarter
-        </h3>
+        <h3 className={classes.stateTitle}>{chartTitle}</h3>
         <p className={classes.stateText}>
-          Error loading earnings data: {error.message}
+          {t("pages.topHalal.info.earnings.epsSurprise.errorLoading", {
+            message: error.message,
+          })}
         </p>
       </div>
     );
@@ -129,19 +135,19 @@ export const EPSSurpriseEstimatesQuarter: React.FC = () => {
   if (chartData.length === 0) {
     return (
       <div className={classes.stateContainer}>
-        <h3 className={classes.stateTitle}>
-          EPS Surprise & Estimates by Quarter
-        </h3>
-        <p className={classes.stateText}>No earnings data available.</p>
+        <h3 className={classes.stateTitle}>{chartTitle}</h3>
+        <p className={classes.stateText}>
+          {t("pages.topHalal.info.earnings.epsSurprise.noData")}
+        </p>
       </div>
     );
   }
 
   return (
     <BarChart
-      title="EPS Surprise & Estimates by Quarter"
+      title={chartTitle}
       data={chartData}
-      series={EPS_SERIES}
+      series={epsSeries}
       xAxisKey="period"
       height={300}
       showGrid

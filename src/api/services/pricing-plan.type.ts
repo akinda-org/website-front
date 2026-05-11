@@ -103,7 +103,7 @@ export interface BuyPricingPlanRequest {
   card_token?: string;
   phone_number?: string;
   pricing_plan_id: number;
-  promo_code?: string;
+  promocode?: string;
 }
 
 export interface AssignPricingPlanRequest {

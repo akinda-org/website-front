@@ -4,13 +4,13 @@ import type React from "react";
 
 interface props {
   categories: { name: string; id: string }[];
-  activeCategory: string;
-  setActiveCategory: (category: string) => void;
+  activeCategoryId: string;
+  setActiveCategory: (categoryId: string) => void;
   title?: string;
 }
 export const CategoriesList: React.FC<props> = ({
   categories,
-  activeCategory,
+  activeCategoryId,
   setActiveCategory,
   title = "Article Categories",
 }) => {
@@ -22,9 +22,9 @@ export const CategoriesList: React.FC<props> = ({
           <li
             key={category.id}
             className={classNames(styles.categoriesListItem, {
-              [styles.active]: category.name === activeCategory,
+              [styles.active]: category.id === activeCategoryId,
             })}
-            onClick={() => setActiveCategory(category.name)}
+            onClick={() => setActiveCategory(category.id)}
             role="button"
             tabIndex={0}
           >

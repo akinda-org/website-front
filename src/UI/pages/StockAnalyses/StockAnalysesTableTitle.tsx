@@ -8,6 +8,8 @@ import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
 import styles from "./StockAnalyses.module.css";
+import { useTranslation } from "react-i18next";
+import { translateStockCategoryName } from "./stockCategoryLabel";
 
 interface StockAnalysesPageHeaderProps {
   last_updated: string;
@@ -16,6 +18,7 @@ interface StockAnalysesPageHeaderProps {
 export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = ({
   last_updated,
 }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = showDataMonipulationButtonsByRole(
@@ -42,9 +45,9 @@ export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = (
   };
 
   const tabsItems = [
-    { label: "All", key: "all" },
+    { label: t("pages.stockAnalyses.all"), key: "all" },
     ...(categoriesResponse?.data.map((category) => ({
-      label: category.name,
+      label: translateStockCategoryName(category.name, t),
       key: category.id,
     })) || []),
   ];
@@ -52,10 +55,12 @@ export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = (
   return (
     <div className={styles.pageHeader}>
       <div className={styles.titleSection}>
-        <h1 className={styles.pageTitle}>Stock Analyses</h1>
+        <h1 className={styles.pageTitle}>{t("pages.stockAnalyses.title")}</h1>
         {shouldShowLastUpdated && (
           <p className={styles.pageSubtitle}>
-            Updated: {lastUpdatedDayJs.format("MMM DD, HH:mm")}
+            {t("pages.stockAnalyses.updated", {
+              date: lastUpdatedDayJs.format("MMM DD, HH:mm"),
+            })}
           </p>
         )}
       </div>
@@ -87,10 +92,12 @@ export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = (
             type="primary"
             onClick={handleAddClick}
           >
-            Add stock
+            {t("pages.stockAnalyses.addStock")}
           </Button>
         )}
       </div>
     </div>
   );
 };
+
+

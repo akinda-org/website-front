@@ -3,12 +3,14 @@ import { createUseStyles } from "react-jss";
 import { NavLink } from "react-router-dom";
 import { Tooltip } from "antd";
 import { memo } from "react";
-import { Color } from "../../../../assets/colors";
+import { useTranslation } from "react-i18next";
 
 export interface MenuItem {
   key: string;
-  label: string;
+  labelKey: string;
   icon?: React.ReactNode;
+  external?: boolean;
+  href?: () => string;
 }
 
 const useStyle = createUseStyles(() => ({
@@ -16,7 +18,7 @@ const useStyle = createUseStyles(() => ({
     "&:not(:last-child)": {
       marginBottom: "12px",
       paddingBottom: "12px",
-      borderBottom: `1px solid ${Color.border.secondary}`,
+      borderBottom: "1px solid var(--menu-section-border)",
     },
   },
   menuLink: {
@@ -26,12 +28,15 @@ const useStyle = createUseStyles(() => ({
     marginBottom: "2px",
     minHeight: "44px",
     transition: "background-color 0.3s ease, color 0.3s ease",
-    color: Color.text.quaternary["500"],
+    color: "var(--menu-link)",
     "&:hover": {
-      color: Color.text.secondary["700"],
-      backgroundColor: "#F5F5F5",
+      color: "var(--menu-link-hover)",
+      backgroundColor: "var(--menu-link-hover-bg)",
       "& $menuItemIcon svg path": {
-        stroke: Color.text.secondary["700"],
+        stroke: "var(--menu-link-hover)",
+      },
+      "& $menuItemIcon img": {
+        filter: "brightness(0)",
       },
     },
   },
@@ -43,13 +48,16 @@ const useStyle = createUseStyles(() => ({
     minHeight: "44px",
   },
   menuLinkActive: {
-    background: "#F5F5F5",
-    color: Color.text.secondary["700"],
+    background: "var(--menu-link-active-bg)",
+    color: "var(--menu-link-hover)",
     "& $menuItemLabel": {
       fontWeight: 600,
     },
     "& $menuItemIcon svg path": {
-      stroke: Color.text.secondary["700"],
+      stroke: "var(--menu-link-hover)",
+    },
+    "& $menuItemIcon img": {
+      filter: "brightness(0)",
     },
   },
   menuItem: {
@@ -64,6 +72,11 @@ const useStyle = createUseStyles(() => ({
   },
   menuItemIcon: {
     marginRight: "10px",
+    "& img": {
+      filter:
+        "invert(72%) sepia(6%) saturate(350%) hue-rotate(182deg) brightness(88%) contrast(85%)",
+      transition: "filter 0.3s ease",
+    },
   },
   menuItemIconCollapsed: {
     marginRight: "0",
@@ -83,10 +96,12 @@ export const Menu = memo(
     isCollapsed?: boolean;
   }) => {
     const classes = useStyle();
+    const { t } = useTranslation();
 
     return (
       <ul className={classes.menu}>
         {items.map((item) => {
+          const label = t(item.labelKey);
           const menuContent = (
             <li
               key={item.key}
@@ -102,10 +117,32 @@ export const Menu = memo(
                 {item.icon}
               </div>
               {!isCollapsed && (
-                <div className={classes.menuItemLabel}>{item.label}</div>
+                <div className={classes.menuItemLabel}>{label}</div>
               )}
             </li>
           );
+
+          if (item.external && item.href) {
+            return (
+              <a
+                key={item.key}
+                href={item.href()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  isCollapsed ? classes.menuLinkCollapsed : classes.menuLink
+                }
+              >
+                {isCollapsed ? (
+                  <Tooltip title={label} placement="right">
+                    {menuContent}
+                  </Tooltip>
+                ) : (
+                  menuContent
+                )}
+              </a>
+            );
+          }
 
           return (
             <NavLink
@@ -116,12 +153,12 @@ export const Menu = memo(
                   isCollapsed ? classes.menuLinkCollapsed : classes.menuLink,
                   {
                     [classes.menuLinkActive]: isActive,
-                  }
+                  },
                 )
               }
             >
               {isCollapsed ? (
-                <Tooltip title={item.label} placement="right">
+                <Tooltip title={label} placement="right">
                   {menuContent}
                 </Tooltip>
               ) : (
@@ -132,5 +169,5 @@ export const Menu = memo(
         })}
       </ul>
     );
-  }
+  },
 );

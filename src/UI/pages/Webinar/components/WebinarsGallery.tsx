@@ -1,28 +1,37 @@
+import { useTranslation } from "react-i18next";
 import { CategoriesList } from "../../../components/CategoriesList/CategoriesList";
 import { WebinarCard } from "../../../components/WebinarCard/WebinarCard";
+import { webinarCategoryLabel } from "../constants";
 import type { Webinar, Category } from "../types";
 import styles from "../index.module.css";
 
 interface WebinarsGalleryProps {
   webinars: Webinar[];
   categories: Category[];
-  activeCategory: string;
-  onCategoryChange: (category: string) => void;
+  activeCategoryId: string;
+  onCategoryChange: (categoryId: string) => void;
 }
 
 export function WebinarsGallery({
   webinars,
   categories,
-  activeCategory,
+  activeCategoryId,
   onCategoryChange,
 }: WebinarsGalleryProps) {
+  const { t } = useTranslation();
+  const categoriesForList = categories.map((c) => ({
+    id: c.id,
+    name: webinarCategoryLabel(c.labelKey, t),
+  }));
+
   return (
     <div className={styles.body}>
       <aside className={styles.left}>
         <CategoriesList
-          categories={categories}
-          activeCategory={activeCategory}
+          categories={categoriesForList}
+          activeCategoryId={activeCategoryId}
           setActiveCategory={onCategoryChange}
+          title={t("pages.webinars.categoriesTitle")}
         />
       </aside>
 

@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import React, { useState } from "react";
 import { Avatar } from "antd";
 import {
@@ -7,6 +8,7 @@ import {
   RightOutlined,
 } from "@ant-design/icons";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import type { PortfolioStock } from "../../../../../api/services/portfolio.type";
 import { Tag } from "../../../../components/Tag/Tag";
 import { getSignalTagColor } from "../../../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
@@ -26,21 +28,27 @@ interface MobileStockListProps {
 }
 
 const getHalalBadgeColor = (status: string): string => {
-  const lower = status.toLowerCase().trim();
+  const lower = status.toLowerCase().trim().replace(/-/g, "_");
   if (lower === "halal") return "#17b26a";
-  if (lower === "not_halal" || lower === "not-halal") return "#f04438";
+  if (lower === "not_halal" || lower === "not halal") return "#f04438";
   if (lower === "doubtful") return "#F79009";
   return "#98A2B3";
 };
 
-const formatHalalStatus = (status: string): string =>
-  status.replace(/[_-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
 const formatSharePrice = (stock: PortfolioStock): string => {
   const raw = stock.current_price;
-  const num =
-    raw !== undefined && raw !== null && raw !== "" ? Number(raw) : NaN;
+  const num = typeof raw === "number" ? raw : Number(raw);
   return Number.isFinite(num) ? `$${num.toFixed(2)}` : "-";
+};
+
+const halalBadgeLabel = (status: string, t: TFunction): string => {
+  const lower = status.toLowerCase().trim().replace(/-/g, "_");
+  if (lower === "halal") return String(t("pages.portfolios.halalStatus.halal"));
+  if (lower === "not_halal" || lower === "not halal")
+    return String(t("pages.portfolios.halalStatus.notHalal"));
+  return status
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 };
 
 export const MobileStockList: React.FC<MobileStockListProps> = ({
@@ -51,6 +59,7 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
   pagination,
   onPageChange,
 }) => {
+  const { t } = useTranslation();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const toggleExpand = (stockId: string) => {
@@ -81,7 +90,8 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
         const isExpanded = expandedId === stock.id;
         const changeValue = stock.change ?? 0;
         const changeText = `${changeValue >= 0 ? "+" : ""}${changeValue.toFixed(2)}%`;
-        const akindaScore = (stock as Record<string, unknown>)["akinda_score"];
+        const akindaScore =
+          "akinda_score" in stock ? stock.akinda_score : undefined;
         const rankingValue = akindaScore
           ? String(akindaScore)
           : stock.ranking
@@ -158,19 +168,25 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
                 <div className={styles.expandedContent}>
                   <div className={styles.detailsRow}>
                     <div className={styles.detailMetric}>
-                      <span className={styles.detailLabel}>Price</span>
+                      <span className={styles.detailLabel}>
+                        {t("pages.portfolios.columns.price")}
+                      </span>
                       <span className={styles.detailValue}>
                         {formatSharePrice(stock)}
                       </span>
                     </div>
                     <div className={styles.detailMetric}>
-                      <span className={styles.detailLabel}>Quantity</span>
+                      <span className={styles.detailLabel}>
+                        {t("pages.portfolios.columns.quantity")}
+                      </span>
                       <span className={styles.detailValue}>
                         {stock.quantity ?? "-"}
                       </span>
                     </div>
                     <div className={styles.detailMetric}>
-                      <span className={styles.detailLabel}>Analyst Rating</span>
+                      <span className={styles.detailLabel}>
+                        {t("pages.portfolios.columns.targetPrice")}
+                      </span>
                       {stock.analyst_rating &&
                       stock.analyst_rating.trim() !== "" &&
                       stock.analyst_rating !== "-" ? (
@@ -178,9 +194,7 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
                           color={getSignalTagColor(stock.analyst_rating)}
                           style={{ marginInlineEnd: 0 }}
                         >
-                          {stock.analyst_rating
-                            .replace(/-/g, " ")
-                            .replace(/\b\w/g, (c: string) => c.toUpperCase())}
+                          {stock.analyst_rating}
                         </Tag>
                       ) : (
                         <span className={styles.detailValue}>-</span>
@@ -200,7 +214,7 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
                             borderColor: getHalalBadgeColor(stock.halal_status),
                           }}
                         >
-                          {formatHalalStatus(stock.halal_status)}
+                          {halalBadgeLabel(stock.halal_status, t)}
                         </span>
                       ) : (
                         <span className={styles.rankingText}>-</span>
@@ -208,7 +222,7 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
                     </div>
                     <div className={styles.statusCell}>
                       <span className={styles.rankingText}>
-                        Ranking:{rankingValue}/10
+                        Ranking: {rankingValue}/10
                       </span>
                     </div>
                   </div>
