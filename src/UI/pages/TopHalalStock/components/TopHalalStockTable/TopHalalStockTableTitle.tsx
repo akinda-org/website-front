@@ -1,21 +1,10 @@
 import { Flex } from "antd";
 import { useTranslation } from "react-i18next";
 import CustomSelect from "../../../../components/CustomSelect/CustomSelect";
-
-const SECTOR_VALUES = [
-  "all",
-  "Basic Materials",
-  "Communication Services",
-  "Consumer Cyclical",
-  "Consumer Defensive",
-  "Energy",
-  "Financial Services",
-  "Healthcare",
-  "Industrials",
-  "Real Estate",
-  "Technology",
-  "Utilities",
-] as const;
+import {
+  TOP_HALAL_SECTOR_FILTER_ORDER,
+  translateTopHalalSectorName,
+} from "./sectorLabel";
 
 interface TopHalalStockTableTitleProps {
   selectedSector?: string;
@@ -34,12 +23,12 @@ export const TopHalalStockTableTitle: React.FC<
     }
   };
 
-  const sectorOptions = SECTOR_VALUES.map((sector) => ({
+  const sectorOptions = TOP_HALAL_SECTOR_FILTER_ORDER.map((sector) => ({
     value: sector,
     label:
       sector === "all"
         ? t("pages.topHalal.allSectors")
-        : t(`pages.topHalal.sectors.${sector}`, { defaultValue: sector }),
+        : translateTopHalalSectorName(sector, t),
   }));
 
   return (

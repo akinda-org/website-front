@@ -1,6 +1,7 @@
 import React from "react";
 import { createUseStyles } from "react-jss";
 import classNames from "classnames";
+import { useTranslation } from "react-i18next";
 import CustomSelect from "../CustomSelect/CustomSelect";
 
 /**
@@ -210,6 +211,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
   className,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
 
   const effectivePageSize = pageSize || 10;
   const totalPages = Math.ceil(total / effectivePageSize);
@@ -257,12 +259,12 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           })}
           onClick={() => handlePageChange(current - 1)}
           disabled={!canGoPrev}
-          aria-label="Previous page"
+          aria-label={t("pages.common.pagination.previous")}
         >
           <span className={classes.icon}>
             <ArrowLeftIcon />
           </span>
-          Previous
+          {t("pages.common.pagination.previous")}
         </button>
 
         {/* Page Numbers */}
@@ -304,9 +306,9 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           })}
           onClick={() => handlePageChange(current + 1)}
           disabled={!canGoNext}
-          aria-label="Next page"
+          aria-label={t("pages.common.pagination.next")}
         >
-          Next
+          {t("pages.common.pagination.next")}
           <span className={classes.icon}>
             <ArrowRightIcon />
           </span>

@@ -11,8 +11,6 @@ import { menuItems } from "./menuItems";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { useSidebar } from "./SidebarContext";
 import { MobileSidebar } from "./MobileSidebar";
-import { ThemeToggle } from "./ThemeToggle";
-import { useTheme } from "../../../../theme/ThemeContext";
 
 const useStyle = createUseStyles(() => ({
   sidebarColumn: {
@@ -44,17 +42,6 @@ const useStyle = createUseStyles(() => ({
     minHeight: 0,
     overflowY: "auto",
     overflowX: "hidden",
-  },
-  themeToggleRow: {
-    flexShrink: 0,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-    boxSizing: "border-box",
-    paddingTop: 12,
-    borderTop: "1px solid var(--app-border)",
-    transition: "border-color 0.2s ease",
   },
   logo: {
     marginBottom: "20px",
@@ -123,7 +110,6 @@ const useStyle = createUseStyles(() => ({
 export const Sidebar = () => {
   const { user } = useAuth();
   const { isCollapsed, toggleSidebar } = useSidebar();
-  const { mode } = useTheme();
   const classes = useStyle();
   const isMobile = useIsMobile();
 
@@ -136,7 +122,7 @@ export const Sidebar = () => {
   return (
     <Sider
       width={isCollapsed ? 80 : 260}
-      theme={mode === "dark" ? "dark" : "light"}
+      theme="light"
       className={classNames(classes.sidebar, {
         [classes.collapsedSidebar]: isCollapsed,
       })}
@@ -180,9 +166,6 @@ export const Sidebar = () => {
                 />
               ))}
             </motion.div>
-          </div>
-          <div className={classes.themeToggleRow}>
-            <ThemeToggle collapsed={isCollapsed} />
           </div>
         </div>
       </div>

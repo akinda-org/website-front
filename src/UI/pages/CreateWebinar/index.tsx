@@ -3,6 +3,7 @@ import { CKEditor } from "@ckeditor/ckeditor5-react";
 import { App, DatePicker, Divider, Flex, Form, Switch } from "antd";
 import dayjs from "dayjs";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   useCreateWebinar,
@@ -21,9 +22,10 @@ import Select from "../../components/CustomAntdComponents/Select";
 import { ImageUpload } from "../../components/form/ImageUpload";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
-import { webinarCategorySelectOptions } from "../Webinar/constants";
+import { getWebinarCategorySelectOptions } from "../Webinar/constants";
 
 function CreateWebinar() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -185,7 +187,7 @@ function CreateWebinar() {
         >
           <Select
             placeholder="Select category"
-            options={webinarCategorySelectOptions}
+            options={getWebinarCategorySelectOptions(t)}
             showSearch
             optionFilterProp="label"
           />

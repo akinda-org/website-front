@@ -5,7 +5,6 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./theme/theme.css";
 import App from "./App.tsx";
-import { ThemeProvider } from "./theme/ThemeContext";
 import { setupChunkErrorHandler } from "./utils/chunkErrorHandler";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "antd/dist/reset.css";
@@ -52,13 +51,11 @@ root.render(
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <AntApp>
-            <ThemeProvider>
-              <I18nAntdProvider>
-                <NuqsAdapter>
-                  <App />
-                </NuqsAdapter>
-              </I18nAntdProvider>
-            </ThemeProvider>
+            <I18nAntdProvider>
+              <NuqsAdapter>
+                <App />
+              </NuqsAdapter>
+            </I18nAntdProvider>
           </AntApp>
         </AuthProvider>
       </QueryClientProvider>

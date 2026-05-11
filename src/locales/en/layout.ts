@@ -1,7 +1,4 @@
 export const layout = {
-  themeAppearance: "Appearance",
-  themeSwitchToDark: "Dark mode",
-  themeSwitchToLight: "Light mode",
   searchStocks: "Search stocks...",
   search: "Search",
   login: "Login",

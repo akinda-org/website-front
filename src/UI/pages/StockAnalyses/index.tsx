@@ -151,6 +151,7 @@ const CustomPagination: React.FC<PaginationProps> = ({
   total,
   onPageChange,
 }) => {
+  const { t } = useTranslation();
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
   const pages = useMemo(() => {
@@ -196,7 +197,7 @@ const CustomPagination: React.FC<PaginationProps> = ({
                 strokeLinejoin="round"
               />
             </svg>
-            Previous
+            {t("pages.stockAnalyses.pagination.previous")}
           </button>
 
           {pages.map((page, idx) =>
@@ -229,7 +230,7 @@ const CustomPagination: React.FC<PaginationProps> = ({
             disabled={current === totalPages}
             onClick={() => onPageChange(current + 1)}
           >
-            Next
+            {t("pages.stockAnalyses.pagination.next")}
             <svg
               width="20"
               height="20"
@@ -281,6 +282,7 @@ const MobileCard: React.FC<MobileCardProps> = ({
   isExpanded,
   onToggle,
 }) => {
+  const { t } = useTranslation();
   const initial = (record.company || record.ticket || "?")
     .charAt(0)
     .toUpperCase();
@@ -346,13 +348,17 @@ const MobileCard: React.FC<MobileCardProps> = ({
         <div className={styles.mobileCardBody}>
           <div className={styles.mobileCardRow}>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Sector</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.sector")}
+              </div>
               <div className={styles.mobileCardValue}>
                 {record.sector || "-"}
               </div>
             </div>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Given By</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.givenBy")}
+              </div>
               <div className={styles.mobileCardValue}>
                 {record.given_by || "-"}
               </div>
@@ -360,7 +366,9 @@ const MobileCard: React.FC<MobileCardProps> = ({
           </div>
           <div className={styles.mobileCardRow}>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Updated</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.updated")}
+              </div>
               <div className={styles.mobileCardUpdated}>
                 {record.updated_result ? (
                   <>
@@ -381,7 +389,9 @@ const MobileCard: React.FC<MobileCardProps> = ({
               </div>
             </div>
             <div className={styles.mobileCardField}>
-              <div className={styles.mobileCardLabel}>Result</div>
+              <div className={styles.mobileCardLabel}>
+                {t("pages.stockAnalyses.columns.result")}
+              </div>
               {record.result ? (
                 <ResultCell result={record.result} />
               ) : (
@@ -395,7 +405,7 @@ const MobileCard: React.FC<MobileCardProps> = ({
                 to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`}
                 className={styles.reportLink}
               >
-                Report
+                {t("pages.stockAnalyses.report")}
               </Link>
             </div>
           )}
@@ -573,7 +583,7 @@ export default function StockAnalyses() {
   const baseColumns: ColumnType<StockAnalysis>[] = useMemo(
     () => [
       {
-        title: "Company",
+        title: t("pages.stockAnalyses.columns.company"),
         dataIndex: "company",
         key: "company",
         width: 220,
@@ -582,7 +592,7 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Sector",
+        title: t("pages.stockAnalyses.columns.sector"),
         dataIndex: "sector",
         key: "sector",
         ellipsis: true,
@@ -591,7 +601,7 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Given By",
+        title: t("pages.stockAnalyses.columns.givenBy"),
         dataIndex: "given_by",
         key: "given_by",
         width: 120,
@@ -600,7 +610,7 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Signal",
+        title: t("pages.stockAnalyses.columns.signal"),
         dataIndex: "signal",
         key: "signal",
         width: 128,
@@ -610,7 +620,7 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Updated",
+        title: t("pages.stockAnalyses.columns.updated"),
         dataIndex: "updated_result",
         key: "updated_result",
         width: 128,
@@ -623,7 +633,7 @@ export default function StockAnalyses() {
         ),
       },
       {
-        title: "Result",
+        title: t("pages.stockAnalyses.columns.result"),
         dataIndex: "result",
         key: "result",
         width: 110,
@@ -640,12 +650,12 @@ export default function StockAnalyses() {
               to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`}
               className={styles.reportLink}
             >
-              Report
+              {t("pages.stockAnalyses.report")}
             </Link>
           ) : null,
       },
     ],
-    [],
+    [t],
   );
 
   const editActionColumn: ColumnType<StockAnalysis> = useMemo(
@@ -655,28 +665,28 @@ export default function StockAnalyses() {
       render: (_: unknown, record: StockAnalysis) => (
         <Flex gap={2} align="center">
           <Popconfirm
-            title="Delete Stock Analysis"
-            description="Are you sure you want to delete this stock analysis?"
+            title={t("pages.stockAnalyses.deleteTitle")}
+            description={t("pages.stockAnalyses.deleteDescription")}
             onConfirm={() => handleDeleteStockAnalysis(record.id)}
-            okText="Yes"
-            cancelText="No"
+            okText={t("pages.stockAnalyses.yes")}
+            cancelText={t("pages.stockAnalyses.no")}
           >
             <TableActionButton
               icon={<TrashtIcon />}
-              title="Delete"
+              title={t("pages.stockAnalyses.delete")}
               disabled={deleteStockAnalysisMutation.isPending}
             />
           </Popconfirm>
           <TableActionButton
             icon={<EditIcon />}
-            title="Edit"
+            title={t("pages.stockAnalyses.edit")}
             onClick={() => handleEditClick(record)}
           />
         </Flex>
       ),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [deleteStockAnalysisMutation.isPending],
+    [deleteStockAnalysisMutation.isPending, t],
   );
 
   const columns = showDataMonipulationButtons
@@ -715,8 +725,12 @@ export default function StockAnalyses() {
       {isMobile ? (
         <div className={styles.mobileList}>
           <div className={styles.mobileListHeader}>
-            <span className={styles.mobileListHeaderLabel}>Company</span>
-            <span className={styles.mobileListHeaderLabel}>Signal</span>
+            <span className={styles.mobileListHeaderLabel}>
+              {t("pages.stockAnalyses.columns.company")}
+            </span>
+            <span className={styles.mobileListHeaderLabel}>
+              {t("pages.stockAnalyses.columns.signal")}
+            </span>
           </div>
 
           {isLoading ? (

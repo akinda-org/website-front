@@ -1,7 +1,4 @@
 export const layout = {
-  themeAppearance: "Ko‘rinish",
-  themeSwitchToDark: "Qorong‘i rejim",
-  themeSwitchToLight: "Yorug‘ rejim",
   searchStocks: "Aksiyalarni qidirish...",
   search: "Qidiruv",
   login: "Kirish",

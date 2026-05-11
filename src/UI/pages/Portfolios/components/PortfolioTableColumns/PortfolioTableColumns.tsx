@@ -106,22 +106,19 @@ export const getPortfolioColumns = ({
     dataIndex: "sector",
     key: "sector",
     ellipsis: true,
-    render: (sector: string) => {
-      const text = sector || "-";
-      return (
-        <div
-          title={text}
-          style={{
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            color: Color.text.tertiary[600],
-          }}
-        >
-          {text}
-        </div>
-      );
-    },
+    render: (sector: string) => (
+      <div
+        title={sector}
+        style={{
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          color: Color.text.tertiary[600],
+        }}
+      >
+        {sector}
+      </div>
+    ),
   },
   {
     dataIndex: "current_price",
@@ -172,7 +169,7 @@ export const getPortfolioColumns = ({
     },
   },
   {
-    title: "Analyst Rating",
+    title: t("pages.portfolios.columns.targetPrice"),
     dataIndex: "analyst_rating",
     width: 120,
     key: "target_price",
@@ -185,14 +182,10 @@ export const getPortfolioColumns = ({
         );
       }
 
-      const label = rating
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, (char: string) => char.toUpperCase());
-
       return (
         <Flex justify="center">
           <Tag color={getSignalTagColor(rating)} style={{ marginInlineEnd: 0 }}>
-            {label}
+            {rating}
           </Tag>
         </Flex>
       );
@@ -208,15 +201,24 @@ export const getPortfolioColumns = ({
         return <TextTableValue text="-" />;
       }
 
-      const statusLower = halalStatus.toLowerCase().trim();
+      const statusLower = halalStatus.toLowerCase().trim().replace(/-/g, "_");
       const bgColor =
         statusLower === "halal"
           ? Color.success[500]
-          : statusLower === "not_halal" || statusLower === "not-halal"
+          : statusLower === "not_halal" || statusLower === "not halal"
             ? Color.error[500]
             : statusLower === "doubtful"
               ? "#F79009"
               : Color.gray[400];
+
+      const label =
+        statusLower === "halal"
+          ? String(t("pages.portfolios.halalStatus.halal"))
+          : statusLower === "not_halal" || statusLower === "not halal"
+            ? String(t("pages.portfolios.halalStatus.notHalal"))
+            : halalStatus
+                .replace(/[_-]/g, " ")
+                .replace(/\b\w/g, (c) => c.toUpperCase());
 
       return (
         <Flex justify="center">
@@ -234,9 +236,7 @@ export const getPortfolioColumns = ({
               whiteSpace: "nowrap",
             }}
           >
-            {halalStatus
-              .replace(/[_-]/g, " ")
-              .replace(/\b\w/g, (c) => c.toUpperCase())}
+            {label}
           </span>
         </Flex>
       );

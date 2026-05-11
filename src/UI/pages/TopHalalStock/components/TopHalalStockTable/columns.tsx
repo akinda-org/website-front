@@ -14,6 +14,7 @@ import {
   sortByPrice,
   sortByRanking,
 } from "./utils";
+import { translateTopHalalSectorName } from "./sectorLabel";
 
 const getValueColor = (value: string | number | undefined): string | null => {
   if (value === undefined || value === null || value === "-") return null;
@@ -102,7 +103,9 @@ export const getBaseColumns = (
     dataIndex: "sector",
     key: "sector",
     width: 110,
-    render: (sector: string) => <TextTableValue text={sector || "-"} />,
+    render: (sector: string) => (
+      <TextTableValue text={translateTopHalalSectorName(sector, t)} />
+    ),
   },
   {
     title: t("pages.topHalal.columns.marketCap"),
@@ -192,15 +195,32 @@ export const getBaseColumns = (
       if (!halal_status || halal_status === "-") {
         return <TextTableValue text="-" />;
       }
-      const statusLower = halal_status.toLowerCase().trim();
+      const statusLower = halal_status.toLowerCase().trim().replace(/-/g, "_");
       const bgColor =
         statusLower === "halal"
           ? Color.success[500]
-          : statusLower === "not_halal" || statusLower === "not-halal"
+          : statusLower === "not_halal"
             ? Color.error[500]
             : statusLower === "doubtful"
               ? "#F79009"
               : Color.gray[400];
+
+      let label: string;
+      if (statusLower === "halal") {
+        label = String(t("pages.topHalal.halalStatus.halal"));
+      } else if (
+        statusLower === "not_halal" ||
+        statusLower === "not halal"
+      ) {
+        label = String(t("pages.topHalal.halalStatus.notHalal"));
+      } else if (statusLower === "doubtful") {
+        label = String(t("pages.topHalal.halalStatus.doubtful"));
+      } else {
+        label = halal_status
+          .replace(/[_-]/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
       return (
         <span
           style={{
@@ -216,9 +236,7 @@ export const getBaseColumns = (
             whiteSpace: "nowrap",
           }}
         >
-          {halal_status
-            .replace(/[_-]/g, " ")
-            .replace(/\b\w/g, (c) => c.toUpperCase())}
+          {label}
         </span>
       );
     },

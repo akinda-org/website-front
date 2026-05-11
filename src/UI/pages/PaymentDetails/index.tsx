@@ -1,5 +1,6 @@
 import { App, Radio, Spin, Typography } from "antd";
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -9,11 +10,13 @@ import type { Card } from "../../../api/services/card.type";
 import { Paths } from "../../../router/paths";
 import AddPaymentMethodModal from "./components/AddPaymentMethodModal";
 import OrderSummaryModal from "./components/OrderSummaryModal";
+import { translateSubscriptionPlanDisplayName } from "./subscriptionPlanDisplayName";
 import styles from "./index.module.css";
 
 const { Title, Text } = Typography;
 
 function PaymentDetails() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { planId: planIdParam } = useParams<{ planId: string }>();
@@ -32,10 +35,10 @@ function PaymentDetails() {
 
   useEffect(() => {
     if (!planId) {
-      message.error("No plan selected. Redirecting to subscriptions...");
+      message.error(t("pages.subscriptions.payment.redirectNoPlan"));
       navigate(Paths.SUBSCRIPTIONS);
     }
-  }, [planId, navigate, message]);
+  }, [planId, navigate, message, t]);
 
   useEffect(() => {
     if (cards && cards.length > 0) {
@@ -52,17 +55,17 @@ function PaymentDetails() {
     setNewCardToken(cardToken);
     setPhoneNumber(phone);
     setAddPaymentModalOpen(false);
-    message.success("Card verified successfully!");
+    message.success(t("pages.subscriptions.payment.cardVerifiedSuccess"));
   };
 
   const handleStripeCardAdded = () => {
     setAddPaymentModalOpen(false);
-    message.success("Card added successfully!");
+    message.success(t("pages.subscriptions.payment.cardAddedSuccess"));
   };
 
   const handleActivateSubscription = () => {
     if (!planId) {
-      message.error("No plan selected");
+      message.error(t("pages.subscriptions.payment.noPlanSelected"));
       return;
     }
     setOrderSummaryOpen(true);
@@ -102,9 +105,13 @@ function PaymentDetails() {
   if (!plan) {
     return (
       <div>
-        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
-        <div style={{ textAlign: "center", padding: "48px",  }}>
-          <Text>Plan not found</Text>
+        <PageTitle withoutMb>
+          <div style={{ marginBottom: "20px" }}>
+            {t("pages.subscriptions.payment.paymentDetails")}
+          </div>
+        </PageTitle>
+        <div style={{ textAlign: "center", padding: "48px" }}>
+          <Text>{t("pages.subscriptions.payment.planNotFound")}</Text>
         </div>
       </div>
     );
@@ -120,20 +127,34 @@ function PaymentDetails() {
   return (
     <div className={styles.container}>
       <div className={styles.backgroundImage}>
-        <img src="/Background_pattern_decorative.png" alt="Background" />
+        <img
+          src="/Background_pattern_decorative.png"
+          alt={t("pages.subscriptions.payment.backgroundDecorativeAlt")}
+        />
       </div>
       <div className={styles.content}>
-        <PageTitle withoutMb><div style={{marginBottom:"20px"}}>Payment Details</div></PageTitle>
+        <PageTitle withoutMb>
+          <div style={{ marginBottom: "20px" }}>
+            {t("pages.subscriptions.payment.paymentDetails")}
+          </div>
+        </PageTitle>
 
-      <div className={styles.planInfo}>
-        <Title level={4}>{plan.plan.name}</Title>
-        <Text className={styles.price}>
-          ${plan.plan.price} {period === "monthly" ? "per month" : "per year"}
-        </Text>
-      </div>
+        <div className={styles.planInfo}>
+          <Title level={4}>
+            {translateSubscriptionPlanDisplayName(plan.plan.name, t)}
+          </Title>
+          <Text className={styles.price}>
+            ${plan.plan.price}{" "}
+            {period === "monthly"
+              ? t("pages.subscriptions.perMonth")
+              : t("pages.subscriptions.perYear")}
+          </Text>
+        </div>
 
         <div className={styles.cardSelection}>
-          <Title level={5}>Select Payment Method</Title>
+          <Title level={5}>
+            {t("pages.subscriptions.payment.selectPaymentMethod")}
+          </Title>
 
           {cards && cards.length > 0 && (
             <Radio.Group
@@ -151,14 +172,18 @@ function PaymentDetails() {
                     <div className={styles.cardNameContainer}>
                       <span className={styles.cardName}>{card.card_name}</span>
                       {card.is_default && (
-                        <span className={styles.defaultBadge}>Default</span>
+                        <span className={styles.defaultBadge}>
+                          {t("pages.subscriptions.payment.defaultCardBadge")}
+                        </span>
                       )}
                     </div>
                     <div className={styles.cardNumber}>
                       {formatCardNumber(card.card_number)}
                     </div>
                     <div className={styles.cardExpire}>
-                      Expires {formatExpireDate(card.expire_date)}
+                      {t("pages.subscriptions.payment.expiresOn", {
+                        date: formatExpireDate(card.expire_date),
+                      })}
                     </div>
                   </div>
                 </Radio>
@@ -171,7 +196,7 @@ function PaymentDetails() {
             onClick={() => setAddPaymentModalOpen(true)}
             className={styles.addCardButton}
           >
-            + Add New Card
+            + {t("pages.subscriptions.payment.addNewCard")}
           </Button>
 
           <Button
@@ -182,7 +207,7 @@ function PaymentDetails() {
             disabled={!selectedCardId && !newCardToken}
             className={styles.activateButton}
           >
-            Activate Subscription
+            {t("pages.subscriptions.payment.activateSubscription")}
           </Button>
         </div>
       </div>

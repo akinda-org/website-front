@@ -13,17 +13,8 @@ import { Button } from "../../../../components/CustomAntdComponents/Button";
 import { NotificationsMenu } from "../../Header/NotificationsMenu";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "../../../../../components/LanguageSwitcher";
-import { ThemeToggle } from "../ThemeToggle";
 
 const useStyle = createUseStyles(() => ({
-  drawerFooter: {
-    flexShrink: 0,
-    marginTop: "auto",
-    padding: "16px 20px",
-    borderTop: "1px solid var(--app-border)",
-    background: "var(--sidebar-bg)",
-    transition: "background 0.2s ease, border-color 0.2s ease",
-  },
   drawerBodyInner: {
     flex: 1,
     minHeight: 0,
@@ -145,9 +136,6 @@ export const MobileSidebar = () => {
               </Link>
             </Flex>
           )}
-        </div>
-        <div className={classes.drawerFooter}>
-          <ThemeToggle />
         </div>
       </Drawer>
     </>

@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { CategoriesList } from "../../../components/CategoriesList/CategoriesList";
 import { WebinarCard } from "../../../components/WebinarCard/WebinarCard";
+import { webinarCategoryLabel } from "../constants";
 import type { Webinar, Category } from "../types";
 import styles from "../index.module.css";
 
@@ -16,13 +18,20 @@ export function WebinarsGallery({
   activeCategoryId,
   onCategoryChange,
 }: WebinarsGalleryProps) {
+  const { t } = useTranslation();
+  const categoriesForList = categories.map((c) => ({
+    id: c.id,
+    name: webinarCategoryLabel(c.labelKey, t),
+  }));
+
   return (
     <div className={styles.body}>
       <aside className={styles.left}>
         <CategoriesList
-          categories={categories}
+          categories={categoriesForList}
           activeCategoryId={activeCategoryId}
           setActiveCategory={onCategoryChange}
+          title={t("pages.webinars.categoriesTitle")}
         />
       </aside>
 

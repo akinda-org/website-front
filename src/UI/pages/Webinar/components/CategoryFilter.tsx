@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import Select from "../../../components/CustomAntdComponents/Select";
+import { webinarCategoryLabel } from "../constants";
 import styles from "../index.module.css";
 import type { Category } from "../types";
 
@@ -15,6 +17,7 @@ export function CategoryFilter({
   onCategoryChange,
   isSuperAdmin = false,
 }: CategoryFilterProps) {
+  const { t } = useTranslation();
   return (
     <Select
       value={activeCategoryId}
@@ -24,7 +27,7 @@ export function CategoryFilter({
     >
       {categories.map((category) => (
         <Select.Option key={category.id} value={category.id}>
-          {category.name}
+          {webinarCategoryLabel(category.labelKey, t)}
         </Select.Option>
       ))}
     </Select>
