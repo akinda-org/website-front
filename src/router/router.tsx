@@ -1,15 +1,17 @@
 import { lazy, Suspense } from "react";
 import { lazyWithRetry } from "../utils/lazyWithRetry";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AuthLayout } from "../UI/layouts/AuthLayout";
 import { CenteredLayout } from "../UI/layouts/CenteredLayout";
 import { Layout } from "../UI/layouts/Layout";
-import { Paths } from "./paths";
+import { PathGenerators, Paths } from "./paths";
+import { READY_MADE_PORTFOLIO_HASH } from "../constants";
 import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
 import {
   AkindaAiRoute,
+  BacktestingRoute,
   LoadingSpinner,
   Profile,
   StockReport,
@@ -21,7 +23,6 @@ export { LoadingSpinner };
 
 // Lazy load pages with retry on chunk 404 (after deploy)
 const Login = lazyWithRetry(() => import("../UI/pages/Login"));
-const Backtesting = lazyWithRetry(() => import("../UI/pages/Backtesting"));
 const InvestingCalculator = lazyWithRetry(
   () => import("../UI/pages/InvestingCalculator"),
 );
@@ -31,6 +32,7 @@ const About = lazyWithRetry(() => import("../UI/pages/About"));
 const AboutFounder = lazyWithRetry(() => import("../UI/pages/AboutFounder"));
 const OurMission = lazyWithRetry(() => import("../UI/pages/OurMission"));
 const Contact = lazyWithRetry(() => import("../UI/pages/Contact"));
+const Community = lazyWithRetry(() => import("../UI/pages/Community"));
 const PrivacyPolicy = lazyWithRetry(() => import("../UI/pages/PrivacyPolicy"));
 const TermsAndConditions = lazyWithRetry(
   () => import("../UI/pages/TermsAndConditions"),
@@ -225,6 +227,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: Paths.COMMUNITY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Community />
+          </Suspense>
+        ),
+      },
+      {
         path: Paths.PRIVACY_POLICY,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
@@ -339,9 +349,10 @@ export const router = createBrowserRouter([
       {
         path: Paths.READY_MADE_PORTFOLIO,
         element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <PublicPortfolio />
-          </Suspense>
+          <Navigate
+            to={PathGenerators.PUBLIC_PORTFOLIO(READY_MADE_PORTFOLIO_HASH)}
+            replace
+          />
         ),
       },
       {
@@ -366,11 +377,7 @@ export const router = createBrowserRouter([
       },
       {
         path: Paths.BACKTESTING,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Backtesting />
-          </Suspense>
-        ),
+        element: <BacktestingRoute />,
       },
       {
         path: Paths.ARTICLES,
@@ -417,14 +424,6 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <WebinarDetail />
-          </Suspense>
-        ),
-      },
-      {
-        path: Paths.BACKTESTING,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Backtesting />
           </Suspense>
         ),
       },

@@ -6,6 +6,7 @@ import { useIsMobile } from "../hooks/useIsMobile";
 import { Paths } from "./paths";
 
 const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
+const Backtesting = lazy(() => import("../UI/pages/Backtesting"));
 
 export const LoadingSpinner = () => (
   <div
@@ -29,6 +30,17 @@ export const AkindaAiRoute = () => {
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <AkindaAi />
+    </Suspense>
+  );
+};
+
+/** Renders portfolio backtesting iframe on desktop; redirects to home on mobile. */
+export const BacktestingRoute = () => {
+  const isMobile = useIsMobile();
+  if (isMobile) return <Navigate to={Paths.HOME} replace />;
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <Backtesting />
     </Suspense>
   );
 };
