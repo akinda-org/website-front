@@ -52,7 +52,8 @@ export const pages = {
     quantityRequired: "Укажите количество",
     quantityMin: "Количество должно быть больше 0",
     noPortfoliosYet: "У вас пока нет портфелей.",
-    createPortfolioHint: "Создайте портфель, чтобы добавлять акции в список наблюдения.",
+    createPortfolioHint:
+      "Создайте портфель, чтобы добавлять акции в список наблюдения.",
     addSuccess: "Акция добавлена в {{portfolio}}. Нажмите, чтобы открыть.",
     addError: "Не удалось добавить акцию в портфель.",
     defaultPortfolioName: "портфель",
@@ -204,7 +205,8 @@ export const pages = {
         gfTitle: "Ранг GF Value",
         gfTitleWithScore: "Ранг GF Value: {{score}}/10",
         financialStrengthTitle: "Финансовая устойчивость",
-        financialStrengthTitleWithScore: "Финансовая устойчивость: {{score}}/10",
+        financialStrengthTitleWithScore:
+          "Финансовая устойчивость: {{score}}/10",
         growthTitle: "Ранг роста",
         growthTitleWithScore: "Ранг роста: {{score}}/10",
         liquidityTitle: "Коэффициент ликвидности",
@@ -484,7 +486,8 @@ export const pages = {
           periodEnding: "Конец периода",
           cashAndEquivalents: "Денежные средства и эквиваленты",
           shortTermInvestment: "Краткосрочные инвестиции",
-          cashAndShortTermInvestment: "Денежные средства и краткосрочные инвестиции",
+          cashAndShortTermInvestment:
+            "Денежные средства и краткосрочные инвестиции",
           cashGrows: "Рост денежных средств",
           accountsReceivable: "Дебиторская задолженность",
           otherReceivable: "Прочая дебиторская задолженность",
@@ -643,10 +646,8 @@ export const pages = {
     },
     deleteModal: {
       title: "Удалить портфель",
-      subtitle:
-        'Удалить портфель «{{name}}»? Это действие нельзя отменить.',
-      subtitleFallback:
-        "Удалить этот портфель? Это действие нельзя отменить.",
+      subtitle: "Удалить портфель «{{name}}»? Это действие нельзя отменить.",
+      subtitleFallback: "Удалить этот портфель? Это действие нельзя отменить.",
       cancel: "Отмена",
       delete: "Удалить",
       body: "Портфель будет удалён навсегда. Связанные данные станут недоступны.",
@@ -703,8 +704,7 @@ export const pages = {
       paymentMethod: "Способ оплаты",
       noPaymentMethod: "Способ оплаты не указан",
       cancelCardTitle: "Отменить подписку",
-      cancelCardDesc:
-        "После отмены с карты в будущем списаний не будет.",
+      cancelCardDesc: "После отмены с карты в будущем списаний не будет.",
       cancelCardCta: "Отменить подписку",
       selectPaymentMethod: "Выберите способ оплаты",
       addNewCard: "Добавить карту",
@@ -713,8 +713,7 @@ export const pages = {
       expiresOn: "Действует до {{date}}",
       planNotFound: "Тариф не найден",
       noPlanSelected: "Тариф не выбран",
-      redirectNoPlan:
-        "Тариф не выбран. Переход к разделу подписок...",
+      redirectNoPlan: "Тариф не выбран. Переход к разделу подписок...",
       cardVerifiedSuccess: "Карта успешно подтверждена!",
       cardAddedSuccess: "Карта успешно добавлена!",
       backgroundDecorativeAlt: "Декоративный фон",
@@ -737,8 +736,7 @@ export const pages = {
     paginationTotal: "{{from}}–{{to}} из {{total}} записей",
     cancelModal: {
       title: "Отменить подписку",
-      subtitle:
-        "Отменить подписку? В будущем с карты списаний не будет.",
+      subtitle: "Отменить подписку? В будущем с карты списаний не будет.",
       keep: "Оставить подписку",
       confirm: "Да, отменить подписку",
       footerNote:
@@ -770,10 +768,8 @@ export const pages = {
     copyLink: "Копировать ссылку",
     deleteModal: {
       title: "Удалить статью",
-      subtitle:
-        'Удалить статью «{{title}}»? Это действие нельзя отменить.',
-      subtitleFallback:
-        "Удалить эту статью? Это действие нельзя отменить.",
+      subtitle: "Удалить статью «{{title}}»? Это действие нельзя отменить.",
+      subtitleFallback: "Удалить эту статью? Это действие нельзя отменить.",
       cancel: "Отмена",
       delete: "Удалить",
       body: "Статья будет удалена навсегда. Связанные данные станут недоступны.",
@@ -993,14 +989,12 @@ export const pages = {
       requirementsError:
         "Пароль должен соответствовать всем требованиям: не менее 8 символов, спецсимвол, заглавная буква и цифра.",
       success: "Пароль успешно изменён",
-      errorGeneric:
-        "Не удалось сменить пароль. Проверьте текущий пароль.",
+      errorGeneric: "Не удалось сменить пароль. Проверьте текущий пароль.",
     },
   },
   cards: {
     pageTitle: "Мои карты",
-    subtitle:
-      "Управляйте картами и выберите карту по умолчанию для подписок",
+    subtitle: "Управляйте картами и выберите карту по умолчанию для подписок",
     emptyTitle: "Карт пока нет",
     emptyDescription: "Добавьте карту для оплаты подписок",
     addFirstCard: "Добавить первую карту",
@@ -1016,8 +1010,7 @@ export const pages = {
     deleteConfirmLine: "Удалить эту карту?",
     deleteDefaultWarning:
       "Это карта по умолчанию. Сначала назначьте другую карту основной.",
-    deleteConfirm:
-      "Удалить эту карту? Это действие нельзя отменить.",
+    deleteConfirm: "Удалить эту карту? Это действие нельзя отменить.",
     deleteOk: "Да, удалить",
     cancel: "Отмена",
     modalAddTitle: "Новая карта",

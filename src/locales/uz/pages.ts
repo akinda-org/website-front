@@ -53,7 +53,8 @@ export const pages = {
     quantityMin: "Miqdor 0 dan katta bo'lishi kerak",
     noPortfoliosYet: "Sizda hali portfellar yo'q.",
     createPortfolioHint: "Aksiyalarni qo'shish uchun portfel yarating.",
-    addSuccess: "Aksiya {{portfolio}} ga muvaffaqiyatli qo'shildi. Ko'rish uchun bosing.",
+    addSuccess:
+      "Aksiya {{portfolio}} ga muvaffaqiyatli qo'shildi. Ko'rish uchun bosing.",
     addError: "Aksiyani portfelga qo'shib bo'lmadi.",
     defaultPortfolioName: "portfel",
     errorLoading: "Aksiyalarni yuklashda xato: {{message}}",
@@ -199,7 +200,8 @@ export const pages = {
         loadingLiquidity: "Likvidlik ma'lumotini yuklashda xato: {{message}}",
         loadingRanking: "Reyting ma'lumotini yuklashda xato: {{message}}",
         loadingDividend: "Dividend ma'lumotini yuklashda xato: {{message}}",
-        loadingProfitability: "Rentabellik ma'lumotini yuklashda xato: {{message}}",
+        loadingProfitability:
+          "Rentabellik ma'lumotini yuklashda xato: {{message}}",
         loadingMomentum: "Momentum ma'lumotini yuklashda xato: {{message}}",
         gfTitle: "GF qiymat reytingi",
         gfTitleWithScore: "GF qiymat reytingi: {{score}}/10",
@@ -212,7 +214,8 @@ export const pages = {
         akindaTitle: "Akinda reyting bali",
         akindaTitleWithScore: "Akinda reyting bali: {{score}}/10",
         dividendTitle: "Dividend va qayta sotib olish bali",
-        dividendTitleWithScore: "Dividend va qayta sotib olish bali: {{score}}/10",
+        dividendTitleWithScore:
+          "Dividend va qayta sotib olish bali: {{score}}/10",
         profitabilityTitle: "Rentabellik reytingi",
         profitabilityTitleWithScore: "Rentabellik reytingi: {{score}}/10",
         momentumTitle: "Momentum reytingi",
@@ -274,7 +277,8 @@ export const pages = {
         position: "Pozitsiya",
         shares: "Aksiyalar",
         reportDate: "Hisobot sanasi",
-        errorDirectHolders: "To'g'ridan-to'g'ri egalarni yuklashda xato: {{message}}",
+        errorDirectHolders:
+          "To'g'ridan-to'g'ri egalarni yuklashda xato: {{message}}",
         noDirectHolders: "To'g'ridan-to'g'ri egalar ma'lumoti mavjud emas",
         type: "Turi",
         commonStockHeld: "Ushlab turilgan oddiy aksiyalar",
@@ -291,7 +295,8 @@ export const pages = {
         recStrongBuy: "Kuchli sotib olish",
         recHold: "Ushlab turish",
         recSell: "Sotish",
-        title1: "eBay: Bu hafta o'tkazib yuborilmasligi kerak bo'lgan takliflar",
+        title1:
+          "eBay: Bu hafta o'tkazib yuborilmasligi kerak bo'lgan takliflar",
         title2: "Walmart: E'tiborsiz qoldirish mumkin emas bo'lgan chegirmalar",
         title3: "Target: Yangi maxsus chegirmalar ishga tushdi",
         title4:
@@ -409,7 +414,8 @@ export const pages = {
         noProfile: "Profil ma'lumoti mavjud emas.",
         profileCompanyName: "Kompaniya nomi",
         akindaRankingTitle: "Akinda reyting bali",
-        failedRankingScore: "Reyting bali ma'lumotini yuklashda xato: {{message}}",
+        failedRankingScore:
+          "Reyting bali ma'lumotini yuklashda xato: {{message}}",
         noRankingScore: "Reyting bali ma'lumoti mavjud emas.",
         scoreProfitability: "Rentabellik",
         scoreLiquidityRatio: "Likvidlik nisbati",
@@ -429,10 +435,12 @@ export const pages = {
           priceToEarnings: "Narx / daromad",
           dividendYield: "Dividend daromadliligi",
           earningsYield: "Daromad daromadliligi",
-          enterpriseValueToInvestedCapital: "Korxona qiymati / investitsiya kapitali",
+          enterpriseValueToInvestedCapital:
+            "Korxona qiymati / investitsiya kapitali",
           enterpriseValueToRevenue: "Korxona qiymati / tushum",
           enterpriseValueToEBITDA: "Korxona qiymati / EBITDA",
-          enterpriseValueToOperatingCashFlow: "Korxona qiymati / operatsion pul oqimi",
+          enterpriseValueToOperatingCashFlow:
+            "Korxona qiymati / operatsion pul oqimi",
           enterpriseValueToFreeCashFlow: "Korxona qiymati / erkin pul oqimi",
         },
       },
@@ -492,14 +500,16 @@ export const pages = {
           totalCurrentAssets: "Jami joriy aktivlar",
           netIncome: "Sof foyda",
           depreciationAndAmortization: "Amortizatsiya",
-          assetWritedownRestructuringCosts: "Aktivlarni kamaytirish va restrukturizatsiya xarajatlari",
+          assetWritedownRestructuringCosts:
+            "Aktivlarni kamaytirish va restrukturizatsiya xarajatlari",
           stockBasedCompensation: "Aksiya asosidagi kompensatsiya",
           otherOperatingActivities: "Boshqa operatsion faoliyat",
           changeInAccountsReceivable: "Debitor qarzlar o'zgarishi",
           changeInInventory: "Inventar o'zgarishi",
           changeInAccountsPayable: "Kreditor qarzlar o'zgarishi",
           changeInUnearnedRevenue: "Oldindan olingan daromad o'zgarishi",
-          changeInOtherNetOperatingAssets: "Boshqa sof operatsion aktivlar o'zgarishi",
+          changeInOtherNetOperatingAssets:
+            "Boshqa sof operatsion aktivlar o'zgarishi",
           operatingCashFlow: "Operatsion pul oqimi",
           marketCapitalization: "Bozor kapitallashuvi",
           marketCapGrowth: "Bozor kapitallashuvi o'sishi",
@@ -698,8 +708,7 @@ export const pages = {
       paymentMethod: "To'lov usuli",
       noPaymentMethod: "To'lov usuli ko'rsatilmagan",
       cancelCardTitle: "Obunani bekor qilish",
-      cancelCardDesc:
-        "Bekor qilsangiz, kelajakda kartadan yechilmaydi.",
+      cancelCardDesc: "Bekor qilsangiz, kelajakda kartadan yechilmaydi.",
       cancelCardCta: "Obunani bekor qilish",
       selectPaymentMethod: "To'lov usulini tanlang",
       addNewCard: "Yangi karta qo'shish",
@@ -732,8 +741,7 @@ export const pages = {
     paginationTotal: "{{from}}-{{to}} / {{total}} yozuv",
     cancelModal: {
       title: "Obunani bekor qilish",
-      subtitle:
-        "Obunani bekor qilasizmi? Kelajakda kartadan yechilmaydi.",
+      subtitle: "Obunani bekor qilasizmi? Kelajakda kartadan yechilmaydi.",
       keep: "Obunani saqlash",
       confirm: "Ha, obunani bekor qilish",
       footerNote:
@@ -988,8 +996,7 @@ export const pages = {
       requirementsError:
         "Parol barcha talablarga mos kelishi kerak: kamida 8 belgi, maxsus belgi, katta harf va raqam.",
       success: "Parol muvaffaqiyatli o'zgartirildi",
-      errorGeneric:
-        "Parolni o'zgartirib bo'lmadi. Joriy parolni tekshiring.",
+      errorGeneric: "Parolni o'zgartirib bo'lmadi. Joriy parolni tekshiring.",
     },
   },
   cards: {
