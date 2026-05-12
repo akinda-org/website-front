@@ -75,6 +75,15 @@ export const staticPages = {
     emailLabel: "Email",
     hint: "Hisob bo'yicha masalalar uchun tizimga kirgan foydalanuvchilar mavjud bo'lsa ilova ichidagi qo'llab-quvvatlashdan foydalanishlari mumkin.",
   },
+  communityPage: {
+    eyebrow: "Jamiyat",
+    title: "Jamiyatimizga qo'shiling",
+    subtitle:
+      "Boshqa investorlar bilan bog'laning, tajriba almashing va yangiliklardan xabardor bo'ling.",
+    channelLabel: "Telegram",
+    cta: "Telegram jamiyatiga qo'shilish",
+    hint: "Barcha foydalanuvchilar uchun ochiq. Muhokamaga qo'shiling.",
+  },
   shariahMethodology: {
     eyebrow: "Shaffoflik",
     heroTitle: "Shariat skrining metodologiyasi",

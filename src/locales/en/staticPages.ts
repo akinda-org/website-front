@@ -76,6 +76,15 @@ export const staticPages = {
     emailLabel: "Email",
     hint: "For account-specific issues, signed-in users can use in-app support where available.",
   },
+  communityPage: {
+    eyebrow: "Community",
+    title: "Join our Community",
+    subtitle:
+      "Connect with other investors, share insights, and stay updated.",
+    channelLabel: "Telegram",
+    cta: "Join Telegram Community",
+    hint: "Open to all users. Join the discussion today.",
+  },
   shariahMethodology: {
     eyebrow: "Transparency",
     heroTitle: "Shariah screening methodology",
