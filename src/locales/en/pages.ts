@@ -193,7 +193,8 @@ export const pages = {
         current: "Current",
         score: "Score",
         loadingGF: "Error loading GF value data: {{message}}",
-        loadingFinancialStrength: "Error loading financial strength data: {{message}}",
+        loadingFinancialStrength:
+          "Error loading financial strength data: {{message}}",
         loadingGrowth: "Error loading growth data: {{message}}",
         loadingLiquidity: "Error loading liquidity data: {{message}}",
         loadingRanking: "Error loading ranking data: {{message}}",
@@ -380,11 +381,13 @@ export const pages = {
         cashFlowTitle: "Cash Flow Statement",
         dividendsTitle: "Dividends",
         incomeStatementTitle: "Income Statement",
-        failedAnnualizedReturn: "Failed to load annualized return data: {{message}}",
+        failedAnnualizedReturn:
+          "Failed to load annualized return data: {{message}}",
         failedBalanceSheet: "Failed to load balance sheet data: {{message}}",
         failedCashFlow: "Failed to load cash flow data: {{message}}",
         failedDividends: "Failed to load dividends data: {{message}}",
-        failedIncomeStatement: "Failed to load income statement data: {{message}}",
+        failedIncomeStatement:
+          "Failed to load income statement data: {{message}}",
         noAnnualizedReturn: "No annualized return data available.",
         noBalanceSheet: "No balance sheet data available.",
         noCashFlow: "No cash flow data available.",
@@ -426,7 +429,8 @@ export const pages = {
           priceToEarnings: "Price to Earnings",
           dividendYield: "Dividend Yield",
           earningsYield: "Earnings Yield",
-          enterpriseValueToInvestedCapital: "Enterprise Value to Invested Capital",
+          enterpriseValueToInvestedCapital:
+            "Enterprise Value to Invested Capital",
           enterpriseValueToRevenue: "Enterprise Value to Revenue",
           enterpriseValueToEBITDA: "Enterprise Value to EBITDA",
           enterpriseValueToOperatingCashFlow:
@@ -490,14 +494,16 @@ export const pages = {
           totalCurrentAssets: "Total current assets",
           netIncome: "Net income",
           depreciationAndAmortization: "Depreciation & Amortization",
-          assetWritedownRestructuringCosts: "Asset Writedown & Restructuring Costs",
+          assetWritedownRestructuringCosts:
+            "Asset Writedown & Restructuring Costs",
           stockBasedCompensation: "Stock-Based Compensation",
           otherOperatingActivities: "Other Operating Activities",
           changeInAccountsReceivable: "Change in Accounts Receivable",
           changeInInventory: "Change in Inventory",
           changeInAccountsPayable: "Change in Accounts Payable",
           changeInUnearnedRevenue: "Change in Unearned Revenue",
-          changeInOtherNetOperatingAssets: "Change in Other Net Operating Assets",
+          changeInOtherNetOperatingAssets:
+            "Change in Other Net Operating Assets",
           operatingCashFlow: "Operating Cash Flow",
           marketCapitalization: "Market Capitalization",
           marketCapGrowth: "Market Cap Growth",
@@ -636,8 +642,10 @@ export const pages = {
     },
     deleteModal: {
       title: "Delete Portfolio",
-      subtitle: 'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
-      subtitleFallback: "Are you sure you want to delete this portfolio? This action cannot be undone.",
+      subtitle:
+        'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
+      subtitleFallback:
+        "Are you sure you want to delete this portfolio? This action cannot be undone.",
       cancel: "Cancel",
       delete: "Delete",
       body: "Deleting this portfolio will remove it from the list permanently. Any associated data will no longer be accessible.",
@@ -704,8 +712,7 @@ export const pages = {
       expiresOn: "Expires {{date}}",
       planNotFound: "Plan not found",
       noPlanSelected: "No plan selected",
-      redirectNoPlan:
-        "No plan selected. Redirecting to subscriptions...",
+      redirectNoPlan: "No plan selected. Redirecting to subscriptions...",
       cardVerifiedSuccess: "Card verified successfully!",
       cardAddedSuccess: "Card added successfully!",
       backgroundDecorativeAlt: "Decorative background",
@@ -990,7 +997,8 @@ export const pages = {
   },
   cards: {
     pageTitle: "My Cards",
-    subtitle: "Manage your payment cards and set default card for subscriptions",
+    subtitle:
+      "Manage your payment cards and set default card for subscriptions",
     emptyTitle: "No cards added yet",
     emptyDescription:
       "Add your first payment card to start using subscription services",

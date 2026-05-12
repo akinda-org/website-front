@@ -5,6 +5,7 @@ import {
   TOP_HALAL_SECTOR_FILTER_ORDER,
   translateTopHalalSectorName,
 } from "./sectorLabel";
+import styles from "./TopHalalStockTable.module.css";
 
 interface TopHalalStockTableTitleProps {
   selectedSector?: string;
@@ -44,14 +45,7 @@ export const TopHalalStockTableTitle: React.FC<
         >
           {t("pages.topHalal.title")}
         </div>
-        <div
-          style={{
-            fontSize: 16,
-            color: "var(--app-text-muted)",
-          }}
-        >
-          {t("pages.topHalal.subtitle")}
-        </div>
+        <div className={styles.pageSubtitle}>{t("pages.topHalal.subtitle")}</div>
       </div>
       <div style={{ minWidth: 220 }}>
         <CustomSelect
