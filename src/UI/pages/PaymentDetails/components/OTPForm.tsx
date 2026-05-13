@@ -5,12 +5,17 @@ import { Color } from "../../../../assets/colors";
 
 const RESEND_TIMEOUT_SECONDS = 60;
 
+const MOBILE_MAX = 480;
+
 const useStyles = createUseStyles({
   container: {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     width: "100%",
+    position: "relative",
+    zIndex: 1,
+    boxSizing: "border-box",
   },
   header: {
     display: "flex",
@@ -19,6 +24,11 @@ const useStyles = createUseStyles({
     gap: 16,
     padding: "24px 24px 0",
     width: "100%",
+    boxSizing: "border-box",
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      gap: 12,
+      padding: "20px 16px 0",
+    },
   },
   iconCircle: {
     width: 48,
@@ -44,6 +54,12 @@ const useStyles = createUseStyles({
     lineHeight: "24px",
     color: "#181d27",
     margin: 0,
+    maxWidth: "100%",
+    wordBreak: "break-word" as const,
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      fontSize: 15,
+      lineHeight: "22px",
+    },
   },
   subtitle: {
     fontSize: 14,
@@ -51,10 +67,17 @@ const useStyles = createUseStyles({
     lineHeight: "20px",
     color: "#535862",
     margin: 0,
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      fontSize: 13,
+      lineHeight: "18px",
+    },
   },
   spacer: {
     height: 20,
     width: "100%",
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      height: 16,
+    },
   },
   inputSection: {
     display: "flex",
@@ -63,16 +86,34 @@ const useStyles = createUseStyles({
     gap: 12,
     padding: "0 24px",
     width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      padding: "0 16px",
+      gap: 10,
+    },
   },
   inputRow: {
     display: "flex",
     alignItems: "center",
     gap: 12,
     justifyContent: "center",
+    width: "100%",
+    maxWidth: "100%",
+    flexWrap: "nowrap" as const,
+    boxSizing: "border-box",
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      gap: 6,
+    },
+    "@media (max-width: 360px)": {
+      gap: 4,
+    },
   },
   megaInput: {
     width: 80,
+    minWidth: 80,
     minHeight: 80,
+    boxSizing: "border-box" as const,
     borderRadius: 12,
     border: "1px solid #d5d7da",
     boxShadow: "0px 1px 2px 0px rgba(10,13,18,0.05)",
@@ -88,8 +129,30 @@ const useStyles = createUseStyles({
     lineHeight: "60px",
     transition: "border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease",
     backgroundColor: "white",
+    flexShrink: 0,
     "&::placeholder": {
       color: "#d5d7da",
+    },
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      width: 44,
+      minWidth: 44,
+      maxWidth: 44,
+      minHeight: 48,
+      height: 48,
+      borderRadius: 8,
+      fontSize: 22,
+      lineHeight: "28px",
+      letterSpacing: "-0.44px",
+      padding: 4,
+    },
+    "@media (max-width: 360px)": {
+      width: 40,
+      minWidth: 40,
+      maxWidth: 40,
+      minHeight: 44,
+      height: 44,
+      fontSize: 20,
+      lineHeight: "26px",
     },
   },
   megaInputFilled: {
@@ -123,6 +186,11 @@ const useStyles = createUseStyles({
     fontFamily: "'Inter', sans-serif",
     userSelect: "none" as const,
     flexShrink: 0,
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      fontSize: 20,
+      lineHeight: "48px",
+      letterSpacing: "-0.4px",
+    },
   },
   timerText: {
     fontSize: 16,
@@ -131,6 +199,10 @@ const useStyles = createUseStyles({
     color: "#535862",
     textAlign: "center",
     margin: 0,
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      fontSize: 14,
+      lineHeight: "20px",
+    },
   },
   timerBold: {
     fontWeight: 700,
@@ -148,6 +220,10 @@ const useStyles = createUseStyles({
     padding: 0,
     margin: 0,
     fontFamily: "'Inter', sans-serif",
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      fontSize: 14,
+      lineHeight: "20px",
+    },
   },
   errorText: {
     fontSize: 14,
@@ -157,12 +233,22 @@ const useStyles = createUseStyles({
     textAlign: "center",
     width: "100%",
     margin: 0,
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      fontSize: 13,
+      lineHeight: "18px",
+    },
   },
   actions: {
     display: "flex",
     gap: 12,
     padding: "32px 24px 24px",
     width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+    [`@media (max-width: ${MOBILE_MAX}px)`]: {
+      padding: "24px 16px 20px",
+      gap: 8,
+    },
   },
   actionButton: {
     flex: 1,

@@ -18,6 +18,7 @@ export const useAddPaymentMethodModalStyles = createUseStyles({
     flexDirection: "column",
     alignItems: "center",
     overflow: "hidden",
+    zIndex: 1,
   },
   bgPattern: {
     position: "absolute",
