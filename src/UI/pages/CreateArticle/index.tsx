@@ -58,9 +58,9 @@ function CKEditorUploadAdapterPlugin(editor: {
 
 function CreateArticle() {
   const { message } = App.useApp();
-  const { id: routeParam } = useParams();
+  const { slug: articleSlug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
-  const isEdit = routeParam !== undefined;
+  const isEdit = articleSlug !== undefined && articleSlug.length > 0;
   const formType = isEdit ? FormType.edit : FormType.create;
   const PageTitleText =
     formType === FormType.edit ? "Edit  Article" : "Create  Article";
@@ -69,7 +69,7 @@ function CreateArticle() {
 
   // Fetch article data for editing
   const { data: articleResponse, isLoading: isLoadingArticle } = useArticle(
-    routeParam || "",
+    articleSlug ?? "",
   );
 
   // Fetch article categories
