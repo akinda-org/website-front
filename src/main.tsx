@@ -44,7 +44,7 @@ if (!rootElement) {
   throw new Error("Root element not found");
 }
 
-console.log(`ENV VARIABLS <<<${import.meta.env}>>> `);
+console.log(`ENV VARIABLS <<<${JSON.stringify(import.meta.env, null, 2)}>>> `);
 
 const root = createRoot(rootElement);
 
