@@ -140,7 +140,7 @@ export default function Articles() {
   };
 
   return (
-    <div>
+    <div className={styles.page}>
       <Flex align="center" justify="space-between" className={styles.top}>
         <PageTitle withoutMb>{t("pages.articles.title")}</PageTitle>
         {showDataMonipulationButtonsByRole(userRole || "") && (

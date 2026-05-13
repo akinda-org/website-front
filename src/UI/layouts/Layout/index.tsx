@@ -35,7 +35,7 @@ const useStyles = createUseStyles({
     display: "flex",
     flexDirection: "row",
     background: "var(--app-bg)",
-    "@media (max-width: 992px)": {
+    "@media (max-width: 1167px)": {
       flexDirection: "column",
     },
   },
@@ -59,7 +59,7 @@ const useStyles = createUseStyles({
   },
   contentWrapper: {
     padding: "24px 32px 48px",
-    "@media (max-width: 992px)": {
+    "@media (max-width: 1167px)": {
       padding: "16px",
       paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
     },
