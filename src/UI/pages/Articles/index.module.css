@@ -1,7 +1,23 @@
+.page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.top {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .body {
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 48px;
+  min-width: 0;
+}
+
+.right {
+  min-width: 0;
 }
 
 .cards {
@@ -41,7 +57,11 @@
 
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    /* min track must not exceed viewport — minmax(280px,1fr) caused overflow < ~300px */
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(280px, 100%), 1fr)
+    );
   }
 
   .left {
