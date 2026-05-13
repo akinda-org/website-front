@@ -24,7 +24,10 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   };
 
   return (
-    <Link to={PathGenerators.ARTICLE_DETAIL(article.slug)}>
+    <Link
+      to={PathGenerators.ARTICLE_DETAIL(article.slug)}
+      className={styles.cardLink}
+    >
       <div className={styles.card} key={safeTitle}>
         <div className={styles.cardImage}>
           {!imageLoaded && !imageError && (

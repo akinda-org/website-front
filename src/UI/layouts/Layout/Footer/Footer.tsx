@@ -8,7 +8,7 @@ const useStyles = createUseStyles({
     padding: "16px 24px 24px",
     borderTop: `1px solid ${Color.border.secondary}`,
     background: "#FFFFFF",
-    "@media (max-width: 992px)": {
+    "@media (max-width: 1167px)": {
       padding: "12px 16px 20px",
     },
   },
