@@ -279,7 +279,7 @@ export default function Cards() {
         open={showAddCardFlow}
         onCancel={handleExitAddFlow}
         footer={null}
-        width={600}
+        width="min(600px, calc(100vw - 24px))"
         centered
         closable={false}
         destroyOnClose

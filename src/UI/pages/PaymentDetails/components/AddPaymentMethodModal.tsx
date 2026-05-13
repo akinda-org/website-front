@@ -233,7 +233,10 @@ function AddPaymentMethodModal({
     onStripeCardAdded();
   };
 
-  const modalWidth = step === "otp" ? 600 : 480;
+  const modalWidth =
+    step === "otp"
+      ? "min(600px, calc(100vw - 24px))"
+      : "min(480px, calc(100vw - 24px))";
 
   return (
     <Modal
