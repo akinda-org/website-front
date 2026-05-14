@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import styles from "./community.module.css";
 
-const TELEGRAM_COMMUNITY_URL = "https://t.me/+4tIkcqlH-NhhNzgy";
+const TELEGRAM_COMMUNITY_URL = "https://t.me/akinda_community";
 
 function TelegramGlyph() {
   return (
