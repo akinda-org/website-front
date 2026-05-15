@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { useAddPaymentMethodModalStyles } from "./addPaymentMethodModal.styles";
 
 interface PaymentMethodSelectStepProps {
-  /** Defaults to "Add new payment method" */
+  /** Overrides the default subscription payment modal title */
   title?: string;
   onClose: () => void;
   onInternational: () => void;
@@ -29,12 +30,15 @@ function ChevronRight() {
 }
 
 export function PaymentMethodSelectStep({
-  title = "Add new payment method",
+  title,
   onClose,
   onInternational,
   onUzbekCards,
 }: PaymentMethodSelectStepProps) {
+  const { t } = useTranslation();
   const classes = useAddPaymentMethodModalStyles();
+  const modalTitle =
+    title ?? t("pages.subscriptions.addPaymentMethod.title");
 
   return (
     <div className={classes.modalInner}>
@@ -65,14 +69,14 @@ export function PaymentMethodSelectStep({
           </svg>
         </div>
 
-        <p className={classes.modalTitle}>{title}</p>
+        <p className={classes.modalTitle}>{modalTitle}</p>
       </div>
 
       <button
         type="button"
         className={classes.closeButton}
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t("pages.subscriptions.addPaymentMethod.close")}
       >
         <svg
           width="24"
@@ -100,8 +104,12 @@ export function PaymentMethodSelectStep({
           onClick={onUzbekCards}
         >
           <div className={classes.optionContent}>
-            <p className={classes.optionTitle}>Uzbekistan Cards</p>
-            <p className={classes.optionSubtitle}>Uzcard, Humo</p>
+            <p className={classes.optionTitle}>
+              {t("pages.subscriptions.addPaymentMethod.uzbekCards")}
+            </p>
+            <p className={classes.optionSubtitle}>
+              {t("pages.subscriptions.addPaymentMethod.uzbekCardsSubtitle")}
+            </p>
           </div>
           <ChevronRight />
         </button>
@@ -112,9 +120,13 @@ export function PaymentMethodSelectStep({
           onClick={onInternational}
         >
           <div className={classes.optionContent}>
-            <p className={classes.optionTitle}>International Cards</p>
+            <p className={classes.optionTitle}>
+              {t("pages.subscriptions.addPaymentMethod.internationalCards")}
+            </p>
             <p className={classes.optionSubtitle}>
-              Visa, Mastercard, American Express
+              {t(
+                "pages.subscriptions.addPaymentMethod.internationalCardsSubtitle",
+              )}
             </p>
           </div>
           <ChevronRight />

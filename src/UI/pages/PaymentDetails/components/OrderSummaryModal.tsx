@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { App, Modal, Spin } from "antd";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../../components/CustomAntdComponents/Button";
@@ -28,6 +29,7 @@ export default function OrderSummaryModal({
   newCardToken,
   phoneNumber,
 }: Props) {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const navigate = useNavigate();
 
@@ -46,9 +48,13 @@ export default function OrderSummaryModal({
   const buyPlanMutation = useBuyPricingPlan();
 
   const planPrice = plan.plan.price;
-  const periodLabel =
-    plan.plan.duration === 365 ? "Annual subscription" : "Monthly subscription";
-  const periodCycle = plan.plan.duration === 365 ? "year" : "month";
+  const isAnnual = plan.plan.duration === 365;
+  const periodLabel = isAnnual
+    ? t("pages.subscriptions.orderSummary.annualSubscription")
+    : t("pages.subscriptions.orderSummary.monthlySubscription");
+  const periodCycle = isAnnual
+    ? t("pages.subscriptions.orderSummary.periodYear")
+    : t("pages.subscriptions.orderSummary.periodMonth");
 
   const totalPrice =
     promoStatus === "success" && promoFinalPrice != null
@@ -88,11 +94,13 @@ export default function OrderSummaryModal({
         setPromoSavings(0);
       } else {
         setPromoStatus("error");
-        setPromoError(res.data?.message ?? "Does not exist");
+        setPromoError(
+          res.data?.message ?? t("pages.subscriptions.orderSummary.promocodeInvalid"),
+        );
       }
     } catch {
       setPromoStatus("error");
-      setPromoError("Does not exist");
+      setPromoError(t("pages.subscriptions.orderSummary.promocodeInvalid"));
     }
   };
 
@@ -113,7 +121,7 @@ export default function OrderSummaryModal({
 
   const handlePay = async () => {
     if (!plan.plan.id) {
-      message.error("Missing required information");
+      message.error(t("pages.subscriptions.orderSummary.missingInfo"));
       return;
     }
     setIsSubmitting(true);
@@ -145,7 +153,7 @@ export default function OrderSummaryModal({
       message.error(
         err?.response?.data?.message ||
           err?.message ||
-          "Failed to activate subscription",
+          t("pages.subscriptions.orderSummary.activateFailed"),
       );
     } finally {
       setIsSubmitting(false);
@@ -183,11 +191,15 @@ export default function OrderSummaryModal({
       closable={false}
     >
       <div className={styles.content}>
-        <p className={styles.title}>Order summary</p>
+        <p className={styles.title}>
+          {t("pages.subscriptions.orderSummary.title")}
+        </p>
 
         {/* Promo code input */}
         <div className={styles.inputSection}>
-          <label className={styles.inputLabel}>Promocode</label>
+          <label className={styles.inputLabel}>
+            {t("pages.subscriptions.orderSummary.promocodeLabel")}
+          </label>
           <div className={inputClass}>
             <input
               ref={inputRef}
@@ -197,7 +209,9 @@ export default function OrderSummaryModal({
               onKeyDown={handleKeyDown}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
-              placeholder="Enter code"
+              placeholder={t(
+                "pages.subscriptions.orderSummary.promocodePlaceholder",
+              )}
               disabled={
                 promoStatus === "validating" || promoStatus === "success"
               }
@@ -208,9 +222,11 @@ export default function OrderSummaryModal({
                 className={styles.inputIconBtn}
                 onClick={handleValidate}
                 type="button"
-                aria-label="Apply promo code"
+                aria-label={t(
+                  "pages.subscriptions.orderSummary.applyPromoAria",
+                )}
               >
-                Apply
+                {t("pages.subscriptions.orderSummary.apply")}
               </button>
             )}
             {promoStatus === "success" && (
@@ -218,7 +234,9 @@ export default function OrderSummaryModal({
                 className={`${styles.inputIconBtn} ${styles.inputIconBtnClear}`}
                 onClick={handleClearPromo}
                 type="button"
-                aria-label="Clear promo code"
+                aria-label={t(
+                  "pages.subscriptions.orderSummary.clearPromoAria",
+                )}
               >
                 <XIcon />
               </button>
@@ -227,11 +245,13 @@ export default function OrderSummaryModal({
           </div>
           {promoStatus === "success" && (
             <p className={styles.successText}>
-              Promocode was applied successfully
+              {t("pages.subscriptions.orderSummary.promocodeSuccess")}
             </p>
           )}
           {promoStatus === "error" && (
-            <p className={styles.errorText}>{promoError || "Does not exist"}</p>
+            <p className={styles.errorText}>
+              {promoError || t("pages.subscriptions.orderSummary.promocodeInvalid")}
+            </p>
           )}
         </div>
 
@@ -249,7 +269,9 @@ export default function OrderSummaryModal({
           promoSavings != null &&
           promoSavings > 0 && (
           <div className={styles.row}>
-            <span className={styles.rowLabel}>Discount</span>
+            <span className={styles.rowLabel}>
+              {t("pages.subscriptions.orderSummary.discount")}
+            </span>
             <span className={styles.rowValue}>
               -${promoSavings.toFixed(2)}
             </span>
@@ -260,15 +282,23 @@ export default function OrderSummaryModal({
 
         {/* Total row */}
         <div className={styles.row}>
-          <span className={styles.rowLabel}>Total</span>
+          <span className={styles.rowLabel}>
+            {t("pages.subscriptions.orderSummary.total")}
+          </span>
           <span className={styles.rowValue}>${totalPrice.toFixed(2)}</span>
         </div>
 
         {/* Recurring billing note */}
         <div className={styles.billingNote}>
-          <strong>Recurring billing:</strong> You will be charged{" "}
-          <strong>${totalPrice.toFixed(2)}</strong> every {periodCycle} starting
-          today. You can cancel anytime.
+          <strong>{t("pages.subscriptions.orderSummary.recurringBilling")}</strong>{" "}
+          <Trans
+            i18nKey="pages.subscriptions.orderSummary.recurringCharge"
+            values={{
+              amount: totalPrice.toFixed(2),
+              period: periodCycle,
+            }}
+            components={{ strong: <strong /> }}
+          />
         </div>
       </div>
 
@@ -282,7 +312,7 @@ export default function OrderSummaryModal({
           block
           size="large"
         >
-          Pay&amp;Subscribe
+          {t("pages.subscriptions.orderSummary.paySubscribe")}
         </Button>
         <Button
           className={styles.backBtn}
@@ -290,7 +320,7 @@ export default function OrderSummaryModal({
           block
           size="large"
         >
-          Back to plans
+          {t("pages.subscriptions.orderSummary.backToPlans")}
         </Button>
       </div>
     </Modal>

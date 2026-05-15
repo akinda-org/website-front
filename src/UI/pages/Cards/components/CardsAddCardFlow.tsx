@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { App, Form } from "antd";
 import { loadStripe } from "@stripe/stripe-js";
 import type { Stripe } from "@stripe/stripe-js";
@@ -33,6 +34,7 @@ export interface CardsAddCardFlowProps {
 }
 
 export function CardsAddCardFlow({ open, onExit }: CardsAddCardFlowProps) {
+  const { t } = useTranslation();
   const classes = useAddPaymentMethodModalStyles();
   const { message } = App.useApp();
   const [form] = Form.useForm();
@@ -240,7 +242,7 @@ export function CardsAddCardFlow({ open, onExit }: CardsAddCardFlowProps) {
     <>
       {step === "select" && (
         <PaymentMethodSelectStep
-          title="Add a card"
+          title={t("pages.cards.addCard")}
           onClose={handleClose}
           onInternational={handleInternationalClick}
           onUzbekCards={() => setStep("uzbek-form")}
