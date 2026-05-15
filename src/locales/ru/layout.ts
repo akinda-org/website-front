@@ -3,6 +3,7 @@ export const layout = {
   search: "Поиск",
   login: "Войти",
   signUp: "Регистрация",
+  profileLabel: "Профиль",
   footerRights: "© {{year}} Akinda. Все права защищены.",
   profileMenu: {
     personalInfo: "Личные данные",

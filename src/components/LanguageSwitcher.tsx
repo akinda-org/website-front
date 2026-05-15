@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { useState, useRef, useEffect } from "react";
 
 const OPTIONS = [
-  { value: "en", label: "EN", flag: "/flags/us.svg" },
-  { value: "ru", label: "RU", flag: "/flags/ru.svg" },
-  { value: "uz", label: "UZ", flag: "/flags/uz.svg" },
+  { value: "en", name: "English", flag: "/flags/us.svg" },
+  { value: "ru", name: "Русский", flag: "/flags/ru.svg" },
+  { value: "uz", name: "Oʻzbek", flag: "/flags/uz.svg" },
 ];
 
 function normalizeLang(code: string | undefined): string {
@@ -33,23 +33,24 @@ export function LanguageSwitcher() {
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={`Language: ${current.name}`}
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 6,
-          padding: "5px 10px",
+          gap: 4,
+          padding: "5px 8px",
           borderRadius: 8,
           border: "1px solid var(--app-border, #e5e7eb)",
           background: "var(--app-surface, #fff)",
           color: "var(--app-text, #374151)",
-          fontSize: 13,
-          fontWeight: 500,
           cursor: "pointer",
           transition: "border-color 0.15s, box-shadow 0.15s",
           outline: "none",
           lineHeight: 1,
-          whiteSpace: "nowrap",
         }}
         onMouseEnter={(e) =>
           ((e.currentTarget as HTMLButtonElement).style.borderColor =
@@ -62,13 +63,14 @@ export function LanguageSwitcher() {
       >
         <img
           src={current.flag}
-          alt={current.label}
+          alt=""
           width={18}
           height={13}
           style={{ borderRadius: 2, objectFit: "cover", display: "block" }}
         />
-        {current.label}
         <svg
+          aria-hidden
+          focusable={false}
           width="12"
           height="12"
           viewBox="0 0 12 12"
@@ -91,11 +93,13 @@ export function LanguageSwitcher() {
 
       {open && (
         <div
+          role="listbox"
+          aria-label="Languages"
           style={{
             position: "absolute",
             top: "calc(100% + 6px)",
             right: 0,
-            minWidth: 90,
+            minWidth: 52,
             background: "var(--app-surface, #fff)",
             border: "1px solid var(--app-border, #e5e7eb)",
             borderRadius: 10,
@@ -107,7 +111,11 @@ export function LanguageSwitcher() {
         >
           {OPTIONS.map((opt) => (
             <button
+              type="button"
               key={opt.value}
+              role="option"
+              aria-selected={opt.value === value}
+              aria-label={opt.name}
               onClick={() => {
                 void i18n.changeLanguage(opt.value);
                 setOpen(false);
@@ -124,8 +132,6 @@ export function LanguageSwitcher() {
                     ? "var(--app-surface-muted, #f3f4f6)"
                     : "transparent",
                 color: "var(--app-text, #374151)",
-                fontSize: 12,
-                fontWeight: opt.value === value ? 600 : 400,
                 cursor: "pointer",
                 textAlign: "left",
                 transition: "background 0.1s",
@@ -144,18 +150,19 @@ export function LanguageSwitcher() {
             >
               <img
                 src={opt.flag}
-                alt={opt.label}
+                alt=""
                 width={16}
                 height={11}
                 style={{ borderRadius: 2, objectFit: "cover", display: "block" }}
               />
-              {opt.label}
               {opt.value === value && (
                 <svg
                   width="10"
                   height="10"
                   viewBox="0 0 12 12"
                   fill="none"
+                  aria-hidden
+                  focusable={false}
                   style={{ marginLeft: "auto", color: "var(--app-brand, #7f56d9)" }}
                 >
                   <path

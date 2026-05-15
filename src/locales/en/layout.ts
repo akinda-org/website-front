@@ -3,6 +3,7 @@ export const layout = {
   search: "Search",
   login: "Login",
   signUp: "Sign up",
+  profileLabel: "Profile",
   footerRights: "© {{year}} Akinda. All rights reserved.",
   profileMenu: {
     personalInfo: "Personal info",
