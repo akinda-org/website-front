@@ -1,5 +1,7 @@
 import { Typography } from "antd";
+import { useMemo } from "react";
 import { createUseStyles } from "react-jss";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { Color } from "../../../../../../../../assets/colors";
 import { useKeyStats } from "../../../../../../../../api/services/financial-integration.hooks";
@@ -214,8 +216,10 @@ interface KeyStatsTableProps {
 }
 
 export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
+  const { t } = useTranslation();
   const classes = useCustomStyles();
   const { symbol } = useParams();
+  const naLabel = t("pages.topHalal.info.keyStats.na");
 
   const { data: keyStatsResponse, isLoading } = useKeyStats({
     symbol: symbol || "",
@@ -224,12 +228,13 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
 
   const keyStatsData = keyStatsResponse?.data;
 
-  // Преобразуем данные в формат таблицы
-  const tableData: KeyStatsRow[] = keyStatsData
-    ? [
+  const tableData: KeyStatsRow[] = useMemo(() => {
+    if (!keyStatsData) return [];
+
+    return [
         {
           key: "today-range",
-          metric: "Today's Range",
+          metric: t("pages.topHalal.info.keyStats.labels.todayRange"),
           value: keyStatsData.todayRange ? (
             <RangeDisplay
               min={keyStatsData.todayRange.low}
@@ -239,12 +244,12 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
               }
             />
           ) : (
-            <TextValue value="N/A" />
+            <TextValue value={naLabel} />
           ),
         },
         {
           key: "50-day-range",
-          metric: "50-Day Range",
+          metric: t("pages.topHalal.info.keyStats.labels.fiftyDayRange"),
           value: keyStatsData.fiftyDaysRange ? (
             <RangeDisplay
               min={keyStatsData.fiftyDaysRange.low}
@@ -256,12 +261,12 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
               }
             />
           ) : (
-            <TextValue value="N/A" />
+            <TextValue value={naLabel} />
           ),
         },
         {
           key: "52-week-range",
-          metric: "52-Week Range",
+          metric: t("pages.topHalal.info.keyStats.labels.fiftyTwoWeekRange"),
           value: keyStatsData.fiftyTwoWeekRange ? (
             <RangeDisplay
               min={keyStatsData.fiftyTwoWeekRange.low}
@@ -273,24 +278,24 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
               }
             />
           ) : (
-            <TextValue value="N/A" />
+            <TextValue value={naLabel} />
           ),
         },
         {
           key: "volume",
-          metric: "Volume",
+          metric: t("pages.topHalal.info.keyStats.labels.volume"),
           value: <TextValue value={formatVolume(keyStatsData.volume || 0)} />,
         },
         {
           key: "average-volume",
-          metric: "Average Volume",
+          metric: t("pages.topHalal.info.keyStats.labels.averageVolume"),
           value: (
             <TextValue value={formatVolume(keyStatsData.averageVolume || 0)} />
           ),
         },
         {
           key: "market-cap",
-          metric: "Market Capitalization",
+          metric: t("pages.topHalal.info.keyStats.labels.marketCapitalization"),
           value: (
             <TextValue
               value={formatNumber(keyStatsData.marketCapitalization || 0)}
@@ -299,48 +304,52 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
         },
         {
           key: "pe-ratio",
-          metric: "P/E Ratio",
+          metric: t("pages.topHalal.info.keyStats.labels.peRatio"),
           value: (
-            <TextValue value={keyStatsData.peRatio?.toFixed(2) || "N/A"} />
+            <TextValue value={keyStatsData.peRatio?.toFixed(2) || naLabel} />
           ),
         },
         {
           key: "dividend-yield",
-          metric: "Dividend Yield",
+          metric: t("pages.topHalal.info.keyStats.labels.dividendYield"),
           value: (
             <TextValue
               value={
                 keyStatsData.dividendYield && keyStatsData.dividendYield > 0
                   ? `${(keyStatsData.dividendYield * 100)?.toFixed(2)}%`
-                  : "N/A"
+                  : naLabel
               }
             />
           ),
         },
         {
           key: "price-target",
-          metric: "Price Target",
+          metric: t("pages.topHalal.info.keyStats.labels.priceTarget"),
           value: (
             <TextValue
               value={
                 keyStatsData.priceTarget
                   ? `$${keyStatsData.priceTarget?.toFixed(2)}`
-                  : "N/A"
+                  : naLabel
               }
             />
           ),
         },
         {
           key: "consensus-rating",
-          metric: "Consensus Rating",
-          value: <TextValue value={keyStatsData.consensusRating || "N/A"} />,
+          metric: t("pages.topHalal.info.keyStats.labels.consensusRating"),
+          value: (
+            <TextValue value={keyStatsData.consensusRating || naLabel} />
+          ),
         },
-      ]
-    : [];
+      ];
+  }, [keyStatsData, naLabel, t]);
+
+  const titleShort = t("pages.topHalal.info.keyStats.titleShort");
 
   const columns: ColumnType<KeyStatsRow>[] = [
     {
-      title: "Metric",
+      title: t("pages.topHalal.info.keyStats.metric"),
       dataIndex: "metric",
       key: "metric",
       render: (text: string) => (
@@ -348,7 +357,7 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
       ),
     },
     {
-      title: "Value",
+      title: t("pages.topHalal.info.keyStats.value"),
       dataIndex: "value",
       key: "value",
     },
@@ -357,8 +366,8 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
   if (isLoading) {
     return (
       <div className={classes.outer}>
-        <div className={classes.tableTitle}>Key stats</div>
-        <div className={classes.loading}>Loading...</div>
+        <div className={classes.tableTitle}>{titleShort}</div>
+        <div className={classes.loading}>{t("pages.common.loading")}</div>
       </div>
     );
   }
@@ -366,8 +375,10 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
   if (!keyStatsData) {
     return (
       <div className={classes.outer}>
-        <div className={classes.tableTitle}>Key stats</div>
-        <div className={classes.empty}>No data available</div>
+        <div className={classes.tableTitle}>{titleShort}</div>
+        <div className={classes.empty}>
+          {t("pages.topHalal.info.keyStats.noData")}
+        </div>
       </div>
     );
   }
@@ -377,7 +388,7 @@ export const KeyStatsTable = ({ tabAccessToken }: KeyStatsTableProps) => {
       <div className={classes.tableArea}>
         <Table
           className={classes.keyStatsTable}
-          title={() => <div className={classes.tableTitle}>Key stats</div>}
+          title={() => <div className={classes.tableTitle}>{titleShort}</div>}
           columns={columns}
           dataSource={tableData}
           pagination={false}
