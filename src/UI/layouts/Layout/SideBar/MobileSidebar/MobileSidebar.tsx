@@ -47,6 +47,21 @@ const useStyle = createUseStyles(() => ({
     borderTop: "1px solid var(--app-border)",
     marginTop: "auto",
   },
+  drawerUserRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 12,
+    paddingBottom: 16,
+    marginBottom: 8,
+    borderBottom: "1px solid var(--app-border)",
+  },
+  drawerProfileLabel: {
+    fontSize: 16,
+    fontWeight: 600,
+    lineHeight: "24px",
+    color: "var(--app-text-heading)",
+  },
 }));
 
 export const MobileSidebar = () => {
@@ -93,8 +108,7 @@ export const MobileSidebar = () => {
           >
             <MenuIcon />
           </Button>
-          <NotificationsMenu />
-          <ProfileMenu />
+          {user ? <NotificationsMenu /> : null}
         </Flex>
       </Flex>
 
@@ -117,6 +131,14 @@ export const MobileSidebar = () => {
         }}
       >
         <div className={classes.drawerBodyInner}>
+          {user ? (
+            <div className={classes.drawerUserRow}>
+              <span className={classes.drawerProfileLabel}>
+                {t("layout.profileLabel")}
+              </span>
+              <ProfileMenu />
+            </div>
+          ) : null}
           {menuItems[
             (user?.role?.name as keyof typeof menuItems) || "unauthorized"
           ]?.map((item, index) => (

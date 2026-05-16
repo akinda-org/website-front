@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { useState, useRef, useEffect } from "react";
 
 const OPTIONS = [
-  { value: "en", flag: "/flags/us.svg", flagLabel: "English" },
-  { value: "ru", flag: "/flags/ru.svg", flagLabel: "Русский" },
-  { value: "uz", flag: "/flags/uz.svg", flagLabel: "O'zbek" },
+  { value: "en", name: "English", flag: "/flags/us.svg" },
+  { value: "ru", name: "Русский", flag: "/flags/ru.svg" },
+  { value: "uz", name: "Oʻzbek", flag: "/flags/uz.svg" },
 ];
 
 function normalizeLang(code: string | undefined): string {
@@ -34,24 +34,23 @@ export function LanguageSwitcher() {
     <div ref={ref} style={{ position: "relative" }}>
       <button
         type="button"
-        aria-label={t("pages.language.ariaLabel")}
         onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={`Language: ${current.name}`}
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 6,
-          padding: "5px 10px",
+          gap: 4,
+          padding: "5px 8px",
           borderRadius: 8,
           border: "1px solid var(--app-border, #e5e7eb)",
           background: "var(--app-surface, #fff)",
           color: "var(--app-text, #374151)",
-          fontSize: 13,
-          fontWeight: 500,
           cursor: "pointer",
           transition: "border-color 0.15s, box-shadow 0.15s",
           outline: "none",
           lineHeight: 1,
-          whiteSpace: "nowrap",
         }}
         onMouseEnter={(e) =>
           ((e.currentTarget as HTMLButtonElement).style.borderColor =
@@ -64,12 +63,14 @@ export function LanguageSwitcher() {
       >
         <img
           src={current.flag}
-          alt={current.flagLabel}
+          alt=""
           width={18}
           height={13}
           style={{ borderRadius: 2, objectFit: "cover", display: "block" }}
         />
         <svg
+          aria-hidden
+          focusable={false}
           width="12"
           height="12"
           viewBox="0 0 12 12"
@@ -92,6 +93,8 @@ export function LanguageSwitcher() {
 
       {open && (
         <div
+          role="listbox"
+          aria-label="Languages"
           style={{
             position: "absolute",
             top: "calc(100% + 6px)",
@@ -108,10 +111,11 @@ export function LanguageSwitcher() {
         >
           {OPTIONS.map((opt) => (
             <button
-              key={opt.value}
               type="button"
-              aria-label={opt.flagLabel}
-              aria-current={opt.value === value ? "true" : undefined}
+              key={opt.value}
+              role="option"
+              aria-selected={opt.value === value}
+              aria-label={opt.name}
               onClick={() => {
                 void i18n.changeLanguage(opt.value);
                 setOpen(false);
@@ -128,8 +132,6 @@ export function LanguageSwitcher() {
                     ? "var(--app-surface-muted, #f3f4f6)"
                     : "transparent",
                 color: "var(--app-text, #374151)",
-                fontSize: 12,
-                fontWeight: opt.value === value ? 600 : 400,
                 cursor: "pointer",
                 textAlign: "left",
                 transition: "background 0.1s",
@@ -149,8 +151,8 @@ export function LanguageSwitcher() {
               <img
                 src={opt.flag}
                 alt=""
-                width={20}
-                height={14}
+                width={16}
+                height={11}
                 style={{ borderRadius: 2, objectFit: "cover", display: "block" }}
               />
               {opt.value === value && (
@@ -159,6 +161,8 @@ export function LanguageSwitcher() {
                   height="10"
                   viewBox="0 0 12 12"
                   fill="none"
+                  aria-hidden
+                  focusable={false}
                   style={{ marginLeft: "auto", color: "var(--app-brand, #7f56d9)" }}
                 >
                   <path
