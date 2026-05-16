@@ -2,6 +2,7 @@ import { Typography } from "antd";
 import classNames from "classnames";
 import { createUseStyles } from "react-jss";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { useSwotScore } from "../../../../../../../../api/services/financial-integration.hooks";
 import { is402Error } from "../../../../../../../../api/utils/error.utils";
@@ -30,11 +31,11 @@ type SwotCategory =
   | "opportunities"
   | "threats";
 
-const SWOT_TAB_ITEMS: { key: SwotCategory; label: string }[] = [
-  { key: "strengths", label: "Strength" },
-  { key: "weaknesses", label: "Weakness" },
-  { key: "opportunities", label: "Opportunities" },
-  { key: "threats", label: "Threats" },
+const SWOT_TAB_KEYS: SwotCategory[] = [
+  "strengths",
+  "weaknesses",
+  "opportunities",
+  "threats",
 ];
 
 const useStyles = createUseStyles({
@@ -249,6 +250,7 @@ const useStyles = createUseStyles({
     justifyContent: "flex-end",
     alignItems: "center",
     paddingTop: "12px",
+    marginTop: "auto",
     flexShrink: 0,
   },
   viewAllLink: {
@@ -285,14 +287,18 @@ function SwotPillTabs({
   classes,
   value,
   onChange,
+  tabs,
+  ariaLabel,
 }: {
   classes: ReturnType<typeof useStyles>;
   value: SwotCategory;
   onChange: (v: SwotCategory) => void;
+  tabs: { key: SwotCategory; label: string }[];
+  ariaLabel: string;
 }) {
   return (
-    <div className={classes.pillTrack} role="tablist" aria-label="SWOT categories">
-      {SWOT_TAB_ITEMS.map((tab) => (
+    <div className={classes.pillTrack} role="tablist" aria-label={ariaLabel}>
+      {tabs.map((tab) => (
         <button
           key={tab.key}
           type="button"
@@ -312,6 +318,7 @@ function SwotPillTabs({
 }
 
 export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const classes = useStyles();
   const isMobile = useIsMobile();
@@ -330,14 +337,22 @@ export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
 
   const showUpgradeDisplay = error ? is402Error(error) : false;
 
+  const swotTabs = useMemo(
+    () =>
+      SWOT_TAB_KEYS.map((key) => ({
+        key,
+        label: t(`pages.topHalal.info.swot.categories.${key}`),
+      })),
+    [t],
+  );
+
   const categoryOptions: OptionType[] = useMemo(
-    () => [
-      { label: "Strength", value: "strengths" },
-      { label: "Weakness", value: "weaknesses" },
-      { label: "Opportunities", value: "opportunities" },
-      { label: "Threats", value: "threats" },
-    ],
-    [],
+    () =>
+      swotTabs.map((tab) => ({
+        label: tab.label,
+        value: tab.key,
+      })),
+    [swotTabs],
   );
 
   const handleCategoryChange = (value: string | undefined) => {
@@ -345,31 +360,42 @@ export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
   };
 
   const chartData = useMemo(() => {
+    const labels = {
+      strengths: t("pages.topHalal.info.swot.categories.strengths"),
+      weaknesses: t("pages.topHalal.info.swot.categories.weaknesses"),
+      opportunities: t("pages.topHalal.info.swot.categories.opportunities"),
+      threats: t("pages.topHalal.info.swot.categories.threats"),
+    };
+
     if (!swotData?.data) {
       return [
-        { name: "Strength", value: 0, color: COLORS.strengths },
-        { name: "Weakness", value: 0, color: COLORS.weaknesses },
-        { name: "Opportunities", value: 0, color: COLORS.opportunities },
-        { name: "Threats", value: 0, color: COLORS.threats },
+        { name: labels.strengths, value: 0, color: COLORS.strengths },
+        { name: labels.weaknesses, value: 0, color: COLORS.weaknesses },
+        { name: labels.opportunities, value: 0, color: COLORS.opportunities },
+        { name: labels.threats, value: 0, color: COLORS.threats },
       ];
     }
 
     const data = swotData.data;
     return [
-      { name: "Strength", value: data.strengths ?? 0, color: COLORS.strengths },
       {
-        name: "Weakness",
+        name: labels.strengths,
+        value: data.strengths ?? 0,
+        color: COLORS.strengths,
+      },
+      {
+        name: labels.weaknesses,
         value: data.weaknesses ?? 0,
         color: COLORS.weaknesses,
       },
       {
-        name: "Opportunities",
+        name: labels.opportunities,
         value: data.opportunities ?? 0,
         color: COLORS.opportunities,
       },
-      { name: "Threats", value: data.threats ?? 0, color: COLORS.threats },
+      { name: labels.threats, value: data.threats ?? 0, color: COLORS.threats },
     ];
-  }, [swotData]);
+  }, [swotData, t]);
 
   const getCategoryDescriptions = (category: SwotCategory): string[] => {
     if (!swotData?.data) return [];
@@ -402,9 +428,11 @@ export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
     return (
       <div className={classes.container}>
         <div className={classes.cardHeader}>
-          <h3 className={classes.title}>SWOT Analysis</h3>
+          <h3 className={classes.title}>
+            {t("pages.topHalal.info.swot.title")}
+          </h3>
         </div>
-        <div className={classes.loading}>Loading...</div>
+        <div className={classes.loading}>{t("pages.common.loading")}</div>
       </div>
     );
   }
@@ -413,9 +441,13 @@ export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
     return (
       <div className={classes.container}>
         <div className={classes.cardHeader}>
-          <h3 className={classes.title}>SWOT Analysis</h3>
+          <h3 className={classes.title}>
+            {t("pages.topHalal.info.swot.title")}
+          </h3>
         </div>
-        <div className={classes.empty}>No data available</div>
+        <div className={classes.empty}>
+          {t("pages.topHalal.info.keyStats.noData")}
+        </div>
       </div>
     );
   }
@@ -423,7 +455,7 @@ export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
   return (
     <div className={classes.container}>
       <div className={classes.cardHeader}>
-        <h3 className={classes.title}>SWOT Analysis</h3>
+        <h3 className={classes.title}>{t("pages.topHalal.info.swot.title")}</h3>
       </div>
 
       <div className={classes.cardBody}>
@@ -451,7 +483,7 @@ export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
                 <CustomSelect
                   value={selectedCategory}
                   onChange={handleCategoryChange}
-                  placeholder="Select category"
+                  placeholder={t("pages.topHalal.info.swot.selectCategory")}
                   options={categoryOptions}
                 />
               </div>
@@ -460,43 +492,42 @@ export const SwotAnalyzTable = ({ tabAccessToken }: SwotAnalyzTableProps) => {
                 classes={classes}
                 value={selectedCategory}
                 onChange={setSelectedCategory}
+                tabs={swotTabs}
+                ariaLabel={t("pages.topHalal.info.swot.title")}
               />
             )}
           </div>
 
           <div className={classes.detailBody}>
-            {descriptions.length > 0 ? (
-              <>
-                <div className={classes.listScroll}>
-                  <ul className={classes.bulletList}>
-                    {descriptions.slice(0, 4).map((item, index) => (
-                      <li key={index} className={classes.bulletItem}>
-                        <span
-                          className={classes.bulletDot}
-                          style={{
-                            backgroundColor: COLORS[selectedCategory],
-                          }}
-                        />
-                        <span className={classes.bulletText}>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                {descriptions.length > 4 && (
-                  <div className={classes.cardFooter}>
-                    <Link to={swotFullUrl} className={classes.viewAllLink}>
-                      View all
-                    </Link>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className={classes.listScroll}>
+            <div className={classes.listScroll}>
+              {descriptions.length > 0 ? (
+                <ul className={classes.bulletList}>
+                  {descriptions.slice(0, 4).map((item, index) => (
+                    <li key={index} className={classes.bulletItem}>
+                      <span
+                        className={classes.bulletDot}
+                        style={{
+                          backgroundColor: COLORS[selectedCategory],
+                        }}
+                      />
+                      <span className={classes.bulletText}>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
                 <p className={classes.emptyLine}>
-                  No {selectedCategory} data available
+                  {t("pages.topHalal.info.swot.noCategoryData", {
+                    category: swotTabs.find((tab) => tab.key === selectedCategory)
+                      ?.label,
+                  })}
                 </p>
-              </div>
-            )}
+              )}
+            </div>
+            <div className={classes.cardFooter}>
+              <Link to={swotFullUrl} className={classes.viewAllLink}>
+                {t("pages.topHalal.info.swot.viewAll")}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

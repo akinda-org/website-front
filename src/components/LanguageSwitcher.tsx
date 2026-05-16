@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { useState, useRef, useEffect } from "react";
 
 const OPTIONS = [
-  { value: "en", label: "EN", flag: "/flags/us.svg" },
-  { value: "ru", label: "RU", flag: "/flags/ru.svg" },
-  { value: "uz", label: "UZ", flag: "/flags/uz.svg" },
+  { value: "en", flag: "/flags/us.svg", flagLabel: "English" },
+  { value: "ru", flag: "/flags/ru.svg", flagLabel: "Русский" },
+  { value: "uz", flag: "/flags/uz.svg", flagLabel: "O'zbek" },
 ];
 
 function normalizeLang(code: string | undefined): string {
@@ -13,7 +13,7 @@ function normalizeLang(code: string | undefined): string {
 }
 
 export function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const value = normalizeLang(i18n.language);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -33,6 +33,8 @@ export function LanguageSwitcher() {
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <button
+        type="button"
+        aria-label={t("pages.language.ariaLabel")}
         onClick={() => setOpen((v) => !v)}
         style={{
           display: "flex",
@@ -62,12 +64,11 @@ export function LanguageSwitcher() {
       >
         <img
           src={current.flag}
-          alt={current.label}
+          alt={current.flagLabel}
           width={18}
           height={13}
           style={{ borderRadius: 2, objectFit: "cover", display: "block" }}
         />
-        {current.label}
         <svg
           width="12"
           height="12"
@@ -95,7 +96,7 @@ export function LanguageSwitcher() {
             position: "absolute",
             top: "calc(100% + 6px)",
             right: 0,
-            minWidth: 90,
+            minWidth: 52,
             background: "var(--app-surface, #fff)",
             border: "1px solid var(--app-border, #e5e7eb)",
             borderRadius: 10,
@@ -108,6 +109,9 @@ export function LanguageSwitcher() {
           {OPTIONS.map((opt) => (
             <button
               key={opt.value}
+              type="button"
+              aria-label={opt.flagLabel}
+              aria-current={opt.value === value ? "true" : undefined}
               onClick={() => {
                 void i18n.changeLanguage(opt.value);
                 setOpen(false);
@@ -115,7 +119,7 @@ export function LanguageSwitcher() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: 6,
+                justifyContent: "center",
                 width: "100%",
                 padding: "8px",
                 border: "none",
@@ -144,12 +148,11 @@ export function LanguageSwitcher() {
             >
               <img
                 src={opt.flag}
-                alt={opt.label}
-                width={16}
-                height={11}
+                alt=""
+                width={20}
+                height={14}
                 style={{ borderRadius: 2, objectFit: "cover", display: "block" }}
               />
-              {opt.label}
               {opt.value === value && (
                 <svg
                   width="10"

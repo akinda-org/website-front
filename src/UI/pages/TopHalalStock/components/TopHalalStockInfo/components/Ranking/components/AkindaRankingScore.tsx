@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
@@ -138,7 +139,7 @@ const scoreNameToMetricMap: Record<string, string> = {
   "dividend score": "Dividend",
 };
 
-// Metric order for display
+// Metric order for display (API mapping keys)
 const metricOrder = [
   "Profitability",
   "Liquidity ratio",
@@ -147,7 +148,17 @@ const metricOrder = [
   "Growth",
   "Momentum",
   "Dividend",
-];
+] as const;
+
+const metricLabelKeys: Record<(typeof metricOrder)[number], string> = {
+  Profitability: "pages.topHalal.info.peers.scoreProfitability",
+  "Liquidity ratio": "pages.topHalal.info.peers.scoreLiquidityRatio",
+  "Financial strength": "pages.topHalal.info.peers.scoreFinancialStrength",
+  Value: "pages.topHalal.info.peers.scoreValue",
+  Growth: "pages.topHalal.info.peers.scoreGrowth",
+  Momentum: "pages.topHalal.info.peers.scoreMomentum",
+  Dividend: "pages.topHalal.info.peers.scoreDividend",
+};
 
 interface RankingDataItem {
   key: string;
@@ -164,6 +175,7 @@ interface AkindaRankingScoreProps {
 export const AkindaRankingScore = ({
   tabAccessToken,
 }: AkindaRankingScoreProps) => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
   const { user } = useAuth();
@@ -204,14 +216,14 @@ export const AkindaRankingScore = ({
 
         return {
           key: `${index + 1}`,
-          metric,
+          metric: t(metricLabelKeys[metric]),
           score,
           maxScore: 10,
           color,
         };
       })
       .filter((item): item is RankingDataItem => item !== null);
-  }, [overallRankData]);
+  }, [overallRankData, t]);
 
   // Get average score for title
   const averageScore = overallRankData?.data.find(
@@ -251,7 +263,9 @@ export const AkindaRankingScore = ({
   if (isLoading) {
     return (
       <div className={classes.tableShell}>
-        <div className={classes.loadingContainer}>Loading...</div>
+        <div className={classes.loadingContainer}>
+          {t("pages.common.loading")}
+        </div>
       </div>
     );
   }
@@ -260,7 +274,9 @@ export const AkindaRankingScore = ({
     return (
       <div className={classes.tableShell}>
         <div className={classes.errorContainer}>
-          Error loading ranking data: {error.message}
+          {t("pages.topHalal.info.rankingTables.loadingRanking", {
+            message: error.message,
+          })}
         </div>
       </div>
     );
@@ -268,8 +284,10 @@ export const AkindaRankingScore = ({
 
   const titleText =
     averageScore !== undefined
-      ? `Akinda ranking score: ${averageScore?.toFixed(2)}/10`
-      : "Akinda ranking score";
+      ? t("pages.topHalal.info.rankingTables.akindaTitleWithScore", {
+          score: averageScore.toFixed(2),
+        })
+      : t("pages.topHalal.info.rankingTables.akindaTitle");
 
   return (
     <div className={classes.tableShell}>
