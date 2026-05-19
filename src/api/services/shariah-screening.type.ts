@@ -1,0 +1,31 @@
+export interface ShariahScreeningResponse {
+  company_name: string;
+  ticker: string;
+  halal_rating: number;
+  halal_status: string;
+  compliant_revenue_dollar: number;
+  compliant_revenue_perc: number;
+  doubtful_revenue_dollar: number;
+  doubtful_revenue_perc: number;
+  doubtful_revenue_source: string | null;
+  halal_revenue_source: string | null;
+  non_compliant_revenue_dollar: number;
+  non_compliant_revenue_perc: number;
+  non_compliant_revenue_source: string | null;
+  debt_ratio: number;
+  debt_ratio_dollar: number;
+  liquidity_ratio: number;
+  liquidity_ratio_dollar: number;
+  interest_debt?: number;
+  operating_lease?: number;
+  prohibited_revenue?: number;
+  last_scanned?: string;
+  dividend_score?: number;
+  financial_strength_score?: number;
+  growth_score?: number;
+  liquidity_score?: number;
+  momentum_score?: number;
+  profitability_score?: number;
+  ranking_score?: number;
+  value_score?: number;
+}
