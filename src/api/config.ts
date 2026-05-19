@@ -2,8 +2,13 @@
  * Shared API configuration.
  * WebSocket uses the same base URL as REST API (https -> wss).
  */
+const PROD_API_BASE_URL = "https://api.akinda.io/api/v1";
+const TEST_API_BASE_URL = "https://test-api.akinda.io/api/v1";
+
+/** Override with `VITE_API_URL` in `.env` (local) or CI env. */
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ?? "https://api.akinda.io/api/v1";
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.DEV ? TEST_API_BASE_URL : PROD_API_BASE_URL);
 
 /** Apple Sign In redirect URI. Override via VITE_APPLE_REDIRECT_URI env var. */
 export const APPLE_REDIRECT_URI =
