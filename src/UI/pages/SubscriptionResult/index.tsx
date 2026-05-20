@@ -1,9 +1,11 @@
 import { CheckCircleOutlined } from "@ant-design/icons";
 import { Typography } from "antd";
+import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import styles from "./index.module.css";
+import { trackEvent } from "../../../analytics/amplitude";
 
 const { Title, Text } = Typography;
 
@@ -12,6 +14,13 @@ function SubscriptionResult() {
   const location = useLocation();
   const success = location.state?.success as boolean | undefined;
   const planName = location.state?.planName as string | undefined;
+
+  useEffect(() => {
+    trackEvent("Subscription Result Viewed", {
+      success: success === true,
+      plan_name: planName,
+    });
+  }, [success, planName]);
 
   const handleGoHome = () => {
     navigate(Paths.HOME);

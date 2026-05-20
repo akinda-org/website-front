@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { App, Modal, Spin } from "antd";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +9,12 @@ import type { PricingPlanWithFeatures } from "../../../../api/services/pricing-p
 import { Paths } from "../../../../router/paths";
 import styles from "./OrderSummaryModal.module.css";
 import { AlertCircleIcon, XIcon } from "../../../../assets/icons";
+import {
+  trackSubscriptionCheckoutStarted,
+  trackSubscriptionCompleted,
+  trackSubscriptionFailed,
+  trackSubscriptionPaymentSubmitted,
+} from "../../../../analytics/amplitude";
 
 type PromoStatus = "idle" | "validating" | "success" | "error";
 
@@ -60,6 +66,19 @@ export default function OrderSummaryModal({
     promoStatus === "success" && promoFinalPrice != null
       ? promoFinalPrice
       : planPrice;
+
+  const planTrackingProps = {
+    plan_id: plan.plan.id,
+    plan_name: plan.plan.name,
+    price: totalPrice,
+  };
+
+  useEffect(() => {
+    if (open) {
+      trackSubscriptionCheckoutStarted(planTrackingProps);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- track when modal opens for this plan
+  }, [open, plan.plan.id]);
 
   const handlePromoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.toUpperCase();
@@ -125,6 +144,10 @@ export default function OrderSummaryModal({
       return;
     }
     setIsSubmitting(true);
+    trackSubscriptionPaymentSubmitted({
+      ...planTrackingProps,
+      has_promocode: promoStatus === "success" && Boolean(promoCode),
+    });
     try {
       const buyData: {
         pricing_plan_id: number;
@@ -142,6 +165,7 @@ export default function OrderSummaryModal({
 
       await buyPlanMutation.mutateAsync(buyData);
 
+      trackSubscriptionCompleted(planTrackingProps);
       navigate(Paths.SUBSCRIPTION_RESULT, {
         state: { success: true, planName: plan.plan.name },
       });
@@ -150,11 +174,15 @@ export default function OrderSummaryModal({
         response?: { data?: { message?: string } };
         message?: string;
       };
-      message.error(
+      const errorMessage =
         err?.response?.data?.message ||
-          err?.message ||
-          t("pages.subscriptions.orderSummary.activateFailed"),
-      );
+        err?.message ||
+        t("pages.subscriptions.orderSummary.activateFailed");
+      trackSubscriptionFailed({
+        ...planTrackingProps,
+        error_message: errorMessage,
+      });
+      message.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }

@@ -12,6 +12,7 @@ import AddPaymentMethodModal from "./components/AddPaymentMethodModal";
 import OrderSummaryModal from "./components/OrderSummaryModal";
 import { translateSubscriptionPlanDisplayName } from "./subscriptionPlanDisplayName";
 import styles from "./index.module.css";
+import { trackSubscriptionCheckoutViewed } from "../../../analytics/amplitude";
 
 const { Title, Text } = Typography;
 
@@ -39,6 +40,16 @@ function PaymentDetails() {
       navigate(Paths.SUBSCRIPTIONS);
     }
   }, [planId, navigate, message, t]);
+
+  useEffect(() => {
+    if (plan?.plan) {
+      trackSubscriptionCheckoutViewed({
+        plan_id: plan.plan.id,
+        plan_name: plan.plan.name,
+        price: plan.plan.price,
+      });
+    }
+  }, [plan?.plan?.id, plan?.plan?.name, plan?.plan?.price]);
 
   useEffect(() => {
     if (cards && cards.length > 0) {
