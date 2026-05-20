@@ -1,4 +1,5 @@
 import "./i18n/i18n";
+import "./analytics/initAmplitude";
 import "./utils/suppressStripeTelemetryConsole";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
