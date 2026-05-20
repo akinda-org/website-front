@@ -6,11 +6,13 @@ import { motion } from "framer-motion";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
 import { Paths } from "../../../../router/paths";
-import { Menu } from "./Menu";
+import { Menu, type MenuItem } from "./Menu";
 import { menuItems } from "./menuItems";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { useSidebar } from "./SidebarContext";
 import { MobileSidebar } from "./MobileSidebar";
+import { trackSidebarSectionClicked } from "../../../../analytics/amplitudeTracking";
+import { getSidebarMenuItemsWithMeta } from "../../../../analytics/sidebarMenuTracking";
 
 const useStyle = createUseStyles(() => ({
   sidebarColumn: {
@@ -112,6 +114,25 @@ export const Sidebar = () => {
   const { isCollapsed, toggleSidebar } = useSidebar();
   const classes = useStyle();
   const isMobile = useIsMobile();
+  const roleName = user?.role?.name;
+  const sidebarMenuMetaByKey = new Map(
+    getSidebarMenuItemsWithMeta(roleName).map((entry) => [
+      entry.item.key,
+      entry,
+    ]),
+  );
+
+  const handleSidebarItemClick = (
+    item: MenuItem,
+    meta: { section_position: number; section_category: string },
+  ) => {
+    const resolved = sidebarMenuMetaByKey.get(item.key);
+    trackSidebarSectionClicked({
+      section_name: item.labelKey,
+      section_position: resolved?.section_position ?? meta.section_position,
+      section_category: resolved?.section_category ?? meta.section_category,
+    });
+  };
 
   const { Sider } = AntLayout;
 
@@ -163,6 +184,7 @@ export const Sidebar = () => {
                   key={item[0]?.key || index}
                   items={item}
                   isCollapsed={isCollapsed}
+                  onItemClick={handleSidebarItemClick}
                 />
               ))}
             </motion.div>
