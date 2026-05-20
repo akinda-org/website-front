@@ -13,6 +13,11 @@ import { Button } from "../../../../components/CustomAntdComponents/Button";
 import { NotificationsMenu } from "../../Header/NotificationsMenu";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "../../../../../components/LanguageSwitcher";
+import { trackSidebarSectionClicked } from "../../../../../analytics/amplitudeTracking";
+import {
+  getSidebarMenuItemsWithMeta,
+} from "../../../../../analytics/sidebarMenuTracking";
+import type { MenuItem } from "../Menu";
 
 const useStyle = createUseStyles(() => ({
   drawerBodyInner: {
@@ -72,6 +77,25 @@ export const MobileSidebar = () => {
   const location = useLocation();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const roleName = user?.role?.name;
+  const sidebarMenuMetaByKey = new Map(
+    getSidebarMenuItemsWithMeta(roleName).map((entry) => [
+      entry.item.key,
+      entry,
+    ]),
+  );
+
+  const handleSidebarItemClick = (
+    item: MenuItem,
+    meta: { section_position: number; section_category: string },
+  ) => {
+    const resolved = sidebarMenuMetaByKey.get(item.key);
+    trackSidebarSectionClicked({
+      section_name: item.labelKey,
+      section_position: resolved?.section_position ?? meta.section_position,
+      section_category: resolved?.section_category ?? meta.section_category,
+    });
+  };
 
   const handleStockSelect = (symbol: string) => {
     navigate(PathGenerators.SYMBOL(symbol));
@@ -142,7 +166,11 @@ export const MobileSidebar = () => {
           {menuItems[
             (user?.role?.name as keyof typeof menuItems) || "unauthorized"
           ]?.map((item, index) => (
-            <Menu key={item[0]?.key || index} items={item} />
+            <Menu
+              key={item[0]?.key || index}
+              items={item}
+              onItemClick={handleSidebarItemClick}
+            />
           ))}
           {!user && (
             <Flex gap={"8px"}>

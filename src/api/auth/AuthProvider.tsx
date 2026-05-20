@@ -16,6 +16,7 @@ import {
   setAmplitudeUserId,
   trackEvent,
 } from "../../analytics/amplitude";
+import { setAmplitudeUserRole } from "../../analytics/amplitudeTracking";
 
 type AuthContextType = {
   user: (User & UserDetails) | null;
@@ -57,6 +58,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const userId = user?.id || user?.user?.id;
     setAmplitudeUserId(userId ? String(userId) : undefined);
+    setAmplitudeUserRole(user?.role?.name);
   }, [user]);
 
   // Слушаем auth:logout (например, при 401 из api interceptor) для синхронизации состояния
