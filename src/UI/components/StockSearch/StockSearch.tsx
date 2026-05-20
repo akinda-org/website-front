@@ -1,4 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import {
+  trackSearchAbandoned,
+  trackSearchInitiated,
+  trackSearchResultClicked,
+} from "../../../analytics/amplitudeTracking";
 import { Spin } from "antd";
 import { createUseStyles } from "react-jss";
 import { Input } from "../CustomAntdComponents/Input";
@@ -113,6 +118,11 @@ interface StockSearchProps {
    * Custom style for the AutoComplete component
    */
   style?: React.CSSProperties;
+  /**
+   * Where the search UI lives (for analytics)
+   * @default "navbar"
+   */
+  searchLocation?: string;
 }
 
 /**
@@ -127,6 +137,7 @@ export const StockSearch: React.FC<StockSearchProps> = ({
   inputClassName,
   size,
   style,
+  searchLocation = "navbar",
 }) => {
   const classes = useStyles();
   const [isSelectOpen, setIsSelectOpen] = useState(false);
@@ -134,6 +145,9 @@ export const StockSearch: React.FC<StockSearchProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const searchSessionStartedAtRef = useRef<number | null>(null);
+  const lastTrackedQueryRef = useRef<string>("");
+  const hasSelectedResultRef = useRef(false);
   const { searchValue, searchOptions, isLoading, handleSearch, clearSearch } =
     useStockSearch({
       debounceMs,
@@ -143,6 +157,51 @@ export const StockSearch: React.FC<StockSearchProps> = ({
       },
     });
 
+  useEffect(() => {
+    if (searchValue.length === 0) {
+      searchSessionStartedAtRef.current = null;
+      lastTrackedQueryRef.current = "";
+      hasSelectedResultRef.current = false;
+      return;
+    }
+
+    if (searchSessionStartedAtRef.current === null) {
+      searchSessionStartedAtRef.current = Date.now();
+      hasSelectedResultRef.current = false;
+    }
+  }, [searchValue]);
+
+  useEffect(() => {
+    if (searchValue.length === 0 || isLoading) return;
+    if (lastTrackedQueryRef.current === searchValue) return;
+
+    lastTrackedQueryRef.current = searchValue;
+    trackSearchInitiated({
+      search_query: searchValue,
+      query_length: searchValue.length,
+      search_location: searchLocation,
+    });
+  }, [searchValue, isLoading, searchLocation]);
+
+  const trackAbandonmentIfNeeded = useCallback(() => {
+    if (
+      searchValue.length === 0 ||
+      hasSelectedResultRef.current ||
+      searchSessionStartedAtRef.current === null
+    ) {
+      return;
+    }
+
+    trackSearchAbandoned({
+      search_query: searchValue,
+      query_length: searchValue.length,
+      time_spent_ms: Date.now() - searchSessionStartedAtRef.current,
+      search_location: searchLocation,
+    });
+    searchSessionStartedAtRef.current = null;
+    lastTrackedQueryRef.current = "";
+  }, [searchValue, searchLocation]);
+
   // Handle click outside to close select
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -150,6 +209,7 @@ export const StockSearch: React.FC<StockSearchProps> = ({
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
       ) {
+        trackAbandonmentIfNeeded();
         setIsSelectOpen(false);
       }
     };
@@ -158,7 +218,7 @@ export const StockSearch: React.FC<StockSearchProps> = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [trackAbandonmentIfNeeded]);
 
   // Open select when there are search results and focus first option
   useEffect(() => {
@@ -180,12 +240,23 @@ export const StockSearch: React.FC<StockSearchProps> = ({
   };
 
   const handleOptionClick = useCallback(
-    (value: string) => {
+    (value: string, position: number) => {
+      const startedAt = searchSessionStartedAtRef.current ?? Date.now();
+      hasSelectedResultRef.current = true;
+      trackSearchResultClicked({
+        search_query: searchValue,
+        result_clicked: value,
+        result_position: position,
+        time_to_click_ms: Date.now() - startedAt,
+        search_location: searchLocation,
+      });
       onSelect?.(value);
       setIsSelectOpen(false);
       clearSearch();
+      searchSessionStartedAtRef.current = null;
+      lastTrackedQueryRef.current = "";
     },
-    [onSelect, clearSearch]
+    [onSelect, clearSearch, searchValue, searchLocation],
   );
 
   const handleInputFocus = () => {
@@ -249,11 +320,15 @@ export const StockSearch: React.FC<StockSearchProps> = ({
       case "Enter":
         e.preventDefault();
         if (highlightedIndex >= 0 && highlightedIndex < searchOptions.length) {
-          handleOptionClick(searchOptions[highlightedIndex].value);
+          handleOptionClick(
+            searchOptions[highlightedIndex].value,
+            highlightedIndex + 1,
+          );
         }
         break;
       case "Escape":
         e.preventDefault();
+        trackAbandonmentIfNeeded();
         setIsSelectOpen(false);
         setHighlightedIndex(-1);
         break;
@@ -290,7 +365,10 @@ export const StockSearch: React.FC<StockSearchProps> = ({
                   optionRefs.current[index] = el;
                 }}
                 className={classes.optionWrapper}
-                onClick={() => handleOptionClick(option.value)}
+                onMouseDown={() => {
+                  hasSelectedResultRef.current = true;
+                }}
+                onClick={() => handleOptionClick(option.value, index + 1)}
               >
                 <div
                   className={`${classes.option} ${
