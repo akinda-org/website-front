@@ -23,6 +23,7 @@
     "prebuild": "npm run generate:sitemap"
   },
   "dependencies": {
+    "@amplitude/unified": "^1.1.7",
     "@ant-design/icons": "^6.0.0",
     "@ant-design/plots": "^2.6.3",
     "@ckeditor/ckeditor5-build-classic": "^41.4.2",

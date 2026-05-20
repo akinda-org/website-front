@@ -9,9 +9,14 @@ import BooleanValue from "./components/BooleanValue";
 import NumberValue from "./components/NumberValue";
 import { usePricingPlans } from "../../../api/services/pricing-plan.hooks";
 import type { PricingPlanFeature } from "../../../api/services/pricing-plan.type";
-import { useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo, type CSSProperties } from "react";
 import { PathGenerators } from "../../../router/paths";
 import { UserSubscriptionInfo } from "./components/UserSubscriptionInfo";
+import {
+  trackSubscriptionPlanSelected,
+  trackSubscriptionPlansViewed,
+  type SubscriptionPlanAction,
+} from "../../../analytics/amplitude";
 
 function getPlanButtonVariant(
   planData: {
@@ -80,6 +85,25 @@ function Subscriptions() {
       (planData) => planData.plan.user_activated === true,
     );
   }, [sortedPlans]);
+
+  useEffect(() => {
+    if (!isLoading && sortedPlans.length > 0) {
+      trackSubscriptionPlansViewed();
+    }
+  }, [isLoading, sortedPlans.length]);
+
+  const handlePlanSelect = (
+    planData: (typeof sortedPlans)[number],
+    action: SubscriptionPlanAction,
+  ) => {
+    trackSubscriptionPlanSelected({
+      plan_id: planData.plan.id,
+      plan_name: planData.plan.name,
+      action,
+      price: planData.plan.price,
+    });
+    navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id));
+  };
 
   // Helper function to get full feature for a plan
   const getFeature = (
@@ -233,7 +257,7 @@ function Subscriptions() {
               hideButton={shouldHideButton}
               onButtonClick={() => {
                 if (!isCurrentPlan) {
-                  navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id));
+                  handlePlanSelect(planData, buttonVariant);
                 }
               }}
             />
@@ -332,7 +356,7 @@ function Subscriptions() {
               key={planData.plan.id}
               onClick={() => {
                 if (!isCurrentPlan) {
-                  navigate(PathGenerators.PAYMENT_DETAILS(planData.plan.id));
+                  handlePlanSelect(planData, buttonVariant);
                 }
               }}
               className={getButtonClassName()}
