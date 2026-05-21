@@ -14,7 +14,7 @@ FROM base AS builder
 COPY package.json package-lock.json ./
 
 # Install all dependencies for building
-RUN npm ci --silent --no-audit --no-fund && \
+RUN npm ci --no-audit --no-fund && \
     npm cache clean --force
 
 # Copy source code
