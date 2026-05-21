@@ -26,6 +26,7 @@ export const shariahReport = {
   halalRevenue: "Halol daromad",
   businessActivityDesc:
     "Halol bo‘lmagan va shubhali manbalarning umumiy qiymati **umumiy daromadning (yalpi savdo + boshqa daromadlar) 5% dan oshmasligi kerak**.",
+  lastUpdated: "Oxirgi yangilanish: {{date}}",
   interestSecuritiesDesc:
     "Foizli qimmatli qog‘ozlar va aktivlarning umumiy summasi **kompaniya bozor kapitalizatsiyasining 30% dan oshmasligi kerak**.",
   interestDebtDesc:

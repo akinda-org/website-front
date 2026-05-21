@@ -21,6 +21,7 @@ import styles from "./shariahReport.module.css";
 import {
   deriveMarketCap,
   formatCompactUsd,
+  formatLastScanned,
   formatPercent,
   formatRatioFormula,
   getBusinessActivityPass,
@@ -298,7 +299,7 @@ function buildFinancialView(
 }
 
 export default function ShariahReport() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { symbol: symbolParam = "" } = useParams<{ symbol: string }>();
   const ticker = symbolParam.trim();
 
@@ -362,6 +363,12 @@ export default function ShariahReport() {
     if (metric === "interest-securities") return `${P}interestSecuritiesDesc`;
     return `${P}interestDebtDesc`;
   }, [metric]);
+
+  const lastUpdatedText = useMemo(() => {
+    const formatted = formatLastScanned(data?.last_scanned, i18n.language);
+    if (!formatted) return null;
+    return t(`${P}lastUpdated`, { date: formatted });
+  }, [data?.last_scanned, i18n.language, t]);
 
   if (!ticker) {
     return (
@@ -506,17 +513,22 @@ export default function ShariahReport() {
                 </div>
               </div>
             </div>
-            <p className={styles.desc}>
-              {t(descKey)
-                .split("**")
-                .map((part, i) =>
-                  i % 2 === 1 ? (
-                    <strong key={i}>{part}</strong>
-                  ) : (
-                    <span key={i}>{part}</span>
-                  ),
-                )}
-            </p>
+            <div className={styles.descBlock}>
+              <p className={styles.desc}>
+                {t(descKey)
+                  .split("**")
+                  .map((part, i) =>
+                    i % 2 === 1 ? (
+                      <strong key={i}>{part}</strong>
+                    ) : (
+                      <span key={i}>{part}</span>
+                    ),
+                  )}
+              </p>
+              {lastUpdatedText ? (
+                <p className={styles.lastUpdated}>{lastUpdatedText}</p>
+              ) : null}
+            </div>
           </>
         ) : (
           financialView && (

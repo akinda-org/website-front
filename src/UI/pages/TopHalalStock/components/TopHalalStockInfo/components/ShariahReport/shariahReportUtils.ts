@@ -15,6 +15,22 @@ export const formatPercent = (value: number): string =>
 export const formatCompactUsd = (value: number): string =>
   formatNumberWithSuffix(value);
 
+export function formatLastScanned(
+  iso: string | undefined,
+  locale: string,
+): string | null {
+  if (!iso?.trim()) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export const deriveMarketCap = (
   dollarAmount: number,
   ratioPercent: number,

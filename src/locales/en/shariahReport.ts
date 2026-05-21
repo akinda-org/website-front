@@ -26,6 +26,7 @@ export const shariahReport = {
   halalRevenue: "Halal Revenue",
   businessActivityDesc:
     "The combined value of Non Halal and Doubtful sources **should not exceed 5% of the Total Revenue** (Gross Sales + Other Income).",
+  lastUpdated: "Last updated: {{date}}",
   interestSecuritiesDesc:
     "Total amount of interest-bearing securities and assets **should not exceed 30% of the market capitalization** of the company.",
   interestDebtDesc:

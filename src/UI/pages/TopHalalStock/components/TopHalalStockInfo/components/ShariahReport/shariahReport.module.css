@@ -313,6 +313,25 @@
   font-weight: 600;
 }
 
+.descBlock {
+  max-width: 640px;
+  margin: 0 auto 18px;
+}
+
+.descBlock .desc {
+  text-align: center;
+  margin: 0 0 8px;
+  max-width: none;
+}
+
+.lastUpdated {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--app-text-secondary);
+  margin: 0;
+  text-align: center;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
