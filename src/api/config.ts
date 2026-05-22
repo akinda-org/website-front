@@ -5,10 +5,21 @@
 const PROD_API_BASE_URL = "https://api.akinda.io/api/v1";
 const TEST_API_BASE_URL = "https://test-api.akinda.io/api/v1";
 
-/** Override with `VITE_API_URL` in `.env` (local) or CI env. */
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ??
-  (import.meta.env.DEV ? TEST_API_BASE_URL : PROD_API_BASE_URL);
+function resolveApiBaseUrl(): string {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (import.meta.env.DEV) {
+    return TEST_API_BASE_URL;
+  }
+  if (typeof window !== "undefined" && window.location.hostname === "test.akinda.io") {
+    return TEST_API_BASE_URL;
+  }
+  return PROD_API_BASE_URL;
+}
+
+/** Override with `VITE_API_URL` in `.env` (local) or CI build args. */
+export const API_BASE_URL = resolveApiBaseUrl();
 
 /** Apple Sign In redirect URI. Override via VITE_APPLE_REDIRECT_URI env var. */
 export const APPLE_REDIRECT_URI =
