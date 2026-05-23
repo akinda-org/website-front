@@ -12,6 +12,7 @@ import { RoleRoute } from "./RoleRoute";
 import {
   AkindaAiRoute,
   BacktestingRoute,
+  GamesRoute,
   LoadingSpinner,
   Profile,
   StockReport,
@@ -380,6 +381,10 @@ export const router = createBrowserRouter([
         element: <BacktestingRoute />,
       },
       {
+        path: Paths.GAMES,
+        element: <GamesRoute />,
+      },
+      {
         path: Paths.ARTICLES,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
@@ -721,7 +726,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINAR_DETAIL_ID,
             element: (
-              <RoleRoute roles={["super-admin", "admin", "user"]}>
+              <RoleRoute roles={["super-admin", "admin", "user", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <WebinarDetail />
                 </Suspense>
@@ -731,7 +736,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS,
             element: (
-              <RoleRoute roles={["super-admin", "admin", "user"]}>
+              <RoleRoute roles={["super-admin", "admin", "user", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Webinars />
                 </Suspense>
@@ -741,7 +746,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS_CREATE,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateWebinar />
                 </Suspense>
@@ -751,7 +756,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS_CREATE_ID,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateWebinar />
                 </Suspense>

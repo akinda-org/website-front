@@ -88,11 +88,26 @@ export interface AuthResponse {
 }
 
 export interface AuthResponseRegister {
-  data: {
-    message: string;
+  data?: {
+    message?: string;
   };
-  error: string;
+  error?: string;
+  /** Present on failed register responses. */
+  message?: string;
   success: boolean;
+}
+
+export interface LoginResponseData {
+  session: Session;
+  user: User;
+}
+
+export interface LoginApiResponse {
+  data?: LoginResponseData;
+  error?: string;
+  /** Present on failed login responses. */
+  message?: string;
+  success?: boolean;
 }
 
 export interface ForgotPasswordResponse {

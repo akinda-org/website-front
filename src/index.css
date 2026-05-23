@@ -128,3 +128,8 @@ h6 {
 .originalGoogleButton * {
   width: 100% !important;
 }
+
+/* Prevent closed mobile drawer layers from blocking taps */
+.ant-drawer:not(.ant-drawer-open) {
+  pointer-events: none !important;
+}

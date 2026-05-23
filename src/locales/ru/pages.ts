@@ -942,6 +942,18 @@ export const pages = {
       success: "Вход выполнен! С возвращением!",
       error: "Ошибка входа. Проверьте email и пароль.",
     },
+    errors: {
+      invalidCredentials:
+        "Ошибка входа. Проверьте email и пароль и попробуйте снова.",
+      emailAlreadyExists: "Аккаунт с этим email уже существует.",
+      emailNotVerified: "Подтвердите email перед входом.",
+      accountLocked:
+        "Аккаунт заблокирован. Попробуйте позже или обратитесь в поддержку.",
+      userNotFound: "Аккаунт с этим email не найден.",
+      tooManyAttempts: "Слишком много неудачных попыток. Попробуйте позже.",
+      invalidEmail: "Введите корректный email.",
+      weakPassword: "Пароль не соответствует требованиям.",
+    },
     signUp: {
       back: "Назад",
       title: "Регистрация",

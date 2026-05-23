@@ -12,7 +12,7 @@ import styles from "./index.module.css";
 export default function Summary() {
   const { symbol = "AAPL" } = useParams<{ symbol: string }>();
   const tabType = "summary";
-  const { data, isLoading, error } = useTrackTabAccess(tabType, symbol);
+  const { data, error } = useTrackTabAccess(tabType, symbol);
 
   const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
   const showLockDisplay = error ? is402Error(error) : false;
@@ -20,18 +20,6 @@ export default function Summary() {
 
   if (showLockDisplay) {
     return <LockDisplay status={402} height="400px" />;
-  }
-
-  if (isLoading) {
-    return (
-      <div className={styles.contentWrapper} style={{ minHeight: "400px" }}>
-        <div
-          style={{ display: "flex", justifyContent: "center", padding: "40px" }}
-        >
-          Loading...
-        </div>
-      </div>
-    );
   }
 
   return (

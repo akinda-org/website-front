@@ -1,5 +1,11 @@
 import api from "../auth/api";
-import type { DashboardFilters, DashboardStatsResponse } from "./dashboard.type";
+import type {
+  DashboardFilters,
+  DashboardStatsResponse,
+  DashboardPurchasesQuery,
+  NormalizedDashboardPurchasesResponse,
+} from "./dashboard.type";
+import { normalizeDashboardPurchasesResponse } from "./dashboard.purchases.normalize";
 
 /**
  * Get comprehensive dashboard statistics
@@ -31,3 +37,23 @@ export const getDashboardStats = async (
   return response.data;
 };
 
+/**
+ * Get paginated purchase records for the Finance dashboard
+ */
+export const getDashboardPurchases = async (
+  query: DashboardPurchasesQuery = {},
+): Promise<NormalizedDashboardPurchasesResponse> => {
+  const params: Record<string, string | number> = {};
+
+  if (query.page) params.page = query.page;
+  if (query.limit) params.limit = query.limit;
+  if (query.filter) params.filter = query.filter;
+  if (query.field) params.field = query.field;
+  if (query.method) params.method = query.method;
+
+  const response = await api.get<unknown>("/dashboard/purchases", {
+    params,
+  });
+
+  return normalizeDashboardPurchasesResponse(response.data);
+};
