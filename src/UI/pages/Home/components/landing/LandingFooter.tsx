@@ -13,6 +13,7 @@ const FOOTER_NAV: {
     | "aboutUs"
     | "aboutFounder"
     | "ourMission"
+    | "forBusiness"
     | "contactUs"
     | "screeningMethodology"
     | "privacyPolicy"
@@ -24,6 +25,7 @@ const FOOTER_NAV: {
   { labelKey: "aboutUs", href: Paths.ABOUT_US, external: false },
   { labelKey: "aboutFounder", href: Paths.ABOUT_FOUNDER, external: false },
   { labelKey: "ourMission", href: Paths.OUR_MISSION, external: false },
+  { labelKey: "forBusiness", href: Paths.FOR_BUSINESS, external: false },
   { labelKey: "contactUs", href: Paths.CONTACT, external: false },
   {
     labelKey: "screeningMethodology",

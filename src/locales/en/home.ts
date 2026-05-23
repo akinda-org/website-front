@@ -103,6 +103,7 @@ export const home = {
     aboutUs: "About us",
     aboutFounder: "About founder",
     ourMission: "Our mission",
+    forBusiness: "For business",
     contactUs: "Contact us",
     screeningMethodology: "Our Screening Methodology",
     privacyPolicy: "Privacy policy",

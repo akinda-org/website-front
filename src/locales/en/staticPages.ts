@@ -178,4 +178,121 @@ export const staticPages = {
     ctaText: "Ready to explore halal-screened equities on the platform?",
     ctaLink: "Open screening",
   },
+  forBusiness: {
+    metaTitle: "For Business | Akinda API — Halal Investment Data",
+    heroBadge: "AAOIFI Standard · 20,000+ stocks coverage",
+    heroTitle: "Shariah-compliant stock data API for your platform",
+    heroLead:
+      "The API built for Islamic finance. Get AAOIFI-compliant screening, AI-powered SEC filing analysis, and proprietary halal stock scores — all via simple REST endpoints.",
+    heroCtaPrimary: "Start for free",
+    heroCtaSecondary: "View API docs",
+    statStocks: "20,000+ covered stocks & ETFs",
+    statStandard: "AAOIFI-aligned screening",
+    whatYouGetKicker: "What you get",
+    whatYouGetTitle: "Comprehensive halal stock data",
+    whatYouGetSubtitle:
+      "Transparent Islamic financial criteria, ready for search bars, watchlists, and compliance dashboards.",
+    features: {
+      debt: {
+        title: "Debt-to-equity analysis",
+        text: "Interest-bearing debt measured against total assets. Every ticker screened against the AAOIFI threshold so you know exactly where each company stands.",
+      },
+      liquidity: {
+        title: "Liquid assets vs market cap",
+        text: "Cash and receivables compared against market capitalisation. See whether intrinsic value comes from tangible assets or intangibles.",
+      },
+      impure: {
+        title: "Impure income detection",
+        text: "AI-extracted prohibited revenue streams from SEC 10-K and 10-Q footnotes — interest income, operating-lease debt, and haram segment revenue.",
+      },
+      ratios: {
+        title: "Financial ratios (basic report)",
+        text: "Debt, liquidity, and impure-income ratios from the latest filings, returned as ready-to-use decimals for a fast halal verdict.",
+      },
+      ai: {
+        title: "AI SEC filing analysis",
+        text: "Our model reads 10-K and 10-Q footnotes the way a Shariah analyst would — surfacing details other screeners miss.",
+      },
+      full: {
+        title: "Full compliance reports",
+        text: "Halal status, Akinda halal rating, every underlying ratio, and the AI-extracted breakdown — one endpoint, one JSON response.",
+      },
+    },
+    whyKicker: "Why Akinda API",
+    whyTitle: "Built for fintech, banks, and robo-advisors",
+    whyItems: {
+      coverage: {
+        title: "Broad global coverage",
+        text: "Access 20,000+ stocks and ETFs screened for Shariah compliance — enough breadth to power diversified portfolio tools without building screening in-house.",
+        visualAlt: "Top halal stocks screener showing Shariah-compliant companies",
+      },
+      methodology: {
+        title: "Proprietary AAOIFI methodology",
+        text: "Our certified screening ranks securities with precision using debt, liquidity, and impure-income thresholds aligned with widely accepted Islamic finance standards.",
+        visualAlt: "Halal stock analysis dashboard with compliance breakdown",
+      },
+      integration: {
+        title: "Developer-first REST integration",
+        text: "One API call returns a full compliance verdict or detailed report. Ship halal screening into your app with JSON endpoints and clear documentation.",
+        visualAlt: "Akinda platform tools for building halal investment products",
+      },
+    },
+    integrationKicker: "Simple integration",
+    integrationTitle: "One call. One JSON response.",
+    integrationSubtitle:
+      "Three endpoints cover quick status checks, ratio breakdowns, and full AI-powered SEC analysis.",
+    endpoints: {
+      compliance: {
+        title: "Shariah compliance status",
+        text: "The fastest halal / non-halal verdict for search bars, watchlists, and live feed filters.",
+      },
+      basic: {
+        title: "Basic report — financial ratios",
+        text: "The three AAOIFI ratios from the latest 10-K / 10-Q plus the halal rating for transparent screening UI.",
+      },
+      full: {
+        title: "Full report — AI SEC analysis",
+        text: "Everything in the basic report plus interest debt, operating leases, prohibited revenue, and last-scanned timestamp.",
+      },
+    },
+    plansDevelopersTitle: "For developers",
+    plansDevelopersText:
+      "Indie devs and retail trading tools. Pay-as-you-scale personal plans, full endpoint access, zero setup.",
+    plansDevelopersCta: "View personal plans",
+    plansBusinessTitle: "For business",
+    plansBusinessText:
+      "Banks, hedge funds, robo-advisors, and fintech platforms. High-throughput plans, dedicated SLAs, and commercial-use terms.",
+    plansBusinessCta: "View business plans",
+    faqTitle: "Frequently asked questions",
+    faqSubtitle:
+      "Everything you need to know about Akinda API and our screening methodology.",
+    faq: {
+      q1: {
+        q: "What screening methodology do you use?",
+        a: "We follow AAOIFI (Accounting and Auditing Organization for Islamic Financial Institutions) standards, the most widely accepted framework for Shariah compliance screening. Our thresholds are: debt ratio under 30%, liquidity ratio under 30%, and impure income under 5%.",
+      },
+      q2: {
+        q: "How often is the data updated?",
+        a: "Screening data is refreshed as new SEC filings are published and on a regular schedule for market inputs. Full reports include a last-scanned timestamp so you know how current each verdict is.",
+      },
+      q3: {
+        q: "Do you provide purification calculations?",
+        a: "Yes. When a stock passes screening but earns a small amount of non-permissible income, our detailed reports include purification guidance so investors know what portion of dividends may need to be donated to charity.",
+      },
+      q4: {
+        q: "Can I use this for commercial applications?",
+        a: "Yes. Business plans include commercial-use terms for banks, fintech platforms, robo-advisors, and other products that embed Akinda data. Personal plans are designed for individual developers and smaller tools.",
+      },
+      q5: {
+        q: "What's the difference between Basic and Full reports?",
+        a: "The Basic report returns halal status, Akinda halal rating, and the three core AAOIFI financial ratios. The Full report adds AI-extracted figures from SEC filings — interest-bearing debt, operating-lease obligations, prohibited revenue, and a last-scanned date.",
+      },
+    },
+    docsCta: "View full API documentation",
+    ctaTitle: "Start building",
+    ctaSubtitle:
+      "Launch halal screening in your product with Akinda API — AAOIFI-aligned data, developer docs, and plans that scale from indie tools to enterprise platforms.",
+    ctaButton: "Start building",
+    heroImageAlt: "Business professional representing Akinda API for enterprise clients",
+  },
 } as const;

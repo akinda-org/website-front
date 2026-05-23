@@ -26,6 +26,7 @@ import styles from "./StockAnalyses.module.css";
 import { StockAnalysesPageHeader } from "./StockAnalysesTableTitle";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
 import { useTranslation } from "react-i18next";
+import { usePageSEO } from "../../../components/SEO";
 
 const PAGE_SIZE = 10;
 
@@ -482,6 +483,7 @@ const MobilePagination: React.FC<MobilePaginationProps> = ({
 };
 
 export default function StockAnalyses() {
+  usePageSEO("stockAnalyses");
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();

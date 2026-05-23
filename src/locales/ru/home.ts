@@ -103,6 +103,7 @@ export const home = {
     aboutUs: "О нас",
     aboutFounder: "Об основателе",
     ourMission: "Наша миссия",
+    forBusiness: "Для бизнеса",
     contactUs: "Связаться с нами",
     screeningMethodology: "Наша методология скрининга",
     privacyPolicy: "Политика конфиденциальности",

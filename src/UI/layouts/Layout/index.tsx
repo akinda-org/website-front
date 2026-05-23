@@ -104,6 +104,7 @@ const useStyles = createUseStyles({
 const LANDING_STYLE_FOOTER_PATHS: readonly string[] = [
   Paths.ABOUT_US,
   Paths.ABOUT_FOUNDER,
+  Paths.FOR_BUSINESS,
   Paths.OUR_MISSION,
   Paths.CONTACT,
   Paths.SHARIAH_SCREENING_METHODOLOGY,

@@ -11,6 +11,9 @@ import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import { useTranslation } from "react-i18next";
+import { useFinancialAnalytics } from "../../../../../api/services/financial-integration.hooks";
+import { SEO } from "../../../../../components/SEO/SEO";
+import { PathGenerators } from "../../../../../router/paths";
 import { RecommendCard } from "./components/RecommendCard";
 import { LoadingSpinner } from "../../../../../router/router";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
@@ -32,6 +35,35 @@ export default function TopHalalStockInfo() {
   const { symbol } = useParams<{ symbol: string }>();
   const queryClient = useQueryClient();
   const prevSymbolRef = useRef<string | undefined>(symbol);
+
+  const { data: analyticsData } = useFinancialAnalytics(
+    { symbol: symbol! },
+    { enabled: Boolean(symbol) },
+  );
+
+  const ticker = (analyticsData?.data?.symbol ?? symbol ?? "").toUpperCase();
+  const companyName = analyticsData?.data?.companyProfile?.companyName?.trim();
+
+  const stockSeo = useMemo(() => {
+    if (!ticker) return null;
+
+    const displayName = companyName || ticker;
+
+    return {
+      title: companyName
+        ? t("pages.stock.seo.title", { companyName, ticker })
+        : t("pages.stock.seo.titleTickerOnly", { ticker }),
+      description: t("pages.stock.seo.description", {
+        companyName: displayName,
+        ticker,
+      }),
+      keywords: t("pages.stock.seo.keywords", {
+        companyName: displayName,
+        ticker,
+      }),
+      url: `https://akinda.io${PathGenerators.SYMBOL(ticker)}`,
+    };
+  }, [t, ticker, companyName]);
 
   const [activeTab, setActiveTab] = useQueryState("tab", {
     defaultValue: "1",
@@ -182,6 +214,14 @@ export default function TopHalalStockInfo() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+      {stockSeo && (
+        <SEO
+          title={stockSeo.title}
+          description={stockSeo.description}
+          keywords={stockSeo.keywords}
+          url={stockSeo.url}
+        />
+      )}
       <Suspense fallback={<LoadingSpinner />}>
         <RecommendCard />
       </Suspense>
