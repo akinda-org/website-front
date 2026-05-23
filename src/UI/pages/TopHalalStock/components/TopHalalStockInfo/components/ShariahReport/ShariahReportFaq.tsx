@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useFinancialAnalytics } from "../../../../../../../api/services/financial-integration.hooks";
+import type { ShariahScreeningResponse } from "../../../../../../../api/services/shariah-screening.type";
 import { normalizeHalalStatus } from "./shariahReportHalalStatus";
 import styles from "./shariahReport.module.css";
 
@@ -19,23 +20,32 @@ interface FaqJsonLdItem {
   };
 }
 
-export function ShariahReportFaq() {
+interface ShariahReportFaqProps {
+  screening?: ShariahScreeningResponse | null;
+}
+
+export function ShariahReportFaq({ screening }: ShariahReportFaqProps) {
   const { t } = useTranslation();
   const { symbol: symbolParam = "" } = useParams<{ symbol: string }>();
   const { data } = useFinancialAnalytics(
     { symbol: symbolParam },
-    { enabled: Boolean(symbolParam) },
+    { enabled: Boolean(symbolParam) && !screening },
   );
 
   const analytics = data?.data;
   const companyProfile = analytics?.companyProfile;
-  const symbol = (analytics?.symbol ?? symbolParam).toUpperCase();
+  const symbol = (
+    screening?.ticker ??
+    analytics?.symbol ??
+    symbolParam
+  ).toUpperCase();
   const company =
+    screening?.company_name?.trim() ||
     companyProfile?.companyName?.trim() ||
     analytics?.symbol ||
     symbolParam ||
     "—";
-  const rawStatus = analytics?.halal_status;
+  const rawStatus = screening?.halal_status ?? analytics?.halal_status;
   const normalized = normalizeHalalStatus(rawStatus);
 
   const statusLabel = useMemo(() => {

@@ -13,7 +13,7 @@ function normalizeLang(code: string | undefined): string {
 }
 
 export function LanguageSwitcher() {
-  const { i18n, t } = useTranslation();
+  const { i18n } = useTranslation();
   const value = normalizeLang(i18n.language);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
