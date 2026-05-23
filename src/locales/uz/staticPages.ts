@@ -175,4 +175,121 @@ export const staticPages = {
     ctaText: "Platformada halol saralangan aktsiyalarni ko'rib chiqishga tayyormisiz?",
     ctaLink: "Skriningni ochish",
   },
+  forBusiness: {
+    metaTitle: "Biznes uchun | Akinda API — halol investitsiya ma'lumotlari",
+    heroBadge: "AAOIFI standarti · 20 000+ aksiya",
+    heroTitle: "Platformangiz uchun shariatga mos aksiya ma'lumotlari API",
+    heroLead:
+      "Islom moliyasi uchun yaratilgan API. AAOIFI skrining, AI SEC tahlili va halol aksiya ballari — oddiy REST endpointlar orqali.",
+    heroCtaPrimary: "Bepul boshlash",
+    heroCtaSecondary: "API hujjatlari",
+    statStocks: "20 000+ aksiya va ETF",
+    statStandard: "AAOIFI skrining",
+    whatYouGetKicker: "Nima olasiz",
+    whatYouGetTitle: "Keng qamrovli halol aksiya ma'lumotlari",
+    whatYouGetSubtitle:
+      "Shaffof islomiy moliya mezonlari qidiruv, watchlist va compliance dashboardlar uchun.",
+    features: {
+      debt: {
+        title: "Qarz va kapital tahlili",
+        text: "Foizli qarz aktivlarga nisbatan o'lchanadi. Har bir ticker AAOIFI chegarasiga tekshiriladi.",
+      },
+      liquidity: {
+        title: "Likvid aktivlar vs kapitalizatsiya",
+        text: "Naqd pul va debitorlik bozor kapitalizatsiyasi bilan solishtiriladi.",
+      },
+      impure: {
+        title: "Notoza daromad aniqlash",
+        text: "AI SEC 10-K va 10-Q izohlaridan taqiqlangan daromad oqimlarini ajratadi.",
+      },
+      ratios: {
+        title: "Moliyaviy nisbatlar (asosiy hisobot)",
+        text: "Qarz, likvidlik va notoza daromad nisbatlari tayyor decimal ko'rinishda.",
+      },
+      ai: {
+        title: "AI SEC hujjat tahlili",
+        text: "Model 10-K va 10-Q izohlarini shariat tahlilchisi kabi o'qiydi.",
+      },
+      full: {
+        title: "To'liq compliance hisobotlari",
+        text: "Halol holat, Akinda reytingi, barcha nisbatlar va AI tahlil — bitta JSON.",
+      },
+    },
+    whyKicker: "Nega Akinda API",
+    whyTitle: "Fintech, banklar va robo-advisorlar uchun",
+    whyItems: {
+      coverage: {
+        title: "Keng global qamrov",
+        text: "20 000+ shariat skriningdan o'tgan aksiya va ETF — o'z infratuzilmangizsiz.",
+        visualAlt: "Shariatga mos kompaniyalar bilan top halol aksiyalar skrineri",
+      },
+      methodology: {
+        title: "AAOIFI metodologiyasi",
+        text: "Qarz, likvidlik va notoza daromad chegaralari bo'yicha sertifikatlangan skrining.",
+        visualAlt: "Moslik tafsilotlari bilan halol aksiya tahlili paneli",
+      },
+      integration: {
+        title: "Dasturchilar uchun REST integratsiya",
+        text: "Bitta API chaqiruvi — to'liq verdict yoki batafsil hisobot JSON formatida.",
+        visualAlt: "Halol investitsiya mahsulotlarini yaratish uchun Akinda vositalari",
+      },
+    },
+    integrationKicker: "Oddiy integratsiya",
+    integrationTitle: "Bitta chaqiruv. Bitta JSON.",
+    integrationSubtitle:
+      "Uch endpoint: tez status, nisbatlar va to'liq AI SEC tahlili.",
+    endpoints: {
+      compliance: {
+        title: "Shariat compliance holati",
+        text: "Qidiruv va watchlist uchun eng tez halal / non-halal javob.",
+      },
+      basic: {
+        title: "Asosiy hisobot — nisbatlar",
+        text: "Uch AAOIFI nisbati va halol reyting shaffof UI uchun.",
+      },
+      full: {
+        title: "To'liq hisobot — AI SEC",
+        text: "Asosiy hisobot plus foizli qarz, ijara, taqiqlangan daromad va skanerlash sanasi.",
+      },
+    },
+    plansDevelopersTitle: "Dasturchilar uchun",
+    plansDevelopersText:
+      "Indi dasturchilar va savdo vositalari. Masshtab bo'yicha to'lov rejalari.",
+    plansDevelopersCta: "Shaxsiy reja",
+    plansBusinessTitle: "Biznes uchun",
+    plansBusinessText:
+      "Banklar, fondlar, robo-advisorlar va fintech. Yuqori throughput va SLA.",
+    plansBusinessCta: "Biznes rejalari",
+    faqTitle: "Ko'p so'raladigan savollar",
+    faqSubtitle:
+      "Akinda API va skrining metodologiyasi haqida hamma narsa.",
+    faq: {
+      q1: {
+        q: "Qanday skrining metodologiyasidan foydalanasiz?",
+        a: "AAOIFI standartlariga amal qilamiz. Chegaralar: qarz < 30%, likvidlik < 30%, notoza daromad < 5%.",
+      },
+      q2: {
+        q: "Ma'lumotlar qanchalik tez-tez yangilanadi?",
+        a: "Yangi SEC hujjatlari chiqqanda va muntazam jadval bo'yicha yangilanadi. To'liq hisobotlarda oxirgi skanerlash sanasi ko'rsatiladi.",
+      },
+      q3: {
+        q: "Tozalash (purification) hisob-kitoblarini berasizmi?",
+        a: "Ha. Batafsil hisobotlar kichik notoza daromad bo'lganda dividend tozalash bo'yicha yo'riqnoma beradi.",
+      },
+      q4: {
+        q: "Tijorat ilovalarida ishlatish mumkinmi?",
+        a: "Ha. Biznes rejalari banklar, fintech va robo-advisorlar uchun tijorat foydalanish shartlarini o'z ichiga oladi.",
+      },
+      q5: {
+        q: "Basic va Full hisobotlar farqi nima?",
+        a: "Basic — holat, reyting va uch AAOIFI nisbati. Full SEC AI ma'lumotlarini qo'shadi: foizli qarz, ijara, taqiqlangan daromad va sana.",
+      },
+    },
+    docsCta: "To'liq API hujjatlari",
+    ctaTitle: "Ishlashni boshlang",
+    ctaSubtitle:
+      "Mahsulotingizda Akinda API bilan halol skriningni ishga tushiring — AAOIFI ma'lumotlari, developer hujjatlari va indie dan enterprise gacha reja.",
+    ctaButton: "Ishlashni boshlang",
+    heroImageAlt: "Akinda API korporativ mijozlar uchun",
+  },
 } as const;

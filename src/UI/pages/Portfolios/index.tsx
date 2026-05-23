@@ -20,6 +20,7 @@ import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { Flex } from "antd";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import { useIsMobile } from "../../../hooks/useIsMobile";
+import { usePageSEO } from "../../../components/SEO";
 
 const PortfoliosContent: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -209,6 +210,8 @@ const PortfoliosContent: React.FC = () => {
 };
 
 export default function Portfolios() {
+  usePageSEO("myPortfolio");
+
   return (
     <PortfoliosProvider>
       <PortfoliosContent />

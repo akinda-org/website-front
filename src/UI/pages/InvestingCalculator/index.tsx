@@ -20,6 +20,7 @@ import {
 } from "../../../utils/investing/compoundGrowth";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import styles from "./investingCalculator.module.css";
+import { usePageSEO } from "../../../components/SEO";
 
 type CalculatorInputs = {
   initial: number;
@@ -52,6 +53,7 @@ const currency2 = (n: number) =>
   }).format(n);
 
 export default function InvestingCalculator() {
+  usePageSEO("investingCalculator");
   const { user } = useAuth();
   const { t } = useTranslation();
   const p = "pages.investingCalculator.";

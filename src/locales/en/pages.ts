@@ -14,6 +14,15 @@ export const pages = {
     ariaLabel: "Language",
   },
   stock: {
+    seo: {
+      title:
+        "Is {{companyName}} - {{ticker}} stock halal and shariah compliant?",
+      titleTickerOnly: "Is {{ticker}} stock halal and shariah compliant?",
+      description:
+        "Check if {{companyName}} ({{ticker}}) is halal and Shariah compliant. Akinda screening, ratios, and Shariah report.",
+      keywords:
+        "{{ticker}} halal stock, {{companyName}} Shariah compliant, islamic finance stock screening",
+    },
     tabs: {
       summary: "Summary",
       rating: "Rating",

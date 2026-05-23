@@ -103,6 +103,7 @@ export const home = {
     aboutUs: "Biz haqimizda",
     aboutFounder: "Ta’sischi haqida",
     ourMission: "Missiyamiz",
+    forBusiness: "Biznes uchun",
     contactUs: "Bog‘lanish",
     screeningMethodology: "Skrining metodologiyamiz",
     privacyPolicy: "Maxfiylik siyosati",
