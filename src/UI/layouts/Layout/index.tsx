@@ -11,6 +11,12 @@ import { LandingFooter } from "../../pages/Home/components/landing/LandingFooter
 
 const { Content } = AntLayout;
 
+const EMBEDDED_APP_PATHS: readonly string[] = [
+  Paths.AKINDA_AI,
+  Paths.GAMES,
+  Paths.BACKTESTING,
+];
+
 const useStyles = createUseStyles({
   layoutWrapper: {
     display: "flex",
@@ -57,12 +63,26 @@ const useStyles = createUseStyles({
     display: "flex",
     flexDirection: "column",
   },
+  contentScrollEmbedded: {
+    flex: 1,
+    minHeight: 0,
+    overflow: "hidden",
+    display: "flex",
+    flexDirection: "column",
+  },
   contentWrapper: {
     padding: "24px 32px 48px",
     "@media (max-width: 1167px)": {
       padding: "16px",
       paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
     },
+  },
+  contentWrapperEmbedded: {
+    flex: 1,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
   },
   "@keyframes fadeIn": {
     "0%": {
@@ -96,6 +116,7 @@ const LayoutContent = () => {
   const classes = useStyles();
   const { pathname } = useLocation();
   const showLandingFooter = LANDING_STYLE_FOOTER_PATHS.includes(pathname);
+  const isEmbeddedApp = EMBEDDED_APP_PATHS.includes(pathname);
   const mainScrollRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -114,8 +135,21 @@ const LayoutContent = () => {
             <Sidebar />
             <Content className={classes.content}>
               <Header />
-              <div className={classes.contentScroll} ref={mainScrollRef}>
-                <div className={classes.contentWrapper}>
+              <div
+                className={
+                  isEmbeddedApp
+                    ? classes.contentScrollEmbedded
+                    : classes.contentScroll
+                }
+                ref={mainScrollRef}
+              >
+                <div
+                  className={
+                    isEmbeddedApp
+                      ? classes.contentWrapperEmbedded
+                      : classes.contentWrapper
+                  }
+                >
                   <Outlet />
                 </div>
               </div>

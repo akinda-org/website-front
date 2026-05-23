@@ -73,6 +73,7 @@ export const Paths = {
   SUMMARY: "/summary",
   SYMBOL: "/symbol/:symbol",
   AKINDA_AI: "/akinda_ai",
+  GAMES: "/games",
   BACKTESTING: "/backtesting",
   ARTICLE_CATEGORIES: "/article-categories",
   ARTICLE_CATEGORIES_CREATE: "/article-categories/create",

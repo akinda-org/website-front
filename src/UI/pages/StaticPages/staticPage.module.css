@@ -129,15 +129,26 @@
 .founderPhotos {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.founderPhotoFigure {
+  margin: 0;
+  width: 100%;
+  max-width: 280px;
 }
 
 .founderPhoto {
   width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1;
   border-radius: 12px;
   border: 1px solid var(--app-border-muted);
   display: block;
   background: var(--app-muted);
+  object-fit: cover;
+  object-position: center center;
 }
 
 .founderPhotoCaption {

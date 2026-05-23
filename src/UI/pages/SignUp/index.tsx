@@ -6,6 +6,10 @@ import { createUseStyles } from "react-jss";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import type { RegisterRequest } from "../../../api/services/auth.type";
+import {
+  getTranslatedAuthErrorMessage,
+  translateAuthApiMessage,
+} from "../../../api/utils/authError.utils";
 import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { useIsMobile } from "../../../hooks/useIsMobile";
@@ -102,12 +106,22 @@ export const SignUp = () => {
         message.success(t("pages.auth.signUp.success"));
       } else {
         message.error(
-          response.error || t("pages.auth.signUp.errorGeneric"),
+          translateAuthApiMessage(
+            response.message || response.error || response.data?.message,
+            t,
+            "pages.auth.signUp.errorGeneric",
+          ),
         );
       }
     } catch (error) {
       console.error("Registration error:", error);
-      message.error(t("pages.auth.signUp.errorGeneric"));
+      message.error(
+        getTranslatedAuthErrorMessage(
+          error,
+          t,
+          "pages.auth.signUp.errorGeneric",
+        ),
+      );
     } finally {
       setIsLoading(false);
     }

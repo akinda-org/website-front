@@ -42,7 +42,7 @@ export default function AboutFounder() {
             <p>
               <a
                 className={styles.link}
-                href="https://www.linkedin.com/in/nurmukhammad-ismoilov"
+                href="https://www.linkedin.com/in/nurmukhammad-ismoilov/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -64,26 +64,18 @@ export default function AboutFounder() {
           className={styles.founderPhotos}
           aria-label={t(`${p}photosAriaLabel`)}
         >
-          <figure style={{ margin: 0 }}>
+          <figure className={styles.founderPhotoFigure}>
             <img
               className={styles.founderPhoto}
-              src="/founder/portrait.svg"
+              src="/founder/portrait-square.jpg"
               alt={t(`${p}portraitAlt`)}
-              width={400}
-              height={500}
+              width={280}
+              height={280}
             />
             <p className={styles.founderPhotoCaption}>
               {t(`${p}photoCaption`)}
             </p>
           </figure>
-          <img
-            className={styles.founderPhoto}
-            src="/founder/portrait-square.svg"
-            alt=""
-            width={280}
-            height={280}
-            aria-hidden
-          />
         </aside>
       </div>
     </article>

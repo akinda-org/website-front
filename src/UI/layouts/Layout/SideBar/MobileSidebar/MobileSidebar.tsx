@@ -67,6 +67,10 @@ const useStyle = createUseStyles(() => ({
     lineHeight: "24px",
     color: "var(--app-text-heading)",
   },
+  mobileShell: {
+    flexShrink: 0,
+    width: "100%",
+  },
 }));
 
 export const MobileSidebar = () => {
@@ -106,7 +110,7 @@ export const MobileSidebar = () => {
   }, [location.pathname]);
 
   return (
-    <>
+    <div className={classes.mobileShell}>
       <Flex justify="space-between" align="center" className={classes.header}>
         <Link to={Paths.HOME}>
           <Image
@@ -140,8 +144,10 @@ export const MobileSidebar = () => {
         placement="right"
         onClose={() => setDrawerOpen(false)}
         open={drawerOpen}
+        destroyOnClose
         width={300}
         zIndex={60}
+        maskClosable
         styles={{
           body: {
             padding: 0,
@@ -188,6 +194,6 @@ export const MobileSidebar = () => {
           )}
         </div>
       </Drawer>
-    </>
+    </div>
   );
 };

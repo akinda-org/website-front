@@ -944,6 +944,18 @@ export const pages = {
       success: "Login successful! Welcome back!",
       error: "Login failed. Please check your credentials and try again.",
     },
+    errors: {
+      invalidCredentials:
+        "Login failed. Please check your email and password and try again.",
+      emailAlreadyExists: "An account with this email already exists.",
+      emailNotVerified: "Please verify your email before signing in.",
+      accountLocked:
+        "Your account has been locked. Please try again later or contact support.",
+      userNotFound: "No account found with this email.",
+      tooManyAttempts: "Too many failed attempts. Please try again later.",
+      invalidEmail: "Please enter a valid email address.",
+      weakPassword: "Password does not meet the requirements.",
+    },
     signUp: {
       back: "Back",
       title: "Sign up",

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
+import { getTranslatedAuthErrorMessage } from "../../../api/utils/authError.utils";
 import { useAppleAuth } from "../../../hooks/useAppleAuth";
 import { useGoogleAuthCustomButton } from "../../../hooks/useGoogleSignIn";
 import { useIsMobile } from "../../../hooks/useIsMobile";
@@ -74,11 +75,9 @@ function Login() {
       setTimeout(() => {
         // Перенаправление произойдет автоматически через PublicRoute
       }, 1000);
-    } catch (error: any) {
+    } catch (error: unknown) {
       message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          t("pages.auth.login.error"),
+        getTranslatedAuthErrorMessage(error, t, "pages.auth.login.error"),
       );
     } finally {
       setIsLoading(false);

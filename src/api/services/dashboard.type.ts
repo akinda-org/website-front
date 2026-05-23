@@ -184,3 +184,53 @@ export interface DashboardStatsResponse {
   error?: string;
   data: DashboardStats;
 }
+
+export interface DashboardPurchasesQuery {
+  page?: number;
+  limit?: number;
+  filter?: string;
+  field?: string;
+  method?: string;
+}
+
+export interface DashboardPurchaseRow {
+  id: string;
+  userName: string;
+  userEmail: string;
+  email: string;
+  planName: string;
+  amount: number;
+  originalPrice: number;
+  discountAmount: number;
+  subscriptionStatus: string;
+  time: string | null;
+}
+
+export interface DashboardPurchasesSummary {
+  totalRevenue: number;
+  potentialSales: number;
+  averageTransactionValue: number;
+  successfulTransactions: number;
+  failedTransactions: number;
+  pendingTransactions: number;
+  revenueChangePercent: number;
+  potentialSalesChangePercent: number;
+  successfulChangePercent: number;
+  failedChangePercent: number;
+}
+
+export interface DashboardPurchasesPagination {
+  limit: number;
+  page: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface NormalizedDashboardPurchasesResponse {
+  success: boolean;
+  message: string;
+  error?: string;
+  items: DashboardPurchaseRow[];
+  summary: DashboardPurchasesSummary;
+  pagination: DashboardPurchasesPagination;
+}
