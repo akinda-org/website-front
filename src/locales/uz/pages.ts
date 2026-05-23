@@ -14,6 +14,15 @@ export const pages = {
     ariaLabel: "Til",
   },
   stock: {
+    seo: {
+      title:
+        "{{companyName}} - {{ticker}} aksiyasi halol va shariatga mosmi?",
+      titleTickerOnly: "{{ticker}} aksiyasi halol va shariatga mosmi?",
+      description:
+        "{{companyName}} ({{ticker}}) halol va shariatga mosligini tekshiring. Akinda skrining, nisbatlar va shariat hisoboti.",
+      keywords:
+        "{{ticker}} halol aksiya, {{companyName}} shariat, islomiy moliya aksiya skriningi",
+    },
     tabs: {
       summary: "Umumiy",
       rating: "Reyting",

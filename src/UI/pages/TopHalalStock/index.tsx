@@ -1,5 +1,11 @@
 import TopHalalStockTable from "./components/TopHalalStockTable/TopHalalStockTable";
+import { PageSEO } from "../../../components/SEO";
 
 export default function TopHalalStock() {
-  return <TopHalalStockTable />;
+  return (
+    <>
+      <PageSEO page="topHalalStocks" />
+      <TopHalalStockTable />
+    </>
+  );
 }

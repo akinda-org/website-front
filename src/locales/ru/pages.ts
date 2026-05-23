@@ -14,6 +14,16 @@ export const pages = {
     ariaLabel: "Язык",
   },
   stock: {
+    seo: {
+      title:
+        "Является ли акция {{companyName}} - {{ticker}} халяльной и соответствующей шариату?",
+      titleTickerOnly:
+        "Является ли акция {{ticker}} халяльной и соответствующей шариату?",
+      description:
+        "Проверьте, является ли {{companyName}} ({{ticker}}) халяльной и соответствующей шариату. Скрининг Akinda, коэффициенты и шариатский отчёт.",
+      keywords:
+        "{{ticker}} халяльная акция, {{companyName}} шариат, исламские финансы скрининг акций",
+    },
     tabs: {
       summary: "Сводка",
       rating: "Рейтинг",

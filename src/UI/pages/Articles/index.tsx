@@ -21,11 +21,13 @@ import { ArticlesGallery } from "./components/ArticlesGallery";
 import { ArticlesTable } from "./components/ArticlesTable";
 import { DeleteArticleModal } from "./components/DeleteArticleModal";
 import styles from "./index.module.css";
+import { usePageSEO } from "../../../components/SEO";
 
 const TABLE_PAGE_SIZE = 10;
 const GALLERY_PAGE_SIZE = 9;
 
 export default function Articles() {
+  usePageSEO("articles");
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();

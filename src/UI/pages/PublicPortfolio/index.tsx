@@ -9,12 +9,17 @@ import styles from "./index.module.css";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { getPortfolioColumns } from "../Portfolios/components/PortfolioTableColumns";
+import { READY_MADE_PORTFOLIO_HASH } from "../../../constants";
+import { usePageSEO } from "../../../components/SEO";
 
 const { Title, Text } = Typography;
 
 export default function PublicPortfolio() {
   const { t } = useTranslation();
   const { hash } = useParams<{ hash: string }>();
+  usePageSEO(
+    hash === READY_MADE_PORTFOLIO_HASH ? "readyMadePortfolio" : "portfolios",
+  );
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
 

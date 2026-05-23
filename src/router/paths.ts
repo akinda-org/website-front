@@ -3,6 +3,7 @@ export const Paths = {
   HOME: "/",
   ABOUT_US: "/about",
   ABOUT_FOUNDER: "/about/founder",
+  FOR_BUSINESS: "/for-business",
   OUR_MISSION: "/our-mission",
   CONTACT: "/contact",
   COMMUNITY: "/community",
