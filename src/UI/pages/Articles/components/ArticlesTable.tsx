@@ -1,6 +1,6 @@
 import { EyeOutlined } from "@ant-design/icons";
 import { Space, Tag } from "antd";
-import type { ColumnsType } from "antd/es/table";
+import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { Link } from "react-router-dom";
 import { EditIcon, TrashtIcon } from "../../../../assets/icons";
 import { PathGenerators } from "../../../../router/paths";
@@ -15,9 +15,16 @@ interface ArticlesTableProps {
   onEdit: (record: Article) => void;
   onDelete: (record: Article) => void;
   onView: (record: Article) => void;
+  pagination?: TablePaginationConfig;
+  loading?: boolean;
 }
 
-export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
+export function ArticlesTable({
+  articles,
+  onDelete,
+  pagination,
+  loading = false,
+}: ArticlesTableProps) {
   const { t } = useTranslation();
   const columns: ColumnsType<Article> = [
     {
@@ -100,12 +107,15 @@ export function ArticlesTable({ articles, onDelete }: ArticlesTableProps) {
         dataSource={articles}
         rowKey="id"
         bordered
+        loading={loading}
         scroll={{ x: 1200 }}
-        pagination={{
-          pageSize: 10,
-          showSizeChanger: true,
-          showQuickJumper: true,
-        }}
+        pagination={
+          pagination || {
+            pageSize: 10,
+            showSizeChanger: true,
+            showQuickJumper: true,
+          }
+        }
       />
     </div>
   );

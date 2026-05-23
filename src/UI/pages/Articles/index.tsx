@@ -22,11 +22,15 @@ import { ArticlesTable } from "./components/ArticlesTable";
 import { DeleteArticleModal } from "./components/DeleteArticleModal";
 import styles from "./index.module.css";
 
+const TABLE_PAGE_SIZE = 10;
+const GALLERY_PAGE_SIZE = 9;
+
 export default function Articles() {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
+  const isAdminView = showDataMonipulationButtonsByRole(userRole || "");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [articleToDelete, setArticleToDelete] = useState<Article | null>(null);
 
@@ -35,9 +39,10 @@ export default function Articles() {
     defaultValue: "all",
   });
 
-  // Pagination state for gallery view
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(9);
+  const [tablePageSize, setTablePageSize] = useState(TABLE_PAGE_SIZE);
+  const [galleryPageSize, setGalleryPageSize] = useState(GALLERY_PAGE_SIZE);
+  const queryPageSize = isAdminView ? tablePageSize : galleryPageSize;
 
   // Reset to first page when category changes
   useEffect(() => {
@@ -51,7 +56,7 @@ export default function Articles() {
     error,
   } = useArticles({
     page: currentPage,
-    limit: pageSize,
+    limit: queryPageSize,
     category_id: activeCategory === "all" ? undefined : activeCategory,
   });
 
@@ -130,12 +135,18 @@ export default function Articles() {
     }));
 
   // Handle pagination change for gallery view
-  const handlePageChange = (page: number, newPageSize?: number) => {
+  const handleGalleryPageChange = (page: number, newPageSize?: number) => {
     setCurrentPage(page);
-    if (newPageSize && newPageSize !== pageSize) {
-      setPageSize(newPageSize);
-      // Reset to first page when page size changes
+    if (newPageSize && newPageSize !== galleryPageSize) {
+      setGalleryPageSize(newPageSize);
       setCurrentPage(1);
+    }
+  };
+
+  const handleTablePageChange = (page: number, newPageSize?: number) => {
+    setCurrentPage(page);
+    if (newPageSize) {
+      setTablePageSize(newPageSize);
     }
   };
 
@@ -151,13 +162,24 @@ export default function Articles() {
       </Flex>
       <Divider className={styles.divider} />
 
-      {showDataMonipulationButtonsByRole(userRole || "") ? (
+      {isAdminView ? (
         <div>
           <ArticlesTable
             articles={articlesForTable}
             onEdit={handleEdit}
             onDelete={handleDeleteClick}
             onView={handleView}
+            loading={isLoading}
+            pagination={{
+              current: currentPage,
+              pageSize: tablePageSize,
+              total: pagination?.total || 0,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total, range) =>
+                `${range[0]}-${range[1]} of ${total} articles`,
+              onChange: handleTablePageChange,
+            }}
           />
           <DeleteArticleModal
             open={isDeleteModalOpen}
@@ -173,8 +195,8 @@ export default function Articles() {
           isLoading={isLoading}
           pagination={pagination}
           currentPage={currentPage}
-          pageSize={pageSize}
-          onPageChange={handlePageChange}
+          pageSize={galleryPageSize}
+          onPageChange={handleGalleryPageChange}
         />
       )}
     </div>

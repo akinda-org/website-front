@@ -14,11 +14,12 @@ import { useTranslation } from "react-i18next";
 import { RecommendCard } from "./components/RecommendCard";
 import { LoadingSpinner } from "../../../../../router/router";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+import { preloadTradingViewScript } from "../../../../../utils/tradingViewLoader";
 import EarningsTab, { type EarningsSubView } from "./components/EarningsTab";
 import RatingTab, { type RatingSubView } from "./components/RatingTab";
+import Tabs from "./components/Tabs";
+import Summary from "./components/Summary";
 
-const Tabs = lazyWithRetry(() => import("./components/Tabs"));
-const Summary = lazyWithRetry(() => import("./components/Summary"));
 const Financials = lazyWithRetry(() => import("./components/Financials"));
 const ShariahReport = lazyWithRetry(() => import("./components/ShariahReport"));
 const Ranking = lazyWithRetry(() => import("./components/Ranking"));
@@ -66,6 +67,10 @@ export default function TopHalalStockInfo() {
   }, [setActiveTab, setRatingView]);
 
   useEffect(() => {
+    preloadTradingViewScript();
+  }, []);
+
+  useEffect(() => {
     if (prevSymbolRef.current !== symbol && prevSymbolRef.current) {
       const oldSymbol = prevSymbolRef.current;
       queryClient.cancelQueries({
@@ -89,11 +94,7 @@ export default function TopHalalStockInfo() {
       {
         key: "1",
         label: t("pages.stock.tabs.summary"),
-        children: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Summary />
-          </Suspense>
-        ),
+        children: <Summary />,
       },
       {
         key: "2",
@@ -184,15 +185,12 @@ export default function TopHalalStockInfo() {
       <Suspense fallback={<LoadingSpinner />}>
         <RecommendCard />
       </Suspense>
-      <Suspense fallback={<LoadingSpinner />}>
-        <Tabs
+      <Tabs
           activeKey={activeTab}
           items={items}
           onChange={onChange}
-          destroyOnHidden
           skeletonCount={9}
         />
-      </Suspense>
     </div>
   );
 }

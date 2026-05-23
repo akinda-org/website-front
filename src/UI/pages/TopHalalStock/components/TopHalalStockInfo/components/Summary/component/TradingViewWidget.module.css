@@ -8,25 +8,31 @@
   padding: 0;
 }
 
-.widget {
+.widgetShell {
   position: relative;
   flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
 }
 
-/* TradingView injects nested wrappers + iframe; force chart area to fill slot above copyright */
-.widget :global(iframe) {
+.chartFrame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 220px;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+.loadingOverlay {
   position: absolute;
   inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0;
-}
-
-.widget :global(> *) {
-  height: 100% !important;
-  min-height: 100% !important;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
 }
 
 .copyright {

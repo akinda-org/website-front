@@ -949,6 +949,19 @@ export const pages = {
       success: "Muvaffaqiyatli kirildi!",
       error: "Kirish amalga oshmadi. Email va parolni tekshiring.",
     },
+    errors: {
+      invalidCredentials:
+        "Kirish amalga oshmadi. Email va parolni tekshirib, qayta urinib ko'ring.",
+      emailAlreadyExists: "Bu email bilan hisob allaqachon mavjud.",
+      emailNotVerified: "Kirishdan oldin emailingizni tasdiqlang.",
+      accountLocked:
+        "Hisobingiz bloklangan. Keyinroq urinib ko'ring yoki qo'llab-quvvatlash bilan bog'laning.",
+      userNotFound: "Bu email bilan hisob topilmadi.",
+      tooManyAttempts:
+        "Juda ko'p muvaffaqiyatsiz urinish. Keyinroq qayta urinib ko'ring.",
+      invalidEmail: "To'g'ri email manzilini kiriting.",
+      weakPassword: "Parol talablarga javob bermaydi.",
+    },
     signUp: {
       back: "Orqaga",
       title: "Ro'yxatdan o'tish",

@@ -5,6 +5,7 @@ import type { User, UserDetails } from "../../type";
 import type {
   RegisterRequest,
   AuthResponseRegister,
+  LoginApiResponse,
   VerifyEmailRequest,
 } from "../services/auth.type";
 import {
@@ -99,29 +100,45 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     password: string,
     rememberMe = false
   ) => {
-    const res = await api.post("/auth/login", {
+    const res = await api.post<LoginApiResponse>("/auth/login", {
       login,
       password,
       remember_me: rememberMe,
     });
 
-    const { user } = res.data.data;
-    const { token } = res.data.data.session;
+    const body = res.data;
 
-    if (token && user) {
-      setAccessToken(token);
-      setTokenState(token);
-      setUser(user);
-      trackEvent("User Signed In", { method: "email" });
-      // user будет синхронизирован с localStorage через useEffect
+    if (body.success === false) {
+      throw new Error(body.message || body.error || "");
     }
+
+    const payload = body.data;
+    const user = payload?.user;
+    const token = payload?.session?.token;
+
+    if (!token || !user) {
+      throw new Error(body.message || body.error || "");
+    }
+
+    setAccessToken(token);
+    setTokenState(token);
+    setUser(user);
+    trackEvent("User Signed In", { method: "email" });
   };
 
   const register = async (data: RegisterRequest) => {
     // Регистрация только отправляет данные и возвращает success
     // Токен и user данные будут получены после верификации email
     const res = await api.post<AuthResponseRegister>("/auth/register", data);
-    return res.data;
+    const body = res.data;
+
+    if (body.success === false) {
+      throw new Error(
+        body.message || body.error || body.data?.message || "",
+      );
+    }
+
+    return body;
   };
 
   const verifyEmail = async (data: VerifyEmailRequest) => {

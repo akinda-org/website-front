@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 
 const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
 const Backtesting = lazy(() => import("../UI/pages/Backtesting"));
+const Games = lazy(() => import("../UI/pages/Games"));
 
 export const LoadingSpinner = () => (
   <div
@@ -30,6 +31,13 @@ export const AkindaAiRoute = () => (
 export const BacktestingRoute = () => (
   <Suspense fallback={<LoadingSpinner />}>
     <Backtesting />
+  </Suspense>
+);
+
+/** Daily games (embedded app) — same route on all viewports. */
+export const GamesRoute = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <Games />
   </Suspense>
 );
 

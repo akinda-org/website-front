@@ -19,6 +19,7 @@ import {
   useDeleteWebinar,
 } from "../../../api/services/webinar.hooks";
 import type { GetWebinarsResponse } from "../../../api/services/webinar.type";
+import { Roles } from "../../../type";
 
 export default function Webinars() {
   const { t } = useTranslation();
@@ -26,7 +27,9 @@ export default function Webinars() {
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const canManageWebinars =
-    userRole === "super-admin" || userRole === "admin";
+    userRole === Roles.SUPER_ADMIN ||
+    userRole === Roles.ADMIN ||
+    userRole === Roles.ANALITIK;
   const [activeCategoryId, setActiveCategoryId] = useState(categories[0].id);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);

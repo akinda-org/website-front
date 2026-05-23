@@ -29,8 +29,7 @@ export const staticPages = {
     companyLegalName: "Akinda Capital Technologies LLC",
     linkedIn: "Профиль в LinkedIn",
     instagram: "Instagram",
-    photoCaption:
-      "Заглушка бренда — замените официальным портретом, когда будет доступен.",
+    photoCaption: "Nurmukhammad — CEO и основатель",
     photosAriaLabel: "Фотографии",
     portraitAlt: "Нурмухаммад Исмоилов",
   },
