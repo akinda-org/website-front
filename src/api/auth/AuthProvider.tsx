@@ -11,6 +11,12 @@ import {
   googleAuth as googleAuthApi,
   appleAuth as appleAuthApi,
 } from "../services/auth.api";
+import {
+  resetAmplitudeUser,
+  setAmplitudeUserId,
+  trackEvent,
+} from "../../analytics/amplitude";
+import { setAmplitudeUserRole } from "../../analytics/amplitudeTracking";
 
 type AuthContextType = {
   user: (User & UserDetails) | null;
@@ -49,9 +55,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [user]);
 
+  useEffect(() => {
+    const userId = user?.id || user?.user?.id;
+    setAmplitudeUserId(userId ? String(userId) : undefined);
+    setAmplitudeUserRole(user?.role?.name);
+  }, [user]);
+
   // Слушаем auth:logout (например, при 401 из api interceptor) для синхронизации состояния
   useEffect(() => {
     const handleAuthLogout = () => {
+      trackEvent("User Signed Out", { reason: "session_expired" });
+      resetAmplitudeUser();
       setUser(null);
       setTokenState(null);
     };
@@ -98,6 +112,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setAccessToken(token);
       setTokenState(token);
       setUser(user);
+      trackEvent("User Signed In", { method: "email" });
       // user будет синхронизирован с localStorage через useEffect
     }
   };
@@ -174,6 +189,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       };
 
       setUser(userWithDetails);
+      trackEvent("User Signed Up", { method: "email" });
       // user будет синхронизирован с localStorage через useEffect
     } catch (error) {
       console.error("Verify email error in AuthProvider:", error);
@@ -243,6 +259,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       };
 
       setUser(userWithDetails);
+      trackEvent("User Signed In", { method: "google" });
       // user будет синхронизирован с localStorage через useEffect
     } catch (error) {
       console.error("Google auth error in AuthProvider:", error);
@@ -312,6 +329,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       };
 
       setUser(userWithDetails);
+      trackEvent("User Signed In", { method: "apple" });
     } catch (error) {
       console.error("Apple auth error in AuthProvider:", error);
       throw error;
@@ -319,6 +337,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const handleLogout = () => {
+    trackEvent("User Signed Out");
+    resetAmplitudeUser();
     logout();
     setUser(null);
     setTokenState(null);

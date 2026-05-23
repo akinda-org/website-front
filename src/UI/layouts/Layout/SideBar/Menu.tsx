@@ -87,21 +87,35 @@ const useStyle = createUseStyles(() => ({
   },
 }));
 
+export interface SidebarMenuClickMeta {
+  section_position: number;
+  section_category: string;
+}
+
 export const Menu = memo(
   ({
     items,
     isCollapsed = false,
+    onItemClick,
   }: {
     items: MenuItem[];
     isCollapsed?: boolean;
+    onItemClick?: (item: MenuItem, meta: SidebarMenuClickMeta) => void;
   }) => {
     const classes = useStyle();
     const { t } = useTranslation();
 
     return (
       <ul className={classes.menu}>
-        {items.map((item) => {
+        {items.map((item, index) => {
           const label = t(item.labelKey);
+          const clickMeta: SidebarMenuClickMeta = {
+            section_position: index + 1,
+            section_category: items[0]?.labelKey ?? "unknown",
+          };
+          const handleItemClick = () => {
+            onItemClick?.(item, clickMeta);
+          };
           const menuContent = (
             <li
               key={item.key}
@@ -129,6 +143,7 @@ export const Menu = memo(
                 href={item.href()}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleItemClick}
                 className={
                   isCollapsed ? classes.menuLinkCollapsed : classes.menuLink
                 }
@@ -148,6 +163,7 @@ export const Menu = memo(
             <NavLink
               to={item.key}
               key={item.key}
+              onClick={handleItemClick}
               className={({ isActive }) =>
                 classNames(
                   isCollapsed ? classes.menuLinkCollapsed : classes.menuLink,
