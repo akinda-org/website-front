@@ -171,6 +171,18 @@
   border: 1px solid #d1fadf;
 }
 
+.failBadge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3f2;
+  color: #b42318;
+  border: 1px solid #fecdca;
+}
+
 .detailHeader .passBadge {
   vertical-align: middle;
 }
@@ -254,6 +266,14 @@
   color: var(--app-text);
 }
 
+.gaugeValueCompliant {
+  color: #027a48;
+}
+
+.gaugeValueNonCompliant {
+  color: #b42318;
+}
+
 .legendCol {
   display: flex;
   flex-direction: column;
@@ -291,6 +311,25 @@
 .desc strong {
   color: var(--app-text);
   font-weight: 600;
+}
+
+.descBlock {
+  max-width: 640px;
+  margin: 0 auto 18px;
+}
+
+.descBlock .desc {
+  text-align: center;
+  margin: 0 0 8px;
+  max-width: none;
+}
+
+.lastUpdated {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--app-text-secondary);
+  margin: 0;
+  text-align: center;
 }
 
 .toolbar {

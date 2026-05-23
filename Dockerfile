@@ -20,6 +20,14 @@ RUN npm ci --silent --no-audit --no-fund && \
 # Copy source code
 COPY . .
 
+# Vite bakes env vars at build time; .env is excluded by .dockerignore — pass via build args
+ARG VITE_API_URL
+ARG VITE_STRIPE_PUBLISHABLE_KEY
+ARG VITE_APP_DEEP_LINK_SCHEME
+ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY
+ENV VITE_APP_DEEP_LINK_SCHEME=$VITE_APP_DEEP_LINK_SCHEME
+
 # Build the Vite application
 RUN npm run build:ci
 
