@@ -85,7 +85,10 @@ const PortfoliosContent: React.FC = () => {
         target_price: undefined,
         halal_status: holding.halal_status,
         ranking: undefined,
-        logoURL: undefined,
+        // Prefer backend logo when present; the shared portfolio renderers
+        // fall back to a ticker-based logo so broker holdings get the same
+        // company logos as manual portfolio rows.
+        logoURL: holding.logoURL,
         added_at: "",
         created_at: "",
         updated_at: "",
