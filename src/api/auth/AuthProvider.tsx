@@ -7,6 +7,7 @@ import type {
   AuthResponseRegister,
   LoginApiResponse,
   VerifyEmailRequest,
+  User as AuthApiUser,
 } from "../services/auth.type";
 import {
   googleAuth as googleAuthApi,
@@ -38,6 +39,49 @@ type AuthContextType = {
 export const AuthContext = createContext<AuthContextType | undefined>(
   undefined,
 );
+
+// Auth endpoints return a partial user shape; this normalizes it into the full
+// User & UserDetails type used across the app. The subsequent /users/:id/details
+// fetch will fill in the real role/client_type/features values.
+function buildUserWithDetails(apiUser: AuthApiUser): User & UserDetails {
+  const convertedUser: User = {
+    ...apiUser,
+    birth_date: apiUser.birth_date || "",
+    company: apiUser.company || "",
+    email_verified: apiUser.email_verified || false,
+    failed_login_attempts: apiUser.failed_login_attempts || 0,
+    linkedin: apiUser.linkedin || "",
+    locked_until: apiUser.locked_until || "",
+    note: apiUser.note || "",
+    password_changed_at: apiUser.password_changed_at || "",
+    pinfl: apiUser.pinfl || "",
+    twitter: apiUser.twitter || "",
+    two_factor_enabled: apiUser.two_factor_enabled || false,
+    website: apiUser.website || "",
+    role: {
+      id: apiUser.role_id || "",
+      name: "",
+      client_type_id: apiUser.client_type_id || "",
+      created_at: "",
+      updated_at: "",
+    },
+  };
+
+  return {
+    ...convertedUser,
+    user: convertedUser,
+    role: convertedUser.role,
+    client_type: {
+      id: apiUser.client_type_id || "",
+      name: "",
+      created_at: "",
+      updated_at: "",
+    },
+    has_pricing_plan: false,
+    remaining_days: 0,
+    features: {},
+  };
+}
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Инициализация user из localStorage, если есть
@@ -122,7 +166,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     setAccessToken(token);
     setTokenState(token);
-    setUser(user);
+    setUser(buildUserWithDetails(user));
     trackEvent("User Signed In", { method: "email" });
   };
 
@@ -165,47 +209,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setAccessToken(accessToken);
       setTokenState(accessToken);
 
-      // Convert API user to our expected User type
-      const convertedUser: User = {
-        ...apiUser,
-        birth_date: apiUser.birth_date || "",
-        company: apiUser.company || "",
-        email_verified: apiUser.email_verified || false,
-        failed_login_attempts: apiUser.failed_login_attempts || 0,
-        linkedin: apiUser.linkedin || "",
-        locked_until: apiUser.locked_until || "",
-        note: apiUser.note || "",
-        password_changed_at: apiUser.password_changed_at || "",
-        pinfl: apiUser.pinfl || "",
-        twitter: apiUser.twitter || "",
-        two_factor_enabled: apiUser.two_factor_enabled || false,
-        website: apiUser.website || "",
-        role: {
-          id: apiUser.role_id || "",
-          name: "",
-          client_type_id: apiUser.client_type_id || "",
-          created_at: "",
-          updated_at: "",
-        },
-      };
-
-      // Create User & UserDetails structure (auth API may not return full details; effect will fetch /users/:id/details)
-      const userWithDetails: User & UserDetails = {
-        ...convertedUser,
-        user: convertedUser,
-        role: convertedUser.role,
-        client_type: {
-          id: apiUser.client_type_id || "",
-          name: "",
-          created_at: "",
-          updated_at: "",
-        },
-        has_pricing_plan: false,
-        remaining_days: 0,
-        features: {},
-      };
-
-      setUser(userWithDetails);
+      setUser(buildUserWithDetails(apiUser));
       trackEvent("User Signed Up", { method: "email" });
       // user будет синхронизирован с localStorage через useEffect
     } catch (error) {
@@ -235,47 +239,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setAccessToken(accessToken);
       setTokenState(accessToken);
 
-      // Convert API user to our expected User type
-      const convertedUser: User = {
-        ...apiUser,
-        birth_date: apiUser.birth_date || "",
-        company: apiUser.company || "",
-        email_verified: apiUser.email_verified || false,
-        failed_login_attempts: apiUser.failed_login_attempts || 0,
-        linkedin: apiUser.linkedin || "",
-        locked_until: apiUser.locked_until || "",
-        note: apiUser.note || "",
-        password_changed_at: apiUser.password_changed_at || "",
-        pinfl: apiUser.pinfl || "",
-        twitter: apiUser.twitter || "",
-        two_factor_enabled: apiUser.two_factor_enabled || false,
-        website: apiUser.website || "",
-        role: {
-          id: apiUser.role_id || "",
-          name: "",
-          client_type_id: apiUser.client_type_id || "",
-          created_at: "",
-          updated_at: "",
-        },
-      };
-
-      // Create User & UserDetails structure (auth API may not return full details; effect will fetch /users/:id/details)
-      const userWithDetails: User & UserDetails = {
-        ...convertedUser,
-        user: convertedUser,
-        role: convertedUser.role,
-        client_type: {
-          id: apiUser.client_type_id || "",
-          name: "",
-          created_at: "",
-          updated_at: "",
-        },
-        has_pricing_plan: false,
-        remaining_days: 0,
-        features: {},
-      };
-
-      setUser(userWithDetails);
+      setUser(buildUserWithDetails(apiUser));
       trackEvent("User Signed In", { method: "google" });
       // user будет синхронизирован с localStorage через useEffect
     } catch (error) {
@@ -307,45 +271,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setAccessToken(accessToken);
       setTokenState(accessToken);
 
-      const convertedUser: User = {
-        ...apiUser,
-        birth_date: apiUser.birth_date || "",
-        company: apiUser.company || "",
-        email_verified: apiUser.email_verified || false,
-        failed_login_attempts: apiUser.failed_login_attempts || 0,
-        linkedin: apiUser.linkedin || "",
-        locked_until: apiUser.locked_until || "",
-        note: apiUser.note || "",
-        password_changed_at: apiUser.password_changed_at || "",
-        pinfl: apiUser.pinfl || "",
-        twitter: apiUser.twitter || "",
-        two_factor_enabled: apiUser.two_factor_enabled || false,
-        website: apiUser.website || "",
-        role: {
-          id: apiUser.role_id || "",
-          name: "",
-          client_type_id: apiUser.client_type_id || "",
-          created_at: "",
-          updated_at: "",
-        },
-      };
-
-      const userWithDetails: User & UserDetails = {
-        ...convertedUser,
-        user: convertedUser,
-        role: convertedUser.role,
-        client_type: {
-          id: apiUser.client_type_id || "",
-          name: "",
-          created_at: "",
-          updated_at: "",
-        },
-        has_pricing_plan: false,
-        remaining_days: 0,
-        features: {},
-      };
-
-      setUser(userWithDetails);
+      setUser(buildUserWithDetails(apiUser));
       trackEvent("User Signed In", { method: "apple" });
     } catch (error) {
       console.error("Apple auth error in AuthProvider:", error);
