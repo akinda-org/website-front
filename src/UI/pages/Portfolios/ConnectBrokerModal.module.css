@@ -33,3 +33,69 @@
   line-height: 20px;
   color: #535862;
 }
+
+.syncPending {
+  display: flex;
+  flex: 1;
+  min-height: 480px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 48px 24px;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.syncIconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: #ecfdf3;
+  color: #079455;
+}
+
+.syncIconWrap svg {
+  width: 32px;
+  height: 32px;
+}
+
+.syncTextBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.syncTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #181d27;
+}
+
+.syncDescription {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.syncActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.syncDoneButton {
+  height: 44px;
+  min-width: 160px;
+}
