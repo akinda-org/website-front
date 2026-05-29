@@ -630,6 +630,15 @@ export const pages = {
       subtitle: "SnapTrade orqali broker hisobingizni xavfsiz ulang.",
       iframeTitle: "Brokerni ulash",
       preparing: "Xavfsiz broker ulanishi tayyorlanmoqda...",
+      syncPending: {
+        title: "Ulanish qabul qilindi",
+        description:
+          "Brokeringiz aktivlaringizni sinxronlashni boshladi. Aksariyat brokerlarda bu bir necha daqiqa davom etadi, ammo Interactive Brokers uchun 2 ish kunigacha vaqt ketishi mumkin. Aktivlaringiz tayyor bo'lishi bilan shu yerda ko'rinadi.",
+        done: "Tayyor",
+      },
+      successMessage:
+        "Broker ulandi. Aktivlar sinxronlash tugaganidan keyin ko'rinadi.",
+      errorMessage: "Brokerni ulashda xatolik yuz berdi.",
     },
     emptyPortfolio: {
       title: "Siz hali portfel yaratmagansiz.",
@@ -642,6 +651,15 @@ export const pages = {
       description: "Simvollarni qo'shganingizda ular shu yerda ko'rinadi.",
       addSymbol: "Simvol qo'shish",
       ariaLabel: "Bo'sh portfel simvollari",
+    },
+    brokerSyncing: {
+      title: "Aktivlaringiz hali sinxronlanmoqda",
+      descriptionWithBroker:
+        "{{brokerName}} aktivlaringizni yuborishini kutyapmiz. Odatda bu bir necha daqiqa, ammo Interactive Brokers 2 ish kunigacha vaqt olishi mumkin.",
+      description:
+        "Brokeringiz aktivlaringizni yuborishini kutyapmiz. Odatda bu bir necha daqiqa, ammo Interactive Brokers 2 ish kunigacha vaqt olishi mumkin.",
+      refresh: "Yangilash",
+      ariaLabel: "Broker hisobi sinxronlanmoqda",
     },
     createModal: {
       createTitle: "Portfel yaratish",

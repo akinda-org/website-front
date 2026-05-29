@@ -256,7 +256,7 @@ function Subscriptions() {
               isCurrentPlan={isCurrentPlan}
               hideButton={shouldHideButton}
               onButtonClick={() => {
-                if (!isCurrentPlan) {
+                if (buttonVariant !== "current") {
                   handlePlanSelect(planData, buttonVariant);
                 }
               }}
@@ -355,7 +355,7 @@ function Subscriptions() {
             <button
               key={planData.plan.id}
               onClick={() => {
-                if (!isCurrentPlan) {
+                if (buttonVariant !== "current") {
                   handlePlanSelect(planData, buttonVariant);
                 }
               }}

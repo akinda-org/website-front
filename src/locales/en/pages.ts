@@ -624,6 +624,14 @@ export const pages = {
       subtitle: "Securely connect your brokerage account using SnapTrade.",
       iframeTitle: "Connect broker",
       preparing: "Preparing secure broker connection...",
+      syncPending: {
+        title: "Connection accepted",
+        description:
+          "Your broker is now syncing your holdings. For most brokers this happens within minutes, but Interactive Brokers can take up to 2 business days. You'll see your positions here as soon as they're ready.",
+        done: "Done",
+      },
+      successMessage: "Broker connected. Holdings will appear once syncing completes.",
+      errorMessage: "Failed to connect broker.",
     },
     emptyPortfolio: {
       title: "You haven't created a portfolio yet.",
@@ -636,6 +644,15 @@ export const pages = {
       description: "As soon as you add your symbols, they'll appear here.",
       addSymbol: "Add Symbol",
       ariaLabel: "Empty portfolio symbols",
+    },
+    brokerSyncing: {
+      title: "Your holdings are still syncing",
+      descriptionWithBroker:
+        "We're waiting for {{brokerName}} to push your positions. This usually takes a few minutes, but Interactive Brokers can take up to 2 business days.",
+      description:
+        "We're waiting for your broker to push your positions. This usually takes a few minutes, but Interactive Brokers can take up to 2 business days.",
+      refresh: "Refresh",
+      ariaLabel: "Broker account is syncing",
     },
     createModal: {
       createTitle: "Create Portfolio",

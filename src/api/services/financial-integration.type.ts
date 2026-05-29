@@ -1370,6 +1370,10 @@ export interface SnaptradeHolding {
   current_price: number;
   halal_status?: string;
   id: string;
+  /** Optional backend-provided company logo. Front-end falls back to a
+   *  ticker-based URL when this is missing so broker rows look identical
+   *  to manual portfolio rows. */
+  logoURL?: string;
   price: number;
   quantity: number;
   sector: string;

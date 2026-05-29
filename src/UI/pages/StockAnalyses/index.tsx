@@ -18,6 +18,7 @@ import { is402Error } from "../../../api/utils/error.utils";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { PathGenerators } from "../../../router/paths";
+import { getStockLogoUrl } from "../../../utils/stockLogo";
 import Table from "../../components/CustomAntdComponents/Table";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
@@ -92,9 +93,6 @@ const ResultCell: React.FC<ResultCellProps> = ({ result }) => {
     </div>
   );
 };
-
-const getStockLogoUrl = (ticker: string): string =>
-  `https://financialmodelingprep.com/image-stock/${encodeURIComponent(ticker.toUpperCase())}.png`;
 
 interface CompanyCellProps {
   company: string;
