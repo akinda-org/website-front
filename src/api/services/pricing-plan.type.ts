@@ -115,6 +115,10 @@ export interface CancelPricingPlanRequest {
   user_id: string;
 }
 
+export interface ResumePricingPlanRequest {
+  user_id: string;
+}
+
 // Pricing Plan History Types
 export interface PricingPlanHistoryItem {
   id: number;

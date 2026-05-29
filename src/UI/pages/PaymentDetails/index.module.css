@@ -1,144 +1,62 @@
-.container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 24px;
-  position: relative;
-  min-height: 100vh;
-}
-
-.backgroundImage {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 70%;
-  z-index: 0;
-}
-
-.backgroundImage img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.content {
-  position: relative;
-  z-index: 1;
-}
-
-.planInfo {
-  background: #f9fafb;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 32px;
-  border: 1px solid #e9eaeb;
-}
-
-.planInfo h4 {
-  margin: 0 0 8px 0;
-  color: #414651;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.price {
-  font-size: 24px;
-  font-weight: 600;
-  color: #7f56d9;
-}
-
-.processing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px;
-  gap: 16px;
-}
-
-.cardSelection {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.cardSelection h5 {
-  margin: 0;
-  color: #414651;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.cardList {
+.page {
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.cardItem {
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  color: #181d27;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 12px;
+  align-items: start;
   width: 100%;
-  padding: 16px;
-  border: 1px solid #d5d7da;
-  border-radius: 8px;
-  transition: all 0.3s ease;
 }
 
-.cardItem:hover {
-  border-color: #7f56d9;
-  background: #f9fafb;
-}
-
-.cardItem :global(.ant-radio-checked) {
-  border-color: #7f56d9;
-}
-
-.cardInfo {
+.historySection {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  position: relative;
-}
-
-.cardName {
-  font-size: 16px;
-  font-weight: 600;
-  color: #414651;
-}
-
-.cardNameContainer {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  align-items: center;
-}
-
-.cardNumber {
-  font-size: 14px;
-  color: #535862;
-  font-family: monospace;
-}
-
-.cardExpire {
-  font-size: 12px;
-  color: #717680;
-}
-
-.defaultBadge {
-  background: #7f56d9;
-  color: white;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.addCardButton {
   width: 100%;
-  margin-top: 8px;
 }
 
-.activateButton {
-  margin-top: 24px;
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  width: 100%;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 24px 0;
+  font-family: Inter, sans-serif;
+  font-size: 16px;
+  color: #535862;
+}
+
+@media (max-width: 1024px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
 }

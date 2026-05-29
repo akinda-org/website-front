@@ -2,92 +2,288 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
 import dayjs from "dayjs";
-import InfoCard from "./InfoCard";
 import type { PaymentInfo } from "../../../../api/services/pricing-plan.type";
+import { PaymentDetailsCard } from "./PaymentDetailsCard";
+
+const ANNUAL_DURATION_THRESHOLD = 360;
 
 const useStyles = createUseStyles({
   container: {
-    marginTop: "30px",
-    display: "grid",
-    gap: "32px",
+    marginTop: "24px",
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "stretch",
+    gap: "16px",
   },
-  valueInfoCard: {
-    color: "var(--app-text-heading)",
-    fontFamily: "var(--Font-family-font-family-body, Inter)",
-    fontSize: "var(--Font-size-text-sm, 14px)",
-    fontStyle: "normal",
-    fontWeight: 500,
-    lineHeight: "var(--Line-height-text-sm, 20px)",
+  card: {
+    boxSizing: "border-box",
+    background: "#ffffff",
+    border: "1px solid #e9eaeb",
+    borderRadius: "12px",
+    boxShadow: "0px 1px 2px 0px rgba(10, 13, 18, 0.05)",
+    padding: "24px",
   },
-  labelInfoCard: {
-    color: "var(--app-text-muted)",
-    fontFamily: "var(--Font-family-font-family-body, Inter)",
-    fontSize: "var(--Font-size-text-sm, 14px)",
-    fontStyle: "normal",
+  planCard: {
+    flex: "1 1 460px",
+    maxWidth: "720px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+  },
+  textGroup: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+  },
+  nameRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+  },
+  planName: {
+    margin: 0,
+    fontFamily: "Inter",
+    fontSize: "18px",
+    fontWeight: 600,
+    lineHeight: "28px",
+    color: "#181d27",
+  },
+  badge: {
+    display: "inline-flex",
+    alignItems: "center",
+    padding: "2px 6px",
+    borderRadius: "8px",
+    fontFamily: "Inter",
+    fontSize: "12px",
     fontWeight: 500,
-    lineHeight: "var(--Line-height-text-sm, 20px)",
-    marginBottom: "8px",
+    lineHeight: "18px",
+  },
+  badgeActive: {
+    background: "#ecfdf3",
+    border: "1px solid #abefc6",
+    color: "#067647",
+  },
+  badgeInactive: {
+    background: "#fef3f2",
+    border: "1px solid #fecdca",
+    color: "#b42318",
+  },
+  price: {
+    margin: 0,
+    fontFamily: "Inter",
+    fontSize: "24px",
+    fontWeight: 500,
+    lineHeight: "32px",
+    color: "#181d27",
+  },
+  pricePeriod: {
+    fontSize: "16px",
+    fontWeight: 400,
+    color: "#535862",
+  },
+  subText: {
+    margin: 0,
+    fontFamily: "Inter",
+    fontSize: "16px",
+    fontWeight: 400,
+    lineHeight: "24px",
+    color: "#535862",
+  },
+  subTextMuted: {
+    color: "#717680",
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "12px",
+  },
+  btn: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "4px",
+    border: "2px solid transparent",
+    borderRadius: "8px",
+    padding: "8px 14px",
+    fontFamily: "Inter",
+    fontSize: "14px",
+    fontWeight: 600,
+    lineHeight: "20px",
+    cursor: "pointer",
+    transition: "background 0.15s ease, color 0.15s ease",
+  },
+  btnPrimary: {
+    background: "#7f56d9",
+    color: "#ffffff",
+    boxShadow:
+      "inset 0 -2px 0 0 rgba(10,13,18,0.08), 0 1px 2px 0 rgba(10,13,18,0.05)",
+    "&:hover": { background: "#6941c6" },
+  },
+  btnGhost: {
+    background: "transparent",
+    color: "#535862",
+    "&:hover": { color: "#181d27" },
+  },
+  linkBtn: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "4px",
+    alignSelf: "flex-start",
+    padding: 0,
+    border: "none",
+    background: "transparent",
+    fontFamily: "Inter",
+    fontSize: "14px",
+    fontWeight: 600,
+    lineHeight: "20px",
+    color: "#6941c6",
+    cursor: "pointer",
+    "&:hover": { color: "#53389e" },
   },
 });
 
 const formatAmount = (amount: number, currency: string) => {
-  const symbol = currency === "USD" ? "$" : currency;
+  const symbol = currency === "USD" ? "$" : `${currency} `;
   return `${symbol}${amount}`;
 };
 
 interface PaymentInfoCardsProps {
   paymentInfo: PaymentInfo;
   onCancelSubscription: (e?: React.MouseEvent) => void;
+  onResumeAutoRenewal: (e?: React.MouseEvent) => void;
+  isResumingAutoRenewal?: boolean;
 }
+
+const scrollToPlans = () => {
+  document
+    .querySelector(".sp-root")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
   paymentInfo,
   onCancelSubscription,
+  onResumeAutoRenewal,
+  isResumingAutoRenewal = false,
 }) => {
   const { t } = useTranslation();
   const classes = useStyles();
-  const isPaidPlan = paymentInfo.current_plan.price > 0;
+
+  const { current_plan, next_payment, payment_details, auto_renew } =
+    paymentInfo;
+  const isPaidPlan = current_plan.price > 0;
+  const isAutoRenewOff = isPaidPlan && !auto_renew;
+  const isAnnual = current_plan.duration >= ANNUAL_DURATION_THRESHOLD;
+
+  const currency = next_payment.currency || payment_details.currency || "USD";
+  const periodLabel = isAnnual
+    ? t("pages.subscriptions.payment.perYear")
+    : t("pages.subscriptions.payment.perMonth");
+  const planEndDate = dayjs(paymentInfo.plan_expires_at).format("MMMM D, YYYY");
 
   return (
     <div className={classes.container}>
-      {isPaidPlan && (
-        <InfoCard
-          title={t("pages.subscriptions.payment.nextPayment")}
-          desc={formatAmount(
-            paymentInfo.next_payment.amount,
-            paymentInfo.next_payment.currency,
-          )}
-        >
-          <div className={classes.valueInfoCard}>
-            {t("pages.subscriptions.payment.planExpires", {
-              date: dayjs(paymentInfo.plan_expires_at).format("MMM DD, YYYY"),
-            })}
+      <div className={`${classes.card} ${classes.planCard}`}>
+        <div className={classes.textGroup}>
+          <div className={classes.nameRow}>
+            <h3 className={classes.planName}>{current_plan.name}</h3>
+            <span className={`${classes.badge} ${classes.badgeActive}`}>
+              {t("pages.subscriptions.payment.activeBadge")}
+            </span>
           </div>
-        </InfoCard>
-      )}
-      <InfoCard title={t("pages.subscriptions.payment.paymentDetails")}>
-        <div>
-          <div className={classes.labelInfoCard}>
-            {t("pages.subscriptions.payment.paymentMethod")}
-          </div>
-          <div className={classes.valueInfoCard}>
-            {paymentInfo.payment_details.payment_method ??
-              t("pages.subscriptions.payment.noPaymentMethod")}
-          </div>
-        </div>
-      </InfoCard>
 
-      {isPaidPlan && (
-        <InfoCard
-          onClick={onCancelSubscription}
-          title={t("pages.subscriptions.payment.cancelCardTitle")}
-          desc={t("pages.subscriptions.payment.cancelCardDesc")}
-        >
-          <div className={classes.valueInfoCard}>
-            {t("pages.subscriptions.payment.cancelCardCta")}
-          </div>
-        </InfoCard>
-      )}
+          <p className={classes.price}>
+            {formatAmount(current_plan.price, currency)}
+            {isPaidPlan && (
+              <span
+                className={
+                  isAutoRenewOff ? undefined : classes.pricePeriod
+                }
+              >
+                /{periodLabel}
+              </span>
+            )}
+          </p>
+
+          <p
+            className={`${classes.subText} ${
+              isAutoRenewOff ? classes.subTextMuted : ""
+            }`}
+          >
+            {isAutoRenewOff
+              ? t("pages.subscriptions.payment.planEndDate", {
+                  date: planEndDate,
+                })
+              : isPaidPlan
+                ? `${t("pages.subscriptions.payment.nextBillingDate", {
+                    date: dayjs(paymentInfo.plan_expires_at).format(
+                      "MMM D, YYYY",
+                    ),
+                  })} ${
+                    auto_renew
+                      ? t("pages.subscriptions.payment.autoRenewOn")
+                      : t("pages.subscriptions.payment.autoRenewOff")
+                  }`
+                : t("pages.subscriptions.payment.freePlanNote")}
+          </p>
+        </div>
+
+        <div className={classes.actions}>
+          {isAutoRenewOff ? (
+            <button
+              type="button"
+              className={`${classes.btn} ${classes.btnPrimary}`}
+              onClick={onResumeAutoRenewal}
+              disabled={isResumingAutoRenewal}
+            >
+              {t("pages.subscriptions.payment.resumeAutoRenewal")}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={`${classes.btn} ${classes.btnPrimary}`}
+                onClick={scrollToPlans}
+              >
+                {t("pages.subscriptions.payment.changePlan")}
+              </button>
+              {isPaidPlan && (
+                <button
+                  type="button"
+                  className={`${classes.btn} ${classes.btnGhost}`}
+                  onClick={onCancelSubscription}
+                >
+                  {t("pages.subscriptions.payment.cancelCardCta")}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+
+        <button type="button" className={classes.linkBtn} onClick={scrollToPlans}>
+          {t("pages.subscriptions.payment.viewFullPlanDetails")}
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M7 17 17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </button>
+      </div>
+
+      <PaymentDetailsCard
+        paymentMethod={payment_details.payment_method}
+        currentCardId={payment_details.card_id}
+      />
     </div>
   );
 };

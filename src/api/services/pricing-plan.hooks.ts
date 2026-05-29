@@ -17,6 +17,7 @@ import {
   buyPricingPlan,
   assignPricingPlan,
   cancelPricingPlan,
+  resumePricingPlan,
   getPricingPlanHistory,
   getPaymentInfo,
 } from "./pricing-plan.api";
@@ -31,6 +32,7 @@ import type {
   BuyPricingPlanRequest,
   AssignPricingPlanRequest,
   CancelPricingPlanRequest,
+  ResumePricingPlanRequest,
   GetPricingPlanHistoryQuery,
 } from "./pricing-plan.type";
 
@@ -296,6 +298,26 @@ export const useCancelPricingPlan = () => {
         error?.response?.data?.message ||
           error?.message ||
           "Failed to cancel subscription"
+      );
+    },
+  });
+};
+
+export const useResumePricingPlan = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: ResumePricingPlanRequest) => resumePricingPlan(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.history() });
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.paymentInfo() });
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to resume auto-renewal"
       );
     },
   });

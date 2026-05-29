@@ -1,0 +1,229 @@
+.panel {
+  min-width: 0;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.listEmbedded {
+  gap: 12px;
+}
+
+.cardOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e9eaeb;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.cardOption:hover {
+  border-color: #d6bbfb;
+}
+
+.cardOptionSelected {
+  border: 2px solid #9e77ed;
+  padding: 11px;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brandBox {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 32px;
+  background: #ffffff;
+  border: 1px solid #e9eaeb;
+  border-radius: 4px;
+}
+
+.brandText {
+  font-family: Inter, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #1a1f71;
+  text-transform: uppercase;
+}
+
+.visaLogo {
+  display: block;
+  width: 32px;
+  height: auto;
+}
+
+.cardDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #414651;
+}
+
+.cardSubtitle {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #535862;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.actionDefault {
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #a4a7ae;
+  cursor: default;
+}
+
+.actionLink {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #535862;
+  cursor: pointer;
+}
+
+.actionLink:hover {
+  color: #414651;
+}
+
+.actionEdit {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #6941c6;
+  cursor: pointer;
+}
+
+.actionEdit:hover {
+  color: #53389e;
+}
+
+.actionDelete {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #d92d20;
+  cursor: pointer;
+}
+
+.actionDelete:hover {
+  color: #b42318;
+}
+
+.actionDelete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.radio {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 1px solid #d5d7da;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.radioSelected {
+  border: none;
+  background: #7f56d9;
+}
+
+.radioCheck {
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #475467;
+}
+
+.addButton:hover {
+  color: #344054;
+}
+
+.addIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: #475467;
+}
