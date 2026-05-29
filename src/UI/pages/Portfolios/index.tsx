@@ -5,6 +5,7 @@ import { CustomPagination } from "../../components/CustomPagination/CustomPagina
 import { AddSymbolModal } from "./AddSymbolModal";
 import ChartsBlock from "./ChartsBlock";
 import { ConnectBrokerModal } from "./ConnectBrokerModal";
+import { BrokerSyncingState } from "./components/BrokerSyncingState";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
 import { EmptyStocksState } from "./components/EmptyStocksState/EmptyStocksState";
 import { PortfolioStats } from "./components/PortfolioStats";
@@ -40,6 +41,7 @@ const PortfoliosContent: React.FC = () => {
     selectedPortfolioId,
     selectedAccountId,
     activeSelectionType,
+    currentAccount,
   } = usePortfoliosContext();
   const isBrokerAccountActive = activeSelectionType === "account";
 
@@ -54,6 +56,7 @@ const PortfoliosContent: React.FC = () => {
     data: accountHoldingsResponse,
     isLoading: isAccountHoldingsLoading,
     isFetching: isAccountHoldingsFetching,
+    refetch: refetchAccountHoldings,
   } = useSnaptradeAccountHoldings(selectedAccountId, {
     enabled: isBrokerAccountActive,
   });
@@ -85,7 +88,10 @@ const PortfoliosContent: React.FC = () => {
         target_price: undefined,
         halal_status: holding.halal_status,
         ranking: undefined,
-        logoURL: undefined,
+        // Prefer backend logo when present; the shared portfolio renderers
+        // fall back to a ticker-based logo so broker holdings get the same
+        // company logos as manual portfolio rows.
+        logoURL: holding.logoURL,
         added_at: "",
         created_at: "",
         updated_at: "",
@@ -148,9 +154,19 @@ const PortfoliosContent: React.FC = () => {
               />
             )}
             {isStocksEmpty ? (
-              <EmptyStocksState
-                onAddSymbol={() => setIsAddSymbolModalOpen(true)}
-              />
+              isBrokerAccountActive ? (
+                <BrokerSyncingState
+                  brokerName={currentAccount?.name}
+                  onRefresh={() => {
+                    void refetchAccountHoldings();
+                  }}
+                  isRefreshing={isAccountHoldingsFetching}
+                />
+              ) : (
+                <EmptyStocksState
+                  onAddSymbol={() => setIsAddSymbolModalOpen(true)}
+                />
+              )
             ) : isMobile ? (
               <MobileStockList
                 stocks={tableData}

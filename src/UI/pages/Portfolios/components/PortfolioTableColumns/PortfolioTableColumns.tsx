@@ -4,6 +4,7 @@ import type { ColumnType } from "antd/es/table";
 import type { PortfolioStock } from "../../../../../api/services/portfolio.type";
 import { TrashtIcon } from "../../../../../assets/icons";
 import { Color } from "../../../../../assets/colors";
+import { resolveStockLogoUrl } from "../../../../../utils/stockLogo";
 import { TextTableValue } from "../../../../components/TableValues/TextTableValue/TextTableValue";
 import { TableActionButton } from "../../../../components/TableValues/TableActionButton/TableActionButton";
 import { Tag } from "../../../../components/Tag/Tag";
@@ -55,7 +56,7 @@ export const getPortfolioColumns = ({
     render: (_company: string, record: PortfolioStock) => {
       const companyName = record.company || "-";
       const symbol = record.ticker || "-";
-      const logoURL = record.logoURL;
+      const logoURL = resolveStockLogoUrl(record.logoURL, record.ticker);
 
       return (
         <Flex align="center" gap={12}>

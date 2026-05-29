@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { PortfolioStock } from "../../../../../api/services/portfolio.type";
 import { Tag } from "../../../../components/Tag/Tag";
 import { getSignalTagColor } from "../../../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+import { resolveStockLogoUrl } from "../../../../../utils/stockLogo";
 import styles from "./MobileStockList.module.css";
 
 interface MobileStockListProps {
@@ -97,6 +98,7 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
           : stock.ranking
             ? String(stock.ranking)
             : "-";
+        const logoURL = resolveStockLogoUrl(stock.logoURL, stock.ticker);
 
         return (
           <div
@@ -108,9 +110,9 @@ export const MobileStockList: React.FC<MobileStockListProps> = ({
               onClick={() => toggleExpand(stock.id)}
             >
               <div className={styles.companyCell}>
-                {stock.logoURL ? (
+                {logoURL ? (
                   <Avatar
-                    src={stock.logoURL}
+                    src={logoURL}
                     size={40}
                     className={styles.avatar}
                   />
