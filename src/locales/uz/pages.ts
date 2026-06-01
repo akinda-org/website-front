@@ -790,6 +790,7 @@ export const pages = {
       paymentMethodUpdated: "To'lov usuli muvaffaqiyatli yangilandi",
       paymentMethodUpdateFailed: "To'lov usulini yangilab bo'lmadi",
       freePlanNote: "Siz hozir bepul tarifdasiz.",
+      noActivePlan: "Sizda hali faol obuna rejasi yo'q.",
       selectPaymentMethod: "To'lov usulini tanlang",
       addNewCard: "Yangi karta qo'shish",
       activateSubscription: "Obunani faollashtirish",

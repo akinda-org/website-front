@@ -130,8 +130,8 @@ export const UserSubscriptionInfo: React.FC<UserSubscriptionInfoProps> = ({
           pageSize={pageSize}
           loading={isLoadingHistory}
           currency={
-            paymentInfo?.next_payment.currency ||
-            paymentInfo?.payment_details.currency ||
+            paymentInfo?.next_payment?.currency ||
+            paymentInfo?.payment_details?.currency ||
             "USD"
           }
           onPageChange={setCurrentPage}

@@ -92,7 +92,10 @@ function Subscriptions() {
   const sortedPlans = useMemo(() => {
     if (!pricingPlansData) return [];
     return [...pricingPlansData]
-      .filter((planData) => planData.plan.activated)
+      .filter(
+        (planData): planData is PricingPlanWithFeatures & { plan: NonNullable<PricingPlanWithFeatures["plan"]> } =>
+          planData.plan != null && planData.plan.activated,
+      )
       .sort((a, b) => a.plan.position - b.plan.position);
   }, [pricingPlansData]);
 

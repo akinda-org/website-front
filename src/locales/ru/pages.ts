@@ -787,6 +787,7 @@ export const pages = {
       paymentMethodUpdated: "Способ оплаты успешно обновлён",
       paymentMethodUpdateFailed: "Не удалось обновить способ оплаты",
       freePlanNote: "Сейчас вы на бесплатном плане.",
+      noActivePlan: "У вас пока нет активного тарифного плана.",
       selectPaymentMethod: "Выберите способ оплаты",
       addNewCard: "Добавить карту",
       activateSubscription: "Активировать подписку",

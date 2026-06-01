@@ -176,11 +176,42 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
 
   const { current_plan, next_payment, payment_details, auto_renew } =
     paymentInfo;
+
+  const currency =
+    next_payment?.currency || payment_details?.currency || "USD";
+
+  if (!current_plan) {
+    return (
+      <div className={classes.container}>
+        <div className={`${classes.card} ${classes.planCard}`}>
+          <div className={classes.textGroup}>
+            <p className={classes.subText}>
+              {t("pages.subscriptions.payment.noActivePlan")}
+            </p>
+          </div>
+          <div className={classes.actions}>
+            <button
+              type="button"
+              className={`${classes.btn} ${classes.btnPrimary}`}
+              onClick={handleScrollToPlans}
+            >
+              {t("pages.subscriptions.payment.changePlan")}
+            </button>
+          </div>
+        </div>
+        {payment_details && (
+          <PaymentDetailsCard
+            paymentMethod={payment_details.payment_method}
+            currentCardId={payment_details.card_id}
+          />
+        )}
+      </div>
+    );
+  }
+
   const isPaidPlan = current_plan.price > 0;
   const isAutoRenewOff = isPaidPlan && !auto_renew;
   const isAnnual = isAnnualPricingPlanDuration(current_plan.duration);
-
-  const currency = next_payment.currency || payment_details.currency || "USD";
   const periodLabel = isAnnual
     ? t("pages.subscriptions.payment.perYear")
     : t("pages.subscriptions.payment.perMonth");
@@ -284,10 +315,12 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
         </button>
       </div>
 
-      <PaymentDetailsCard
-        paymentMethod={payment_details.payment_method}
-        currentCardId={payment_details.card_id}
-      />
+      {payment_details && (
+        <PaymentDetailsCard
+          paymentMethod={payment_details.payment_method}
+          currentCardId={payment_details.card_id}
+        />
+      )}
     </div>
   );
 };

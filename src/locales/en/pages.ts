@@ -783,6 +783,7 @@ export const pages = {
       paymentMethodUpdated: "Payment method updated successfully",
       paymentMethodUpdateFailed: "Failed to update payment method",
       freePlanNote: "You're currently on the free plan.",
+      noActivePlan: "You don't have an active subscription plan yet.",
       selectPaymentMethod: "Select Payment Method",
       addNewCard: "Add New Card",
       activateSubscription: "Activate Subscription",
