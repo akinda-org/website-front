@@ -13,8 +13,6 @@ interface Props {
   page: number;
   pageSize: number;
   loading?: boolean;
-  currentPlanName?: string;
-  currentPlanPrice?: number;
   currency?: string;
   /** When embedded in checkout, spacing comes from parent gap (8px). */
   noTopMargin?: boolean;
@@ -437,22 +435,12 @@ function formatInvoiceLabel(
   return base;
 }
 
-function formatAmount(
-  item: PricingPlanHistoryItem,
-  currentPlanName: string | undefined,
-  currentPlanPrice: number | undefined,
-  currency: string,
-): string {
+function formatAmount(item: PricingPlanHistoryItem, currency: string): string {
   const symbol = currency === "USD" ? "$" : `${currency} `;
-  if (
-    currentPlanName &&
-    currentPlanPrice != null &&
-    item.pricing_plan_name === currentPlanName &&
-    (item.action === "activated" || item.action === "renewed")
-  ) {
-    return `${symbol}${currentPlanPrice.toFixed(2)}`;
+  if (item.paid_amount == null) {
+    return "—";
   }
-  return "—";
+  return `${symbol}${item.paid_amount.toFixed(2)}`;
 }
 
 /** Build page numbers with ellipsis, e.g. [1, 2, 3, "…", 10]. */
@@ -476,8 +464,6 @@ export const BillingHistoryTable: React.FC<Props> = ({
   page,
   pageSize,
   loading = false,
-  currentPlanName,
-  currentPlanPrice,
   currency = "USD",
   noTopMargin = false,
   compact = false,
@@ -588,12 +574,7 @@ export const BillingHistoryTable: React.FC<Props> = ({
                     {t("pages.subscriptions.billingHistoryTable.amount")}
                   </span>
                   <span className={classes.mobileValue}>
-                    {formatAmount(
-                      item,
-                      currentPlanName,
-                      currentPlanPrice,
-                      currency,
-                    )}
+                    {formatAmount(item, currency)}
                   </span>
                 </div>
                 <div className={classes.mobileRow}>
@@ -690,12 +671,7 @@ export const BillingHistoryTable: React.FC<Props> = ({
                         {formatInvoiceLabel(item, currentPlanLabel)}
                       </td>
                       <td className={classes.td}>
-                        {formatAmount(
-                          item,
-                          currentPlanName,
-                          currentPlanPrice,
-                          currency,
-                        )}
+                        {formatAmount(item, currency)}
                       </td>
                       <td className={classes.td}>
                         {dayjs(item.created_at).format("MMM D, YYYY")}

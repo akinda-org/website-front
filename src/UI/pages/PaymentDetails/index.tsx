@@ -150,8 +150,6 @@ function PaymentDetails() {
           page={historyPage}
           pageSize={historyPageSize}
           loading={isHistoryLoading}
-          currentPlanName={plan.plan.name}
-          currentPlanPrice={plan.plan.price}
           noTopMargin
           compact
           onPageChange={setHistoryPage}

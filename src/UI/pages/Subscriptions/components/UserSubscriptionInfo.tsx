@@ -129,8 +129,6 @@ export const UserSubscriptionInfo: React.FC<UserSubscriptionInfoProps> = ({
           page={currentPage}
           pageSize={pageSize}
           loading={isLoadingHistory}
-          currentPlanName={paymentInfo?.current_plan.name}
-          currentPlanPrice={paymentInfo?.current_plan.price}
           currency={
             paymentInfo?.next_payment.currency ||
             paymentInfo?.payment_details.currency ||

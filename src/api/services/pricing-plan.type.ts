@@ -129,6 +129,7 @@ export interface PricingPlanHistoryItem {
   previous_pricing_plan_name: string;
   action: string;
   is_active: boolean;
+  paid_amount?: number;
   created_at: string;
 }
 
