@@ -3,9 +3,8 @@ import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
 import dayjs from "dayjs";
 import type { PaymentInfo } from "../../../../api/services/pricing-plan.type";
+import { isAnnualPricingPlanDuration } from "../../../../api/services/pricing-plan.billing";
 import { PaymentDetailsCard } from "./PaymentDetailsCard";
-
-const ANNUAL_DURATION_THRESHOLD = 360;
 
 const useStyles = createUseStyles({
   container: {
@@ -153,9 +152,11 @@ interface PaymentInfoCardsProps {
   onCancelSubscription: (e?: React.MouseEvent) => void;
   onResumeAutoRenewal: (e?: React.MouseEvent) => void;
   isResumingAutoRenewal?: boolean;
+  onScrollToPlans?: () => void;
 }
 
-const scrollToPlans = () => {
+const scrollToPlansSection = (onBeforeScroll?: () => void) => {
+  onBeforeScroll?.();
   document
     .querySelector(".sp-root")
     ?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -166,15 +167,18 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
   onCancelSubscription,
   onResumeAutoRenewal,
   isResumingAutoRenewal = false,
+  onScrollToPlans,
 }) => {
   const { t } = useTranslation();
   const classes = useStyles();
+
+  const handleScrollToPlans = () => scrollToPlansSection(onScrollToPlans);
 
   const { current_plan, next_payment, payment_details, auto_renew } =
     paymentInfo;
   const isPaidPlan = current_plan.price > 0;
   const isAutoRenewOff = isPaidPlan && !auto_renew;
-  const isAnnual = current_plan.duration >= ANNUAL_DURATION_THRESHOLD;
+  const isAnnual = isAnnualPricingPlanDuration(current_plan.duration);
 
   const currency = next_payment.currency || payment_details.currency || "USD";
   const periodLabel = isAnnual
@@ -244,7 +248,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
               <button
                 type="button"
                 className={`${classes.btn} ${classes.btnPrimary}`}
-                onClick={scrollToPlans}
+                onClick={handleScrollToPlans}
               >
                 {t("pages.subscriptions.payment.changePlan")}
               </button>
@@ -261,7 +265,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
           )}
         </div>
 
-        <button type="button" className={classes.linkBtn} onClick={scrollToPlans}>
+        <button type="button" className={classes.linkBtn} onClick={handleScrollToPlans}>
           {t("pages.subscriptions.payment.viewFullPlanDetails")}
           <svg
             width="20"

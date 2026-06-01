@@ -741,6 +741,8 @@ export const pages = {
       monthly: "Oylik",
       annual: "Yillik",
     },
+    billingEmptyMonthly: "Oylik rejalar mavjud emas.",
+    billingEmptyAnnual: "Yillik rejalar mavjud emas.",
     unlimited: "Cheksiz",
     checkout: {
       title: "To'lov",

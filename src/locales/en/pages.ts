@@ -734,6 +734,8 @@ export const pages = {
       monthly: "Monthly",
       annual: "Annual",
     },
+    billingEmptyMonthly: "No monthly plans available.",
+    billingEmptyAnnual: "No annual plans available.",
     unlimited: "Unlimited",
     checkout: {
       title: "Checkout",

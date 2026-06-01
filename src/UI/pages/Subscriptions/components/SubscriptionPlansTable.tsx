@@ -75,6 +75,8 @@ interface Props {
   plans: PlanColumnVM[];
   groups: FeatureGroupVM[];
   billing: BillingToggleVM;
+  /** Shown when the active billing tab has no plans. */
+  emptyMessage?: string;
   onSelect: (planId: number) => void;
   /** Section that is open by default; others collapse on mobile only. */
   unlimitedLabel: string;
@@ -451,6 +453,7 @@ export default function SubscriptionPlansTable({
   plans,
   groups,
   billing,
+  emptyMessage,
   onSelect,
   unlimitedLabel,
 }: Props) {
@@ -493,43 +496,51 @@ export default function SubscriptionPlansTable({
         </div>
       )}
 
-      <div
-        className="sp-table"
-        role="table"
-        aria-label="Compare subscription plans"
-      >
-        <div className="sp-grid sp-thead" role="row">
-          <div className="sp-thead__corner" aria-hidden />
-          {plans.map((plan) => (
-            <PlanHeader
-              key={plan.id}
-              plan={plan}
-              period={billing.period}
-              onSelect={onSelect}
-            />
-          ))}
-        </div>
+      {plans.length === 0 ? (
+        emptyMessage ? (
+          <p className="sp-empty" role="status">
+            {emptyMessage}
+          </p>
+        ) : null
+      ) : (
+        <div
+          className="sp-table"
+          role="table"
+          aria-label="Compare subscription plans"
+        >
+          <div className="sp-grid sp-thead" role="row">
+            <div className="sp-thead__corner" aria-hidden />
+            {plans.map((plan) => (
+              <PlanHeader
+                key={plan.id}
+                plan={plan}
+                period={billing.period}
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
 
-        <div className="sp-body">
-          {groups.map((group) => (
-            <FeatureSection
-              key={group.id}
-              group={group}
-              plans={plans}
-              unlimitedLabel={unlimitedLabel}
-            />
-          ))}
-        </div>
+          <div className="sp-body">
+            {groups.map((group) => (
+              <FeatureSection
+                key={group.id}
+                group={group}
+                plans={plans}
+                unlimitedLabel={unlimitedLabel}
+              />
+            ))}
+          </div>
 
-        <div className="sp-grid sp-foot" role="row">
-          <div className="sp-foot__corner" aria-hidden />
-          {plans.map((plan) => (
-            <div key={plan.id} className="sp-foot__cell" role="cell">
-              <PlanCta cta={plan.cta} onClick={() => onSelect(plan.id)} />
-            </div>
-          ))}
+          <div className="sp-grid sp-foot" role="row">
+            <div className="sp-foot__corner" aria-hidden />
+            {plans.map((plan) => (
+              <div key={plan.id} className="sp-foot__cell" role="cell">
+                <PlanCta cta={plan.cta} onClick={() => onSelect(plan.id)} />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -581,6 +592,10 @@ const STYLES = `
 
 /* —— Toggle —— */
 .sp-toolbar { display: flex; justify-content: center; padding: 8px 0 32px; }
+.sp-empty {
+  margin: 0; padding: 48px 24px; text-align: center;
+  font-weight: 500; font-size: 16px; line-height: 24px; color: var(--sp-text-600);
+}
 .sp-toggle {
   display: inline-flex; align-items: center; gap: 4px; padding: 6px;
   background: var(--sp-stripe); border: 1px solid var(--sp-border); border-radius: 12px;

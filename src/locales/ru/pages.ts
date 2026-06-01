@@ -738,6 +738,8 @@ export const pages = {
       monthly: "Ежемесячно",
       annual: "Ежегодно",
     },
+    billingEmptyMonthly: "Ежемесячные планы недоступны.",
+    billingEmptyAnnual: "Годовые планы недоступны.",
     unlimited: "Безлимит",
     checkout: {
       title: "Оформление",

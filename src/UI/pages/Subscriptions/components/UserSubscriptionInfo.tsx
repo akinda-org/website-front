@@ -27,7 +27,14 @@ const useStyles = createUseStyles({
   },
 });
 
-export const UserSubscriptionInfo = () => {
+interface UserSubscriptionInfoProps {
+  /** Called before scrolling to the plans table (resets billing tab). */
+  onScrollToPlans?: () => void;
+}
+
+export const UserSubscriptionInfo: React.FC<UserSubscriptionInfoProps> = ({
+  onScrollToPlans,
+}) => {
   const { t } = useTranslation();
   const classes = useStyles();
   const { message } = App.useApp();
@@ -111,6 +118,7 @@ export const UserSubscriptionInfo = () => {
           onCancelSubscription={handleCancelSubscription}
           onResumeAutoRenewal={handleResumeAutoRenewal}
           isResumingAutoRenewal={resumePlanMutation.isPending}
+          onScrollToPlans={onScrollToPlans}
         />
       )}
 

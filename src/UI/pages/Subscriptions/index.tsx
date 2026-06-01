@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import styles from "./index.module.css";
 import { usePricingPlans } from "../../../api/services/pricing-plan.hooks";
+import { isAnnualPricingPlanDuration } from "../../../api/services/pricing-plan.billing";
 import type {
   PricingPlanFeature,
   PricingPlanWithFeatures,
@@ -23,10 +24,8 @@ import {
   trackSubscriptionPlansViewed,
 } from "../../../analytics/amplitude";
 
-const ANNUAL_DURATION_THRESHOLD = 360;
-
 const isAnnualPlan = (plan: PricingPlanWithFeatures) =>
-  plan.plan.duration >= ANNUAL_DURATION_THRESHOLD;
+  isAnnualPricingPlanDuration(plan.plan.duration);
 
 function getPlanButtonVariant(
   planData: PricingPlanWithFeatures,
@@ -97,57 +96,20 @@ function Subscriptions() {
       .sort((a, b) => a.plan.position - b.plan.position);
   }, [pricingPlansData]);
 
-  // Detect whether the data has both monthly and annual variants.
-  const hasMonthly = useMemo(
-    () => sortedPlans.some((p) => !isAnnualPlan(p)),
-    [sortedPlans],
-  );
-  const hasAnnual = useMemo(
-    () => sortedPlans.some((p) => isAnnualPlan(p)),
-    [sortedPlans],
-  );
-  const showToggle = hasMonthly && hasAnnual;
-
   const [period, setPeriod] = useState<BillingPeriod>("annual");
-
-  // Default the toggle to whichever period the data actually offers.
-  useEffect(() => {
-    if (showToggle) return;
-    setPeriod(hasAnnual ? "annual" : "monthly");
-  }, [showToggle, hasAnnual]);
-
-  // Plans visible for the current period. When the backend ships a single
-  // billing period the toggle is hidden and we show every plan as-is.
-  const visiblePlans = useMemo(() => {
-    if (!showToggle) return sortedPlans;
-    // Group by name (position order) and pick the variant for the period,
-    // falling back to the other period when a plan exists only once (e.g. Free).
-    const order: string[] = [];
-    const byName = new Map<
-      string,
-      { monthly?: PricingPlanWithFeatures; annual?: PricingPlanWithFeatures }
-    >();
-    sortedPlans.forEach((p) => {
-      const slot = byName.get(p.plan.name) ?? {};
-      if (isAnnualPlan(p)) slot.annual = p;
-      else slot.monthly = p;
-      if (!byName.has(p.plan.name)) order.push(p.plan.name);
-      byName.set(p.plan.name, slot);
-    });
-    return order
-      .map((name) => {
-        const slot = byName.get(name);
-        if (!slot) return undefined;
-        return period === "annual"
-          ? (slot.annual ?? slot.monthly)
-          : (slot.monthly ?? slot.annual);
-      })
-      .filter((p): p is PricingPlanWithFeatures => Boolean(p));
-  }, [showToggle, sortedPlans, period]);
 
   const currentActivatedPlan = useMemo(
     () => sortedPlans.find((p) => p.plan.user_activated === true),
     [sortedPlans],
+  );
+
+  // Plans visible for the selected billing tab (duration >= 365 → annual).
+  const visiblePlans = useMemo(
+    () =>
+      sortedPlans.filter((p) =>
+        period === "annual" ? isAnnualPlan(p) : !isAnnualPlan(p),
+      ),
+    [sortedPlans, period],
   );
 
   useEffect(() => {
@@ -270,18 +232,23 @@ function Subscriptions() {
       <Flex align="center" justify="space-between">
         <PageTitle withoutMb>{t("pages.subscriptions.pageTitle")}</PageTitle>
       </Flex>
-      <UserSubscriptionInfo />
+      <UserSubscriptionInfo onScrollToPlans={() => setPeriod("annual")} />
       <Divider />
       <SubscriptionPlansTable
         plans={planColumns}
         groups={featureGroups}
         billing={{
-          show: showToggle,
+          show: true,
           period,
           monthlyLabel: t("pages.subscriptions.billingToggle.monthly"),
           annualLabel: t("pages.subscriptions.billingToggle.annual"),
           onChange: setPeriod,
         }}
+        emptyMessage={
+          period === "annual"
+            ? t("pages.subscriptions.billingEmptyAnnual")
+            : t("pages.subscriptions.billingEmptyMonthly")
+        }
         onSelect={handleSelect}
         unlimitedLabel={t("pages.subscriptions.unlimited")}
       />
