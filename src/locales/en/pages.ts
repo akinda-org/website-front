@@ -752,7 +752,6 @@ export const pages = {
       editCardFailed: "Failed to update payment method",
       setDefaultFailed: "Failed to set default payment method",
       deleteCardFailed: "Failed to delete payment method",
-      taxEstimated: "Tax (estimated)",
       paySubscribe: "Pay & Subscribe",
       recurringCharge:
         "You will be charged <strong>${{amount}}</strong> every {{period}} starting next month. You can cancel anytime.",

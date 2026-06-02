@@ -18,9 +18,6 @@ import {
 } from "../../../../analytics/amplitude";
 import styles from "./CheckoutOrderSummary.module.css";
 
-/** Matches Figma mock ($2.90 tax on $70 plan). */
-const ESTIMATED_TAX_RATE = 2.9 / 70;
-
 type PromoStatus = "idle" | "validating" | "success" | "error";
 
 interface Props {
@@ -61,14 +58,10 @@ export const CheckoutOrderSummary: React.FC<Props> = ({
     ? t("pages.subscriptions.orderSummary.periodYear")
     : t("pages.subscriptions.orderSummary.periodMonth");
 
-  const subtotal =
+  const totalPrice =
     promoStatus === "success" && promoFinalPrice != null
       ? promoFinalPrice
       : planPrice;
-
-  const estimatedTax =
-    Math.round(subtotal * ESTIMATED_TAX_RATE * 100) / 100;
-  const totalPrice = Math.round((subtotal + estimatedTax) * 100) / 100;
 
   const planTrackingProps = {
     plan_id: plan.plan.id,
@@ -288,13 +281,6 @@ export const CheckoutOrderSummary: React.FC<Props> = ({
               </span>
             </div>
           )}
-
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>
-            {t("pages.subscriptions.checkout.taxEstimated")}
-          </span>
-          <span className={styles.rowValue}>${estimatedTax.toFixed(2)}</span>
-        </div>
 
         <div className={styles.divider} />
 

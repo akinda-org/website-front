@@ -756,7 +756,6 @@ export const pages = {
       editCardFailed: "Не удалось обновить способ оплаты",
       setDefaultFailed: "Не удалось установить способ оплаты по умолчанию",
       deleteCardFailed: "Не удалось удалить способ оплаты",
-      taxEstimated: "Налог (оценка)",
       paySubscribe: "Оплатить и подписаться",
       recurringCharge:
         "С вас будет списываться <strong>${{amount}}</strong> каждый {{period}}, начиная со следующего месяца. Отменить можно в любое время.",

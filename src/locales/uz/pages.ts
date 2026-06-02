@@ -759,7 +759,6 @@ export const pages = {
       editCardFailed: "To'lov usulini yangilab bo'lmadi",
       setDefaultFailed: "Asosiy to'lov usulini o'rnatib bo'lmadi",
       deleteCardFailed: "To'lov usulini o'chirib bo'lmadi",
-      taxEstimated: "Soliq (taxminiy)",
       paySubscribe: "To'lash va obuna",
       recurringCharge:
         "Keyingi oydan boshlab har {{period}} <strong>${{amount}}</strong> yechib olinadi. Istalgan vaqtda bekor qilishingiz mumkin.",
