@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { useValidatePromocode } from "../../../../api/services/promocode.hooks";
 import { useBuyPricingPlan } from "../../../../api/services/pricing-plan.hooks";
+import { isAnnualPricingPlanDuration } from "../../../../api/services/pricing-plan.billing";
 import type { PricingPlanWithFeatures } from "../../../../api/services/pricing-plan.type";
 import { Paths } from "../../../../router/paths";
 import styles from "./OrderSummaryModal.module.css";
@@ -54,7 +55,7 @@ export default function OrderSummaryModal({
   const buyPlanMutation = useBuyPricingPlan();
 
   const planPrice = plan.plan.price;
-  const isAnnual = plan.plan.duration === 365;
+  const isAnnual = isAnnualPricingPlanDuration(plan.plan.duration);
   const periodLabel = isAnnual
     ? t("pages.subscriptions.orderSummary.annualSubscription")
     : t("pages.subscriptions.orderSummary.monthlySubscription");

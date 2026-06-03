@@ -189,6 +189,23 @@ export const cancelPricingPlan = async (data: {
   return response.data;
 };
 
+export const resumePricingPlan = async (data: {
+  user_id: string;
+}): Promise<{
+  data: any;
+  success: boolean;
+  message: string;
+  error: string;
+}> => {
+  const response = await api.post<{
+    data: any;
+    success: boolean;
+    message: string;
+    error: string;
+  }>("/pricing-plans/resume", data);
+  return response.data;
+};
+
 // Get pricing plan history
 export const getPricingPlanHistory = async (
   query: GetPricingPlanHistoryQuery = {}
