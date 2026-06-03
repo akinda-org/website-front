@@ -115,6 +115,10 @@ export interface CancelPricingPlanRequest {
   user_id: string;
 }
 
+export interface ResumePricingPlanRequest {
+  user_id: string;
+}
+
 // Pricing Plan History Types
 export interface PricingPlanHistoryItem {
   id: number;
@@ -125,6 +129,7 @@ export interface PricingPlanHistoryItem {
   previous_pricing_plan_name: string;
   action: string;
   is_active: boolean;
+  paid_amount?: number;
   created_at: string;
 }
 
@@ -173,11 +178,11 @@ export interface PaymentInfoPaymentDetails {
 
 export interface PaymentInfo {
   auto_renew: boolean;
-  current_plan: PaymentInfoCurrentPlan;
+  current_plan: PaymentInfoCurrentPlan | null;
   first_plan_started_at: string;
   last_plan_purchased_at: string;
-  next_payment: PaymentInfoNextPayment;
-  payment_details: PaymentInfoPaymentDetails;
+  next_payment: PaymentInfoNextPayment | null;
+  payment_details: PaymentInfoPaymentDetails | null;
   plan_expires_at: string;
   remaining_days: number;
 }

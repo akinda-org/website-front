@@ -1,0 +1,80 @@
+.modal :global(.ant-modal-content) {
+  border-radius: 16px;
+  box-shadow:
+    0 20px 24px -4px rgba(10, 13, 18, 0.08),
+    0 8px 8px -4px rgba(10, 13, 18, 0.03),
+    0 3px 3px -1.5px rgba(10, 13, 18, 0.04);
+}
+
+.modal :global(.modal-content) {
+  gap: 32px;
+}
+
+.modal :global(.modal-header) {
+  padding-top: 0;
+}
+
+.modal :global(.header-left) {
+  gap: 16px;
+}
+
+.modal :global(.modal-title) {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #181d27;
+  margin-bottom: 2px;
+}
+
+.modal :global(.modal-subtitle) {
+  font-size: 14px;
+  line-height: 20px;
+  color: #535862;
+}
+
+.iconWrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: #fef0c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #dc6803;
+}
+
+.keepButton,
+.confirmButton {
+  height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  border-radius: 8px;
+}
+
+.keepButton {
+  border: 1px solid #d5d7da;
+  background: #ffffff;
+  color: #414651;
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05);
+}
+
+.keepButton:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #d5d7da;
+  color: #414651;
+}
+
+.confirmButton {
+  background: #7f56d9;
+  border: 1px solid #7f56d9;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05);
+}
+
+.confirmButton:hover:not(:disabled) {
+  background: #6941c6 !important;
+  border-color: #6941c6 !important;
+  color: #ffffff !important;
+}
