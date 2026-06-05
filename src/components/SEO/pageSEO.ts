@@ -200,6 +200,20 @@ export const PAGE_META_TAGS: Record<string, PageSEOConfig> = {
     canonical: "https://akinda.io/ready-made-portfolio",
   },
 
+  // Stock Screener (public)
+  stockScreener: {
+    title: "Free Halal Stock Screener: Find Shariah Compliant Stocks Globally",
+    description:
+      "Use Akinda's free halal stock screener to filter AAOIFI-compliant stocks by sector, ratings, and fundamentals. Find Shariah-compliant investments worldwide.",
+    keywords:
+      "halal stock screener, shariah compliant stocks, free stock screener, islamic stock filter, AAOIFI screener, halal investing",
+    ogTitle: "Free Halal Stock Screener | Akinda",
+    ogDescription:
+      "Find Shariah-compliant stocks globally with Akinda's free halal stock screener.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/stock-screener",
+  },
+
   // For Business (API)
   forBusiness: {
     title: "For Business | Akinda API — Halal Investment Data",

@@ -14,6 +14,7 @@ const FOOTER_NAV: {
     | "aboutFounder"
     | "ourMission"
     | "forBusiness"
+    | "stockScreener"
     | "contactUs"
     | "screeningMethodology"
     | "privacyPolicy"
@@ -26,6 +27,7 @@ const FOOTER_NAV: {
   { labelKey: "aboutFounder", href: Paths.ABOUT_FOUNDER, external: false },
   { labelKey: "ourMission", href: Paths.OUR_MISSION, external: false },
   { labelKey: "forBusiness", href: Paths.FOR_BUSINESS, external: false },
+  { labelKey: "stockScreener", href: Paths.STOCK_SCREENER, external: false },
   { labelKey: "contactUs", href: Paths.CONTACT, external: false },
   {
     labelKey: "screeningMethodology",

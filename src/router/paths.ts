@@ -21,6 +21,7 @@ export const Paths = {
   SUBSCRIPTIONS: "/subscriptions",
   SUBSCRIPTION_MATRIX: "/subscription-matrix",
   WEBSITE_ANALYTICS: "/website-analytics",
+  STOCK_SCREENER: "/stock-screener",
   STOCK_ANALYSES: "/stock-analyses",
   STOCK_REPORT: "/stock-report",
   TOP_HALAL_STOCKS: "/top-halal-stocks",

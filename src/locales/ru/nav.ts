@@ -16,6 +16,7 @@ export const nav = {
   notifications: "Уведомления",
   home: "Главная",
   marketNews: "Рыночные новости",
+  stockScreener: "Скринер акций",
   screening: "Скрининг",
   insiderBySector: "Инсайдеры по секторам",
   dividend: "Дивиденды",

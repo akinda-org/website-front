@@ -16,6 +16,7 @@ export const nav = {
   notifications: "Xabarnoma",
   home: "Bosh sahifa",
   marketNews: "Yangiliklar",
+  stockScreener: "Aksiya skrineri",
   screening: "Skrining",
   insiderBySector: "Sektor bo‘yicha insider",
   dividend: "Dividend",

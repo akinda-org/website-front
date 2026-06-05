@@ -147,6 +147,12 @@ export const marketNewsMenuItem: MenuItem = {
   icon: <ZapIcon />,
 };
 
+export const stockScreenerMenuItem: MenuItem = {
+  key: Paths.STOCK_SCREENER,
+  labelKey: "nav.stockScreener",
+  icon: <PresentationIcon />,
+};
+
 export const screeningMenuItem: MenuItem = {
   key: Paths.SCREENING,
   labelKey: "nav.screening",
@@ -243,7 +249,7 @@ export const menuItems = {
       promocodesMenuItem,
       financeMenuItem,
     ],
-    [stockAnalysesMenuItem, topHalalStocksMenuItem, myPortfolioMenuItem],
+    [stockAnalysesMenuItem, topHalalStocksMenuItem, stockScreenerMenuItem, myPortfolioMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
     [akindaAiMenuItem, gamesMenuItem, communityMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
@@ -255,7 +261,7 @@ export const menuItems = {
       usersMenuItem,
       subscriptionsMenuItem,
     ],
-    [stockAnalysesMenuItem, topHalalStocksMenuItem, myPortfolioMenuItem],
+    [stockAnalysesMenuItem, topHalalStocksMenuItem, stockScreenerMenuItem, myPortfolioMenuItem],
     [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
     [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
     [akindaAiMenuItem, gamesMenuItem, communityMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
@@ -265,6 +271,7 @@ export const menuItems = {
       stockAnalysesMenuItem,
       marketNewsMenuItem,
       topHalalStocksMenuItem,
+      stockScreenerMenuItem,
       portfoliosMenuItem,
       readyMadePortfolioMenuItem,
       articlesMenuItem,
@@ -278,6 +285,7 @@ export const menuItems = {
       homeMenuItem,
       marketNewsMenuItem,
       topHalalStocksMenuItem,
+      stockScreenerMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
@@ -290,6 +298,7 @@ export const menuItems = {
     [
       academyMenuItem,
       marketNewsMenuItem,
+      stockScreenerMenuItem,
       supportTicketsMenuItem,
       usersMenuItem,
     ],
@@ -299,6 +308,7 @@ export const menuItems = {
     [
       homeMenuItem,
       topHalalStocksMenuItem,
+      stockScreenerMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
@@ -311,8 +321,8 @@ export const menuItems = {
   unauthorized: [
     [
       homeMenuItem,
-      marketNewsMenuItem,
       topHalalStocksMenuItem,
+      stockScreenerMenuItem,
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,

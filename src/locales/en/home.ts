@@ -104,6 +104,7 @@ export const home = {
     aboutFounder: "About founder",
     ourMission: "Our mission",
     forBusiness: "For business",
+    stockScreener: "Stock screener",
     contactUs: "Contact us",
     screeningMethodology: "Our Screening Methodology",
     privacyPolicy: "Privacy policy",

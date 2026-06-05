@@ -104,6 +104,7 @@ export const home = {
     aboutFounder: "Ta’sischi haqida",
     ourMission: "Missiyamiz",
     forBusiness: "Biznes uchun",
+    stockScreener: "Aksiya skrineri",
     contactUs: "Bog‘lanish",
     screeningMethodology: "Skrining metodologiyamiz",
     privacyPolicy: "Maxfiylik siyosati",
