@@ -792,6 +792,7 @@ export const pages = {
       sector: "Sektor",
       ticker: "Ticker",
       givenBy: "Muallif",
+      category: "Kategoriya",
       signal: "Signal",
       date: "Sana",
       update: "Yangilanish",
@@ -1127,6 +1128,7 @@ export const pages = {
     emptyState: "Maqolalar topilmadi",
     back: "← Orqaga",
     copyLink: "Havolani nusxalash",
+    relatedTopics: "Tegishli mavzular",
     deleteModal: {
       title: "Maqolani o'chirish",
       subtitle:

@@ -786,6 +786,7 @@ export const pages = {
       sector: "Sector",
       ticker: "Ticker",
       givenBy: "Given By",
+      category: "Category",
       signal: "Signal",
       date: "Date",
       update: "Update",
@@ -1119,6 +1120,7 @@ export const pages = {
     emptyState: "No articles found",
     back: "← Back",
     copyLink: "Copy link",
+    relatedTopics: "Related topics",
     deleteModal: {
       title: "Delete Article",
       subtitle:

@@ -146,11 +146,11 @@ export const staticPages = {
       "(Total interest-bearing securities and deposits ÷ Average 12-quarter market cap) × 100 < 30%",
     ratio2Note:
       "Variables: interest-bearing cash equivalents + short-term investments + long-term interest-bearing investments.",
-    ratio3Title: "3. Liquidity limit (< 67%)",
+    ratio3Title: "3. Liquidity limit (< 30%)",
     ratio3Body:
       "The company must hold real assets — not only liquid cash traded for profit.",
     ratio3Formula:
-      "((Total cash + Accounts receivable) ÷ Total assets) × 100 < 67%",
+      "((Total cash + Accounts receivable) ÷ Total assets) × 100 < 30%",
     ratio3Note:
       "Variables: cash & cash equivalents + accounts receivable, divided by total assets.",
     phase3Label: "Outcome",
@@ -179,7 +179,7 @@ export const staticPages = {
     ctaLink: "Open screening",
   },
   forBusiness: {
-    metaTitle: "For Business | Akinda API — Halal Investment Data",
+    metaTitle: "Halal Stock API - Shariah Compliance Data",
     heroBadge: "AAOIFI Standard · 20,000+ stocks coverage",
     heroTitle: "Shariah-compliant stock data API for your platform",
     heroLead:

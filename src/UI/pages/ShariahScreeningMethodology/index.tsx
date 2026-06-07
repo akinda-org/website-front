@@ -114,18 +114,6 @@ export default function ShariahScreeningMethodology() {
             </div>
             <p className={styles.note}>{t(`${p}ratio2Note`)}</p>
           </div>
-
-          <div className={styles.ratioCard}>
-            <h3>{t(`${p}ratio3Title`)}</h3>
-            <p className={styles.p} style={{ marginBottom: 8 }}>
-              {t(`${p}ratio3Body`)}
-            </p>
-            <div className={styles.formulaBox} style={{ margin: 0 }}>
-              <p className={styles.formulaTitle}>{t(`${p}formula`)}</p>
-              <p className={styles.formula}>{t(`${p}ratio3Formula`)}</p>
-            </div>
-            <p className={styles.note}>{t(`${p}ratio3Note`)}</p>
-          </div>
         </div>
       </section>
 

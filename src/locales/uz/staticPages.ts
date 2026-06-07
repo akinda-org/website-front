@@ -143,11 +143,11 @@ export const staticPages = {
       "(Jami foizli qimmatli qog'ozlar va depozitlar ÷ 12 choraklik o'rtacha bozor kapitalizatsiyasi) × 100 < 30%",
     ratio2Note:
       "O'zgaruvchilar: foizli naqd ekvivalentlari + qisqa muddatli investitsiyalar + uzoq muddatli foizli investitsiyalar.",
-    ratio3Title: "3. Likvidlik limiti (< 67%)",
+    ratio3Title: "3. Likvidlik limiti (< 30%)",
     ratio3Body:
       "Kompaniyada haqiqiy aktivlar bo'lishi kerak — faqat spekulyatsiya uchun likvid naqd emas.",
     ratio3Formula:
-      "((Jami naqd + Debitor qarzi) ÷ Jami aktivlar) × 100 < 67%",
+      "((Jami naqd + Debitor qarzi) ÷ Jami aktivlar) × 100 < 30%",
     ratio3Note:
       "O'zgaruvchilar: naqd va ekvivalentlar + debitor qarzi, jami aktivlarga bo'linadi.",
     phase3Label: "Natija",
