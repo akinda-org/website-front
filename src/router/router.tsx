@@ -33,6 +33,7 @@ const About = lazyWithRetry(() => import("../UI/pages/About"));
 const AboutFounder = lazyWithRetry(() => import("../UI/pages/AboutFounder"));
 const OurMission = lazyWithRetry(() => import("../UI/pages/OurMission"));
 const ForBusiness = lazyWithRetry(() => import("../UI/pages/ForBusiness"));
+const StockScreener = lazyWithRetry(() => import("../UI/pages/StockScreener"));
 const Contact = lazyWithRetry(() => import("../UI/pages/Contact"));
 const Community = lazyWithRetry(() => import("../UI/pages/Community"));
 const PrivacyPolicy = lazyWithRetry(() => import("../UI/pages/PrivacyPolicy"));
@@ -217,6 +218,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <OurMission />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.STOCK_SCREENER,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockScreener />
           </Suspense>
         ),
       },

@@ -24,12 +24,13 @@ const API_BASE_URL = process.env.API_BASE_URL || 'https://api.akinda.io';
 const SITE_URL = 'https://akinda.io';
 const OUTPUT_FILE = path.join(__dirname, '../public/sitemap.xml');
 
-// Static pages with metadata
+// Public indexable pages (must match src/router/paths.ts routes)
 const staticPages = [
-  // Homepage & Main
+  // Homepage
   { url: '/', priority: 1.0, changefreq: 'daily' },
-  
-  // Stock Analysis
+
+  // Stock research & screening
+  { url: '/stock-screener', priority: 0.9, changefreq: 'weekly' },
   { url: '/top-halal-stocks', priority: 0.9, changefreq: 'weekly' },
   { url: '/stock-analyses', priority: 0.9, changefreq: 'weekly' },
   { url: '/screening', priority: 0.8, changefreq: 'weekly' },
@@ -37,19 +38,34 @@ const staticPages = [
   { url: '/dividend', priority: 0.7, changefreq: 'weekly' },
   { url: '/summary', priority: 0.8, changefreq: 'daily' },
   { url: '/market-news', priority: 0.8, changefreq: 'daily' },
-  
+  { url: '/ready-made-portfolio', priority: 0.8, changefreq: 'weekly' },
+
   // Reports
   { url: '/reports', priority: 0.9, changefreq: 'weekly' },
-  
+
   // Tools
   { url: '/investing-calculator', priority: 0.7, changefreq: 'monthly' },
-  { url: '/akinda-ai', priority: 0.8, changefreq: 'weekly' },
-  
+  { url: '/akinda_ai', priority: 0.8, changefreq: 'weekly' },
+
   // Educational
   { url: '/articles', priority: 0.8, changefreq: 'daily' },
   { url: '/academy', priority: 0.8, changefreq: 'weekly' },
   { url: '/webinars', priority: 0.7, changefreq: 'weekly' },
-  
+
+  // Company & marketing
+  { url: '/about', priority: 0.7, changefreq: 'monthly' },
+  { url: '/about/founder', priority: 0.6, changefreq: 'monthly' },
+  { url: '/our-mission', priority: 0.7, changefreq: 'monthly' },
+  { url: '/for-business', priority: 0.8, changefreq: 'monthly' },
+  { url: '/contact', priority: 0.6, changefreq: 'monthly' },
+  { url: '/community', priority: 0.6, changefreq: 'weekly' },
+  { url: '/shariah-screening-methodology', priority: 0.7, changefreq: 'monthly' },
+
+  // Legal
+  { url: '/privacy-policy', priority: 0.4, changefreq: 'yearly' },
+  { url: '/terms-and-conditions', priority: 0.4, changefreq: 'yearly' },
+  { url: '/disclosures', priority: 0.4, changefreq: 'yearly' },
+
   // Auth
   { url: '/login', priority: 0.5, changefreq: 'monthly' },
   { url: '/sign-up', priority: 0.5, changefreq: 'monthly' },

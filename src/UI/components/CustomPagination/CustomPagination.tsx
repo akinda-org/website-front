@@ -35,6 +35,13 @@ const useStyles = createUseStyles({
     borderBottomRightRadius: "8px",
     borderTop: "none",
     background: "var(--app-surface)",
+    width: "100%",
+    minWidth: 0,
+    boxSizing: "border-box",
+    "@media (max-width: 768px)": {
+      justifyContent: "flex-start",
+      padding: "8px 4px",
+    },
   },
   paginationGroup: {
     display: "flex",
@@ -45,6 +52,12 @@ const useStyles = createUseStyles({
     boxShadow: "0px 1px 2px 0px rgba(10, 13, 18, 0.05)",
     isolation: "isolate",
     background: "var(--app-surface)",
+    flexShrink: 0,
+    "@media (max-width: 768px)": {
+      overflowX: "auto",
+      WebkitOverflowScrolling: "touch",
+      maxWidth: "100%",
+    },
   },
   button: {
     display: "flex",
@@ -63,6 +76,7 @@ const useStyles = createUseStyles({
     lineHeight: "20px",
     color: "var(--app-text)",
     userSelect: "none",
+    flexShrink: 0,
 
     "&:last-child": {
       borderRight: "none",
@@ -82,13 +96,27 @@ const useStyles = createUseStyles({
     paddingLeft: "14px",
     paddingRight: "16px",
     color: "var(--app-text-heading)",
-
+    flexShrink: 0,
     background: "var(--app-surface)",
+    "@media (max-width: 768px)": {
+      minWidth: "36px",
+      paddingLeft: "8px",
+      paddingRight: "8px",
+    },
   },
   nextButton: {
     extend: "prevNextButton",
     paddingLeft: "16px",
     paddingRight: "14px",
+    "@media (max-width: 768px)": {
+      paddingLeft: "8px",
+      paddingRight: "8px",
+    },
+  },
+  prevNextLabel: {
+    "@media (max-width: 768px)": {
+      display: "none",
+    },
   },
   active: {
     backgroundColor: "var(--app-surface-muted)",
@@ -264,7 +292,9 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           <span className={classes.icon}>
             <ArrowLeftIcon />
           </span>
-          {t("pages.common.pagination.previous")}
+          <span className={classes.prevNextLabel}>
+            {t("pages.common.pagination.previous")}
+          </span>
         </button>
 
         {/* Page Numbers */}
@@ -308,7 +338,9 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           disabled={!canGoNext}
           aria-label={t("pages.common.pagination.next")}
         >
-          {t("pages.common.pagination.next")}
+          <span className={classes.prevNextLabel}>
+            {t("pages.common.pagination.next")}
+          </span>
           <span className={classes.icon}>
             <ArrowRightIcon />
           </span>

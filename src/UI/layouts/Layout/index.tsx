@@ -98,6 +98,12 @@ const useStyles = createUseStyles({
       transform: "translateY(0)",
     },
   },
+  /** Stock screener: hide global landing footer on small screens (page has its own content). */
+  stockScreenerFooterWrap: {
+    "@media (max-width: 768px)": {
+      display: "none",
+    },
+  },
 });
 
 /** Same footer as home (LandingFooter): full width, logo, nav, badges, legal block, socials */
@@ -105,6 +111,7 @@ const LANDING_STYLE_FOOTER_PATHS: readonly string[] = [
   Paths.ABOUT_US,
   Paths.ABOUT_FOUNDER,
   Paths.FOR_BUSINESS,
+  Paths.STOCK_SCREENER,
   Paths.OUR_MISSION,
   Paths.CONTACT,
   Paths.SHARIAH_SCREENING_METHODOLOGY,
@@ -157,7 +164,17 @@ const LayoutContent = () => {
             </Content>
           </AntLayout>
         </div>
-        {showLandingFooter && <LandingFooter />}
+        {showLandingFooter && (
+          <div
+            className={
+              pathname === Paths.STOCK_SCREENER
+                ? classes.stockScreenerFooterWrap
+                : undefined
+            }
+          >
+            <LandingFooter />
+          </div>
+        )}
       </div>
     </NotificationWebSocketProvider>
   );

@@ -16,6 +16,7 @@ export const nav = {
   notifications: "Notifications",
   home: "Home",
   marketNews: "Market News",
+  stockScreener: "Stock Screener",
   screening: "Screening",
   insiderBySector: "Insider By Sector",
   dividend: "Dividend",
