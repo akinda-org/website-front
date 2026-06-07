@@ -104,6 +104,7 @@ export const home = {
     aboutFounder: "Об основателе",
     ourMission: "Наша миссия",
     forBusiness: "Для бизнеса",
+    stockScreener: "Скринер акций",
     contactUs: "Связаться с нами",
     screeningMethodology: "Наша методология скрининга",
     privacyPolicy: "Политика конфиденциальности",
