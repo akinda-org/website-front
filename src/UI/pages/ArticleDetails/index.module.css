@@ -3,17 +3,33 @@
     margin: 0 auto;
 }
 
+@media (min-width: 769px) {
+    .container {
+        max-width: 794px;
+    }
+}
+
 .recommendedSection{
-    margin-top: 40px;
+    margin-top: 48px;
+    padding-top: 40px;
+    border-top: 1px solid var(--app-border);
 }
 .recommendedTitle{
     font-size: 30px;
     font-weight: 600;
-    line-height: 38px; 
+    line-height: 38px;
+    margin: 0 0 24px;
 }
 
 .cardGrid{
     display: grid;
-    gap: 20px;
+    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+}
 
+@media (min-width: 600px) {
+    .cardGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+    }
 }
