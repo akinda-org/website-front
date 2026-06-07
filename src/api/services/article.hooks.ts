@@ -22,10 +22,14 @@ export const articleKeys = {
 };
 
 // Get articles list query
-export const useArticles = (query: GetArticlesQuery = {}) => {
+export const useArticles = (
+  query: GetArticlesQuery = {},
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: articleKeys.list(query),
     queryFn: () => getArticles(query),
+    enabled: options?.enabled ?? true,
   });
 };
 

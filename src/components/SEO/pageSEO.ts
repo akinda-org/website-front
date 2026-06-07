@@ -216,12 +216,12 @@ export const PAGE_META_TAGS: Record<string, PageSEOConfig> = {
 
   // For Business (API)
   forBusiness: {
-    title: "For Business | Akinda API — Halal Investment Data",
+    title: "Halal Stock API - Shariah Compliance Data",
     description:
       "Enterprise-grade Shariah-compliant stock data API. AAOIFI screening, AI SEC analysis, and REST endpoints for fintech, banks, and robo-advisors.",
     keywords:
       "akinda api, halal stock api, shariah compliance api, islamic finance api, enterprise halal data, AAOIFI screening api",
-    ogTitle: "For Business | Akinda Halal Stock Data API",
+    ogTitle: "Halal Stock API - Shariah Compliance Data",
     ogDescription:
       "Level up your platform with AAOIFI-compliant halal stock screening via simple REST endpoints.",
     ogImage: DEFAULT_OG_IMAGE,

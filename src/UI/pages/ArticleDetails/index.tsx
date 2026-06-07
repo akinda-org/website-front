@@ -4,6 +4,7 @@ import { ArticleContent } from "../../components/ArticleContent/ArticleContent";
 import styles from "./index.module.css";
 import { useParams } from "react-router-dom";
 import { useArticle } from "../../../api/services/article.hooks";
+import { RelatedArticles } from "./RelatedArticles";
 
 export default function ArticleDetails() {
   const { slug } = useParams<{ slug: string }>();
@@ -43,6 +44,12 @@ export default function ArticleDetails() {
         readTime={`${article.read_time} min read`}
         image={article.images?.[0]}
         createdAt={formattedDate}
+      />
+      <RelatedArticles
+        articleId={article.id}
+        categoryId={
+          article.categories?.[0]?.id ?? article.category_ids?.[0]
+        }
       />
     </div>
   );

@@ -26,6 +26,7 @@ import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/T
 import styles from "./StockAnalyses.module.css";
 import { StockAnalysesPageHeader } from "./StockAnalysesTableTitle";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
+import { getStockAnalysisCategoryLabel } from "./stockCategoryLabel";
 import { useTranslation } from "react-i18next";
 import { usePageSEO } from "../../../components/SEO";
 
@@ -274,12 +275,14 @@ interface MobileCardProps {
   record: StockAnalysis;
   isExpanded: boolean;
   onToggle: () => void;
+  categories?: { id: string; name: string }[];
 }
 
 const MobileCard: React.FC<MobileCardProps> = ({
   record,
   isExpanded,
   onToggle,
+  categories,
 }) => {
   const { t } = useTranslation();
   const initial = (record.company || record.ticket || "?")
@@ -356,10 +359,10 @@ const MobileCard: React.FC<MobileCardProps> = ({
             </div>
             <div className={styles.mobileCardField}>
               <div className={styles.mobileCardLabel}>
-                {t("pages.stockAnalyses.columns.givenBy")}
+                {t("pages.stockAnalyses.columns.category")}
               </div>
               <div className={styles.mobileCardValue}>
-                {record.given_by || "-"}
+                {getStockAnalysisCategoryLabel(record, categories, t)}
               </div>
             </div>
           </div>
@@ -374,7 +377,7 @@ const MobileCard: React.FC<MobileCardProps> = ({
                     <span
                       className={`${styles.mobileCardSignalBadge} ${getSignalBadgeClass(String(record.updated_result))}`}
                     >
-                      {formatSignalLabel(String(record.updated_at))}
+                      {formatSignalLabel(String(record.updated_result))}
                     </span>
                     {record.data_analytic_updated && (
                       <span className={styles.mobileCardSignalDate}>
@@ -744,6 +747,7 @@ export default function StockAnalyses() {
               <MobileCard
                 key={record.id}
                 record={record}
+                categories={categoriesResponse?.data}
                 isExpanded={expandedCardId === record.id}
                 onToggle={() =>
                   setExpandedCardId(

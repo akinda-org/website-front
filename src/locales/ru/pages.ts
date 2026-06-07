@@ -791,6 +791,7 @@ export const pages = {
       sector: "Сектор",
       ticker: "Тикер",
       givenBy: "Автор",
+      category: "Категория",
       signal: "Сигнал",
       date: "Дата",
       update: "Обновление",
@@ -1123,6 +1124,7 @@ export const pages = {
     emptyState: "Статьи не найдены",
     back: "← Назад",
     copyLink: "Копировать ссылку",
+    relatedTopics: "Похожие темы",
     deleteModal: {
       title: "Удалить статью",
       subtitle: "Удалить статью «{{title}}»? Это действие нельзя отменить.",

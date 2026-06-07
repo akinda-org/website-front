@@ -1,0 +1,145 @@
+.cardLink {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+}
+
+.cardImage {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  background-color: var(--app-muted);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.cardImage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.imageSkeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: relatedCardLoading 1.5s infinite;
+  border-radius: 8px;
+}
+
+@keyframes relatedCardLoading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.imageLoading {
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.imageLoaded {
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.imageError {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--app-muted);
+  border-radius: 8px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cardTitle {
+  color: var(--app-text-heading);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.readTime {
+  color: var(--app-brand-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.skeletonImage {
+  width: 100%;
+  padding-bottom: 56.25%;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: relatedCardLoading 1.5s infinite;
+}
+
+.skeletonTitle {
+  height: 16px;
+  width: 100%;
+  border-radius: 4px;
+  background: #f0f0f0;
+}
+
+.skeletonTitleShort {
+  height: 16px;
+  width: 70%;
+  border-radius: 4px;
+  background: #f0f0f0;
+}
+
+.skeletonMeta {
+  height: 12px;
+  width: 40%;
+  border-radius: 4px;
+  background: #f0f0f0;
+}
