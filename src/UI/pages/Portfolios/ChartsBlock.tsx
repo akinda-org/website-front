@@ -105,9 +105,9 @@ export default function ChartsBlock({
   if (isLoading) {
     return (
       <div className={styles.wrapper}>
-        <h1 className={styles.heading}>
+        <h2 className={styles.heading}>
           {t("pages.portfolios.charts.symbolDistribution")}
-        </h1>
+        </h2>
         <div className={styles.blocks}>
           <div className={styles.block}>
             {t("pages.portfolios.charts.loading")}
@@ -146,9 +146,9 @@ export default function ChartsBlock({
     <div className={styles.row}>
       {sectorData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>
+          <h2 className={styles.heading}>
             {t("pages.portfolios.charts.sectorAllocation")}
-          </h1>
+          </h2>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>
@@ -195,9 +195,9 @@ export default function ChartsBlock({
 
       {industryData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>
+          <h2 className={styles.heading}>
             {t("pages.portfolios.charts.industryAllocation")}
-          </h1>
+          </h2>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>

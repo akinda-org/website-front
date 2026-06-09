@@ -1,3 +1,10 @@
+.pageTitle {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--app-text-heading);
+}
+
 /* Hide long intro copy on narrow viewports (below 765px wide) */
 .pageSubtitle {
   font-size: 16px;

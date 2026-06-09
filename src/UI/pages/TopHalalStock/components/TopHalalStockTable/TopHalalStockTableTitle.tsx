@@ -35,16 +35,7 @@ export const TopHalalStockTableTitle: React.FC<
   return (
     <Flex justify="space-between" style={{ marginBottom: 24 }} gap={24}>
       <div style={{ flex: 1 }}>
-        <div
-          style={{
-            fontSize: 24,
-            fontWeight: 600,
-            color: "var(--app-text-heading)",
-            marginBottom: 4,
-          }}
-        >
-          {t("pages.topHalal.title")}
-        </div>
+        <h1 className={styles.pageTitle}>{t("pages.topHalal.title")}</h1>
         <div className={styles.pageSubtitle}>{t("pages.topHalal.subtitle")}</div>
       </div>
       <div style={{ minWidth: 220 }}>

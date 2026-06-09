@@ -764,8 +764,21 @@ export const pages = {
       shariahReport,
     },
   },
+  akindaAi: {
+    pageTitle: "Ai analysis",
+  },
+  games: {
+    pageTitle: "Investing games",
+  },
+  backtesting: {
+    pageTitle: "Backtesting Portfolio",
+  },
+  readyMadePortfolio: {
+    pageTitle: "Ready-made Portfolio",
+    holdingsTitle: "Portfolio holdings",
+  },
   stockAnalyses: {
-    title: "Stock Analyses",
+    title: "Investing Signals",
     all: "All",
     selectCategory: "Select category",
     addStock: "Add stock",
@@ -817,6 +830,7 @@ export const pages = {
       delete: "Delete",
     },
     pageTitle: "My portfolio",
+    holdingsTitle: "Holdings",
     pageSubtitle:
       "Manage your personal halal investments, holdings, and compliance status in one secure dashboard.",
     defaultPortfolioName: "My Portfolio 2025",
@@ -1178,7 +1192,7 @@ export const pages = {
     },
   },
   webinars: {
-    title: "Akinda Webinars",
+    title: "Investing Webinars",
     categoriesTitle: "Article Categories",
     addWebinar: "Add Webinar",
     loading: "Loading webinars...",

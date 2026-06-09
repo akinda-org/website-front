@@ -251,8 +251,8 @@ export const RecommendCard = () => {
           </div>
         ) : analytics ? (
           <>
-            <div className={styles.overtitle}>{overtitle ?? "—"}</div>
-            <div className={styles.title}>
+            <p className={styles.overtitle}>{overtitle ?? "—"}</p>
+            <h1 className={styles.title}>
               {companyProfile?.companyName ?? analytics.symbol}
               {halalStatus ? (
                 <Tag
@@ -274,9 +274,9 @@ export const RecommendCard = () => {
                     .replace(/\b\w/g, (char) => char.toUpperCase())}
                 </Tag>
               ) : null}
-            </div>
+            </h1>
             <div className={styles.subtitle}>
-              <div className={styles.price}>{priceDisplay}</div>
+              <h3 className={styles.price}>{priceDisplay}</h3>
               <div className={joinClasses(styles.stats, statsClassName)}>
                 <ChangeIcon />
                 {changeDisplay}

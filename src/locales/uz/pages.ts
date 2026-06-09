@@ -770,8 +770,21 @@ export const pages = {
       shariahReport,
     },
   },
+  akindaAi: {
+    pageTitle: "AI tahlili",
+  },
+  games: {
+    pageTitle: "Investitsiya o'yinlari",
+  },
+  backtesting: {
+    pageTitle: "Portfel backtestingi",
+  },
+  readyMadePortfolio: {
+    pageTitle: "Tayyor portfel",
+    holdingsTitle: "Portfel tarkibi",
+  },
   stockAnalyses: {
-    title: "Aksiyalar tahlili",
+    title: "Investitsiya signallari",
     all: "Barchasi",
     selectCategory: "Toifani tanlang",
     addStock: "Aksiya qo'shish",
@@ -823,6 +836,7 @@ export const pages = {
       delete: "o'chirish",
     },
     pageTitle: "Mening portfelim",
+    holdingsTitle: "Pozitsiyalar",
     pageSubtitle:
       "Shaxsiy halol investitsiyalar, pozitsiyalar va muvofiqlikni bitta xavfsiz panelda boshqaring.",
     defaultPortfolioName: "Mening portfelim 2025",
@@ -1186,7 +1200,7 @@ export const pages = {
     },
   },
   webinars: {
-    title: "Akinda vebinarlari",
+    title: "Investitsiya vebinarlari",
     categoriesTitle: "Maqola kategoriyalari",
     addWebinar: "Vebinar qo'shish",
     loading: "Vebinarlar yuklanmoqda...",
