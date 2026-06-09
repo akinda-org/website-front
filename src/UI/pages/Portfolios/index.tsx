@@ -22,6 +22,7 @@ import { Flex } from "antd";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { usePageSEO } from "../../../components/SEO";
+import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 const PortfoliosContent: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -141,6 +142,7 @@ const PortfoliosContent: React.FC = () => {
 
   return (
     <>
+      <PageTitle withoutMb>{t("pages.portfolios.pageTitle")}</PageTitle>
       <TopBlockPortfolios onAddSymbol={() => setIsAddSymbolModalOpen(true)} />
       <>
         {isEmpty ? (

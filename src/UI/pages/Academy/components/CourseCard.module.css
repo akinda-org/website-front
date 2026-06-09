@@ -23,15 +23,6 @@
   transform: none;
 }
 
-.cardStatic {
-  cursor: default;
-}
-
-.cardStatic:hover {
-  box-shadow: none;
-  transform: none;
-}
-
 .cardLocked .image img {
   filter: grayscale(0.4);
   opacity: 0.6;

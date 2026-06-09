@@ -80,13 +80,25 @@ export default function PublicPortfolio() {
     );
   }
 
+  const isReadyMade = hash === READY_MADE_PORTFOLIO_HASH;
+  const pageHeading = isReadyMade
+    ? t("pages.readyMadePortfolio.pageTitle")
+    : data.folder.name;
+
   return (
     <>
+      <header className={styles.header}>
+        <h1 className={styles.folderTitle}>{pageHeading}</h1>
+      </header>
       {data.portfolios && data.portfolios.length > 0 ? (
         <div>
           <Table
             title={() => (
-              <div className={styles.tableTitle}>{data.folder.name}</div>
+              <h2 className={styles.tableTitle}>
+                {isReadyMade
+                  ? t("pages.readyMadePortfolio.holdingsTitle")
+                  : t("pages.portfolios.holdingsTitle")}
+              </h2>
             )}
             bordered
             scroll={{ x: 1000 }}

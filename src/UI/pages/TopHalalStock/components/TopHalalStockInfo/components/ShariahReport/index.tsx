@@ -415,7 +415,7 @@ export default function ShariahReport() {
 
       <div className={styles.screeningGrid}>
         <div>
-          <p className={styles.sectionLabel}>{t(`${P}businessScreening`)}</p>
+          <h3 className={styles.sectionLabel}>{t(`${P}businessScreening`)}</h3>
           <button
             type="button"
             className={`${styles.screeningCard} ${metric === "business-activity" ? styles.screeningCardSelected : ""}`}
@@ -433,7 +433,7 @@ export default function ShariahReport() {
         </div>
 
         <div>
-          <p className={styles.sectionLabel}>{t(`${P}financialScreening`)}</p>
+          <h3 className={styles.sectionLabel}>{t(`${P}financialScreening`)}</h3>
           <div className={styles.financialCards}>
             <button
               type="button"

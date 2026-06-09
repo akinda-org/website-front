@@ -50,9 +50,9 @@ export function AcademyLearnerView() {
             <section key={level} className={styles.section}>
               <div className={styles.sectionHeader}>
                 <div className={styles.headingRow}>
-                  <span className={`${styles.levelBadge} ${meta.className}`}>
+                  <h2 className={`${styles.levelBadge} ${meta.className}`}>
                     {t(meta.labelKey)}
-                  </span>
+                  </h2>
                   <span className={styles.count}>
                     {t("pages.academy.coursesCount", { count: courses.length })}
                   </span>

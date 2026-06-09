@@ -1,6 +1,7 @@
 import { createUseStyles } from "react-jss";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { LockDisplay } from "../LockDisplay/LockDisplay";
+import { PageTitle } from "../PageTitle/PageTitle";
 
 const useStyles = createUseStyles(() => ({
   container: {
@@ -23,9 +24,10 @@ const useStyles = createUseStyles(() => ({
 interface EmbeddedAppFrameProps {
   src: string;
   title: string;
+  heading?: string;
 }
 
-export function EmbeddedAppFrame({ src, title }: EmbeddedAppFrameProps) {
+export function EmbeddedAppFrame({ src, title, heading }: EmbeddedAppFrameProps) {
   const { user } = useAuth();
   const classes = useStyles();
 
@@ -35,6 +37,7 @@ export function EmbeddedAppFrame({ src, title }: EmbeddedAppFrameProps) {
 
   return (
     <div className={classes.container}>
+      {heading ? <PageTitle withoutMb>{heading}</PageTitle> : null}
       <iframe
         src={src}
         className={classes.iframe}
