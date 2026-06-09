@@ -19,7 +19,7 @@ export function formatLastScanned(
   iso: string | undefined,
   locale: string,
 ): string | null {
-  if (!iso?.trim()) return null;
+  if (typeof iso !== "string" || !iso.trim()) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat(locale, {
@@ -54,34 +54,41 @@ export interface RevenueSourceLine {
   pct: string;
 }
 
-export function parseRevenueSource(
-  raw: string | null | undefined,
-): RevenueSourceLine[] {
-  if (!raw?.trim()) return [];
+function mapRevenueSourceItem(item: unknown): RevenueSourceLine {
+  if (typeof item !== "object" || item === null) {
+    return { name: String(item), pct: "—" };
+  }
+  const record = item as Record<string, unknown>;
+  const name =
+    (typeof record.name === "string" && record.name) ||
+    (typeof record.label === "string" && record.label) ||
+    "—";
+  const pctValue =
+    record.percentage ?? record.pct ?? record.percent ?? record.value;
+  const pct =
+    typeof pctValue === "number"
+      ? formatPercent(pctValue)
+      : typeof pctValue === "string"
+        ? pctValue.includes("%")
+          ? pctValue
+          : `${pctValue}%`
+        : "—";
+  return { name, pct };
+}
+
+function mapRevenueSourceItems(parsed: unknown): RevenueSourceLine[] {
+  if (!Array.isArray(parsed)) return [];
+  return parsed.map(mapRevenueSourceItem);
+}
+
+/** API may return JSON strings or already-parsed arrays. */
+export function parseRevenueSource(raw: unknown): RevenueSourceLine[] {
+  if (raw == null) return [];
+  if (Array.isArray(raw)) return mapRevenueSourceItems(raw);
+  if (typeof raw !== "string") return [];
+  if (!raw.trim()) return [];
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.map((item) => {
-      if (typeof item !== "object" || item === null) {
-        return { name: String(item), pct: "—" };
-      }
-      const record = item as Record<string, unknown>;
-      const name =
-        (typeof record.name === "string" && record.name) ||
-        (typeof record.label === "string" && record.label) ||
-        "—";
-      const pctValue =
-        record.percentage ?? record.pct ?? record.percent ?? record.value;
-      const pct =
-        typeof pctValue === "number"
-          ? formatPercent(pctValue)
-          : typeof pctValue === "string"
-            ? pctValue.includes("%")
-              ? pctValue
-              : `${pctValue}%`
-            : "—";
-      return { name, pct };
-    });
+    return mapRevenueSourceItems(JSON.parse(raw));
   } catch {
     return [];
   }

@@ -54,11 +54,11 @@ export const PAGE_SEO = {
       "portfolio management, halal portfolio, investment tracking, portfolio optimization, sharia-compliant portfolio",
   },
   academy: {
-    title: "Investment Academy | Akinda - Halal Investment Platform",
+    title: "Halal Investing Courses - Akinda Academy",
     description:
-      "Learn about halal investing, Islamic finance, and portfolio management through our comprehensive educational resources.",
+      "Explore halal investing courses at Akinda Academy. Learn Muslim investing, halal stock strategies, and portfolio skills with beginner, intermediate, and advanced lessons in English and Uzbek.",
     keywords:
-      "investment education, halal investing course, islamic finance education, investment academy, portfolio management course",
+      "halal investing courses, akinda academy, muslim investing, halal stock investing, islamic finance education, learn halal investing",
   },
   articles: {
     title: "Investment Articles | Akinda - Halal Investment Platform",

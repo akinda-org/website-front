@@ -236,24 +236,26 @@ export const financeMenuItem: MenuItem = {
   icon: <PieChartIcon />,
 };
 
-export const menuItems = {
-  "super-admin": [
-    [
-      homeMenuItem,
-      dashboardMenuItem,
-      marketNewsMenuItem,
-      usersMenuItem,
-      adminRolesMenuItem,
-      subscriptionsMenuItem,
-      subscriptionMatrixMenuItem,
-      promocodesMenuItem,
-      financeMenuItem,
-    ],
-    [stockAnalysesMenuItem, topHalalStocksMenuItem, stockScreenerMenuItem, myPortfolioMenuItem],
-    [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
-    [webinarsMenuItem, supportTicketsMenuItem, notificationsMenuItem],
-    [akindaAiMenuItem, gamesMenuItem, communityMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+const superAdminMenu = [
+  [
+    homeMenuItem,
+    dashboardMenuItem,
+    usersMenuItem,
+    adminRolesMenuItem,
+    subscriptionsMenuItem,
+    subscriptionMatrixMenuItem,
+    promocodesMenuItem,
+    financeMenuItem,
   ],
+  [stockAnalysesMenuItem, topHalalStocksMenuItem, stockScreenerMenuItem, myPortfolioMenuItem],
+  [academyMenuItem, articlesMenuItem, articleCategoriesMenuItem],
+  [webinarsMenuItem, notificationsMenuItem],
+  [akindaAiMenuItem, gamesMenuItem, communityMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
+];
+
+export const menuItems = {
+  "super-admin": superAdminMenu,
+  owner: superAdminMenu,
   admin: [
     [
       dashboardMenuItem,
@@ -289,6 +291,7 @@ export const menuItems = {
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
+      academyMenuItem,
       articlesMenuItem,
       webinarsMenuItem,
     ],
@@ -312,6 +315,7 @@ export const menuItems = {
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
+      academyMenuItem,
       articlesMenuItem,
       webinarsMenuItem,
       subscriptionsMenuItem,
@@ -326,6 +330,7 @@ export const menuItems = {
       stockAnalysesMenuItem,
       myPortfolioMenuItem,
       readyMadePortfolioMenuItem,
+      academyMenuItem,
       articlesMenuItem,
       webinarsMenuItem,
     ],
