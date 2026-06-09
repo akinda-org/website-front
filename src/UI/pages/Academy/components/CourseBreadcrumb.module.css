@@ -1,0 +1,40 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--colors-text-text-tertiary-600, #535862);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.link:hover {
+  color: var(--colors-text-text-brand-secondary-700, #6941c6);
+}
+
+.separator {
+  color: var(--colors-text-text-quaternary-500, #717680);
+  flex-shrink: 0;
+}
+
+.current {
+  color: var(--colors-text-text-primary-900, #181d27);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+}

@@ -76,14 +76,14 @@ export const PAGE_META_TAGS: Record<string, PageSEOConfig> = {
 
   // Academy
   academy: {
-    title: "Investment Academy | Learn Halal Investing & Islamic Finance",
+    title: "Halal Investing Courses - Akinda Academy",
     description:
-      "Learn about Halal investing, Islamic finance principles, and portfolio management through comprehensive educational resources and expert guidance.",
+      "Explore halal investing courses at Akinda Academy. Learn Muslim investing, halal stock strategies, and portfolio skills with beginner, intermediate, and advanced lessons in English and Uzbek.",
     keywords:
-      "investment education, halal investing course, islamic finance education, investment academy, portfolio management training, learn halal investing",
-    ogTitle: "Investment Academy | Learn Halal Investing",
+      "halal investing courses, akinda academy, muslim investing, halal stock investing, islamic finance education, learn halal investing, investment courses uzbekistan",
+    ogTitle: "Halal Investing Courses - Akinda Academy",
     ogDescription:
-      "Master Halal investing and Islamic finance with our comprehensive educational resources.",
+      "Learn halal investing step by step with Akinda Academy—from Muslim investing basics to advanced portfolio strategies.",
     ogImage: DEFAULT_OG_IMAGE,
     canonical: "https://akinda.io/academy",
   },

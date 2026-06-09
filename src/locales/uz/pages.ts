@@ -1151,6 +1151,40 @@ export const pages = {
       delete: "o'chirish",
     },
   },
+  academy: {
+    seo: {
+      title: "Halol investitsiya kurslari — Akinda Akademiyasi",
+      description:
+        "Akinda Akademiyasida halol investitsiya kurslarini o'rganing. Musulmon investitsiyasi, halol aksiyalar va portfel strategiyasi bo'yicha boshlang'ich, o'rta va ilg'or darajadagi darslar — ingliz va o'zbek tillarida.",
+      keywords:
+        "halol investitsiya kurslari, akinda akademiyasi, musulmon investitsiyasi, halol aksiyalar, islomiy moliya, investitsiyani o'rganish",
+    },
+    pageTitle: "Halol investitsiya kurslari",
+    pageDescription:
+      "Akinda Akademiyasi bilan halol investitsiyani o'rganing. Musulmon investitsiyasi, halol aksiyalar va portfel strategiyasi bo'yicha kurslar — boshlang'ichdan ilg'or darajagacha, ingliz va o'zbek tillarida.",
+    levels: {
+      beginner: "Boshlang'ich",
+      intermediate: "O'rta",
+      advanced: "Ilg'or",
+      beginnerSubtitle: "Asoslardan boshlang.",
+      intermediateSubtitle: "Bilimlaringizni chuqurlashtiring.",
+      advancedSubtitle: "Professional darajadagi strategiyalarni o'zlashtiring.",
+    },
+    coursesCount: "{{count}} ta kurs",
+    comingSoon: "Tez orada",
+    languages: {
+      english: "Inglizcha",
+      uzbek: "O'zbekcha",
+    },
+    courses: {
+      howToUseAkinda: "Akinda'dan qanday foydalanish",
+      muslimInvesting: "Musulmon investitsiyasi",
+      halalStockInvesting: "Halol aksiyalarga investitsiya",
+      moreComingSoon: "Tez orada yangi kurslar",
+      investingPro1: "Investing Pro 1",
+      investingPro2: "Investing Pro 2",
+    },
+  },
   webinars: {
     title: "Akinda vebinarlari",
     categoriesTitle: "Maqola kategoriyalari",

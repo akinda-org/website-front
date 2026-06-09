@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "antd/dist/reset.css";
 import { AuthProvider } from "./api/auth/AuthProvider.tsx";
 import { App as AntApp } from "antd";
-import { NuqsAdapter } from "nuqs/adapters/react-router";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { I18nAntdProvider } from "./i18n/I18nAntdProvider";
 

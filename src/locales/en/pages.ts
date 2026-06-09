@@ -1143,6 +1143,40 @@ export const pages = {
       delete: "Delete",
     },
   },
+  academy: {
+    seo: {
+      title: "Halal Investing Courses - Akinda Academy",
+      description:
+        "Explore halal investing courses at Akinda Academy. Learn Muslim investing, halal stock strategies, and portfolio skills with beginner, intermediate, and advanced lessons in English and Uzbek.",
+      keywords:
+        "halal investing courses, akinda academy, muslim investing, halal stock investing, islamic finance education, learn halal investing",
+    },
+    pageTitle: "Halal Investing Courses",
+    pageDescription:
+      "Learn halal investing with Akinda Academy. Explore courses on Muslim investing, halal stocks, and portfolio strategy—from beginner basics to advanced pro lessons, available in English and Uzbek.",
+    levels: {
+      beginner: "Beginner",
+      intermediate: "Intermediate",
+      advanced: "Advanced",
+      beginnerSubtitle: "Start here with the fundamentals.",
+      intermediateSubtitle: "Build on the basics and go deeper.",
+      advancedSubtitle: "Master pro-level strategies.",
+    },
+    coursesCount: "{{count}} courses",
+    comingSoon: "Coming soon",
+    languages: {
+      english: "English",
+      uzbek: "Uzbek",
+    },
+    courses: {
+      howToUseAkinda: "How to use Akinda",
+      muslimInvesting: "Muslim Investing",
+      halalStockInvesting: "Halal Stock Investing",
+      moreComingSoon: "More courses coming soon",
+      investingPro1: "Investing Pro 1",
+      investingPro2: "Investing Pro 2",
+    },
+  },
   webinars: {
     title: "Akinda Webinars",
     categoriesTitle: "Article Categories",

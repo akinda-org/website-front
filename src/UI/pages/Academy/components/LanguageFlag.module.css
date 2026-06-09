@@ -1,0 +1,27 @@
+.wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(10, 13, 18, 0.08);
+}
+
+.label {
+  color: var(--colors-text-text-tertiary-600, #535862);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+@media screen and (max-width: 560px) {
+  .label {
+    display: none;
+  }
+}
