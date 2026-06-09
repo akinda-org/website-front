@@ -23,6 +23,8 @@ const __dirname = path.dirname(__filename);
 const API_BASE_URL = process.env.API_BASE_URL || 'https://api.akinda.io';
 const SITE_URL = 'https://akinda.io';
 const OUTPUT_FILE = path.join(__dirname, '../public/sitemap.xml');
+const SYMBOLS_SITEMAP_FILE = path.join(__dirname, '../public/sitemap_symbols.xml');
+const SITEMAP_INDEX_FILE = path.join(__dirname, '../public/sitemap_index.xml');
 
 // Public indexable pages (must match src/router/paths.ts routes)
 const staticPages = [
@@ -113,6 +115,26 @@ function generateUrlEntry(url, lastmod, changefreq, priority) {
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
+}
+
+/**
+ * Refresh sitemap index so robots.txt / Search Console point at up-to-date child sitemaps.
+ */
+function generateSitemapIndex(staticLastmod, symbolsLastmod) {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>${SITE_URL}/sitemap.xml</loc>
+    <lastmod>${staticLastmod}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${SITE_URL}/sitemap_symbols.xml</loc>
+    <lastmod>${symbolsLastmod}</lastmod>
+  </sitemap>
+</sitemapindex>
+`;
+
+  fs.writeFileSync(SITEMAP_INDEX_FILE, xml, 'utf8');
 }
 
 /**
@@ -218,8 +240,15 @@ async function generateSitemap() {
 
   // Write to file
   fs.writeFileSync(OUTPUT_FILE, xml, 'utf8');
+
+  const symbolsLastmod = fs.existsSync(SYMBOLS_SITEMAP_FILE)
+    ? fs.statSync(SYMBOLS_SITEMAP_FILE).mtime.toISOString().split('T')[0]
+    : today;
+  generateSitemapIndex(today, symbolsLastmod);
+
   console.log(`✅ Sitemap generated successfully!`);
   console.log(`📄 Output: ${OUTPUT_FILE}`);
+  console.log(`📄 Index: ${SITEMAP_INDEX_FILE}`);
   console.log(`📊 Total URLs: ${staticPages.length + dynamicContent.articles.length + dynamicContent.reports.length + dynamicContent.webinars.length + dynamicContent.stocks.length}`);
 }
 
