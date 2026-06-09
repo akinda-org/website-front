@@ -1,0 +1,129 @@
+.container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  align-items: flex-start;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 420px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.85;
+}
+
+.playButton {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 64px;
+  height: 64px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 64px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.courseTitle {
+  margin: 16px 0 4px;
+  color: var(--colors-text-text-primary-900, #181d27);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.lessonNav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 4px;
+}
+
+.navButton {
+  flex: 1;
+}
+
+.lessonLabel {
+  color: #6941c6;
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.description {
+  color: var(--colors-text-text-tertiary-600, #535862);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 14px;
+  line-height: 20px;
+  margin: 0;
+}
+
+.sidebar {
+  width: 360px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid var(--Colors-Border-border-secondary, #e9eaeb);
+  background: var(--Colors-Background-bg-primary, #fff);
+  overflow: hidden;
+  position: sticky;
+  top: 20px;
+}
+
+.sidebarHeader {
+  padding: 16px;
+  border-bottom: 1px solid var(--Colors-Border-border-secondary, #e9eaeb);
+}
+
+.sidebarTitle {
+  color: var(--colors-text-text-primary-900, #181d27);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  margin-bottom: 12px;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progressText {
+  flex-shrink: 0;
+  color: var(--colors-text-text-tertiary-600, #535862);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    position: static;
+  }
+}

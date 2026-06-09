@@ -60,6 +60,7 @@ export const Paths = {
   REPORTS_DETAILS_ID: "/reports/details/:id",
   ACADEMY: "/academy",
   COURSE_INFO_ID: "/course-info/:id",
+  COURSE_DASHBOARD_ID: "/course-dashboard/:id",
   MARKET_NEWS: "/market-news",
   SCREENING: "/screening",
   INSIDER_BY_SECTOR: "/insider-by-sector",
@@ -102,6 +103,8 @@ export const PathGenerators = {
   NOTIFICATIONS_DETAIL_ID: (id: string) =>
     Paths.NOTIFICATIONS_DETAILS_ID.replace(":id", id),
   COURSE_INFO_ID: (id: string) => Paths.COURSE_INFO_ID.replace(":id", id),
+  COURSE_DASHBOARD_ID: (id: string) =>
+    Paths.COURSE_DASHBOARD_ID.replace(":id", id),
   ARTICLES_CREATE_ID: (slug: string) =>
     Paths.ARTICLES_CREATE_ID.replace(":slug", slug),
   WEBINARS_CREATE_ID: (id: string) =>

@@ -30,6 +30,8 @@ const Swot = lazyWithRetry(() => import("./components/Swot"));
 const Ownership = lazyWithRetry(() => import("./components/Ownership"));
 const Peers = lazyWithRetry(() => import("./components/Peers"));
 
+const STOCK_TAB_KEYS = new Set(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+
 export default function TopHalalStockInfo() {
   const { t } = useTranslation();
   const { symbol } = useParams<{ symbol: string }>();
@@ -67,7 +69,8 @@ export default function TopHalalStockInfo() {
 
   const [activeTab, setActiveTab] = useQueryState("tab", {
     defaultValue: "1",
-    parse: (value) => value || "1",
+    parse: (value) =>
+      value && STOCK_TAB_KEYS.has(value) ? value : "1",
     serialize: (value) => value,
   });
 
@@ -87,16 +90,22 @@ export default function TopHalalStockInfo() {
 
   useLayoutEffect(() => {
     if (legacyTabMigrated.current || typeof window === "undefined") return;
-    const tab = new URLSearchParams(window.location.search).get("tab");
-    if (!tab) {
-      legacyTabMigrated.current = true;
+    legacyTabMigrated.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (!tab) return;
+
+    // Pre-Shariah tab layout: 9 = Dividends, 10 = Peers (now 8 + sub-view, 9).
+    if (tab === "10") {
+      void setActiveTab("9");
       return;
     }
-    if (["5", "6", "7", "8", "9", "10"].includes(tab)) {
-      legacyTabMigrated.current = true;
-      void setActiveTab(String(Number(tab) - 1));
+    if (tab === "9" && params.get("earningsView") !== "dividends") {
+      void setActiveTab("8");
+      void setEarningsView("dividends");
     }
-  }, [setActiveTab, setRatingView]);
+  }, [setActiveTab, setEarningsView]);
 
   useEffect(() => {
     preloadTradingViewScript();
@@ -116,7 +125,7 @@ export default function TopHalalStockInfo() {
 
   const onChange = useCallback(
     (key: string) => {
-      setActiveTab(key);
+      void setActiveTab(key);
     },
     [setActiveTab],
   );

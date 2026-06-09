@@ -7,11 +7,11 @@ export interface ShariahScreeningResponse {
   compliant_revenue_perc: number;
   doubtful_revenue_dollar: number;
   doubtful_revenue_perc: number;
-  doubtful_revenue_source: string | null;
-  halal_revenue_source: string | null;
+  doubtful_revenue_source: string | unknown[] | null;
+  halal_revenue_source: string | unknown[] | null;
   non_compliant_revenue_dollar: number;
   non_compliant_revenue_perc: number;
-  non_compliant_revenue_source: string | null;
+  non_compliant_revenue_source: string | unknown[] | null;
   debt_ratio: number;
   debt_ratio_dollar: number;
   liquidity_ratio: number;

@@ -105,6 +105,9 @@ const PublicPortfolio = lazyWithRetry(
   () => import("../UI/pages/PublicPortfolio"),
 );
 const CourseInfo = lazyWithRetry(() => import("../UI/pages/CourseInfo"));
+const CourseDashboard = lazyWithRetry(
+  () => import("../UI/pages/CourseDashboard"),
+);
 const MarketNews = lazyWithRetry(() => import("../UI/pages/MarketNews"));
 const Summary = lazyWithRetry(() => import("../UI/pages/Summary"));
 const NotFound = lazyWithRetry(() => import("../UI/pages/NotFound"));
@@ -431,6 +434,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <CourseInfo />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.COURSE_DASHBOARD_ID,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <CourseDashboard />
           </Suspense>
         ),
       },

@@ -7,7 +7,8 @@ import {
   MinusOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useQueryState } from "nuqs";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../../../components/CustomAntdComponents/Button";
 import { useFinancialAnalytics } from "../../../../../../api/services/financial-integration.hooks";
@@ -126,7 +127,11 @@ export const RecommendCard = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { symbol = "" } = useParams<{ symbol: string }>();
-  const [, setSearchParams] = useSearchParams();
+  const [, setActiveTab] = useQueryState("tab", {
+    defaultValue: "1",
+    parse: (value) => value || "1",
+    serialize: (value) => value,
+  });
   const [isAddToWatchlistModalOpen, setIsAddToWatchlistModalOpen] =
     useState(false);
   const { data, isLoading, error } = useFinancialAnalytics(
@@ -180,14 +185,7 @@ export const RecommendCard = () => {
   const halalStatus = analytics?.halal_status;
 
   const openShariahReportTab = () => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", SHARIAH_REPORT_TAB_KEY);
-        return next;
-      },
-      { replace: false },
-    );
+    void setActiveTab(SHARIAH_REPORT_TAB_KEY);
   };
 
   const onHalalStatusKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
