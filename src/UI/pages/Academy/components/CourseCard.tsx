@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { AcademyCourse } from "../academyData";
+import { LanguageFlag } from "./LanguageFlag";
 import styles from "./CourseCard.module.css";
 
 interface CourseCardProps {
@@ -19,6 +20,9 @@ export function CourseCard({ course }: CourseCardProps) {
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>{courseTitle}</h3>
+        <div className={styles.footer}>
+          <LanguageFlag language={course.language} />
+        </div>
       </div>
     </div>
   );

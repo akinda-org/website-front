@@ -18,6 +18,7 @@
 }
 
 .heading {
+  margin: 0 0 16px;
   color: var(--app-text-heading);
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-xl, 20px);

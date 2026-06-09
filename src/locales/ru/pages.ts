@@ -769,8 +769,21 @@ export const pages = {
       shariahReport,
     },
   },
+  akindaAi: {
+    pageTitle: "AI-анализ",
+  },
+  games: {
+    pageTitle: "Инвестиционные игры",
+  },
+  backtesting: {
+    pageTitle: "Бэктестинг портфеля",
+  },
+  readyMadePortfolio: {
+    pageTitle: "Готовый портфель",
+    holdingsTitle: "Состав портфеля",
+  },
   stockAnalyses: {
-    title: "Анализ акций",
+    title: "Инвестиционные сигналы",
     all: "Все",
     selectCategory: "Выберите категорию",
     addStock: "Добавить акцию",
@@ -822,6 +835,7 @@ export const pages = {
       delete: "Удалить",
     },
     pageTitle: "Мой портфель",
+    holdingsTitle: "Позиции",
     pageSubtitle:
       "Управляйте халяльными инвестициями, позициями и статусом соответствия в одном защищённом разделе.",
     defaultPortfolioName: "Мой портфель 2025",
@@ -1180,7 +1194,7 @@ export const pages = {
     },
   },
   webinars: {
-    title: "Вебинары Akinda",
+    title: "Инвестиционные вебинары",
     categoriesTitle: "Категории статей",
     addWebinar: "Добавить вебинар",
     loading: "Загрузка вебинаров...",

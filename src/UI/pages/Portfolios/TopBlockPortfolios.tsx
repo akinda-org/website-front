@@ -42,7 +42,7 @@ export const TopBlockPortfolios: React.FC<TopBlockPortfoliosProps> = ({
       <div className={styles.leftSection}>
         <div className={styles.titleRow}>
           <div className={styles.titleLeft}>
-            <span className={styles.titleText}>{currentPortfolioName}</span>
+            <h2 className={styles.titleText}>{currentPortfolioName}</h2>
             {showPortfolioActions && currentSelectionBadge && (
               <span
                 className={`${styles.badge} ${isBrokerBadge ? styles.accountBadge : styles.brokerBadge}`}
