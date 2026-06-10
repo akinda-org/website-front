@@ -1,22 +1,24 @@
 /**
  * Post-build prerender for /symbol/:ticker pages.
  *
- * Writes dist/symbol/TICKER/index.html with stock-specific meta + crawlable HTML
- * so Google can index pages without executing the SPA.
+ * Default: S&P 500 + NASDAQ-100 + Dow Jones (~516 unique tickers).
+ * Optional: all symbols from sitemap_symbols.xml via PRERENDER_MODE=all.
  *
  * Usage:
  *   node scripts/prerender-symbols.js
  *
  * Env:
  *   API_BASE_URL — default https://api.akinda.io/api/v1
- *   PRERENDER_CONCURRENCY — parallel API requests (default 12)
+ *   PRERENDER_MODE — "indices" (default) | "all"
+ *   PRERENDER_CONCURRENCY — parallel API requests (default 20)
  *   PRERENDER_SKIP_API — if "true", skip API and use ticker-only copy
- *   PRERENDER_SYMBOL_LIMIT — max symbols to prerender (default: all in sitemap)
+ *   PRERENDER_SYMBOL_LIMIT — cap symbol count (optional)
  */
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getIndexPrerenderSymbols } from './lib/index-tickers.mjs';
 import {
   buildFaqJsonLd,
   buildStaticBodyHtml,
@@ -36,7 +38,8 @@ const TEMPLATE_FILE = path.join(DIST_DIR, 'index.html');
 const SITEMAP_SYMBOLS_FILE = path.join(__dirname, '../public/sitemap_symbols.xml');
 
 const API_BASE_URL = process.env.API_BASE_URL || 'https://api.akinda.io/api/v1';
-const CONCURRENCY = Number(process.env.PRERENDER_CONCURRENCY || 12);
+const PRERENDER_MODE = (process.env.PRERENDER_MODE || 'indices').toLowerCase();
+const CONCURRENCY = Number(process.env.PRERENDER_CONCURRENCY || 20);
 const SKIP_API = process.env.PRERENDER_SKIP_API === 'true';
 const SYMBOL_LIMIT = process.env.PRERENDER_SYMBOL_LIMIT
   ? Number(process.env.PRERENDER_SYMBOL_LIMIT)
@@ -45,6 +48,32 @@ const SYMBOL_LIMIT = process.env.PRERENDER_SYMBOL_LIMIT
 function parseSymbolsFromSitemap(xml) {
   const matches = [...xml.matchAll(/<loc>https:\/\/akinda\.io\/symbol\/([^<]+)<\/loc>/g)];
   return [...new Set(matches.map((match) => decodeURIComponent(match[1]).toUpperCase()))];
+}
+
+function resolveSymbols() {
+  if (PRERENDER_MODE === 'all') {
+    if (!fs.existsSync(SITEMAP_SYMBOLS_FILE)) {
+      throw new Error('public/sitemap_symbols.xml not found.');
+    }
+    const sitemapXml = fs.readFileSync(SITEMAP_SYMBOLS_FILE, 'utf8');
+    const symbols = parseSymbolsFromSitemap(sitemapXml);
+    return { symbols, source: 'sitemap (all)' };
+  }
+
+  const { symbols, counts } = getIndexPrerenderSymbols();
+
+  if (!fs.existsSync(SITEMAP_SYMBOLS_FILE)) {
+    return { symbols, source: `indices (sp500=${counts.sp500}, nasdaq100=${counts.nasdaq100}, dow=${counts.dowJones})` };
+  }
+
+  const sitemapXml = fs.readFileSync(SITEMAP_SYMBOLS_FILE, 'utf8');
+  const sitemapSet = new Set(parseSymbolsFromSitemap(sitemapXml));
+  const filtered = symbols.filter((symbol) => sitemapSet.has(symbol));
+
+  return {
+    symbols: filtered,
+    source: `indices ∩ sitemap (${filtered.length}/${symbols.length}; sp500=${counts.sp500}, nasdaq100=${counts.nasdaq100}, dow=${counts.dowJones})`,
+  };
 }
 
 async function fetchAnalytics(symbol) {
@@ -118,20 +147,21 @@ async function prerenderSymbols() {
     process.exit(1);
   }
 
-  if (!fs.existsSync(SITEMAP_SYMBOLS_FILE)) {
-    console.error('❌ public/sitemap_symbols.xml not found.');
-    process.exit(1);
-  }
-
   const template = fs.readFileSync(TEMPLATE_FILE, 'utf8');
-  const sitemapXml = fs.readFileSync(SITEMAP_SYMBOLS_FILE, 'utf8');
-  let symbols = parseSymbolsFromSitemap(sitemapXml);
+  const { symbols: resolved, source } = resolveSymbols();
+  let symbols = resolved;
 
   if (SYMBOL_LIMIT && SYMBOL_LIMIT > 0) {
     symbols = symbols.slice(0, SYMBOL_LIMIT);
   }
 
-  console.log(`Prerendering ${symbols.length} symbol pages...`);
+  if (symbols.length === 0) {
+    console.error('❌ No symbols to prerender.');
+    process.exit(1);
+  }
+
+  console.log(`Prerendering ${symbols.length} symbol pages (${source})...`);
+  console.log(`Mode: ${PRERENDER_MODE}`);
   console.log(`API: ${SKIP_API ? 'skipped' : API_BASE_URL}`);
   console.log(`Concurrency: ${CONCURRENCY}`);
 
