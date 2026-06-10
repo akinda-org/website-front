@@ -23,6 +23,15 @@ export const pages = {
         "{{companyName}} ({{ticker}}) halol va shariatga mosligini tekshiring. Akinda skrining, nisbatlar va shariat hisoboti.",
       keywords:
         "{{ticker}} halol aksiya, {{companyName}} shariat, islomiy moliya aksiya skriningi",
+      descriptionWithStatus:
+        "{{companyName}} ({{ticker}}) Akinda shariat skriningi bo'yicha {{statusLabel}} deb tasniflanadi. Biznes faoliyati, moliyaviy nisbatlar va to'liq halol hisobot.",
+      introHeading: "Shariatga muvofiqlik sharhi",
+      introVerdict:
+        "{{companyName}} ({{ticker}}) hozirda Akinda shariat skriningi (AAOIFI) bo'yicha {{statusLabel}} deb tasniflanadi.",
+      introVerdictUnknown:
+        "{{companyName}} ({{ticker}}) halol va shariatga mosligini Akinda skriningi orqali tekshiring.",
+      introDisclaimer:
+        "Skrining ma'lumot uchun; bu fatvo emas. Shaxsiy maslahat uchun malakali olim bilan maslahatlashing.",
     },
     tabs: {
       summary: "Umumiy",
