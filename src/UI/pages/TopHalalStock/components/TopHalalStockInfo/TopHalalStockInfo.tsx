@@ -15,6 +15,7 @@ import { useFinancialAnalytics } from "../../../../../api/services/financial-int
 import { SEO } from "../../../../../components/SEO/SEO";
 import { PathGenerators } from "../../../../../router/paths";
 import { RecommendCard } from "./components/RecommendCard";
+import { normalizeHalalStatus } from "./components/ShariahReport/shariahReportHalalStatus";
 import { LoadingSpinner } from "../../../../../router/router";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
 import { preloadTradingViewScript } from "../../../../../utils/tradingViewLoader";
@@ -45,6 +46,21 @@ export default function TopHalalStockInfo() {
 
   const ticker = (analyticsData?.data?.symbol ?? symbol ?? "").toUpperCase();
   const companyName = analyticsData?.data?.companyProfile?.companyName?.trim();
+  const halalStatus = analyticsData?.data?.halal_status;
+  const normalizedHalalStatus = normalizeHalalStatus(halalStatus);
+
+  const statusLabel = useMemo(() => {
+    switch (normalizedHalalStatus) {
+      case "halal":
+        return t("pages.topHalal.info.shariahReport.halal");
+      case "doubtful":
+        return t("pages.topHalal.info.shariahReport.doubtful");
+      case "not_halal":
+        return t("pages.topHalal.info.shariahReport.notHalal");
+      default:
+        return t("pages.topHalal.info.shariahReport.faq.statusUnknown");
+    }
+  }, [normalizedHalalStatus, t]);
 
   const stockSeo = useMemo(() => {
     if (!ticker) return null;
@@ -55,17 +71,28 @@ export default function TopHalalStockInfo() {
       title: companyName
         ? t("pages.stock.seo.title", { companyName, ticker })
         : t("pages.stock.seo.titleTickerOnly", { ticker }),
-      description: t("pages.stock.seo.description", {
-        companyName: displayName,
-        ticker,
-      }),
+      description:
+        normalizedHalalStatus === "unknown"
+          ? t("pages.stock.seo.description", {
+              companyName: displayName,
+              ticker,
+            })
+          : t("pages.stock.seo.descriptionWithStatus", {
+              companyName: displayName,
+              ticker,
+              statusLabel,
+            }),
       keywords: t("pages.stock.seo.keywords", {
         companyName: displayName,
         ticker,
       }),
       url: `https://akinda.io${PathGenerators.SYMBOL(ticker)}`,
     };
-  }, [t, ticker, companyName]);
+  }, [t, ticker, companyName, normalizedHalalStatus, statusLabel]);
+
+  useEffect(() => {
+    document.getElementById("static-stock-seo")?.remove();
+  }, []);
 
   const [activeTab, setActiveTab] = useQueryState("tab", {
     defaultValue: "1",

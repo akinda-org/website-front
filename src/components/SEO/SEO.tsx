@@ -48,6 +48,18 @@ const applySEO = ({
       element.setAttribute("content", content);
     };
 
+    const updateCanonical = (href: string) => {
+      let link = document.querySelector(
+        'link[rel="canonical"]',
+      ) as HTMLLinkElement;
+      if (!link) {
+        link = document.createElement("link");
+        link.setAttribute("rel", "canonical");
+        document.head.appendChild(link);
+      }
+      link.setAttribute("href", href);
+    };
+
     // Update description
     updateMetaName("description", description);
 
@@ -68,6 +80,8 @@ const applySEO = ({
     updateMetaTag("og:url", url);
     updateMetaTag("og:type", type);
 
+    updateCanonical(url);
+
   updateMetaTag("twitter:title", title);
   updateMetaTag("twitter:description", description);
   updateMetaTag("twitter:image", image);
@@ -82,7 +96,7 @@ export const DEFAULT_SEO = {
   keywords:
     "halal stocks, islamic finance, halal investing, stock analysis, portfolio management, halal investments, Sharia-compliant stocks, financial analysis, investment platform",
   image: "/Logomark.png",
-  url: "https://akinda.com/",
+  url: "https://akinda.io/",
   type: "website",
   author: "Akinda",
 } as const;

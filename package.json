@@ -6,9 +6,10 @@
   "scripts": {
     "start": "vite --host 0.0.0.0",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run prerender:symbols",
     "build:fast": "vite build",
-    "build:ci": "npm run type-check && vite build",
+    "build:ci": "npm run type-check && vite build && npm run prerender:symbols",
+    "prerender:symbols": "node scripts/prerender-symbols.js",
     "build:prod": "npm ci --silent && npm run build:ci",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

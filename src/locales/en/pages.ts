@@ -23,6 +23,15 @@ export const pages = {
         "Check if {{companyName}} ({{ticker}}) is halal and Shariah compliant. Akinda screening, ratios, and Shariah report.",
       keywords:
         "{{ticker}} halal stock, {{companyName}} Shariah compliant, islamic finance stock screening",
+      descriptionWithStatus:
+        "{{companyName}} ({{ticker}}) is classified as {{statusLabel}} by Akinda Shariah screening. View business activity, financial ratios, and full halal stock report.",
+      introHeading: "Shariah compliance overview",
+      introVerdict:
+        "{{companyName}} ({{ticker}}) is currently classified as {{statusLabel}} by Akinda Shariah screening (AAOIFI-aligned methodology).",
+      introVerdictUnknown:
+        "Check whether {{companyName}} ({{ticker}}) is halal and Shariah compliant using Akinda screening, financial ratios, and business activity analysis.",
+      introDisclaimer:
+        "Screening is informational and not a fatwa. Consult a qualified scholar for personal guidance.",
     },
     tabs: {
       summary: "Summary",
