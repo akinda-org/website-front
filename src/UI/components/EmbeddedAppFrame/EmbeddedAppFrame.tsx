@@ -1,6 +1,4 @@
 import { createUseStyles } from "react-jss";
-import { useAuth } from "../../../api/auth/AuthProvider";
-import { LockDisplay } from "../LockDisplay/LockDisplay";
 import { PageTitle } from "../PageTitle/PageTitle";
 
 const useStyles = createUseStyles(() => ({
@@ -28,12 +26,7 @@ interface EmbeddedAppFrameProps {
 }
 
 export function EmbeddedAppFrame({ src, title, heading }: EmbeddedAppFrameProps) {
-  const { user } = useAuth();
   const classes = useStyles();
-
-  if (!user) {
-    return <LockDisplay />;
-  }
 
   return (
     <div className={classes.container}>

@@ -6,7 +6,6 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../../api/auth/hooks";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { WebinarsGallery } from "./components/WebinarsGallery";
 import { WebinarsTable } from "./components/WebinarsTable";
@@ -48,7 +47,6 @@ export default function Webinars() {
           ? undefined
           : categories.find((c) => c.id === activeCategoryId)?.name,
     },
-    { enabled: !!user },
   );
 
   const deleteWebinarMutation = useDeleteWebinar();
@@ -72,10 +70,6 @@ export default function Webinars() {
     console.log("View webinar:", record);
     // Navigation handled by WebinarsTable component
   };
-
-  if (!user) {
-    return <LockDisplay />;
-  }
 
   if (error) {
     return (
