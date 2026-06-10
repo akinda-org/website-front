@@ -8,5 +8,5 @@ Disallow: /api/
 Disallow: /private/
 
 # Sitemap location
-Sitemap: https://akinda.io/sitemap.xml
+Sitemap: https://akinda.io/sitemap_index.xml
 
