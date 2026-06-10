@@ -13,12 +13,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useAuth } from "../../../api/auth/AuthProvider";
 import {
   computeCompoundGrowth,
   type YearBreakdownRow,
 } from "../../../utils/investing/compoundGrowth";
-import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import styles from "./investingCalculator.module.css";
 import { usePageSEO } from "../../../components/SEO";
 
@@ -54,7 +52,6 @@ const currency2 = (n: number) =>
 
 export default function InvestingCalculator() {
   usePageSEO("investingCalculator");
-  const { user } = useAuth();
   const { t } = useTranslation();
   const p = "pages.investingCalculator.";
 
@@ -121,10 +118,6 @@ export default function InvestingCalculator() {
     ],
     [p, t],
   );
-
-  if (!user) {
-    return <LockDisplay />;
-  }
 
   return (
     <div className={styles.page}>
