@@ -14,6 +14,7 @@ import { App as AntApp } from "antd";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { I18nAntdProvider } from "./i18n/I18nAntdProvider";
+import { initPushTokenListener } from "./api/auth/pushToken";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +28,10 @@ const queryClient = new QueryClient({
 
 // Handle chunk load errors before ErrorBoundary mounts
 setupChunkErrorHandler();
+
+// Listen for the FCM push token injected by the native Flutter WebView wrapper.
+// In a normal browser this event never fires, so this is a harmless no-op.
+initPushTokenListener();
 
 // Clean cache-busting param from URL after reload
 if (
