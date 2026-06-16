@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import api from "../api/auth/api";
 import { getCachedPushToken } from "../api/auth/pushToken";
 
 interface LogEntry {
@@ -8,19 +10,21 @@ interface LogEntry {
 }
 
 const NATIVE_EVENT = "nativePushToken";
+const RELEVANT_API = /device-token|\/auth\/logout|\/auth\/login|\/auth\/register/;
+
+const isRelevantUrl = (url?: string): boolean =>
+  typeof url === "string" && RELEVANT_API.test(url);
 
 /**
- * Dev-only overlay to debug the push-token flow inside a TestFlight WebView.
- * Renders only when `?debug=1` is present in the URL.
+ * On-screen overlay to debug the push-token flow inside a TestFlight WebView.
  *
  * Shows:
  * - WebView detection flags
  * - Live stream of nativePushToken events
  * - Current cached token value
- * - API call results (device-token, logout)
+ * - Auth API call results (login, register, device-token, logout)
  */
 export const PushTokenDebugOverlay = () => {
-  const [visible, setVisible] = useState(false);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [cachedToken, setCachedToken] = useState<ReturnType<typeof getCachedPushToken>>(null);
   const [minimized, setMinimized] = useState(false);
@@ -31,53 +35,55 @@ export const PushTokenDebugOverlay = () => {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("debug") !== "1") return;
-    setVisible(true);
 
-    // Initial cache read
     setCachedToken(getCachedPushToken());
     addLog("cache", `Initial: ${JSON.stringify(getCachedPushToken())}`);
 
-    // Listen for native push token events
     const handleEvent = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       addLog("event", `Received: ${JSON.stringify(detail)}`);
-      // Re-read cache after the main handler processes it
       setTimeout(() => setCachedToken(getCachedPushToken()), 50);
     };
     window.addEventListener(NATIVE_EVENT, handleEvent);
 
-    // Intercept fetch/XHR to log device-token and logout calls
-    const origFetch = window.fetch;
-    window.fetch = async (...args) => {
-      const url = typeof args[0] === "string" ? args[0] : (args[0] as Request).url;
-      const isRelevant = /device-token|logout/.test(url);
-      if (isRelevant) {
-        addLog("api", `→ ${url}`);
-      }
-      try {
-        const res = await origFetch(...args);
-        if (isRelevant) {
-          const clone = res.clone();
-          clone.text().then((body) => {
-            addLog("api", `← ${res.status} ${body.slice(0, 200)}`);
-          });
+    const requestInterceptor = api.interceptors.request.use(
+      (config: InternalAxiosRequestConfig) => {
+        const url = config.url ?? "";
+        if (isRelevantUrl(url)) {
+          addLog("api", `→ ${config.method?.toUpperCase() ?? "POST"} ${url} ${JSON.stringify(config.data ?? {})}`);
         }
-        return res;
-      } catch (err) {
-        if (isRelevant) addLog("api", `← ERROR ${String(err)}`);
-        throw err;
-      }
-    };
+        return config;
+      },
+    );
+
+    const responseInterceptor = api.interceptors.response.use(
+      (response: AxiosResponse) => {
+        const url = response.config.url ?? "";
+        if (isRelevantUrl(url)) {
+          addLog(
+            "api",
+            `← ${response.status} ${JSON.stringify(response.data).slice(0, 200)}`,
+          );
+        }
+        return response;
+      },
+      (error) => {
+        const url = error.config?.url ?? "";
+        if (isRelevantUrl(url)) {
+          const status = error.response?.status ?? "ERR";
+          const body = JSON.stringify(error.response?.data ?? error.message).slice(0, 200);
+          addLog("api", `← ${status} ${body}`);
+        }
+        return Promise.reject(error);
+      },
+    );
 
     return () => {
       window.removeEventListener(NATIVE_EVENT, handleEvent);
-      window.fetch = origFetch;
+      api.interceptors.request.eject(requestInterceptor);
+      api.interceptors.response.eject(responseInterceptor);
     };
   }, []);
-
-  if (!visible) return null;
 
   const isFlutterWebView =
     typeof window !== "undefined" &&
