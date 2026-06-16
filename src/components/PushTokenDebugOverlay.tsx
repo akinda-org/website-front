@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import api from "../api/auth/api";
-import { getCachedPushToken } from "../api/auth/pushToken";
+import { getCachedPushToken, getPushTokenFields } from "../api/auth/pushToken";
 
 interface LogEntry {
   ts: number;
@@ -36,13 +36,28 @@ export const PushTokenDebugOverlay = () => {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    setCachedToken(getCachedPushToken());
-    addLog("cache", `Initial: ${JSON.stringify(getCachedPushToken())}`);
+    const refreshCached = () => setCachedToken(getCachedPushToken());
+
+    refreshCached();
+    const fields = getPushTokenFields();
+    addLog(
+      "cache",
+      `Initial fcm_token=${fields.fcm_token ?? "(none)"} platform=${fields.platform ?? "(none)"}`,
+    );
 
     const handleEvent = (e: Event) => {
       const detail = (e as CustomEvent).detail;
-      addLog("event", `Received: ${JSON.stringify(detail)}`);
-      setTimeout(() => setCachedToken(getCachedPushToken()), 50);
+      const eventToken =
+        typeof detail?.token === "string" ? detail.token : "(invalid)";
+      const eventPlatform =
+        detail?.platform === "ios" || detail?.platform === "android"
+          ? detail.platform
+          : "(invalid)";
+      addLog(
+        "event",
+        `Received fcm_token=${eventToken} platform=${eventPlatform}`,
+      );
+      setTimeout(refreshCached, 50);
     };
     window.addEventListener(NATIVE_EVENT, handleEvent);
 
@@ -107,6 +122,25 @@ export const PushTokenDebugOverlay = () => {
     pointerEvents: "auto",
   };
 
+  const pushFields = getPushTokenFields();
+  const fcmToken = pushFields.fcm_token ?? cachedToken?.token ?? null;
+  const platform = pushFields.platform ?? cachedToken?.platform ?? null;
+
+  const rowStyle: React.CSSProperties = {
+    marginBottom: 4,
+    wordBreak: "break-all",
+  };
+
+  const labelStyle: React.CSSProperties = {
+    color: "#8f8",
+    display: "inline-block",
+    minWidth: 72,
+  };
+
+  const valueStyle = (present: boolean): React.CSSProperties => ({
+    color: present ? "#0f0" : "#f66",
+  });
+
   return (
     <div style={overlayStyle}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
@@ -118,14 +152,27 @@ export const PushTokenDebugOverlay = () => {
           {minimized ? "▲" : "▼"}
         </button>
       </div>
+      <div style={rowStyle}>
+        <span style={labelStyle}>fcm_token:</span>
+        <span style={valueStyle(Boolean(fcmToken))}>{fcmToken ?? "(none)"}</span>
+      </div>
+      <div style={{ ...rowStyle, marginBottom: minimized ? 0 : 8 }}>
+        <span style={labelStyle}>platform:</span>
+        <span style={valueStyle(Boolean(platform))}>{platform ?? "(none)"}</span>
+      </div>
       {!minimized && (
         <>
           <div style={{ marginBottom: 4 }}>
             <b>WebView:</b> {isFlutterWebView ? "✅ YES" : "❌ NO"}
           </div>
-          <div style={{ marginBottom: 4, wordBreak: "break-all" }}>
-            <b>Cached:</b> {cachedToken ? JSON.stringify(cachedToken) : "(none)"}
-          </div>
+          {cachedToken?.ts != null && (
+            <div style={{ marginBottom: 4, color: "#8f8" }}>
+              <b>cached_at:</b>{" "}
+              {new Date(
+                cachedToken.ts > 1e12 ? cachedToken.ts : cachedToken.ts * 1000,
+              ).toLocaleString()}
+            </div>
+          )}
           <div>
             <b>Log:</b>
             {logs.length === 0 && <div style={{ color: "#888" }}>(waiting for events...)</div>}
