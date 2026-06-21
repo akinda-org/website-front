@@ -202,6 +202,10 @@ export interface ResetPasswordOtpResponse {
 // Google Auth types
 export interface GoogleAuthRequest {
   id_token: string;
+  /** Present only inside the Flutter WebView. */
+  fcm_token?: string;
+  /** Present only inside the Flutter WebView. */
+  platform?: PushPlatform;
 }
 
 export interface GoogleAuthResponse {
@@ -216,6 +220,10 @@ export interface GoogleAuthResponse {
 export interface AppleAuthRequest {
   id_token: string;
   remember_me?: boolean;
+  /** Present only inside the Flutter WebView. */
+  fcm_token?: string;
+  /** Present only inside the Flutter WebView. */
+  platform?: PushPlatform;
 }
 
 export interface AppleAuthResponse {

@@ -100,7 +100,10 @@ export const resetPasswordOtp = async (
 export const googleAuth = async (
   data: GoogleAuthRequest
 ): Promise<GoogleAuthResponse> => {
-  const response = await api.post<GoogleAuthResponse>("/auth/google", data);
+  const response = await api.post<GoogleAuthResponse>("/auth/google", {
+    ...data,
+    ...getPushTokenFields(),
+  });
   return response.data;
 };
 
@@ -109,6 +112,9 @@ export const googleAuth = async (
 export const appleAuth = async (
   data: AppleAuthRequest
 ): Promise<AppleAuthResponse> => {
-  const response = await api.post<AppleAuthResponse>("/auth/apple", data);
+  const response = await api.post<AppleAuthResponse>("/auth/apple", {
+    ...data,
+    ...getPushTokenFields(),
+  });
   return response.data;
 };
