@@ -41,6 +41,20 @@ function CreateNotifications() {
   const createNotificationMutation = useCreateNotification();
   const updateNotificationMutation = useUpdateNotification();
 
+  // Convert CKEditor HTML into plain text so push notifications don't show raw tags (e.g. <p></p>)
+  const htmlToPlainText = (html: string): string => {
+    if (!html) return "";
+    const withLineBreaks = html
+      .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, "\n")
+      .replace(/<br\s*\/?>/gi, "\n");
+    const doc = new DOMParser().parseFromString(withLineBreaks, "text/html");
+    const text = doc.body.textContent || "";
+    return text
+      .replace(/\n{3,}/g, "\n\n")
+      .replace(/[ \t]+\n/g, "\n")
+      .trim();
+  };
+
   const onSubmit = async (data: {
     title: string;
     description: string;
@@ -63,10 +77,12 @@ function CreateNotifications() {
         ? getTypeNumberFromKey(data.type)
         : Number(data.type);
 
+      const plainDescription = htmlToPlainText(data.description);
+
       if (isEdit && id) {
         const updateData: UpdateNotificationRequest = {
           title: data.title,
-          description: data.description,
+          description: plainDescription,
           type: typeNumber, // API expects number
           send_at: sendAt,
         };
@@ -77,7 +93,7 @@ function CreateNotifications() {
       } else {
         const createData: CreateNotificationRequest = {
           title: data.title,
-          description: data.description,
+          description: plainDescription,
           type: typeNumber, // API expects number (e.g., 1, 2, 3)
           send_at: sendAt, // ISO string format (e.g., "2026-01-22T10:37:31Z")
         };
