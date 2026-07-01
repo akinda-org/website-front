@@ -12,7 +12,12 @@ import type {
 import {
   googleAuth as googleAuthApi,
   appleAuth as appleAuthApi,
+  logoutUser as logoutUserApi,
 } from "../services/auth.api";
+import {
+  getPushTokenFields,
+  registerDeviceToken,
+} from "./pushToken";
 import {
   resetAmplitudeUser,
   setAmplitudeUserId,
@@ -129,6 +134,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           .then((res) => {
             setUser(res.data.data);
             localStorage.setItem("user", JSON.stringify(res.data.data));
+            // Session restored on app load: (re-)register the push token.
+            void registerDeviceToken();
           })
           .catch(() => {
             logout();
@@ -148,6 +155,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       login,
       password,
       remember_me: rememberMe,
+      ...getPushTokenFields(),
     });
 
     const body = res.data;
@@ -168,12 +176,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setTokenState(token);
     setUser(buildUserWithDetails(user));
     trackEvent("User Signed In", { method: "email" });
+    // Device-token registration is handled centrally by the token-change effect.
   };
 
   const register = async (data: RegisterRequest) => {
     // Регистрация только отправляет данные и возвращает success
     // Токен и user данные будут получены после верификации email
-    const res = await api.post<AuthResponseRegister>("/auth/register", data);
+    const res = await api.post<AuthResponseRegister>("/auth/register", {
+      ...data,
+      ...getPushTokenFields(),
+    });
     const body = res.data;
 
     if (body.success === false) {
@@ -282,7 +294,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const handleLogout = () => {
     trackEvent("User Signed Out");
     resetAmplitudeUser();
-    logout();
+
+    // Best-effort logout call carrying the FCM token so the backend can drop the
+    // device registration. The access token must stay in storage until the
+    // request is dispatched, so we clear it in `finally`.
+    const { fcm_token } = getPushTokenFields();
+    void logoutUserApi(fcm_token ? { fcm_token } : {})
+      .catch(() => {
+        // Ignore network/4xx errors: logout must always succeed locally.
+      })
+      .finally(() => {
+        logout();
+      });
+
     setUser(null);
     setTokenState(null);
     // user будет удалён из localStorage через useEffect
