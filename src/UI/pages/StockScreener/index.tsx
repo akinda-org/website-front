@@ -449,7 +449,7 @@ export default function StockScreener() {
 
           </div>
 
-          {showTablePagination && (
+          {showTablePagination && pagination && (
             <div className={styles.paginationWrap}>
               <CustomPagination
                 current={pagination.page}

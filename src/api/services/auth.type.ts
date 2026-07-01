@@ -1,5 +1,28 @@
 // Types for authentication API
 
+/** Push notification platform reported by the native Flutter WebView wrapper. */
+export type PushPlatform = "ios" | "android";
+
+/**
+ * Push notification fields appended to auth requests when the app runs inside
+ * the Flutter WebView. Omitted entirely in a normal browser.
+ */
+export interface PushTokenFields {
+  fcm_token: string;
+  platform: PushPlatform;
+}
+
+/** Body for `POST /auth/device-token`. */
+export interface DeviceTokenRequest {
+  fcm_token: string;
+  platform: PushPlatform;
+}
+
+/** Body for `POST /auth/logout`. */
+export interface LogoutRequest {
+  fcm_token?: string;
+}
+
 export interface Session {
   created_at: string;
   expires_at: string;
@@ -51,6 +74,10 @@ export interface RegisterRequest {
   email: string;
   first_name: string;
   password: string;
+  /** Present only inside the Flutter WebView. */
+  fcm_token?: string;
+  /** Present only inside the Flutter WebView. */
+  platform?: PushPlatform;
 }
 
 export interface LoginRequest {
@@ -58,6 +85,10 @@ export interface LoginRequest {
   password: string;
   /** When true, backend issues longer-lived access (30d) and refresh (30d) tokens. */
   remember_me?: boolean;
+  /** Present only inside the Flutter WebView. */
+  fcm_token?: string;
+  /** Present only inside the Flutter WebView. */
+  platform?: PushPlatform;
 }
 
 export interface ForgotPasswordRequest {
@@ -171,6 +202,10 @@ export interface ResetPasswordOtpResponse {
 // Google Auth types
 export interface GoogleAuthRequest {
   id_token: string;
+  /** Present only inside the Flutter WebView. */
+  fcm_token?: string;
+  /** Present only inside the Flutter WebView. */
+  platform?: PushPlatform;
 }
 
 export interface GoogleAuthResponse {
@@ -185,6 +220,10 @@ export interface GoogleAuthResponse {
 export interface AppleAuthRequest {
   id_token: string;
   remember_me?: boolean;
+  /** Present only inside the Flutter WebView. */
+  fcm_token?: string;
+  /** Present only inside the Flutter WebView. */
+  platform?: PushPlatform;
 }
 
 export interface AppleAuthResponse {
