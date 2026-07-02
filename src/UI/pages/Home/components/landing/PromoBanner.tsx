@@ -42,7 +42,7 @@ export const PromoBanner: React.FC = () => {
   };
 
   return (
-    <div className={styles.innerWide}>
+    <div className={`${styles.innerWide} ${styles.promoBannerRoot}`}>
       <div
         className={styles.promoCarouselWrap}
         role="region"
