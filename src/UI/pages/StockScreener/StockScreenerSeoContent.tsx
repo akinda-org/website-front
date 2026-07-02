@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { PathGenerators, Paths } from "../../../router/paths";
+import { trackForBusinessLinkClicked } from "../../../analytics/amplitudeTracking";
 import styles from "./stockScreener.module.css";
 
 const FAQ_KEYS = ["q1", "q2", "q3", "q4", "q5"] as const;
@@ -63,12 +64,12 @@ const SeoExpandableBody = ({
 const SeoLinkList = ({
   items,
 }: {
-  items: { key: string; to: string; label: string }[];
+  items: { key: string; to: string; label: string; onClick?: () => void }[];
 }) => (
   <ul className={styles.seoLinkList}>
-    {items.map(({ key, to, label }) => (
+    {items.map(({ key, to, label, onClick }) => (
       <li key={key} className={styles.seoLinkItem}>
-        <Link to={to} className={styles.seoLink}>
+        <Link to={to} className={styles.seoLink} onClick={onClick}>
           {label}
         </Link>
       </li>
@@ -89,6 +90,14 @@ export const StockScreenerSeoContent = () => {
         key,
         to: path,
         label: t(`${p}links.${key}`),
+        onClick:
+          key === "forBusiness"
+            ? () =>
+                trackForBusinessLinkClicked({
+                  link_location: "stock_screener_seo",
+                  destination: path,
+                })
+            : undefined,
       })),
     [p, t],
   );
