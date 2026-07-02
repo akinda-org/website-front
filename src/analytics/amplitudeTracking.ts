@@ -40,6 +40,20 @@ export function trackSidebarSectionClicked(
   });
 }
 
+export interface ForBusinessLinkClickedProperties {
+  link_location: string;
+  destination: string;
+}
+
+export function trackForBusinessLinkClicked(
+  properties: ForBusinessLinkClickedProperties,
+): void {
+  trackEvent("For Business Link Clicked", {
+    ...getCommonEventProperties(),
+    ...properties,
+  });
+}
+
 export interface SearchInitiatedProperties {
   search_query: string;
   query_length: number;
