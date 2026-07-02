@@ -95,13 +95,14 @@ export const SignUp = () => {
   const handleSubmit = async (values: RegisterRequest) => {
     try {
       setIsLoading(true);
-      const response = await register(values);
+      const normalizedEmail = values.email.trim().toLowerCase();
+      const response = await register({ ...values, email: normalizedEmail });
 
       // Check if registration was successful
       if (response.success) {
         // Redirect to verify email page with email in state
         navigate(Paths.VERIFY_EMAIL, {
-          state: { email: values.email },
+          state: { email: normalizedEmail },
         });
         message.success(t("pages.auth.signUp.success"));
       } else {

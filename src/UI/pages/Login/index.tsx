@@ -68,7 +68,11 @@ function Login() {
   }) => {
     try {
       setIsLoading(true);
-      await login(values.email, values.password, Boolean(values.remember_me));
+      await login(
+        values.email.trim().toLowerCase(),
+        values.password,
+        Boolean(values.remember_me),
+      );
       message.success(t("pages.auth.login.success"));
 
       // Небольшая задержка, чтобы пользователь успел увидеть сообщение
