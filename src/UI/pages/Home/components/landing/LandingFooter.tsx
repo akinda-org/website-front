@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { Paths } from "../../../../../router/paths";
+import { trackForBusinessLinkClicked } from "../../../../../analytics/amplitudeTracking";
 import {
   APP_STORE_URL,
   HomeStaticAssets,
@@ -99,6 +100,15 @@ export const LandingFooter = () => {
                       key={item.labelKey}
                       to={item.href}
                       className={styles.landingFooterNavLink}
+                      onClick={
+                        item.labelKey === "forBusiness"
+                          ? () =>
+                              trackForBusinessLinkClicked({
+                                link_location: "landing_footer",
+                                destination: item.href,
+                              })
+                          : undefined
+                      }
                     >
                       {label}
                     </Link>
