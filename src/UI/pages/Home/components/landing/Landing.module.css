@@ -34,6 +34,17 @@
 }
 
 /* Promo carousel (Figma 655:48471 / 655:48472) */
+/* Desktop-only: hidden on phones and tablets (incl. iPad), shown on desktop browsers */
+.promoBannerRoot {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .promoBannerRoot {
+    display: block;
+  }
+}
+
 .promoCarouselWrap {
   width: 100%;
 }
