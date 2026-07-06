@@ -12,6 +12,7 @@ import type { CollapseProps } from "antd";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageSEO } from "../../../components/SEO";
+import { trackForBusinessCtaClicked } from "../../../analytics/amplitudeTracking";
 import { TrustedBrokers } from "../Home/components/landing/TrustedBrokers";
 import styles from "./forBusiness.module.css";
 
@@ -84,6 +85,14 @@ export default function ForBusiness() {
               className={styles.heroBtnPrimary}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackForBusinessCtaClicked({
+                  cta_id: "hero_signup",
+                  cta_location: "hero",
+                  cta_label: t(`${p}heroCtaPrimary`),
+                  destination: `${B2B_BASE}/signup`,
+                })
+              }
             >
               {t(`${p}heroCtaPrimary`)}
             </a>
@@ -92,6 +101,14 @@ export default function ForBusiness() {
               className={styles.heroBtnSecondary}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackForBusinessCtaClicked({
+                  cta_id: "hero_docs",
+                  cta_location: "hero",
+                  cta_label: t(`${p}heroCtaSecondary`),
+                  destination: `${B2B_BASE}/developer/docs`,
+                })
+              }
             >
               {t(`${p}heroCtaSecondary`)}
             </a>
@@ -193,6 +210,14 @@ export default function ForBusiness() {
             className={styles.ctaButton}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              trackForBusinessCtaClicked({
+                cta_id: "cta_section",
+                cta_location: "cta_section",
+                cta_label: t(`${p}ctaButton`),
+                destination: B2B_BASE,
+              })
+            }
           >
             {t(`${p}ctaButton`)} →
           </a>
@@ -216,6 +241,14 @@ export default function ForBusiness() {
                 className={styles.planLink}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackForBusinessCtaClicked({
+                    cta_id: "plan_developers",
+                    cta_location: "plans",
+                    cta_label: t(`${p}plansDevelopersCta`),
+                    destination: `${B2B_BASE}/pricing?mode=personal`,
+                  })
+                }
               >
                 {t(`${p}plansDevelopersCta`)} →
               </a>
@@ -232,6 +265,14 @@ export default function ForBusiness() {
                 className={styles.planLink}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackForBusinessCtaClicked({
+                    cta_id: "plan_business",
+                    cta_location: "plans",
+                    cta_label: t(`${p}plansBusinessCta`),
+                    destination: `${B2B_BASE}/pricing?mode=business`,
+                  })
+                }
               >
                 {t(`${p}plansBusinessCta`)} →
               </a>
