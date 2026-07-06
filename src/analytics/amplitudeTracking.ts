@@ -54,6 +54,22 @@ export function trackForBusinessLinkClicked(
   });
 }
 
+export interface ForBusinessCtaClickedProperties {
+  cta_id: string;
+  cta_location: string;
+  cta_label: string;
+  destination: string;
+}
+
+export function trackForBusinessCtaClicked(
+  properties: ForBusinessCtaClickedProperties,
+): void {
+  trackEvent("For Business CTA Clicked", {
+    ...getCommonEventProperties(),
+    ...properties,
+  });
+}
+
 export interface SearchInitiatedProperties {
   search_query: string;
   query_length: number;
