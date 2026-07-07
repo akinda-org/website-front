@@ -1120,11 +1120,11 @@ export const pages = {
     },
     paginationTotal: "{{from}}-{{to}} / {{total}} yozuv",
     cancelModal: {
-      title: "Avtomatik yangilanishni o'chirish?",
+      title: "Obunani bekor qilish?",
       subtitle:
         "Joriy obunangiz hisob-kitob davri oxirigacha faol bo'ladi. Shundan keyin u tugaydi va avtomatik ravishda yangilanmaydi.",
       keep: "Obunani saqlash",
-      confirm: "O'chirish",
+      confirm: "Ha, bekor qilish",
     },
     messages: {
       userIdMissing: "Foydalanuvchi ID topilmadi",

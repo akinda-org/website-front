@@ -2,6 +2,7 @@
 import { App } from "antd";
 import { useQueryState } from "nuqs";
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import {
   useCreatePortfolioFolder,
   useCreatePortfolioStock,
@@ -23,8 +24,10 @@ import type {
   PortfolioStocksPagination,
 } from "../../../api/services/portfolio.type";
 import type { SnaptradeAccount } from "../../../api/services/financial-integration.type";
+import { useHasActiveSubscription } from "../../../api/services/pricing-plan.hooks";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { is402Error } from "../../../api/utils/error.utils";
+import { Paths } from "../../../router/paths";
 
 type PortfolioModalMode = "create" | "edit";
 
@@ -97,6 +100,9 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const { hasActiveSubscription, isFetching: isSubscriptionFetching } =
+    useHasActiveSubscription();
   const { message, modal } = App.useApp();
   const [portfolioIdParam, setPortfolioIdParam] = useQueryState("portfolioId", {
     history: "replace",
@@ -251,6 +257,14 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const openConnectBrokerModal = React.useCallback(async () => {
+    // Broker integration requires an active subscription. When the plan data is
+    // already loaded and shows no active plan, skip opening the modal and send
+    // the user straight to the subscription page.
+    if (!isSubscriptionFetching && !hasActiveSubscription) {
+      navigate(Paths.SUBSCRIPTIONS);
+      return;
+    }
+
     setIsConnectBrokerModalOpen(true);
     setConnectBrokerUrl(undefined);
     setIsConnectBroker402(false);
@@ -259,8 +273,11 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       const response = await connectBrokerMutation();
       setConnectBrokerUrl(response.data);
     } catch (error) {
+      // The backend enforces the subscription limit with HTTP 402. Treat it as
+      // "no subscription" and redirect to the subscription page.
       if (is402Error(error)) {
-        setIsConnectBroker402(true);
+        setIsConnectBrokerModalOpen(false);
+        navigate(Paths.SUBSCRIPTIONS);
         return;
       }
       const errorMessage =
@@ -270,7 +287,13 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       message.error(errorMessage);
       setIsConnectBrokerModalOpen(false);
     }
-  }, [connectBrokerMutation, message]);
+  }, [
+    connectBrokerMutation,
+    hasActiveSubscription,
+    isSubscriptionFetching,
+    message,
+    navigate,
+  ]);
 
   const closeConnectBrokerModal = React.useCallback(() => {
     setIsConnectBrokerModalOpen(false);
