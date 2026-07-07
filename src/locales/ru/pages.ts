@@ -1485,6 +1485,7 @@ export const pages = {
   lockDisplay: {
     loginPrompt: "Войдите, чтобы просмотреть контент",
     loginButton: "Войти",
+    watchDemo: "Смотреть демо",
     upgradePrompt: "Лимит достигнут — оформите подписку для расширения",
     upgradeButton: "Оформить подписку",
     cancel: "Отмена",
