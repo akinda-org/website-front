@@ -1112,11 +1112,11 @@ export const pages = {
     },
     paginationTotal: "{{from}}-{{to}} of {{total}} records",
     cancelModal: {
-      title: "Turn off auto-renewal?",
+      title: "Cancel subscription?",
       subtitle:
         "Your current subscription will stay active until the end of the billing period. After that, it will expire and won't renew automatically.",
       keep: "Keep Subscription",
-      confirm: "Turn Off",
+      confirm: "Yes, cancel",
     },
     messages: {
       userIdMissing: "User ID not found",

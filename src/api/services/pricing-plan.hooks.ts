@@ -341,3 +341,17 @@ export const usePaymentInfo = () => {
   });
 };
 
+/**
+ * Returns whether the current user has any active (purchased) pricing plan.
+ * A plan is considered active when its `user_activated` flag is `true`.
+ */
+export const useHasActiveSubscription = () => {
+  const { data: plans, isLoading, isFetching } = usePricingPlans();
+
+  const hasActiveSubscription = Boolean(
+    plans?.some((planData) => planData.plan.user_activated === true),
+  );
+
+  return { hasActiveSubscription, isLoading, isFetching };
+};
+
