@@ -716,7 +716,9 @@ export default function StockAnalyses() {
     (stockAnalysesResponse as GetStockAnalysesResponse)?.pagination?.total || 0;
 
   if (!user) {
-    return <LockDisplay />;
+    return (
+      <LockDisplay demoUrl="https://www.youtube.com/watch?v=-6DxzY7d87A" />
+    );
   }
 
   return (

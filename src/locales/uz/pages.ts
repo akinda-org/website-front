@@ -1494,6 +1494,7 @@ export const pages = {
   lockDisplay: {
     loginPrompt: "Kontentni ko'rish uchun tizimga kiring",
     loginButton: "Kirish",
+    watchDemo: "Demoni ko'rish",
     upgradePrompt: "Limit tugadi — ko'proq uchun obunani yangilang",
     upgradeButton: "Obunani yangilash",
     cancel: "Bekor qilish",

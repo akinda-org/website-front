@@ -1488,6 +1488,7 @@ export const pages = {
   lockDisplay: {
     loginPrompt: "Please login to access this content",
     loginButton: "Login",
+    watchDemo: "Watch Demo",
     upgradePrompt: "You have reached your limit, upgrade to get more",
     upgradeButton: "Upgrade Now",
     cancel: "Cancel",

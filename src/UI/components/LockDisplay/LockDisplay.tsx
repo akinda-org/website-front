@@ -12,6 +12,8 @@ interface LockDisplayProps {
   height?: string;
   /** When 402, shows upgrade limit message and navigates to subscription matrix */
   status?: 401 | 402;
+  /** When provided, shows a "Watch Demo" button linking to this URL */
+  demoUrl?: string;
 }
 
 export const LockDisplay: React.FC<LockDisplayProps> = ({
@@ -19,6 +21,7 @@ export const LockDisplay: React.FC<LockDisplayProps> = ({
   buttonText,
   height = "calc(100vh - 150px)",
   status,
+  demoUrl,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -55,10 +58,22 @@ export const LockDisplay: React.FC<LockDisplayProps> = ({
             type="primary"
             size="large"
             onClick={handleClick}
-            className={styles.button}
+            className={`${styles.button} ${demoUrl ? styles.buttonSized : ""}`}
           >
             {displayButtonText}
           </Button>
+          {demoUrl && (
+            <Button
+              type="default"
+              size="large"
+              href={demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.demoButton}
+            >
+              {t("pages.lockDisplay.watchDemo")}
+            </Button>
+          )}
         </div>
       </div>
     </div>

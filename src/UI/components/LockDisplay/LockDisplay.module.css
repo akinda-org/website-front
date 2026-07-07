@@ -72,6 +72,14 @@
   margin-top: 8px;
 }
 
+.buttonSized {
+  min-width: 180px;
+}
+
+.demoButton {
+  min-width: 180px;
+}
+
 @media (max-width: 768px) {
   .wrapper {
     padding: 32px 16px;
