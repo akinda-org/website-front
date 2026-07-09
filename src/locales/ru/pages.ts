@@ -1212,12 +1212,10 @@ export const pages = {
     deleteError: "Не удалось удалить вебинар",
     categories: {
       viewAll: "Все",
-      financeFundamentals: "Основы финансов",
-      stockScreening: "Скрининг акций",
-      strategies: "Стратегии",
-      instruments: "Инструменты",
-      riskManagement: "Управление рисками",
-      caseStudies: "Разборы кейсов",
+      weeklyMarketUpdate: "Еженедельный обзор рынка",
+      guestSpeaker: "Приглашённый спикер",
+      newUpdates: "Новые обновления",
+      akindaTeam: "Команда Akinda",
     },
   },
   news: {
