@@ -11,12 +11,10 @@ export type Webinar = {
 
 export type WebinarCategoryLabelKey =
   | "viewAll"
-  | "financeFundamentals"
-  | "stockScreening"
-  | "strategies"
-  | "instruments"
-  | "riskManagement"
-  | "caseStudies";
+  | "weeklyMarketUpdate"
+  | "guestSpeaker"
+  | "newUpdates"
+  | "akindaTeam";
 
 export type Category = {
   id: string;
