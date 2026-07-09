@@ -1210,12 +1210,10 @@ export const pages = {
     deleteError: "Failed to delete webinar",
     categories: {
       viewAll: "View all",
-      financeFundamentals: "Finance Fundamentals",
-      stockScreening: "Stock Screening",
-      strategies: "Strategies",
-      instruments: "Instruments",
-      riskManagement: "Risk Management",
-      caseStudies: "Case Studies",
+      weeklyMarketUpdate: "Weekly Market Update",
+      guestSpeaker: "Guest Speaker",
+      newUpdates: "New Updates",
+      akindaTeam: "Akinda Team",
     },
   },
   news: {

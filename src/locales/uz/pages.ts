@@ -1218,12 +1218,10 @@ export const pages = {
     deleteError: "Vebinarni o'chirib bo'lmadi",
     categories: {
       viewAll: "Hammasi",
-      financeFundamentals: "Moliya asoslari",
-      stockScreening: "Aksiyalarni saralash",
-      strategies: "Strategiyalar",
-      instruments: "Instrumentlar",
-      riskManagement: "Xavf boshqaruvi",
-      caseStudies: "Amaliy holatlar",
+      weeklyMarketUpdate: "Haftalik bozor sharhi",
+      guestSpeaker: "Taklif etilgan spiker",
+      newUpdates: "Yangi yangilanishlar",
+      akindaTeam: "Akinda jamoasi",
     },
   },
   news: {
