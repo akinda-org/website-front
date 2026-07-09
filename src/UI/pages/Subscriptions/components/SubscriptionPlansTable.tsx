@@ -33,8 +33,10 @@ export interface PlanColumnVM {
   name: string;
   /** Price already resolved for the active billing period. */
   price: number;
-  /** Optional struck-through reference price (promo). */
+  /** Optional struck-through reference price (e.g. monthly×12 vs annual). */
   originalPrice?: number | null;
+  /** Green marketing badge under the plan name (annual savings). */
+  saveBadge?: string | null;
   periodLabel: string;
   cta: {
     label: string;
@@ -280,17 +282,37 @@ function PlanHeader({
   plan,
   period,
   onSelect,
+  reserveSaveSlot,
 }: {
   plan: PlanColumnVM;
   period: BillingPeriod;
   onSelect: (planId: number) => void;
+  /** Keep name/badge row height aligned across columns. */
+  reserveSaveSlot: boolean;
 }) {
+  const showCompare =
+    plan.originalPrice != null && plan.originalPrice > plan.price;
+
   return (
     <div className="sp-head" role="columnheader">
-      <div className="sp-head__name">{plan.name}</div>
+      <div className="sp-head__top">
+        <div className="sp-head__name">{plan.name}</div>
+        {reserveSaveSlot ? (
+          <div className="sp-head__save-slot">
+            {plan.saveBadge ? (
+              <span className="sp-head__save">{plan.saveBadge}</span>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
       <div className="sp-head__content">
         <div className="sp-price" role="status" aria-live="polite">
           <div className="sp-price__line">
+            {showCompare && (
+              <span className="sp-price__old">
+                {formatPrice(plan.originalPrice!)}
+              </span>
+            )}
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={`${plan.id}-${period}`}
@@ -303,11 +325,6 @@ function PlanHeader({
                 {formatPrice(plan.price)}
               </motion.span>
             </AnimatePresence>
-            {plan.originalPrice != null && (
-              <span className="sp-price__old">
-                {formatPrice(plan.originalPrice)}
-              </span>
-            )}
           </div>
           <span className="sp-price__period">{plan.periodLabel}</span>
         </div>
@@ -485,6 +502,7 @@ export default function SubscriptionPlansTable({
   const gridStyle = {
     ["--sp-n" as string]: String(plans.length),
   } as CSSProperties;
+  const reserveSaveSlot = plans.some((p) => Boolean(p.saveBadge));
 
   return (
     <div className="sp-root" data-mode={mode} ref={rootRef} style={gridStyle}>
@@ -516,6 +534,7 @@ export default function SubscriptionPlansTable({
                 plan={plan}
                 period={billing.period}
                 onSelect={onSelect}
+                reserveSaveSlot={reserveSaveSlot}
               />
             ))}
           </div>
@@ -622,17 +641,29 @@ const STYLES = `
   position: sticky; top: 64px; z-index: 5; background: var(--sp-surface);
   align-items: stretch;
 }
-.sp-thead::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 46px; height: 1px;
-  background: var(--sp-border); pointer-events: none;
+.sp-thead__corner {
+  grid-column: 1;
+  border-bottom: 1px solid var(--sp-border);
 }
-.sp-thead__corner { grid-column: 1; }
 
 .sp-head { display: flex; flex-direction: column; min-width: 0; }
-.sp-head__name {
+.sp-head__top {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
   padding: 0 24px 16px;
+  border-bottom: 1px solid var(--sp-border);
+}
+.sp-head__name {
   font-weight: 600; font-size: 20px; line-height: 30px; color: var(--sp-text-900);
   overflow-wrap: break-word; word-break: break-word; text-wrap: balance;
+}
+.sp-head__save-slot {
+  display: flex; align-items: center; min-height: 22px;
+}
+.sp-head__save {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  border-radius: 6px; background: #ecfdf3; border: 1px solid #abefc6;
+  font-family: var(--sp-font); font-weight: 600; font-size: 12px; line-height: 18px;
+  color: #067647; white-space: nowrap;
 }
 .sp-head__content {
   display: flex; flex-direction: column; gap: 24px; padding: 24px 24px 32px;
@@ -640,14 +671,16 @@ const STYLES = `
 
 /* —— Price —— */
 .sp-price { display: flex; flex-direction: column; }
-.sp-price__line { display: inline-flex; align-items: flex-start; gap: 8px; }
+.sp-price__line {
+  display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px;
+}
 .sp-price__amount {
   font-weight: 600; font-size: 48px; line-height: 60px; letter-spacing: -0.96px;
   color: var(--sp-text-900);
 }
 .sp-price__old {
-  margin-top: 4px; font-weight: 500; font-size: 18px; line-height: 28px;
-  color: var(--sp-error); text-decoration: line-through;
+  font-weight: 500; font-size: 20px; line-height: 30px;
+  color: var(--sp-text-500); text-decoration: line-through;
 }
 .sp-price__period {
   margin-top: 4px; font-weight: 500; font-size: 16px; line-height: 24px;
@@ -765,9 +798,11 @@ const STYLES = `
 @container sp (max-width: 1100px) {
   .sp-root[data-mode="matrix"] {
     --sp-label-col: 220px;
-    & .sp-head__name { padding: 0 16px 16px; font-size: 18px; line-height: 30px; }
+    & .sp-head__top { padding: 0 16px 16px; }
+    & .sp-head__name { font-size: 18px; line-height: 30px; }
     & .sp-head__content { padding: 20px 16px 24px; }
     & .sp-price__amount { font-size: 36px; line-height: 44px; }
+    & .sp-price__old { font-size: 16px; line-height: 24px; }
     & .sp-row__label, & .sp-cell { padding: 8px 16px; }
     & .sp-section__head { padding: 0 16px 16px; }
     & .sp-foot__cell { padding: 0 16px; }
@@ -778,9 +813,12 @@ const STYLES = `
 @container sp (max-width: 900px) {
   .sp-root[data-mode="matrix"] {
     --sp-label-col: 168px;
+    & .sp-head__top { padding: 0 12px 12px; gap: 6px; }
     & .sp-head__name { font-size: 16px; line-height: 26px; }
+    & .sp-head__save { font-size: 11px; line-height: 16px; padding: 2px 6px; }
     & .sp-head__content { padding: 16px 12px 20px; gap: 16px; }
     & .sp-price__amount { font-size: 28px; line-height: 36px; letter-spacing: 0; }
+    & .sp-price__old { font-size: 14px; line-height: 20px; }
     & .sp-price__period { font-size: 14px; }
     & .sp-row__label, & .sp-cell { padding: 8px 10px; }
     & .sp-section__head { padding: 0 12px 16px; }
@@ -801,13 +839,16 @@ const STYLES = `
 
   /* Header: per-plan column (name → underline → price → arrow button). */
   & .sp-thead { top: 0; align-items: stretch; }
-  & .sp-thead::after { display: none; }
   & .sp-thead__corner { display: none; }
   & .sp-head { text-align: center; padding: 0 4px; }
+  & .sp-head__top {
+    align-items: center; padding: 0 4px 16px;
+    border-bottom: 1px solid var(--sp-border);
+  }
   & .sp-head__name {
-    padding: 0 4px 16px; border-bottom: 1px solid var(--sp-border);
     font-size: 16px; line-height: 22px; font-weight: 600; text-align: center;
   }
+  & .sp-head__save { font-size: 11px; line-height: 16px; }
   & .sp-head__content { padding: 24px 0 0; gap: 20px; align-items: center; }
   & .sp-price { align-items: center; width: 100%; }
   & .sp-price__line {
@@ -815,7 +856,7 @@ const STYLES = `
     align-items: baseline; gap: 4px;
   }
   & .sp-price__amount { font-size: 24px; line-height: 32px; letter-spacing: 0; }
-  & .sp-price__old { font-size: 12px; line-height: 18px; margin-top: 0; }
+  & .sp-price__old { font-size: 12px; line-height: 18px; }
   & .sp-price__period { margin-top: 0; font-size: 12px; line-height: 18px; }
 
   /* Full-width brand button, arrow icon only. */
@@ -861,7 +902,8 @@ const STYLES = `
 @container sp (max-width: 480px) {
   .sp-root[data-mode="stacked"] {
     & .sp-head { padding: 0 2px; }
-    & .sp-head__name { padding: 0 2px 12px; font-size: 15px; }
+    & .sp-head__top { padding: 0 2px 12px; }
+    & .sp-head__name { font-size: 15px; }
     & .sp-head__content { padding: 16px 0 0; gap: 16px; }
     & .sp-price__amount { font-size: 22px; line-height: 30px; }
     & .sp-section__head { padding: 14px 12px; }
