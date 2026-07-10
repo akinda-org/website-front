@@ -27,6 +27,62 @@ import {
 const isAnnualPlan = (plan: PricingPlanWithFeatures) =>
   isAnnualPricingPlanDuration(plan.plan.duration);
 
+/** Normalize plan names so "Standard" matches "Standart Y" / "Standard Annual". */
+function normalizePlanFamilyName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/\s*(yearly|annual|year|y)\s*$/i, "")
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+function findMonthlyCounterpart(
+  annual: PricingPlanWithFeatures,
+  monthlyPlans: PricingPlanWithFeatures[],
+): PricingPlanWithFeatures | undefined {
+  const family = normalizePlanFamilyName(annual.plan.name);
+  const byName = monthlyPlans.find(
+    (m) => normalizePlanFamilyName(m.plan.name) === family,
+  );
+  if (byName) return byName;
+
+  // Soft match: monthly name is a prefix/suffix of the annual family (typos like Standart/Standard).
+  const soft = monthlyPlans.find((m) => {
+    const mFamily = normalizePlanFamilyName(m.plan.name);
+    return (
+      mFamily.length >= 4 &&
+      (family.startsWith(mFamily.slice(0, 4)) ||
+        mFamily.startsWith(family.slice(0, 4)))
+    );
+  });
+  return soft;
+}
+
+/** Yearly cost if the user paid the matching monthly plan for 12 months. */
+function getYearlyFromMonthly(
+  annual: PricingPlanWithFeatures,
+  monthlyPlans: PricingPlanWithFeatures[],
+): number | null {
+  if (annual.plan.price <= 0) return null;
+  const monthly = findMonthlyCounterpart(annual, monthlyPlans);
+  if (!monthly || monthly.plan.price <= 0) return null;
+  const yearlyFromMonthly = monthly.plan.price * 12;
+  return yearlyFromMonthly > annual.plan.price ? yearlyFromMonthly : null;
+}
+
+/** Discount % for one annual plan vs its monthly counterpart. */
+function getPlanDiscountPercent(
+  annual: PricingPlanWithFeatures,
+  monthlyPlans: PricingPlanWithFeatures[],
+): number | null {
+  const yearlyFromMonthly = getYearlyFromMonthly(annual, monthlyPlans);
+  if (yearlyFromMonthly == null) return null;
+  const percent = Math.round(
+    ((yearlyFromMonthly - annual.plan.price) / yearlyFromMonthly) * 100,
+  );
+  return percent > 0 ? percent : null;
+}
+
 function getPlanButtonVariant(
   planData: PricingPlanWithFeatures,
   currentActivatedPlan: PricingPlanWithFeatures | undefined,
@@ -106,6 +162,11 @@ function Subscriptions() {
     [sortedPlans],
   );
 
+  const monthlyPlans = useMemo(
+    () => sortedPlans.filter((p) => !isAnnualPlan(p)),
+    [sortedPlans],
+  );
+
   // Plans visible for the selected billing tab (duration >= 365 → annual).
   const visiblePlans = useMemo(
     () =>
@@ -136,12 +197,27 @@ function Subscriptions() {
     () =>
       visiblePlans.map((p) => {
         const variant = getPlanButtonVariant(p, currentActivatedPlan);
+        const annual = isAnnualPlan(p);
+        const isPaid = p.plan.price > 0;
+        const originalPrice =
+          annual && isPaid ? getYearlyFromMonthly(p, monthlyPlans) : null;
+        const discountPercent =
+          annual && isPaid
+            ? getPlanDiscountPercent(p, monthlyPlans)
+            : null;
+
         return {
           id: p.plan.id,
           name: p.plan.name,
           price: p.plan.price,
-          originalPrice: null,
-          periodLabel: isAnnualPlan(p)
+          originalPrice,
+          saveBadge:
+            discountPercent != null
+              ? t("pages.subscriptions.billingToggle.savePercent", {
+                  percent: discountPercent,
+                })
+              : null,
+          periodLabel: annual
             ? t("pages.subscriptions.perYear")
             : t("pages.subscriptions.perMonth"),
           cta: {
@@ -153,7 +229,7 @@ function Subscriptions() {
         };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [visiblePlans, currentActivatedPlan, t],
+    [visiblePlans, monthlyPlans, currentActivatedPlan, t],
   );
 
   // Build a single flat list of feature rows (no category grouping).

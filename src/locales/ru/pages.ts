@@ -977,6 +977,8 @@ export const pages = {
     billingToggle: {
       monthly: "Ежемесячно",
       annual: "Ежегодно",
+      saveUpTo: "Скидка до {{percent}}%",
+      savePercent: "Скидка {{percent}}%",
     },
     billingEmptyMonthly: "Ежемесячные планы недоступны.",
     billingEmptyAnnual: "Годовые планы недоступны.",
