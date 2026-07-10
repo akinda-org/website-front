@@ -70,21 +70,17 @@ function getYearlyFromMonthly(
   return yearlyFromMonthly > annual.plan.price ? yearlyFromMonthly : null;
 }
 
-/** Largest % off across active annual plans vs their monthly counterparts. */
-function getMaxAnnualDiscountPercent(
-  annualPlans: PricingPlanWithFeatures[],
+/** Discount % for one annual plan vs its monthly counterpart. */
+function getPlanDiscountPercent(
+  annual: PricingPlanWithFeatures,
   monthlyPlans: PricingPlanWithFeatures[],
 ): number | null {
-  let maxPercent = 0;
-  for (const annual of annualPlans) {
-    const yearlyFromMonthly = getYearlyFromMonthly(annual, monthlyPlans);
-    if (yearlyFromMonthly == null) continue;
-    const percent = Math.round(
-      ((yearlyFromMonthly - annual.plan.price) / yearlyFromMonthly) * 100,
-    );
-    if (percent > maxPercent) maxPercent = percent;
-  }
-  return maxPercent > 0 ? maxPercent : null;
+  const yearlyFromMonthly = getYearlyFromMonthly(annual, monthlyPlans);
+  if (yearlyFromMonthly == null) return null;
+  const percent = Math.round(
+    ((yearlyFromMonthly - annual.plan.price) / yearlyFromMonthly) * 100,
+  );
+  return percent > 0 ? percent : null;
 }
 
 function getPlanButtonVariant(
@@ -171,16 +167,6 @@ function Subscriptions() {
     [sortedPlans],
   );
 
-  const annualPlans = useMemo(
-    () => sortedPlans.filter((p) => isAnnualPlan(p)),
-    [sortedPlans],
-  );
-
-  const maxAnnualDiscountPercent = useMemo(
-    () => getMaxAnnualDiscountPercent(annualPlans, monthlyPlans),
-    [annualPlans, monthlyPlans],
-  );
-
   // Plans visible for the selected billing tab (duration >= 365 → annual).
   const visiblePlans = useMemo(
     () =>
@@ -215,19 +201,22 @@ function Subscriptions() {
         const isPaid = p.plan.price > 0;
         const originalPrice =
           annual && isPaid ? getYearlyFromMonthly(p, monthlyPlans) : null;
-        const showSaveBadge =
-          annual && isPaid && maxAnnualDiscountPercent != null;
+        const discountPercent =
+          annual && isPaid
+            ? getPlanDiscountPercent(p, monthlyPlans)
+            : null;
 
         return {
           id: p.plan.id,
           name: p.plan.name,
           price: p.plan.price,
           originalPrice,
-          saveBadge: showSaveBadge
-            ? t("pages.subscriptions.billingToggle.saveUpTo", {
-                percent: maxAnnualDiscountPercent,
-              })
-            : null,
+          saveBadge:
+            discountPercent != null
+              ? t("pages.subscriptions.billingToggle.savePercent", {
+                  percent: discountPercent,
+                })
+              : null,
           periodLabel: annual
             ? t("pages.subscriptions.perYear")
             : t("pages.subscriptions.perMonth"),
@@ -240,13 +229,7 @@ function Subscriptions() {
         };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      visiblePlans,
-      monthlyPlans,
-      currentActivatedPlan,
-      maxAnnualDiscountPercent,
-      t,
-    ],
+    [visiblePlans, monthlyPlans, currentActivatedPlan, t],
   );
 
   // Build a single flat list of feature rows (no category grouping).
