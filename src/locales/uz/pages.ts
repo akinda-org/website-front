@@ -980,6 +980,8 @@ export const pages = {
     billingToggle: {
       monthly: "Oylik",
       annual: "Yillik",
+      saveUpTo: "{{percent}}% gacha chegirma",
+      savePercent: "{{percent}}% chegirma",
     },
     billingEmptyMonthly: "Oylik rejalar mavjud emas.",
     billingEmptyAnnual: "Yillik rejalar mavjud emas.",
