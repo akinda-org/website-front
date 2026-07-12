@@ -5,8 +5,9 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { MenuIcon } from "../../../../../assets/icons";
 import { Paths, PathGenerators } from "../../../../../router/paths";
 import { Menu } from "../Menu";
-import { menuItems } from "../menuItems";
+import { getMenuItemsForRole } from "../menuItems";
 import { useAuth } from "../../../../../api/auth/AuthProvider";
+import { useIsIOS } from "../../../../../hooks/useIsIOS";
 import { ProfileMenu } from "../../Header/ProfileMenu";
 import { StockSearch } from "../../../../components/StockSearch";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
@@ -81,7 +82,11 @@ export const MobileSidebar = () => {
   const location = useLocation();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const isIOS = useIsIOS();
   const roleName = user?.role?.name;
+  const roleMenuGroups = getMenuItemsForRole(roleName, {
+    hideSubscriptions: isIOS,
+  });
   const sidebarMenuMetaByKey = new Map(
     getSidebarMenuItemsWithMeta(roleName).map((entry) => [
       entry.item.key,
@@ -169,9 +174,7 @@ export const MobileSidebar = () => {
               <ProfileMenu />
             </div>
           ) : null}
-          {menuItems[
-            (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-          ]?.map((item, index) => (
+          {roleMenuGroups.map((item, index) => (
             <Menu
               key={item[0]?.key || index}
               items={item}
