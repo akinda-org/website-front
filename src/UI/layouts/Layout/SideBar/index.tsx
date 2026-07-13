@@ -5,9 +5,10 @@ import classNames from "classnames";
 import { motion } from "framer-motion";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
+import { useIsIOS } from "../../../../hooks/useIsIOS";
 import { Paths } from "../../../../router/paths";
 import { Menu, type MenuItem } from "./Menu";
-import { menuItems } from "./menuItems";
+import { getMenuItemsForRole } from "./menuItems";
 import { useAuth } from "../../../../api/auth/AuthProvider";
 import { useSidebar } from "./SidebarContext";
 import { MobileSidebar } from "./MobileSidebar";
@@ -114,7 +115,11 @@ export const Sidebar = () => {
   const { isCollapsed, toggleSidebar } = useSidebar();
   const classes = useStyle();
   const isMobile = useIsMobile();
+  const isIOS = useIsIOS();
   const roleName = user?.role?.name;
+  const roleMenuGroups = getMenuItemsForRole(roleName, {
+    hideSubscriptions: isIOS,
+  });
   const sidebarMenuMetaByKey = new Map(
     getSidebarMenuItemsWithMeta(roleName).map((entry) => [
       entry.item.key,
@@ -177,9 +182,7 @@ export const Sidebar = () => {
               }}
               transition={{ duration: 0.2 }}
             >
-              {menuItems[
-                (user?.role?.name as keyof typeof menuItems) || "unauthorized"
-              ]?.map((item, index) => (
+              {roleMenuGroups.map((item, index) => (
                 <Menu
                   key={item[0]?.key || index}
                   items={item}

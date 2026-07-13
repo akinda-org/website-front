@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Award, UsersIcon } from "../../../assets/icons";
 import { PathGenerators, Paths } from "../../../router/paths";
+import { useIsIOS } from "../../../hooks/useIsIOS";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { NameTableValue } from "../../components/TableValues/NameTableValue/NameTableValue";
@@ -26,6 +27,7 @@ export default function CourseInfo() {
   const navigate = useNavigate();
   const { isEnrolled, enroll } = useEnrollment();
   const isInvestor = useIsInvestorSubscriber();
+  const isIOS = useIsIOS();
 
   const course = getCourseById(id);
 
@@ -78,7 +80,8 @@ export default function CourseInfo() {
     onCta = () => {};
   } else if (course.level !== "Beginner" && !isInvestor) {
     ctaLabel = "Upgrade";
-    onCta = () => navigate(Paths.SUBSCRIPTIONS);
+    ctaDisabled = isIOS;
+    onCta = isIOS ? () => {} : () => navigate(Paths.SUBSCRIPTIONS);
   }
 
   return (

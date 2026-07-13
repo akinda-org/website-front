@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../CustomAntdComponents/Button";
 import { Paths } from "../../../router/paths";
+import { useIsIOS } from "../../../hooks/useIsIOS";
 import styles from "./LockDisplay.module.css";
 
 interface LockDisplayProps {
@@ -25,8 +26,10 @@ export const LockDisplay: React.FC<LockDisplayProps> = ({
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const isIOS = useIsIOS();
 
   const isUpgrade = status === 402;
+  const hideUpgradeCta = isUpgrade && isIOS;
   const displayText =
     text ??
     (isUpgrade
@@ -54,14 +57,16 @@ export const LockDisplay: React.FC<LockDisplayProps> = ({
         </div>
         <div className={styles.textWrapper}>
           <p className={styles.text}>{displayText}</p>
-          <Button
-            type="primary"
-            size="large"
-            onClick={handleClick}
-            className={`${styles.button} ${demoUrl ? styles.buttonSized : ""}`}
-          >
-            {displayButtonText}
-          </Button>
+          {!hideUpgradeCta && (
+            <Button
+              type="primary"
+              size="large"
+              onClick={handleClick}
+              className={`${styles.button} ${demoUrl ? styles.buttonSized : ""}`}
+            >
+              {displayButtonText}
+            </Button>
+          )}
           {demoUrl && (
             <Button
               type="default"
