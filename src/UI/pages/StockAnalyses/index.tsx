@@ -14,11 +14,18 @@ import type {
   StockAnalysis,
 } from "../../../api/services/stock-analysis.type";
 import { useStockCategories } from "../../../api/services/stock-category.hooks";
+import { usePricingPlans } from "../../../api/services/pricing-plan.hooks";
 import { is402Error } from "../../../api/utils/error.utils";
 import { EditIcon, TrashtIcon } from "../../../assets/icons";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { PathGenerators } from "../../../router/paths";
 import { getStockLogoUrl } from "../../../utils/stockLogo";
+import {
+  buildReportDetailPath,
+  getRequiredPlanNameForCategory,
+  parseAccessDeniedCategory,
+  type ReportAccessLocationState,
+} from "../../../utils/stockAnalysisAccess";
 import Table from "../../components/CustomAntdComponents/Table";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
@@ -26,9 +33,46 @@ import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/T
 import styles from "./StockAnalyses.module.css";
 import { StockAnalysesPageHeader } from "./StockAnalysesTableTitle";
 import { StockAnalyticsEditModal } from "./components/StockAnalyticsEditModal/StockAnalyticsEditModal";
-import { getStockAnalysisCategoryLabel } from "./stockCategoryLabel";
+import {
+  getStockAnalysisCategoryLabel,
+  translateStockCategoryName,
+} from "./stockCategoryLabel";
 import { useTranslation } from "react-i18next";
 import { usePageSEO } from "../../../components/SEO";
+
+const getReportLinkState = (
+  record: StockAnalysis,
+  categories: { id: string; name: string }[] | undefined,
+): ReportAccessLocationState => {
+  const categoryId =
+    record.category_id ??
+    record.category?.id ??
+    categories?.find((category) => category.id === record.category_id)?.id;
+  const categoryName =
+    record.category?.name ??
+    categories?.find((category) => category.id === record.category_id)?.name;
+
+  return {
+    ticket: record.ticket,
+    company: record.company,
+    categoryName,
+    categoryId,
+  };
+};
+
+const getReportHref = (
+  record: StockAnalysis,
+  categories: { id: string; name: string }[] | undefined,
+): string => {
+  const state = getReportLinkState(record, categories);
+  return buildReportDetailPath({
+    reportId: record.report_id,
+    analysisId: record.id,
+    categoryId: state.categoryId,
+    ticket: state.ticket,
+    company: state.company,
+  });
+};
 
 const PAGE_SIZE = 10;
 
@@ -404,7 +448,8 @@ const MobileCard: React.FC<MobileCardProps> = ({
           {record.report_id && (
             <div className={styles.mobileCardReport}>
               <Link
-                to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`}
+                to={getReportHref(record, categories)}
+                state={getReportLinkState(record, categories)}
                 className={styles.reportLink}
               >
                 {t("pages.stockAnalyses.report")}
@@ -510,6 +555,7 @@ export default function StockAnalyses() {
 
   const { data: categoriesResponse, isLoading: isCategoriesLoading } =
     useStockCategories();
+  const { data: pricingPlans } = usePricingPlans();
 
   const bigStocksId =
     categoriesResponse?.data.find((c) => c.name === "Big Stocks")?.id ??
@@ -650,7 +696,8 @@ export default function StockAnalyses() {
         render: (_: unknown, record: StockAnalysis) =>
           record.report_id ? (
             <Link
-              to={`${PathGenerators.REPORT_DETAIL_ID(record.report_id)}?analysisId=${record.id}`}
+              to={getReportHref(record, categoriesResponse?.data)}
+              state={getReportLinkState(record, categoriesResponse?.data)}
               className={styles.reportLink}
             >
               {t("pages.stockAnalyses.report")}
@@ -658,7 +705,7 @@ export default function StockAnalyses() {
           ) : null,
       },
     ],
-    [t],
+    [t, categoriesResponse?.data],
   );
 
   const editActionColumn: ColumnType<StockAnalysis> = useMemo(
@@ -695,6 +742,45 @@ export default function StockAnalyses() {
   const columns = showDataMonipulationButtons
     ? [...baseColumns, editActionColumn]
     : baseColumns;
+
+  const lockedCategoryName = useMemo(() => {
+    if (!error || !is402Error(error)) return null;
+    if (selectedCategory !== "all") {
+      const fromSelection = categoriesResponse?.data.find(
+        (c) => c.id === selectedCategory,
+      )?.name;
+      if (fromSelection) return fromSelection;
+    }
+    return parseAccessDeniedCategory(error);
+  }, [error, selectedCategory, categoriesResponse?.data]);
+
+  const requiredPlanName = useMemo(
+    () => getRequiredPlanNameForCategory(lockedCategoryName, pricingPlans),
+    [lockedCategoryName, pricingPlans],
+  );
+
+  const categoryLockDisplay = useMemo(() => {
+    if (!lockedCategoryName) {
+      return <LockDisplay status={402} height="400px" />;
+    }
+
+    const categoryLabel = translateStockCategoryName(lockedCategoryName, t);
+    const title = t("pages.lockDisplay.categoryAccessDeniedTitle", {
+      category: categoryLabel,
+    });
+    const text = requiredPlanName
+      ? t("pages.lockDisplay.categoryAccessDeniedWithPlan", {
+          plan: requiredPlanName,
+          category: categoryLabel,
+        })
+      : t("pages.lockDisplay.categoryAccessDenied", {
+          category: categoryLabel,
+        });
+
+    return (
+      <LockDisplay status={402} height="400px" title={title} text={text} />
+    );
+  }, [lockedCategoryName, requiredPlanName, t]);
 
   if (error && !is402Error(error)) {
     return (
@@ -743,7 +829,7 @@ export default function StockAnalyses() {
               <Spin />
             </div>
           ) : error && is402Error(error) ? (
-            <LockDisplay status={402} height="300px" />
+            categoryLockDisplay
           ) : (
             tableData.map((record) => (
               <MobileCard
@@ -776,9 +862,7 @@ export default function StockAnalyses() {
             dataSource={error && is402Error(error) ? [] : tableData}
             locale={{
               emptyText:
-                error && is402Error(error) ? (
-                  <LockDisplay status={402} height="400px" />
-                ) : undefined,
+                error && is402Error(error) ? categoryLockDisplay : undefined,
             }}
             loading={isLoading}
             pagination={false}

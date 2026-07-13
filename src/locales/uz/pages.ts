@@ -1498,6 +1498,19 @@ export const pages = {
     upgradePrompt: "Limit tugadi — ko'proq uchun obunani yangilang",
     upgradeButton: "Obunani yangilash",
     cancel: "Bekor qilish",
+    reportAccessDeniedTitle: "{{stock}} hisobotiga kirish yopiq",
+    reportAccessDeniedTitleGeneric: "Bu hisobot yopiq",
+    reportAccessDeniedWithPlan:
+      "{{category}} tahlillariga kirish uchun {{plan}} tarifiga o'ting.",
+    reportAccessDeniedPlanOnly:
+      "Ushbu hisobotni ochish uchun {{plan}} tarifiga o'ting.",
+    reportAccessDenied:
+      "Ushbu aksiya tahlili hisobotini ochish uchun obunani yangilang.",
+    categoryAccessDeniedTitle: "{{category}} tahlillari yopiq",
+    categoryAccessDeniedWithPlan:
+      "{{category}} tahlillarini ochish uchun {{plan}} tarifiga o'ting.",
+    categoryAccessDenied:
+      "{{category}} tahlillariga kirish uchun obunani yangilang.",
   },
   staticPages,
   investingCalculator,
