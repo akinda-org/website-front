@@ -9,6 +9,7 @@ import { READY_MADE_PORTFOLIO_HASH } from "../constants";
 import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
+import { HideSubscriptionsOnIOS } from "./HideSubscriptionsOnIOS";
 import {
   AkindaAiRoute,
   BacktestingRoute,
@@ -187,9 +188,11 @@ export const router = createBrowserRouter([
       {
         path: Paths.SUBSCRIBE_PLAN_TYPE,
         element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Subscribe />
-          </Suspense>
+          <HideSubscriptionsOnIOS>
+            <Suspense fallback={<LoadingSpinner />}>
+              <Subscribe />
+            </Suspense>
+          </HideSubscriptionsOnIOS>
         ),
       },
       {
@@ -639,37 +642,45 @@ export const router = createBrowserRouter([
           {
             path: Paths.SUBSCRIPTIONS,
             element: (
-              <RoleRoute roles={["super-admin", "admin", "user"]}>
-                <Suspense fallback={<LoadingSpinner />}>
-                  <Subscriptions />
-                </Suspense>
-              </RoleRoute>
+              <HideSubscriptionsOnIOS>
+                <RoleRoute roles={["super-admin", "admin", "user"]}>
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <Subscriptions />
+                  </Suspense>
+                </RoleRoute>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {
             path: Paths.SUBSCRIPTION_MATRIX,
             element: (
-              <RoleRoute roles={["super-admin"]}>
-                <Suspense fallback={<LoadingSpinner />}>
-                  <SubscriptionMatrix />
-                </Suspense>
-              </RoleRoute>
+              <HideSubscriptionsOnIOS>
+                <RoleRoute roles={["super-admin"]}>
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <SubscriptionMatrix />
+                  </Suspense>
+                </RoleRoute>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {
             path: Paths.PAYMENT_DETAILS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <PaymentDetails />
-              </Suspense>
+              <HideSubscriptionsOnIOS>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <PaymentDetails />
+                </Suspense>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {
             path: Paths.SUBSCRIPTION_RESULT,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <SubscriptionResult />
-              </Suspense>
+              <HideSubscriptionsOnIOS>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <SubscriptionResult />
+                </Suspense>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {

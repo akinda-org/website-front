@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { BaseModal } from "../CustomAntdComponents/BaseModal";
 import { Button } from "../CustomAntdComponents/Button";
 import { Paths } from "../../../router/paths";
+import { useIsIOS } from "../../../hooks/useIsIOS";
 import styles from "./UpgradeLimitModal.module.css";
 
 interface UpgradeLimitModalProps {
@@ -18,6 +19,7 @@ export const UpgradeLimitModal: React.FC<UpgradeLimitModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const isIOS = useIsIOS();
 
   const handleUpgradeClick = () => {
     onClose();
@@ -37,13 +39,15 @@ export const UpgradeLimitModal: React.FC<UpgradeLimitModalProps> = ({
           <Button onClick={onClose} className={styles["cancel-button"]}>
             {t("pages.lockDisplay.cancel")}
           </Button>
-          <Button
-            type="primary"
-            onClick={handleUpgradeClick}
-            className={styles["upgrade-button"]}
-          >
-            {t("pages.lockDisplay.upgradeButton")}
-          </Button>
+          {!isIOS && (
+            <Button
+              type="primary"
+              onClick={handleUpgradeClick}
+              className={styles["upgrade-button"]}
+            >
+              {t("pages.lockDisplay.upgradeButton")}
+            </Button>
+          )}
         </>
       }
     >

@@ -337,3 +337,30 @@ export const menuItems = {
     [akindaAiMenuItem, gamesMenuItem, communityMenuItem, backtestingMenuItem, investingCalculatorMenuItem],
   ],
 };
+
+const IOS_HIDDEN_MENU_KEYS = new Set<string>([
+  Paths.SUBSCRIPTIONS,
+  Paths.SUBSCRIPTION_MATRIX,
+]);
+
+/**
+ * Role menu groups with subscription entries removed (for iOS App Store compliance).
+ */
+export const getMenuItemsForRole = (
+  roleName: string | undefined,
+  options?: { hideSubscriptions?: boolean },
+): MenuItem[][] => {
+  const roleKey =
+    (roleName as keyof typeof menuItems) in menuItems
+      ? (roleName as keyof typeof menuItems)
+      : "unauthorized";
+  const groups = menuItems[roleKey] ?? menuItems.unauthorized;
+
+  if (!options?.hideSubscriptions) {
+    return groups;
+  }
+
+  return groups
+    .map((group) => group.filter((item) => !IOS_HIDDEN_MENU_KEYS.has(item.key)))
+    .filter((group) => group.length > 0);
+};

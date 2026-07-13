@@ -28,6 +28,7 @@ import { useHasActiveSubscription } from "../../../api/services/pricing-plan.hoo
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { is402Error } from "../../../api/utils/error.utils";
 import { Paths } from "../../../router/paths";
+import { isIOSDevice } from "../../../utils/platform";
 
 type PortfolioModalMode = "create" | "edit";
 
@@ -259,9 +260,11 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
   const openConnectBrokerModal = React.useCallback(async () => {
     // Broker integration requires an active subscription. When the plan data is
     // already loaded and shows no active plan, skip opening the modal and send
-    // the user straight to the subscription page.
+    // the user straight to the subscription page (hidden on iOS).
     if (!isSubscriptionFetching && !hasActiveSubscription) {
-      navigate(Paths.SUBSCRIPTIONS);
+      if (!isIOSDevice()) {
+        navigate(Paths.SUBSCRIPTIONS);
+      }
       return;
     }
 
@@ -277,7 +280,9 @@ export const PortfoliosProvider: React.FC<{ children: React.ReactNode }> = ({
       // "no subscription" and redirect to the subscription page.
       if (is402Error(error)) {
         setIsConnectBrokerModalOpen(false);
-        navigate(Paths.SUBSCRIPTIONS);
+        if (!isIOSDevice()) {
+          navigate(Paths.SUBSCRIPTIONS);
+        }
         return;
       }
       const errorMessage =
