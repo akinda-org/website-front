@@ -8,6 +8,8 @@ import { useIsIOS } from "../../../hooks/useIsIOS";
 import styles from "./LockDisplay.module.css";
 
 interface LockDisplayProps {
+  /** Optional heading shown above the body text (e.g. locked stock ticker). */
+  title?: string;
   text?: string;
   buttonText?: string;
   height?: string;
@@ -18,6 +20,7 @@ interface LockDisplayProps {
 }
 
 export const LockDisplay: React.FC<LockDisplayProps> = ({
+  title,
   text,
   buttonText,
   height = "calc(100vh - 150px)",
@@ -56,6 +59,7 @@ export const LockDisplay: React.FC<LockDisplayProps> = ({
           <LockOutlined className={styles.icon} />
         </div>
         <div className={styles.textWrapper}>
+          {title && <h2 className={styles.title}>{title}</h2>}
           <p className={styles.text}>{displayText}</p>
           {!hideUpgradeCta && (
             <Button
