@@ -1492,6 +1492,19 @@ export const pages = {
     upgradePrompt: "You have reached your limit, upgrade to get more",
     upgradeButton: "Upgrade Now",
     cancel: "Cancel",
+    reportAccessDeniedTitle: "Access to {{stock}} is locked",
+    reportAccessDeniedTitleGeneric: "This report is locked",
+    reportAccessDeniedWithPlan:
+      "Upgrade to the {{plan}} plan to access {{category}} analyses.",
+    reportAccessDeniedPlanOnly:
+      "Upgrade to the {{plan}} plan to access this stock analysis report.",
+    reportAccessDenied:
+      "Upgrade your subscription to access this stock analysis report.",
+    categoryAccessDeniedTitle: "{{category}} analyses are locked",
+    categoryAccessDeniedWithPlan:
+      "Upgrade to the {{plan}} plan to unlock {{category}} stock analyses.",
+    categoryAccessDenied:
+      "Upgrade your subscription to access {{category}} stock analyses.",
   },
   staticPages,
   investingCalculator,

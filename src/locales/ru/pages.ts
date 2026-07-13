@@ -1489,6 +1489,19 @@ export const pages = {
     upgradePrompt: "Лимит достигнут — оформите подписку для расширения",
     upgradeButton: "Оформить подписку",
     cancel: "Отмена",
+    reportAccessDeniedTitle: "Доступ к {{stock}} закрыт",
+    reportAccessDeniedTitleGeneric: "Этот отчёт закрыт",
+    reportAccessDeniedWithPlan:
+      "Перейдите на план {{plan}}, чтобы получить доступ к анализам «{{category}}».",
+    reportAccessDeniedPlanOnly:
+      "Перейдите на план {{plan}}, чтобы открыть этот отчёт по акциям.",
+    reportAccessDenied:
+      "Оформите подписку, чтобы открыть этот отчёт по акциям.",
+    categoryAccessDeniedTitle: "Анализы «{{category}}» закрыты",
+    categoryAccessDeniedWithPlan:
+      "Перейдите на план {{plan}}, чтобы открыть анализы «{{category}}».",
+    categoryAccessDenied:
+      "Оформите подписку, чтобы получить доступ к анализам «{{category}}».",
   },
   staticPages,
   investingCalculator,
