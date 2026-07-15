@@ -1,6 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { App, Divider, Flex } from "antd";
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQueryState } from "nuqs";
 import { useAuth } from "../../../api/auth/AuthProvider";
@@ -20,11 +21,18 @@ import { ArticlesGallery } from "./components/ArticlesGallery";
 import { ArticlesTable } from "./components/ArticlesTable";
 import { DeleteArticleModal } from "./components/DeleteArticleModal";
 import styles from "./index.module.css";
+import { usePageSEO } from "../../../components/SEO";
+
+const TABLE_PAGE_SIZE = 10;
+const GALLERY_PAGE_SIZE = 9;
 
 export default function Articles() {
+  usePageSEO("articles");
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { user } = useAuth();
   const userRole = user?.role?.name;
+  const isAdminView = showDataMonipulationButtonsByRole(userRole || "");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [articleToDelete, setArticleToDelete] = useState<Article | null>(null);
 
@@ -33,9 +41,10 @@ export default function Articles() {
     defaultValue: "all",
   });
 
-  // Pagination state for gallery view
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(9);
+  const [tablePageSize, setTablePageSize] = useState(TABLE_PAGE_SIZE);
+  const [galleryPageSize, setGalleryPageSize] = useState(GALLERY_PAGE_SIZE);
+  const queryPageSize = isAdminView ? tablePageSize : galleryPageSize;
 
   // Reset to first page when category changes
   useEffect(() => {
@@ -49,7 +58,7 @@ export default function Articles() {
     error,
   } = useArticles({
     page: currentPage,
-    limit: pageSize,
+    limit: queryPageSize,
     category_id: activeCategory === "all" ? undefined : activeCategory,
   });
 
@@ -68,11 +77,11 @@ export default function Articles() {
   const handleDeleteConfirm = async (articleId: string) => {
     try {
       await deleteArticleMutation.mutateAsync(articleId);
-      message.success("Article deleted successfully");
+      message.success(t("pages.articles.deleteSuccess"));
       setIsDeleteModalOpen(false);
       setArticleToDelete(null);
     } catch (error) {
-      message.error("Failed to delete article");
+      message.error(t("pages.articles.deleteError"));
       console.error("Delete article error:", error);
     }
   };
@@ -88,7 +97,11 @@ export default function Articles() {
   };
 
   if (error) {
-    return <div>Error loading articles: {error.message}</div>;
+    return (
+      <div style={{ color: "var(--app-text)" }}>
+        {t("pages.articles.errorLoading", { message: error.message })}
+      </div>
+    );
   }
 
   const articlesData = (articlesResponse as GetArticlesResponse)?.data || [];
@@ -98,8 +111,8 @@ export default function Articles() {
   // ArticlesTable expects Article from API type but with additional computed fields
   const articlesForTable = articlesData.map((article) => ({
     ...article,
-    status: "Published" as const,
-    readTime: `${article.read_time} min read`,
+    status: t("pages.articles.published"),
+    readTime: t("pages.articles.minRead", { count: article.read_time }),
     createdAt: article.created_at,
   }));
 
@@ -113,53 +126,62 @@ export default function Articles() {
       id: article.id,
       title: article.title,
       category:
-        article.categories?.map((cat) => cat.name) ||
-        "Uncategorized",
+        article.categories?.map((cat) => cat.name) || t("pages.articles.uncategorized"),
       image: article.images?.[0],
-      readTime: `${article.read_time || 0} min read`,
+      readTime: t("pages.articles.minRead", { count: article.read_time || 0 }),
       author: article.author || "",
       body: article.body || "",
-      status: "Published",
+      status: t("pages.articles.published"),
       createdAt: article.created_at || "",
       slug: article.slug || "",
     }));
 
   // Handle pagination change for gallery view
-  const handlePageChange = (page: number, newPageSize?: number) => {
+  const handleGalleryPageChange = (page: number, newPageSize?: number) => {
     setCurrentPage(page);
-    if (newPageSize && newPageSize !== pageSize) {
-      setPageSize(newPageSize);
-      // Reset to first page when page size changes
+    if (newPageSize && newPageSize !== galleryPageSize) {
+      setGalleryPageSize(newPageSize);
       setCurrentPage(1);
     }
   };
 
+  const handleTablePageChange = (page: number, newPageSize?: number) => {
+    setCurrentPage(page);
+    if (newPageSize) {
+      setTablePageSize(newPageSize);
+    }
+  };
+
   return (
-    <div>
+    <div className={styles.page}>
       <Flex align="center" justify="space-between" className={styles.top}>
-        <PageTitle withoutMb>Articles</PageTitle>
+        <PageTitle withoutMb>{t("pages.articles.title")}</PageTitle>
         {showDataMonipulationButtonsByRole(userRole || "") && (
           <Link to={Paths.ARTICLES_CREATE}>
-            <Button size="large" type="primary" icon={<PlusOutlined />}>
-              Add Article
-            </Button>
+            <Button size="large" type="primary" icon={<PlusOutlined />}>{t("pages.articles.addArticle")}</Button>
           </Link>
         )}
       </Flex>
       <Divider className={styles.divider} />
 
-      {showDataMonipulationButtonsByRole(userRole || "") ? (
+      {isAdminView ? (
         <div>
           <ArticlesTable
             articles={articlesForTable}
-            loading={isLoading}
-            paginationMeta={pagination}
-            currentPage={currentPage}
-            pageSize={pageSize}
-            onPaginationChange={handlePageChange}
             onEdit={handleEdit}
             onDelete={handleDeleteClick}
             onView={handleView}
+            loading={isLoading}
+            pagination={{
+              current: currentPage,
+              pageSize: tablePageSize,
+              total: pagination?.total || 0,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total, range) =>
+                `${range[0]}-${range[1]} of ${total} articles`,
+              onChange: handleTablePageChange,
+            }}
           />
           <DeleteArticleModal
             open={isDeleteModalOpen}
@@ -175,10 +197,12 @@ export default function Articles() {
           isLoading={isLoading}
           pagination={pagination}
           currentPage={currentPage}
-          pageSize={pageSize}
-          onPageChange={handlePageChange}
+          pageSize={galleryPageSize}
+          onPageChange={handleGalleryPageChange}
         />
       )}
     </div>
   );
 }
+
+

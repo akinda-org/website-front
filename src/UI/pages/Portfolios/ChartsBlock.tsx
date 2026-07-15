@@ -1,20 +1,29 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import styles from "./ChartsBlock.module.css";
 import type { PortfolioAnalyticsResponse } from "../../../api/services/portfolio.type";
 
-const PIE_CHART_HEIGHT = 300;
+const PIE_CHART_HEIGHT_DESKTOP = 300;
+const PIE_CHART_HEIGHT_MOBILE = 200;
+
+const tooltipStyles = {
+  backgroundColor: "var(--app-surface)",
+  border: "1px solid var(--app-border)",
+  borderRadius: 8,
+  color: "var(--app-text)",
+} as const;
 
 /**
  * Custom hook to detect mobile screen.
  * @returns {boolean}
  */
 const useIsMobile = (): boolean => {
-  const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth <= 600);
+  const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth <= 768);
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 600);
+      setIsMobile(window.innerWidth <= 768);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -78,6 +87,7 @@ export default function ChartsBlock({
   analyticsResponse?: PortfolioAnalyticsResponse;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   const sectorData =
@@ -95,9 +105,13 @@ export default function ChartsBlock({
   if (isLoading) {
     return (
       <div className={styles.wrapper}>
-        <h1 className={styles.heading}>Symbol Distribution</h1>
+        <h2 className={styles.heading}>
+          {t("pages.portfolios.charts.symbolDistribution")}
+        </h2>
         <div className={styles.blocks}>
-          <div className={styles.block}>Loading...</div>
+          <div className={styles.block}>
+            {t("pages.portfolios.charts.loading")}
+          </div>
         </div>
       </div>
     );
@@ -132,19 +146,21 @@ export default function ChartsBlock({
     <div className={styles.row}>
       {sectorData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>Sector Allocation</h1>
+          <h2 className={styles.heading}>
+            {t("pages.portfolios.charts.sectorAllocation")}
+          </h2>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>
                 <div className={styles.chartWrapper}>
-                  <ResponsiveContainer width="100%" height={PIE_CHART_HEIGHT}>
+                  <ResponsiveContainer width="100%" height={isMobile ? PIE_CHART_HEIGHT_MOBILE : PIE_CHART_HEIGHT_DESKTOP}>
                     <PieChart>
                       <Pie
                         data={sectorData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={60}
-                        outerRadius={98}
+                        innerRadius={isMobile ? 45 : 60}
+                        outerRadius={isMobile ? 80 : 98}
                         dataKey="value"
                       >
                         {sectorData.map((_, index) => (
@@ -155,6 +171,7 @@ export default function ChartsBlock({
                         ))}
                       </Pie>
                       <Tooltip
+                        contentStyle={tooltipStyles}
                         formatter={(value: number) => formatPercentage(value)}
                       />
                     </PieChart>
@@ -178,19 +195,21 @@ export default function ChartsBlock({
 
       {industryData.length > 0 && (
         <div className={styles.wrapper}>
-          <h1 className={styles.heading}>Industry Allocation</h1>
+          <h2 className={styles.heading}>
+            {t("pages.portfolios.charts.industryAllocation")}
+          </h2>
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.chartAndLegend}>
                 <div className={styles.chartWrapper}>
-                  <ResponsiveContainer width="100%" height={PIE_CHART_HEIGHT}>
+                  <ResponsiveContainer width="100%" height={isMobile ? PIE_CHART_HEIGHT_MOBILE : PIE_CHART_HEIGHT_DESKTOP}>
                     <PieChart>
                       <Pie
                         data={industryData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={60}
-                        outerRadius={98}
+                        innerRadius={isMobile ? 45 : 60}
+                        outerRadius={isMobile ? 80 : 98}
                         dataKey="value"
                       >
                         {industryData.map((_, index) => (
@@ -201,6 +220,7 @@ export default function ChartsBlock({
                         ))}
                       </Pie>
                       <Tooltip
+                        contentStyle={tooltipStyles}
                         formatter={(value: number) => formatPercentage(value)}
                       />
                     </PieChart>

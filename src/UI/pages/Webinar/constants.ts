@@ -1,33 +1,55 @@
-import { type Category, type Webinar } from "./types";
+import {
+  type Category,
+  type Webinar,
+  type WebinarCategoryLabelKey,
+} from "./types";
+
+const CATEGORY_I18N = "pages.webinars.categories.";
+
+export function webinarCategoryLabel(
+  labelKey: WebinarCategoryLabelKey,
+  t: (key: string) => string,
+): string {
+  return t(`${CATEGORY_I18N}${labelKey}`);
+}
+
+/** Admin create/edit webinar — `value` stays English for the API. */
+export function getWebinarCategorySelectOptions(
+  t: (key: string) => string,
+): { label: string; value: string }[] {
+  return categories
+    .filter((c) => c.id !== "all")
+    .map((c) => ({
+      value: c.name,
+      label: webinarCategoryLabel(c.labelKey, t),
+    }));
+}
 
 export const categories: Category[] = [
   {
     id: "all",
     name: "View all",
+    labelKey: "viewAll",
   },
   {
     id: "2",
-    name: "Finance Fundamentals",
+    name: "Weekly Market Update",
+    labelKey: "weeklyMarketUpdate",
   },
   {
     id: "3",
-    name: "Stock Screening",
+    name: "Guest Speaker",
+    labelKey: "guestSpeaker",
   },
   {
     id: "4",
-    name: "Strategies",
+    name: "New Updates",
+    labelKey: "newUpdates",
   },
   {
     id: "5",
-    name: "Instruments",
-  },
-  {
-    id: "6",
-    name: "Risk Management",
-  },
-  {
-    id: "7",
-    name: "Case Studies",
+    name: "Akinda Team",
+    labelKey: "akindaTeam",
   },
 ];
 
@@ -36,7 +58,7 @@ export const webinars: Webinar[] = [
     id: 1,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Strategies",
+    category: "Weekly Market Update",
     image: "/Image.png",
     status: "Live",
     createdAt: "2024-01-15",
@@ -47,7 +69,7 @@ export const webinars: Webinar[] = [
     id: 2,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Fundamentals",
+    category: "Guest Speaker",
     image: "/Image.png",
     status: "Scheduled",
     createdAt: "2024-01-14",
@@ -58,7 +80,7 @@ export const webinars: Webinar[] = [
     id: 3,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Risk Management",
+    category: "New Updates",
     image: "/Image.png",
     status: "Completed",
     createdAt: "2024-01-13",
@@ -69,7 +91,7 @@ export const webinars: Webinar[] = [
     id: 4,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Instruments",
+    category: "Akinda Team",
     image: "/Image.png",
     status: "Live",
     createdAt: "2024-01-12",
@@ -80,7 +102,7 @@ export const webinars: Webinar[] = [
     id: 5,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Strategies",
+    category: "Weekly Market Update",
     image: "/Image.png",
     status: "Scheduled",
     createdAt: "2024-01-11",
@@ -91,7 +113,7 @@ export const webinars: Webinar[] = [
     id: 6,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Fundamentals",
+    category: "Guest Speaker",
     image: "/Image.png",
     status: "Completed",
     createdAt: "2024-01-10",
@@ -102,7 +124,7 @@ export const webinars: Webinar[] = [
     id: 7,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Risk Management",
+    category: "New Updates",
     image: "/Image.png",
     status: "Live",
     createdAt: "2024-01-09",
@@ -113,7 +135,7 @@ export const webinars: Webinar[] = [
     id: 8,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Instruments",
+    category: "Akinda Team",
     image: "/Image.png",
     status: "Scheduled",
     createdAt: "2024-01-08",
@@ -124,7 +146,7 @@ export const webinars: Webinar[] = [
     id: 9,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Risk Management",
+    category: "New Updates",
     image: "/Image.png",
     status: "Completed",
     createdAt: "2024-01-07",
@@ -135,7 +157,7 @@ export const webinars: Webinar[] = [
     id: 10,
     title:
       "Asia stocks rise as markets weigh stability of the Iran-Israel ceasefire",
-    category: "Instruments",
+    category: "Akinda Team",
     image: "/Image.png",
     status: "Live",
     createdAt: "2024-01-06",

@@ -9,10 +9,15 @@ import {
 } from "recharts";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 
+type ChartSizeProps = { isMobile: boolean; compact: boolean };
+
 const useStyles = createUseStyles({
   chartContainer: {
-    width: (props: { isMobile: boolean }) => (props.isMobile ? 200 : 400),
-    height: 300,
+    width: (props: ChartSizeProps) => {
+      if (props.compact) return 180;
+      return props.isMobile ? 200 : 400;
+    },
+    height: (props: ChartSizeProps) => (props.compact ? 200 : 300),
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
@@ -21,7 +26,7 @@ const useStyles = createUseStyles({
   },
   pieArea: {
     width: "100%",
-    height: 280,
+    height: (props: ChartSizeProps) => (props.compact ? 180 : 280),
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -30,6 +35,8 @@ const useStyles = createUseStyles({
 
 interface PieChartComponentProps {
   legen?: boolean;
+  /** Smaller chart for dense layouts (e.g. summary SWOT card). */
+  size?: "default" | "compact";
   data: Array<{
     name: string;
     value: number;
@@ -48,10 +55,14 @@ interface PieChartComponentProps {
 export const PieChartComponent: React.FC<PieChartComponentProps> = ({
   data,
   legen = true,
+  size = "default",
   tooltipFormatter = (value: number, name: string) => [`${value}`, name],
 }) => {
   const isMobile = useIsMobile();
-  const classes = useStyles({ isMobile });
+  const compact = size === "compact";
+  const classes = useStyles({ isMobile, compact });
+  const innerRadius = compact ? 30 : 40;
+  const outerRadius = compact ? 62 : 80;
 
   return (
     <div className={classes.chartContainer}>
@@ -62,17 +73,18 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
               formatter={tooltipFormatter}
               labelFormatter={(label: string) => label}
               contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #e8e8e8",
+                backgroundColor: "var(--app-surface)",
+                border: "1px solid var(--app-border)",
                 borderRadius: "4px",
+                color: "var(--app-text-heading)",
               }}
             />
             <Pie
               data={data}
               cx="50%"
               cy="50%"
-              innerRadius={40}
-              outerRadius={80}
+              innerRadius={innerRadius}
+              outerRadius={outerRadius}
               paddingAngle={2}
               dataKey="value"
               nameKey="name"
@@ -88,7 +100,10 @@ export const PieChartComponent: React.FC<PieChartComponentProps> = ({
                 align="center"
                 verticalAlign="bottom"
                 iconType="circle"
-                wrapperStyle={{ paddingTop: "20px" }}
+                wrapperStyle={{
+                  paddingTop: "20px",
+                  color: "var(--app-text-heading)",
+                }}
               />
             )}
           </PieChart>

@@ -1,5 +1,5 @@
 import { Spin } from "antd";
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import styles from "./RecommendCard.module.css";
 import {
   ArrowDownOutlined,
@@ -8,6 +8,8 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 import { useParams } from "react-router-dom";
+import { useQueryState } from "nuqs";
+import { useTranslation } from "react-i18next";
 import { Button } from "../../../../../components/CustomAntdComponents/Button";
 import { useFinancialAnalytics } from "../../../../../../api/services/financial-integration.hooks";
 import { AddToWatchlistModal } from "./AddToWatchlistModal";
@@ -15,6 +17,9 @@ import { useAuth } from "../../../../../../api/auth/AuthProvider";
 import { Tag } from "../../../../../components/Tag/Tag";
 
 const DEFAULT_LOGO = "/city.png";
+
+/** Query `tab` value for Shariah Report (see TopHalalStockInfo tab keys). */
+const SHARIAH_REPORT_TAB_KEY = "4";
 
 const parseNumericValue = (value?: string | number | null): number | null => {
   if (typeof value === "number") {
@@ -119,8 +124,14 @@ const getHalalStatusTagColor = (
 };
 
 export const RecommendCard = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { symbol = "" } = useParams<{ symbol: string }>();
+  const [, setActiveTab] = useQueryState("tab", {
+    defaultValue: "1",
+    parse: (value) => value || "1",
+    serialize: (value) => value,
+  });
   const [isAddToWatchlistModalOpen, setIsAddToWatchlistModalOpen] =
     useState(false);
   const { data, isLoading, error } = useFinancialAnalytics(
@@ -172,6 +183,17 @@ export const RecommendCard = () => {
       : styles.statsNegative;
 
   const halalStatus = analytics?.halal_status;
+
+  const openShariahReportTab = () => {
+    void setActiveTab(SHARIAH_REPORT_TAB_KEY);
+  };
+
+  const onHalalStatusKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openShariahReportTab();
+    }
+  };
   const overtitleParts = [
     companyProfile?.exchange,
     analytics?.symbol ?? symbol?.toUpperCase(),
@@ -225,23 +247,36 @@ export const RecommendCard = () => {
           </div>
         ) : error ? (
           <div className={styles.errorMessage}>
-            Failed to load financial analytics.
+            {t("pages.topHalal.info.recommendCard.failedLoad")}
           </div>
         ) : analytics ? (
           <>
-            <div className={styles.overtitle}>{overtitle ?? "—"}</div>
-            <div className={styles.title}>
+            <p className={styles.overtitle}>{overtitle ?? "—"}</p>
+            <h1 className={styles.title}>
               {companyProfile?.companyName ?? analytics.symbol}
               {halalStatus ? (
-                <Tag color={getHalalStatusTagColor(halalStatus)}>
+                <Tag
+                  className={styles.halalStatusTag}
+                  color={getHalalStatusTagColor(halalStatus)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t(
+                    "pages.topHalal.info.recommendCard.openShariahReport",
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openShariahReportTab();
+                  }}
+                  onKeyDown={onHalalStatusKeyDown}
+                >
                   {halalStatus
                     .replace(/-/g, " ")
                     .replace(/\b\w/g, (char) => char.toUpperCase())}
                 </Tag>
               ) : null}
-            </div>
+            </h1>
             <div className={styles.subtitle}>
-              <div className={styles.price}>{priceDisplay}</div>
+              <h3 className={styles.price}>{priceDisplay}</h3>
               <div className={joinClasses(styles.stats, statsClassName)}>
                 <ChangeIcon />
                 {changeDisplay}
@@ -254,7 +289,7 @@ export const RecommendCard = () => {
           </>
         ) : (
           <div className={styles.statusMessage}>
-            No financial analytics data available.
+            {t("pages.topHalal.info.recommendCard.noData")}
           </div>
         )}
       </div>
@@ -268,7 +303,7 @@ export const RecommendCard = () => {
           disabled={isLoading || !!error || !symbol}
           onClick={() => setIsAddToWatchlistModalOpen(true)}
         >
-          Add to portfolio{" "}
+          {t("pages.topHalal.addToPortfolio")}
         </Button>
       )}
       <AddToWatchlistModal

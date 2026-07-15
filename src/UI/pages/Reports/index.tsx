@@ -122,7 +122,11 @@ export default function Reports() {
   ];
 
   if (error) {
-    return <div>Error loading reports: {error.message}</div>;
+    return (
+      <div style={{ color: "var(--app-text)" }}>
+        Error loading reports: {error.message}
+      </div>
+    );
   }
 
   const tableData =

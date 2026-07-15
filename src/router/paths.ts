@@ -1,6 +1,16 @@
 export const Paths = {
   DASHBOARD: "/dashboard",
   HOME: "/",
+  ABOUT_US: "/about",
+  ABOUT_FOUNDER: "/about/founder",
+  FOR_BUSINESS: "/for-business",
+  OUR_MISSION: "/our-mission",
+  CONTACT: "/contact",
+  COMMUNITY: "/community",
+  PRIVACY_POLICY: "/privacy-policy",
+  TERMS_AND_CONDITIONS: "/terms-and-conditions",
+  DISCLOSURES: "/disclosures",
+  SHARIAH_SCREENING_METHODOLOGY: "/shariah-screening-methodology",
   USERS: "/users",
   USERS_CREATE: "/users/create",
   USERS_DETAILS_ID: "/users/details/:id",
@@ -11,6 +21,7 @@ export const Paths = {
   SUBSCRIPTIONS: "/subscriptions",
   SUBSCRIPTION_MATRIX: "/subscription-matrix",
   WEBSITE_ANALYTICS: "/website-analytics",
+  STOCK_SCREENER: "/stock-screener",
   STOCK_ANALYSES: "/stock-analyses",
   STOCK_REPORT: "/stock-report",
   TOP_HALAL_STOCKS: "/top-halal-stocks",
@@ -19,7 +30,7 @@ export const Paths = {
   FINANCE: "/finance",
   ARTICLES: "/articles",
   ARTICLES_CREATE: "/articles-create",
-  ARTICLES_CREATE_ID: "/articles-create/:id",
+  ARTICLES_CREATE_ID: "/articles-create/:slug",
   WEBINARS: "/webinars",
   WEBINARS_CREATE: "/webinars-create",
   SUPPORT_TICKETS: "/support-tickets",
@@ -49,6 +60,7 @@ export const Paths = {
   REPORTS_DETAILS_ID: "/reports/details/:id",
   ACADEMY: "/academy",
   COURSE_INFO_ID: "/course-info/:id",
+  COURSE_DASHBOARD_ID: "/course-dashboard/:id",
   MARKET_NEWS: "/market-news",
   SCREENING: "/screening",
   INSIDER_BY_SECTOR: "/insider-by-sector",
@@ -64,6 +76,7 @@ export const Paths = {
   SUMMARY: "/summary",
   SYMBOL: "/symbol/:symbol",
   AKINDA_AI: "/akinda_ai",
+  GAMES: "/games",
   BACKTESTING: "/backtesting",
   ARTICLE_CATEGORIES: "/article-categories",
   ARTICLE_CATEGORIES_CREATE: "/article-categories/create",
@@ -73,6 +86,10 @@ export const Paths = {
   SUBSCRIPTION_RESULT: "/subscription-result",
   SUBSCRIBE_PLAN_TYPE: "/subscribe/:planType",
   MY_CARDS: "/my-cards",
+  PROMOCODES: "/promocodes",
+  PROMOCODES_DETAILS_ID: "/promocodes/details/:id",
+  PROMOCODES_CREATE: "/promocodes/create",
+  PROMOCODES_CREATE_ID: "/promocodes/create/:id",
 };
 
 export const PathGenerators = {
@@ -86,8 +103,10 @@ export const PathGenerators = {
   NOTIFICATIONS_DETAIL_ID: (id: string) =>
     Paths.NOTIFICATIONS_DETAILS_ID.replace(":id", id),
   COURSE_INFO_ID: (id: string) => Paths.COURSE_INFO_ID.replace(":id", id),
-  ARTICLES_CREATE_ID: (id: string) =>
-    Paths.ARTICLES_CREATE_ID.replace(":id", id),
+  COURSE_DASHBOARD_ID: (id: string) =>
+    Paths.COURSE_DASHBOARD_ID.replace(":id", id),
+  ARTICLES_CREATE_ID: (slug: string) =>
+    Paths.ARTICLES_CREATE_ID.replace(":slug", slug),
   WEBINARS_CREATE_ID: (id: string) =>
     Paths.WEBINARS_CREATE_ID.replace(":id", id),
   COURSES_CREATE_ID: (id: string) => Paths.COURSES_CREATE_ID.replace(":id", id),
@@ -98,6 +117,10 @@ export const PathGenerators = {
   CREATE_REPORT_ID: (id: string) => Paths.CREATE_REPORT_ID.replace(":id", id),
   ARTICLE_CATEGORIES_CREATE_ID: (id: string) =>
     Paths.ARTICLE_CATEGORIES_CREATE_ID.replace(":id", id),
+  PROMOCODES_CREATE_ID: (id: string) =>
+    Paths.PROMOCODES_CREATE_ID.replace(":id", id),
+  PROMOCODES_DETAILS_ID: (id: string) =>
+    Paths.PROMOCODES_DETAILS_ID.replace(":id", id),
   PUBLIC_PORTFOLIO: (hash: string) =>
     Paths.PUBLIC_PORTFOLIO.replace(":hash", hash),
   SUBSCRIBE_PLAN_TYPE: (planType: string) =>

@@ -22,7 +22,7 @@ const useStyles = createUseStyles({
     flexDirection: "column",
   },
   header: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: "12px 12px 0 0",
     padding: "20px 24px",
     borderBottom: "1px solid #e9eaeb",
@@ -60,14 +60,14 @@ const useStyles = createUseStyles({
     margin: 0,
   },
   tableContainer: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     borderRadius: "0 0 12px 12px",
   },
   formBadge: {
     display: "inline-flex",
     alignItems: "center",
     padding: "2px 6px",
-    background: "#ffffff",
+    background: "var(--app-surface)",
     border: "1px solid #d5d7da",
     borderRadius: "6px",
     fontFamily: "Inter, sans-serif",
@@ -82,10 +82,10 @@ const useStyles = createUseStyles({
     justifyContent: "space-between",
     gap: "12px",
     padding: "12px 24px 16px",
-    background: "#ffffff",
+    background: "var(--app-surface)",
   },
   paginationButton: {
-    background: "#ffffff",
+    background: "var(--app-surface)",
     border: "1px solid #d5d7da",
     borderRadius: "8px",
     padding: "8px 12px",

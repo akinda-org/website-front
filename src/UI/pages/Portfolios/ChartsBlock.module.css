@@ -9,8 +9,8 @@
 
 .wrapper {
   border-radius: var(--radius-xl, 12px);
-  border: 1px solid var(--Colors-Border-border-secondary, #e9eaeb);
-  background: var(--Colors-Background-bg-primary, #fff);
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
   box-shadow: 0 1px 2px 0
     var(--Colors-Effects-Shadows-shadow-xs, rgba(10, 13, 18, 0.05));
   padding: 24px;
@@ -18,7 +18,8 @@
 }
 
 .heading {
-  color: var(--colors-text-text-primary-900, #181d27);
+  margin: 0 0 16px;
+  color: var(--app-text-heading);
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-xl, 20px);
   font-style: normal;
@@ -31,7 +32,7 @@
 }
 
 .title {
-  color: var(--colors-text-text-primary-900, #181d27);
+  color: var(--app-text-heading);
   font-family: var(--Font-family-font-family-body, Inter);
   font-size: var(--Font-size-text-md, 16px);
   font-style: normal;
@@ -54,7 +55,7 @@
   gap: 8px;
   font-size: 14px;
   line-height: 20px;
-  color: var(--colors-text-text-secondary-700, #414651);
+  color: var(--app-text);
 }
 
 .legendBullet {
@@ -93,5 +94,60 @@
 @media (max-width: 1310px) {
   .row {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .row {
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 16px;
+    margin-bottom: 16px;
+  }
+
+  .wrapper {
+    padding: 16px;
+  }
+
+  .heading {
+    font-size: 16px;
+    line-height: 24px;
+    margin-bottom: 8px;
+  }
+
+  .chartAndLegend {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .chartWrapper {
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .desktopLegend {
+    display: none;
+  }
+
+  .mobileLegend {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+
+  .legend {
+    gap: 6px;
+  }
+
+  .legendItem {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .legendBullet {
+    width: 8px;
+    height: 8px;
   }
 }

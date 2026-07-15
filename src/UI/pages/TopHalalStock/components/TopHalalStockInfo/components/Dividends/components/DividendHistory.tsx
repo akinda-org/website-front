@@ -7,16 +7,7 @@ import {
   type BarChartSeries,
 } from "../../../../../../../components/Charts";
 import { useHistoricalDividends } from "../../../../../../../../api/services/financial-integration.hooks";
-
-const series: BarChartSeries[] = [
-  {
-    dataKey: "dividend",
-    name: "Dividend",
-    fill: "#535862",
-    radius: [4, 4, 0, 0],
-    barSize: 32,
-  },
-];
+import { useTranslation } from "react-i18next";
 
 interface DividendHistoryProps {
   symbol?: string;
@@ -25,8 +16,22 @@ interface DividendHistoryProps {
 export const DividendHistory: React.FC<DividendHistoryProps> = ({
   symbol: propSymbol,
 }) => {
+  const { t } = useTranslation();
   const params = useParams();
   const symbol = propSymbol || params.symbol || "";
+
+  const series = useMemo<BarChartSeries[]>(
+    () => [
+      {
+        dataKey: "dividend",
+        name: t("pages.topHalal.info.dividendHistory.legendDividend"),
+        fill: "#535862",
+        radius: [4, 4, 0, 0],
+        barSize: 32,
+      },
+    ],
+    [t],
+  );
 
   const { data, isLoading, error } = useHistoricalDividends(
     { symbol, limit: 12 },
@@ -110,10 +115,12 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
     return `$${value?.toFixed(2)}`;
   };
 
+  const chartTitle = t("pages.topHalal.info.dividendHistory.title");
+
   if (error) {
     return (
       <ChartBlock
-        title="Dividend History"
+        title={chartTitle}
         timeRanges={[]}
         selectedTimeRange=""
         onTimeRangeChange={() => {}}
@@ -124,11 +131,13 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
             alignItems: "center",
             justifyContent: "center",
             height: "280px",
-            color: "#999",
+            color: "var(--app-text-muted)",
             fontSize: "14px",
           }}
         >
-          Error loading dividend history: {error.message}
+          {t("pages.topHalal.info.dividendHistory.errorLoading", {
+            message: error.message,
+          })}
         </div>
       </ChartBlock>
     );
@@ -137,7 +146,7 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
   if (isLoading) {
     return (
       <ChartBlock
-        title="Dividend History"
+        title={chartTitle}
         timeRanges={[]}
         selectedTimeRange=""
         onTimeRangeChange={() => {}}
@@ -148,11 +157,11 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
             alignItems: "center",
             justifyContent: "center",
             height: "280px",
-            color: "#999",
+            color: "var(--app-text-muted)",
             fontSize: "14px",
           }}
         >
-          Loading dividend history...
+          {t("pages.topHalal.info.dividendHistory.loading")}
         </div>
       </ChartBlock>
     );
@@ -161,7 +170,7 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
   if (!chartData || chartData.length === 0) {
     return (
       <ChartBlock
-        title="Dividend History"
+        title={chartTitle}
         timeRanges={[]}
         selectedTimeRange=""
         onTimeRangeChange={() => {}}
@@ -172,11 +181,11 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
             alignItems: "center",
             justifyContent: "center",
             height: "280px",
-            color: "#999",
+            color: "var(--app-text-muted)",
             fontSize: "14px",
           }}
         >
-          No dividend history available
+          {t("pages.topHalal.info.dividendHistory.noData")}
         </div>
       </ChartBlock>
     );
@@ -184,7 +193,7 @@ export const DividendHistory: React.FC<DividendHistoryProps> = ({
 
   return (
     <ChartBlock
-      title="Dividend History"
+      title={chartTitle}
       timeRanges={[]}
       selectedTimeRange=""
       onTimeRangeChange={() => {}}

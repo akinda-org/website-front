@@ -1,85 +1,69 @@
-// TradingViewWidget.jsx
-import { useEffect, useRef, memo } from "react";
+import { Spin } from "antd";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  buildAdvancedChartEmbedUrl,
+  preloadTradingViewScript,
+} from "../../../../../../../../utils/tradingViewLoader";
+import styles from "./TradingViewWidget.module.css";
+
+function resolveTradingViewSymbol(symbol: string): string {
+  const normalized = symbol.trim().toUpperCase();
+  if (!normalized) return "NASDAQ:AAPL";
+  return normalized.includes(":") ? normalized : normalized;
+}
 
 function TradingViewWidget({ symbol }: { symbol: string }) {
-  const container = useRef<HTMLDivElement>(null);
+  const [isChartLoading, setIsChartLoading] = useState(true);
 
-  // Extract symbol without exchange prefix for display
   const displaySymbol = symbol.includes(":")
     ? symbol.split(":")[1]?.toUpperCase() || symbol.toUpperCase()
     : symbol.toUpperCase();
 
-  // Format symbol for TradingView (default to NASDAQ if no exchange specified)
-  const tradingViewSymbol = symbol.includes(":")
-    ? symbol.toUpperCase()
-    : `${symbol.toUpperCase()}`;
+  const tradingViewSymbol = useMemo(
+    () => resolveTradingViewSymbol(symbol),
+    [symbol],
+  );
 
-  // Format symbol for TradingView URL (exchange-symbol format)
   const tradingViewUrlSymbol = symbol.includes(":")
     ? symbol.replace(":", "-").toUpperCase()
-    : `${symbol.toUpperCase()}`;
+    : symbol.toUpperCase();
+
+  const iframeSrc = useMemo(
+    () => buildAdvancedChartEmbedUrl(tradingViewSymbol),
+    [tradingViewSymbol],
+  );
 
   useEffect(() => {
-    if (!container.current) return;
+    preloadTradingViewScript();
+  }, []);
 
-    // Clear previous script if it exists
-    const existingScript = container.current.querySelector("script");
-    if (existingScript) {
-      container.current.removeChild(existingScript);
-    }
+  useEffect(() => {
+    setIsChartLoading(true);
+  }, [iframeSrc]);
 
-    const script = document.createElement("script");
-    script.src =
-      "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-    script.type = "text/javascript";
-    script.async = true;
-
-    script.innerHTML = `
-        {
-          "allow_symbol_change": true,
-          "calendar": false,
-          "details": false,
-          "hide_side_toolbar": true,
-          "hide_top_toolbar": false,
-          "hide_legend": true,
-          "hide_volume": true,
-          "hotlist": false,
-          "interval": "D",
-          "locale": "en",
-          "save_image": true,
-          "style": "2",
-          "symbol": "${tradingViewSymbol}",
-          "theme": "light",
-          "timezone": "Etc/UTC",
-          "backgroundColor": "#ffffff",
-          "gridColor": "rgba(46, 46, 46, 0.06)",
-          "watchlist": [],
-          "withdateranges": false,
-          "compareSymbols": [],
-          "studies": [],
-          "autosize": true
-        }`;
-    container.current.appendChild(script);
-  }, [symbol, tradingViewSymbol]);
+  const handleLoad = useCallback(() => {
+    setIsChartLoading(false);
+  }, []);
 
   return (
-    <div
-      key={symbol}
-      className="tradingview-widget-container"
-      ref={container}
-      style={{
-        height: "100vh",
-        minHeight: "450px",
-        width: "100vw",
-        margin: 0,
-        padding: 0,
-      }}
-    >
-      <div
-        className="tradingview-widget-container__widget"
-        style={{ height: "calc(100% - 32px)", width: "100%" }}
-      ></div>
-      <div className="tradingview-widget-copyright">
+    <div className={`tradingview-widget-container ${styles.root}`}>
+      <div className={styles.widgetShell}>
+        {isChartLoading && (
+          <div className={styles.loadingOverlay} aria-hidden={!isChartLoading}>
+            <Spin />
+          </div>
+        )}
+        <iframe
+          key={iframeSrc}
+          src={iframeSrc}
+          title={`${displaySymbol} stock chart`}
+          className={styles.chartFrame}
+          loading="eager"
+          referrerPolicy="no-referrer-when-downgrade"
+          onLoad={handleLoad}
+        />
+      </div>
+      <div className={`tradingview-widget-copyright ${styles.copyright}`}>
         <a
           href={`https://www.tradingview.com/symbols/${tradingViewUrlSymbol}/`}
           rel="noopener nofollow"

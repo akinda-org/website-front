@@ -1,10 +1,12 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { TrashtIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { usePortfoliosContext } from "./Portfolios.context";
 
 export const DeletePortfolioModal: React.FC = () => {
+  const { t } = useTranslation();
   const {
     isDeleteModalOpen,
     closeDeleteModal,
@@ -21,20 +23,24 @@ export const DeletePortfolioModal: React.FC = () => {
     await deletePortfolio(portfolioToDelete.id);
   };
 
-  const portfolioName = portfolioToDelete?.name ?? "this portfolio";
+  const subtitle = portfolioToDelete?.name
+    ? t("pages.portfolios.deleteModal.subtitle", {
+        name: portfolioToDelete.name,
+      })
+    : t("pages.portfolios.deleteModal.subtitleFallback");
 
   return (
     <BaseModal
       open={isDeleteModalOpen}
       onCancel={closeDeleteModal}
       width={400}
-      title="Delete Portfolio"
-      subtitle={`Are you sure you want to delete "${portfolioName}"? This action cannot be undone.`}
+      title={t("pages.portfolios.deleteModal.title")}
+      subtitle={subtitle}
       icon={<TrashtIcon />}
       footer={
         <>
           <Button onClick={closeDeleteModal} disabled={isDeletingPortfolio}>
-            Cancel
+            {t("pages.portfolios.deleteModal.cancel")}
           </Button>
           <Button
             type="primary"
@@ -42,16 +48,12 @@ export const DeletePortfolioModal: React.FC = () => {
             onClick={handleDelete}
             loading={isDeletingPortfolio}
           >
-            Delete
+            {t("pages.portfolios.deleteModal.delete")}
           </Button>
         </>
       }
     >
-      <p>
-        Deleting this portfolio will remove it from the list permanently. Any
-        associated data will no longer be accessible.
-      </p>
+      <p>{t("pages.portfolios.deleteModal.body")}</p>
     </BaseModal>
   );
 };
-

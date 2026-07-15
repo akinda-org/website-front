@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../../assets/colors";
+import { normalizeNullableText } from "../../../../utils/textEncoding";
 
 interface props {
   text: string;
@@ -15,13 +15,14 @@ const useStyles = createUseStyles<string, { textColor?: string }>({
 
 export const TextTableValue: FC<props> = ({
   text,
-  color = Color.text.tertiary[600],
+  color = "var(--app-text)",
 }) => {
   const classes = useStyles({ textColor: color });
+  const safeText = normalizeNullableText(text, "-");
 
   return (
-    <div title={text} className={classes.text}>
-      {text}
+    <div title={safeText} className={classes.text}>
+      {safeText}
     </div>
   );
 };

@@ -1,14 +1,19 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AuthLayout } from "../UI/layouts/AuthLayout";
 import { CenteredLayout } from "../UI/layouts/CenteredLayout";
 import { Layout } from "../UI/layouts/Layout";
-import { Paths } from "./paths";
+import { PathGenerators, Paths } from "./paths";
+import { READY_MADE_PORTFOLIO_HASH } from "../constants";
 import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
+import { HideSubscriptionsOnIOS } from "./HideSubscriptionsOnIOS";
 import {
   AkindaAiRoute,
+  BacktestingRoute,
+  GamesRoute,
   LoadingSpinner,
   Profile,
   StockReport,
@@ -16,67 +21,117 @@ import {
   WebsiteAnalytics,
 } from "./router.components";
 
-// Lazy load auth-related pages
-const Login = lazy(() => import("../UI/pages/Login"));
-const Backtesting = lazy(() => import("../UI/pages/Backtesting"));
-const InvestingCalculator = lazy(
+export { LoadingSpinner };
+
+// Lazy load pages with retry on chunk 404 (after deploy)
+const Login = lazyWithRetry(() => import("../UI/pages/Login"));
+const InvestingCalculator = lazyWithRetry(
   () => import("../UI/pages/InvestingCalculator"),
 );
-const Home = lazy(() => import("../UI/pages/Home"));
-const Users = lazy(() => import("../UI/pages/Users"));
-const UsersCreate = lazy(() => import("../UI/pages/UsersCreate"));
-const AdminRolesCreate = lazy(() => import("../UI/pages/AdminRolesCreate"));
-const AdminRoles = lazy(() => import("../UI/pages/AdminRoles"));
-const SignUp = lazy(() => import("../UI/pages/SignUp"));
-const VerifyEmail = lazy(() => import("../UI/pages/VerifyEmail"));
-const ForgotPassword = lazy(() => import("../UI/pages/ForgotPassword"));
-const CheckYourEmail = lazy(() => import("../UI/pages/CheckYourEmail"));
-const SetNewPassword = lazy(() => import("../UI/pages/SetNewPassword"));
-const PasswordReset = lazy(() => import("../UI/pages/PasswordReset"));
-const GoogleExternalAuth = lazy(() => import("../UI/pages/GoogleExternalAuth"));
-const PersonalInfo = lazy(() => import("../UI/pages/PersonalInfo"));
-const StockAnalyses = lazy(() => import("../UI/pages/StockAnalyses"));
-const TopHalalStock = lazy(() => import("../UI/pages/TopHalalStock"));
-const ReportDetail = lazy(() => import("../UI/pages/ReportDetail"));
-const WebinarDetail = lazy(() => import("../UI/pages/WebinarDetails"));
-const ArticleDetail = lazy(() => import("../UI/pages/ArticleDetails"));
-const CreateReport = lazy(() => import("../UI/pages/CreateStockAnalys"));
-const EditReport = lazy(() => import("../UI/pages/EditReport"));
-const Reports = lazy(() => import("../UI/pages/Reports"));
-const Finance = lazy(() => import("../UI/pages/Finance"));
-const Articles = lazy(() => import("../UI/pages/Articles"));
-const Webinars = lazy(() => import("../UI/pages/Webinar"));
-const CreateWebinar = lazy(() => import("../UI/pages/CreateWebinar"));
-const CreateArticle = lazy(() => import("../UI/pages/CreateArticle"));
-const Notifications = lazy(() => import("../UI/pages/Notifications"));
-const CreateNotifications = lazy(
+
+const Home = lazyWithRetry(() => import("../UI/pages/Home"));
+const About = lazyWithRetry(() => import("../UI/pages/About"));
+const AboutFounder = lazyWithRetry(() => import("../UI/pages/AboutFounder"));
+const OurMission = lazyWithRetry(() => import("../UI/pages/OurMission"));
+const ForBusiness = lazyWithRetry(() => import("../UI/pages/ForBusiness"));
+const StockScreener = lazyWithRetry(() => import("../UI/pages/StockScreener"));
+const Contact = lazyWithRetry(() => import("../UI/pages/Contact"));
+const Community = lazyWithRetry(() => import("../UI/pages/Community"));
+const PrivacyPolicy = lazyWithRetry(() => import("../UI/pages/PrivacyPolicy"));
+const TermsAndConditions = lazyWithRetry(
+  () => import("../UI/pages/TermsAndConditions"),
+);
+const Disclosures = lazyWithRetry(() => import("../UI/pages/Disclosures"));
+const ShariahScreeningMethodology = lazyWithRetry(
+  () => import("../UI/pages/ShariahScreeningMethodology"),
+);
+const Users = lazyWithRetry(() => import("../UI/pages/Users"));
+const UsersCreate = lazyWithRetry(() => import("../UI/pages/UsersCreate"));
+const AdminRolesCreate = lazyWithRetry(
+  () => import("../UI/pages/AdminRolesCreate"),
+);
+const AdminRoles = lazyWithRetry(() => import("../UI/pages/AdminRoles"));
+const SignUp = lazyWithRetry(() => import("../UI/pages/SignUp"));
+const VerifyEmail = lazyWithRetry(() => import("../UI/pages/VerifyEmail"));
+const ForgotPassword = lazyWithRetry(
+  () => import("../UI/pages/ForgotPassword"),
+);
+const CheckYourEmail = lazyWithRetry(
+  () => import("../UI/pages/CheckYourEmail"),
+);
+const SetNewPassword = lazyWithRetry(
+  () => import("../UI/pages/SetNewPassword"),
+);
+const PasswordReset = lazyWithRetry(() => import("../UI/pages/PasswordReset"));
+const GoogleExternalAuth = lazyWithRetry(
+  () => import("../UI/pages/GoogleExternalAuth"),
+);
+const PersonalInfo = lazyWithRetry(() => import("../UI/pages/PersonalInfo"));
+const StockAnalyses = lazyWithRetry(() => import("../UI/pages/StockAnalyses"));
+const TopHalalStock = lazyWithRetry(() => import("../UI/pages/TopHalalStock"));
+const ReportDetail = lazyWithRetry(() => import("../UI/pages/ReportDetail"));
+const WebinarDetail = lazyWithRetry(() => import("../UI/pages/WebinarDetails"));
+const ArticleDetail = lazyWithRetry(() => import("../UI/pages/ArticleDetails"));
+const CreateReport = lazyWithRetry(
+  () => import("../UI/pages/CreateStockAnalys"),
+);
+const EditReport = lazyWithRetry(() => import("../UI/pages/EditReport"));
+const Reports = lazyWithRetry(() => import("../UI/pages/Reports"));
+const Finance = lazyWithRetry(() => import("../UI/pages/Finance"));
+const Articles = lazyWithRetry(() => import("../UI/pages/Articles"));
+const Webinars = lazyWithRetry(() => import("../UI/pages/Webinar"));
+const CreateWebinar = lazyWithRetry(() => import("../UI/pages/CreateWebinar"));
+const CreateArticle = lazyWithRetry(() => import("../UI/pages/CreateArticle"));
+const Notifications = lazyWithRetry(() => import("../UI/pages/Notifications"));
+const CreateNotifications = lazyWithRetry(
   () => import("../UI/pages/CreateNotifications"),
 );
-const NotificationSettings = lazy(
+const NotificationSettings = lazyWithRetry(
   () => import("../UI/pages/NotificationSettings"),
 );
-const Subscriptions = lazy(() => import("../UI/pages/Subscriptions"));
-const SubscriptionMatrix = lazy(() => import("../UI/pages/SubscriptionMatrix"));
-const PaymentDetails = lazy(() => import("../UI/pages/PaymentDetails"));
-const SubscriptionResult = lazy(() => import("../UI/pages/SubscriptionResult"));
-const Subscribe = lazy(() => import("../UI/pages/Subscribe"));
-const Academy = lazy(() => import("../UI/pages/Academy"));
-const Portfolios = lazy(() => import("../UI/pages/Portfolios"));
-const CourseInfo = lazy(() => import("../UI/pages/CourseInfo"));
-const MarketNews = lazy(() => import("../UI/pages/MarketNews"));
-const Summary = lazy(() => import("../UI/pages/Summary"));
-const NotFound = lazy(() => import("../UI/pages/NotFound"));
-const TopHalalStockInfo = lazy(
+const SubscriptionMatrix = lazyWithRetry(
+  () => import("../UI/pages/SubscriptionMatrix"),
+);
+const PaymentDetails = lazyWithRetry(
+  () => import("../UI/pages/PaymentDetails"),
+);
+const SubscriptionResult = lazyWithRetry(
+  () => import("../UI/pages/SubscriptionResult"),
+);
+const Subscribe = lazyWithRetry(() => import("../UI/pages/Subscribe"));
+const Subscriptions = lazyWithRetry(() => import("../UI/pages/Subscriptions"));
+const Academy = lazyWithRetry(() => import("../UI/pages/Academy"));
+const Portfolios = lazyWithRetry(() => import("../UI/pages/Portfolios"));
+const PublicPortfolio = lazyWithRetry(
+  () => import("../UI/pages/PublicPortfolio"),
+);
+const CourseInfo = lazyWithRetry(() => import("../UI/pages/CourseInfo"));
+const CourseDashboard = lazyWithRetry(
+  () => import("../UI/pages/CourseDashboard"),
+);
+const MarketNews = lazyWithRetry(() => import("../UI/pages/MarketNews"));
+const Summary = lazyWithRetry(() => import("../UI/pages/Summary"));
+const NotFound = lazyWithRetry(() => import("../UI/pages/NotFound"));
+const TopHalalStockInfo = lazyWithRetry(
   () =>
     import("../UI/pages/TopHalalStock/components/TopHalalStockInfo/TopHalalStockInfo"),
 );
-const ArticleCategories = lazy(() => import("../UI/pages/ArticleCategories"));
-const CreateArticleCategory = lazy(
+const ArticleCategories = lazyWithRetry(
+  () => import("../UI/pages/ArticleCategories"),
+);
+const CreateArticleCategory = lazyWithRetry(
   () => import("../UI/pages/CreateArticleCategory"),
 );
-const PublicPortfolio = lazy(() => import("../UI/pages/PublicPortfolio"));
-const Cards = lazy(() => import("../UI/pages/Cards"));
-const DashboardPage = lazy(() => import("../UI/pages/Dashboard"));
+const Cards = lazyWithRetry(() => import("../UI/pages/Cards"));
+const Promocodes = lazy(() => import("../UI/pages/Promocodes"));
+const PromocodesDetail = lazy(
+  () => import("../UI/pages/Promocodes/components/PromocodesDetail"),
+);
+const PromocodesCreate = lazy(
+  () => import("../UI/pages/Promocodes/components/PromocodesCreate"),
+);
+
+const DashboardPage = lazyWithRetry(() => import("../UI/pages/Dashboard"));
 
 export const router = createBrowserRouter([
   {
@@ -91,11 +146,53 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: Paths.PROMOCODES,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <Promocodes />
+            </Suspense>
+          </RoleRoute>
+        ),
+      },
+      {
+        path: Paths.PROMOCODES_DETAILS_ID,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <PromocodesDetail />
+            </Suspense>
+          </RoleRoute>
+        ),
+      },
+      {
+        path: Paths.PROMOCODES_CREATE,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <PromocodesCreate />
+            </Suspense>
+          </RoleRoute>
+        ),
+      },
+      {
+        path: Paths.PROMOCODES_CREATE_ID,
+        element: (
+          <RoleRoute roles={["super-admin", "admin"]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <PromocodesCreate />
+            </Suspense>
+          </RoleRoute>
+        ),
+      },
+      {
         path: Paths.SUBSCRIBE_PLAN_TYPE,
         element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Subscribe />
-          </Suspense>
+          <HideSubscriptionsOnIOS>
+            <Suspense fallback={<LoadingSpinner />}>
+              <Subscribe />
+            </Suspense>
+          </HideSubscriptionsOnIOS>
         ),
       },
       {
@@ -103,6 +200,94 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <Home />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.ABOUT_US,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <About />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.ABOUT_FOUNDER,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <AboutFounder />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.OUR_MISSION,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <OurMission />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.STOCK_SCREENER,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <StockScreener />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.FOR_BUSINESS,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <ForBusiness />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.CONTACT,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Contact />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.COMMUNITY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Community />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.PRIVACY_POLICY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <PrivacyPolicy />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.TERMS_AND_CONDITIONS,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <TermsAndConditions />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.DISCLOSURES,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Disclosures />
+          </Suspense>
+        ),
+      },
+      {
+        path: Paths.SHARIAH_SCREENING_METHODOLOGY,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <ShariahScreeningMethodology />
           </Suspense>
         ),
       },
@@ -189,9 +374,10 @@ export const router = createBrowserRouter([
       {
         path: Paths.READY_MADE_PORTFOLIO,
         element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <PublicPortfolio />
-          </Suspense>
+          <Navigate
+            to={PathGenerators.PUBLIC_PORTFOLIO(READY_MADE_PORTFOLIO_HASH)}
+            replace
+          />
         ),
       },
       {
@@ -211,24 +397,16 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: Paths.INVESTING_CALCULATOR,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <InvestingCalculator />
-          </Suspense>
-        ),
-      },
-      {
         path: Paths.AKINDA_AI,
         element: <AkindaAiRoute />,
       },
       {
         path: Paths.BACKTESTING,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Backtesting />
-          </Suspense>
-        ),
+        element: <BacktestingRoute />,
+      },
+      {
+        path: Paths.GAMES,
+        element: <GamesRoute />,
       },
       {
         path: Paths.ARTICLES,
@@ -263,6 +441,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: Paths.COURSE_DASHBOARD_ID,
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <CourseDashboard />
+          </Suspense>
+        ),
+      },
+      {
         path: Paths.WEBINARS,
         element: (
           <Suspense fallback={<LoadingSpinner />}>
@@ -275,14 +461,6 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingSpinner />}>
             <WebinarDetail />
-          </Suspense>
-        ),
-      },
-      {
-        path: Paths.BACKTESTING,
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Backtesting />
           </Suspense>
         ),
       },
@@ -464,37 +642,45 @@ export const router = createBrowserRouter([
           {
             path: Paths.SUBSCRIPTIONS,
             element: (
-              <RoleRoute roles={["super-admin", "admin", "user"]}>
-                <Suspense fallback={<LoadingSpinner />}>
-                  <Subscriptions />
-                </Suspense>
-              </RoleRoute>
+              <HideSubscriptionsOnIOS>
+                <RoleRoute roles={["super-admin", "admin", "user"]}>
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <Subscriptions />
+                  </Suspense>
+                </RoleRoute>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {
             path: Paths.SUBSCRIPTION_MATRIX,
             element: (
-              <RoleRoute roles={["super-admin"]}>
-                <Suspense fallback={<LoadingSpinner />}>
-                  <SubscriptionMatrix />
-                </Suspense>
-              </RoleRoute>
+              <HideSubscriptionsOnIOS>
+                <RoleRoute roles={["super-admin"]}>
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <SubscriptionMatrix />
+                  </Suspense>
+                </RoleRoute>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {
             path: Paths.PAYMENT_DETAILS,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <PaymentDetails />
-              </Suspense>
+              <HideSubscriptionsOnIOS>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <PaymentDetails />
+                </Suspense>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {
             path: Paths.SUBSCRIPTION_RESULT,
             element: (
-              <Suspense fallback={<LoadingSpinner />}>
-                <SubscriptionResult />
-              </Suspense>
+              <HideSubscriptionsOnIOS>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <SubscriptionResult />
+                </Suspense>
+              </HideSubscriptionsOnIOS>
             ),
           },
           {
@@ -580,7 +766,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINAR_DETAIL_ID,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "user", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <WebinarDetail />
                 </Suspense>
@@ -590,7 +776,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "user", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Webinars />
                 </Suspense>
@@ -600,7 +786,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS_CREATE,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateWebinar />
                 </Suspense>
@@ -610,7 +796,7 @@ export const router = createBrowserRouter([
           {
             path: Paths.WEBINARS_CREATE_ID,
             element: (
-              <RoleRoute roles={["super-admin", "admin"]}>
+              <RoleRoute roles={["super-admin", "admin", "analitik"]}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <CreateWebinar />
                 </Suspense>

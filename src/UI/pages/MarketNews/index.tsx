@@ -1,4 +1,5 @@
 import { Divider, Flex, Spin } from "antd";
+import { useTranslation } from "react-i18next";
 import { useQueryState } from "nuqs";
 import { NewsCard } from "../../components/NewsCard/NewsCard";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
@@ -9,6 +10,7 @@ import styles from "./index.module.css";
 const LIMIT = 10;
 
 export default function MarketNews() {
+  const { t } = useTranslation();
   const [pageParam, setPageParam] = useQueryState("page", {
     defaultValue: "1",
     history: "push",
@@ -29,7 +31,7 @@ export default function MarketNews() {
   return (
     <div>
       <Flex align="center" justify="space-between" className={styles.top}>
-        <PageTitle withoutMb>Market News</PageTitle>
+        <PageTitle withoutMb>{t("pages.news.title")}</PageTitle>
       </Flex>
       <Divider className={styles.divider} />
       <div className={styles.body}>
@@ -47,7 +49,7 @@ export default function MarketNews() {
                   ))
                 ) : (
                   <div className={styles.emptyState}>
-                    No news available at the moment.
+                    {t("pages.news.empty")}
                   </div>
                 )}
               </div>
@@ -69,3 +71,5 @@ export default function MarketNews() {
     </div>
   );
 }
+
+

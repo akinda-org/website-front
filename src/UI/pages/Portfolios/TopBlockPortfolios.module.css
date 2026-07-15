@@ -23,15 +23,23 @@
   gap: 8px;
 }
 
+.titleLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .titleSelect {
   min-width: 220px;
 }
 
 .titleText {
+  margin: 0;
   font-size: 24px;
   font-weight: 600;
   line-height: 28px;
-  color: #101828;
+  color: var(--app-text-heading);
 }
 
 .dropdownTrigger {
@@ -48,7 +56,7 @@
 
 .subtitle {
   margin-top: 4px;
-  color: #717680;
+  color: var(--app-text-muted);
   font-size: 16px;
   line-height: 20px;
 }
@@ -66,14 +74,14 @@
 }
 
 .brokerBadge {
-  background-color: #f2f4f7;
-  color: #414651;
+  background-color: var(--app-surface-muted);
+  color: var(--app-text-secondary);
 }
 
 .accountBadge {
-  color: #6941c6;
-  background: #f9f5ff;
-  border-color: #e9d7fe;
+  color: var(--app-brand-muted);
+  background: var(--app-accent-tint);
+  border-color: var(--app-accent-border);
 }
 
 .iconButton {
@@ -117,18 +125,63 @@
 
 @media (max-width: 768px) {
   .container {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 16px 12px;
   }
 
   .leftSection {
-    align-items: flex-start;
+    width: 100%;
   }
 
   .titleRow {
-    flex-wrap: wrap;
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+
+  .titleLeft {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .titleText {
+    font-size: 20px;
+    line-height: 30px;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .rightSection {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .rightSection :global(.ant-btn-block) {
+    width: auto;
+    flex: none;
   }
 
   .iconButtonsRow {
-    justify-content: flex-start;
+    display: contents;
+  }
+
+  .badge {
+    font-size: 14px;
+    line-height: 20px;
+    padding: 2px 10px;
+  }
+
+  .brokerBadge {
+    background-color: #fafafa;
+    border-color: #e9eaeb;
   }
 }

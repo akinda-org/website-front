@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Paths } from "../../../../../router/paths";
 import {
   APP_STORE_URL,
@@ -12,6 +13,7 @@ const SLIDE_COUNT = 2;
 const AUTO_PLAY_MS = 5000;
 
 export const PromoBanner: React.FC = () => {
+  const { t } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -40,16 +42,15 @@ export const PromoBanner: React.FC = () => {
   };
 
   return (
-    <div className={styles.innerWide}>
+    <div className={`${styles.innerWide} ${styles.promoBannerRoot}`}>
       <div
         className={styles.promoCarouselWrap}
         role="region"
         aria-roledescription="carousel"
-        aria-label="Promotional banners"
+        aria-label={t("home.promo.regionLabel")}
       >
         <div className={styles.promoCarouselViewport}>
           <div className={styles.promoSlidesStack}>
-            {/* Slide 1 — App download promo */}
             <div
               className={`${styles.promoSlideLayer} ${activeIndex === 0 ? styles.promoSlideLayerActive : ""}`}
               aria-hidden={activeIndex !== 0}
@@ -64,7 +65,7 @@ export const PromoBanner: React.FC = () => {
                 <div className={styles.promoSlideInner}>
                   <div className={styles.promoSlideCopy}>
                     <p className={styles.promoHeadline1}>
-                      Use the app for halal stock screening anytime
+                      {t("home.promo.slide1Headline")}
                     </p>
                     <div className={styles.badgeRow}>
                       <a
@@ -72,7 +73,7 @@ export const PromoBanner: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.promoStoreBadgeLink}
-                        aria-label="Download on the App Store"
+                        aria-label={t("home.promo.appStoreAria")}
                         tabIndex={activeIndex === 0 ? undefined : -1}
                       >
                         <img
@@ -87,7 +88,7 @@ export const PromoBanner: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.promoStoreBadgeLink}
-                        aria-label="Get it on Google Play"
+                        aria-label={t("home.promo.playStoreAria")}
                         tabIndex={activeIndex === 0 ? undefined : -1}
                       >
                         <img
@@ -111,7 +112,6 @@ export const PromoBanner: React.FC = () => {
               </div>
             </div>
 
-            {/* Slide 2 — Halal stocks CTA */}
             <div
               className={`${styles.promoSlideLayer} ${activeIndex === 1 ? styles.promoSlideLayerActive : ""}`}
               aria-hidden={activeIndex !== 1}
@@ -126,14 +126,14 @@ export const PromoBanner: React.FC = () => {
                 <div className={styles.promoSlideInner}>
                   <div className={styles.promoSlideCopy}>
                     <p className={styles.promoHeadline2}>
-                      Instantly check the halal status of 10 000+ Stocks
+                      {t("home.promo.slide2Headline")}
                     </p>
                     <Link
                       to={Paths.TOP_HALAL_STOCKS}
                       className={styles.promoSlide2Cta}
                       tabIndex={activeIndex === 1 ? undefined : -1}
                     >
-                      Check Halal Stocks
+                      {t("home.promo.ctaCheckHalal")}
                     </Link>
                   </div>
                   <div className={styles.promoSlideArt} aria-hidden>
@@ -150,13 +150,13 @@ export const PromoBanner: React.FC = () => {
           </div>
         </div>
 
-        <ul className={styles.promoDots} aria-label="Banner slides">
+        <ul className={styles.promoDots} aria-label={t("home.promo.slidesAria")}>
           {Array.from({ length: SLIDE_COUNT }, (_, i) => (
             <li key={i}>
               <button
                 type="button"
                 className={`${styles.promoDot} ${i === activeIndex ? styles.promoDotActive : ""}`}
-                aria-label={`Go to slide ${i + 1}`}
+                aria-label={t("home.promo.goToSlide", { n: i + 1 })}
                 aria-current={i === activeIndex ? "true" : undefined}
                 onClick={() => handleDotClick(i)}
               />

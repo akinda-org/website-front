@@ -1,42 +1,34 @@
 import { EyeOutlined } from "@ant-design/icons";
 import { Space, Tag } from "antd";
-import type { ColumnsType } from "antd/es/table";
+import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { Link } from "react-router-dom";
 import { EditIcon, TrashtIcon } from "../../../../assets/icons";
 import { PathGenerators } from "../../../../router/paths";
 import { Table } from "../../../components/CustomAntdComponents/Table";
 import { TableActionButton } from "../../../components/TableValues/TableActionButton/TableActionButton";
-import type {
-  Article,
-  Pagination,
-} from "../../../../api/services/article.type";
+import type { Article } from "../../../../api/services/article.type";
 import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 
 interface ArticlesTableProps {
   articles: Article[];
-  loading?: boolean;
-  /** Server pagination metadata from GET /articles */
-  paginationMeta?: Pagination;
-  currentPage: number;
-  pageSize: number;
-  onPaginationChange: (page: number, pageSize: number) => void;
   onEdit: (record: Article) => void;
   onDelete: (record: Article) => void;
   onView: (record: Article) => void;
+  pagination?: TablePaginationConfig;
+  loading?: boolean;
 }
 
 export function ArticlesTable({
   articles,
-  loading,
-  paginationMeta,
-  currentPage,
-  pageSize,
-  onPaginationChange,
   onDelete,
+  pagination,
+  loading = false,
 }: ArticlesTableProps) {
+  const { t } = useTranslation();
   const columns: ColumnsType<Article> = [
     {
-      title: "Title",
+      title: t("pages.articles.table.title"),
       dataIndex: "title",
       key: "title",
       width: "200",
@@ -56,29 +48,29 @@ export function ArticlesTable({
       ),
     },
     {
-      title: "Author",
+      title: t("pages.articles.table.author"),
       dataIndex: "author",
       key: "author",
       width: "50",
       render: (author: string) => <Tag color="blue">{author}</Tag>,
     },
     {
-      title: "Status",
+      title: t("pages.articles.table.status"),
       dataIndex: "status",
       key: "status",
       width: "50",
       render: (status: string) => (
-        <Tag color={status === "Published" ? "green" : "orange"}>{status}</Tag>
+        <Tag color={status === t("pages.articles.published") ? "green" : "orange"}>{status}</Tag>
       ),
     },
     {
-      title: "Read Time",
+      title: t("pages.articles.table.readTime"),
       dataIndex: "readTime",
       key: "readTime",
       width: "50",
     },
     {
-      title: "Created At",
+      title: t("pages.articles.table.createdAt"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: "50",
@@ -86,29 +78,27 @@ export function ArticlesTable({
         value ? dayjs(value).format("DD-MM-YYYY") : "—",
     },
     {
-      title: "Actions",
+      title: t("pages.articles.table.actions"),
       key: "actions",
       width: "50",
       fixed: "right",
       render: (_: unknown, record: Article) => (
         <Space size="small">
           <Link to={PathGenerators.ARTICLE_DETAIL(record.slug)}>
-            <TableActionButton icon={<EyeOutlined />} title="View" />
+            <TableActionButton icon={<EyeOutlined />} title={t("pages.articles.table.view")} />
           </Link>
           <Link to={PathGenerators.ARTICLES_CREATE_ID(record.slug)}>
-            <TableActionButton icon={<EditIcon />} title="Edit" />
+            <TableActionButton icon={<EditIcon />} title={t("pages.articles.table.edit")} />
           </Link>
           <TableActionButton
             icon={<TrashtIcon />}
-            title="Delete"
+            title={t("pages.articles.table.delete")}
             onClick={() => onDelete(record)}
           />
         </Space>
       ),
     },
   ];
-
-  const total = paginationMeta?.total ?? 0;
 
   return (
     <div>
@@ -119,25 +109,16 @@ export function ArticlesTable({
         bordered
         loading={loading}
         scroll={{ x: 1200 }}
-        pagination={{
-          current: currentPage,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          pageSizeOptions: [10, 20, 50],
-          showTotal: (totalCount, range) =>
-            `${range[0]}-${range[1]} of ${totalCount}`,
-          onChange: (page, nextPageSize) => {
-            const size = nextPageSize ?? pageSize;
-            if (size !== pageSize) {
-              onPaginationChange(1, size);
-            } else {
-              onPaginationChange(page, size);
-            }
-          },
-        }}
+        pagination={
+          pagination || {
+            pageSize: 10,
+            showSizeChanger: true,
+            showQuickJumper: true,
+          }
+        }
       />
     </div>
   );
 }
+
+

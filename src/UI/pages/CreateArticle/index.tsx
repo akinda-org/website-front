@@ -16,17 +16,51 @@ import type {
 import { Paths } from "../../../router/paths";
 import { FormType } from "../../../type";
 import { uploadFile } from "../../../tools/uploadFile";
+import api from "../../../api/auth/api";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
 import { Select } from "../../components/CustomAntdComponents/Select";
 import { ImageUpload } from "../../components/form/ImageUpload";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 
+class CKEditorUploadAdapter {
+  private loader: { file: Promise<File> };
+  constructor(loader: { file: Promise<File> }) {
+    this.loader = loader;
+  }
+  upload() {
+    return this.loader.file.then((file) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      return api
+        .post("/file/upload", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        })
+        .then((response) => {
+          if (!response.data?.success) throw new Error("Upload failed");
+          return { default: response.data.data as string };
+        });
+    });
+  }
+  abort() {}
+}
+
+function CKEditorUploadAdapterPlugin(editor: {
+  plugins: {
+    get: (name: string) => {
+      createUploadAdapter: (loader: unknown) => CKEditorUploadAdapter;
+    };
+  };
+}) {
+  editor.plugins.get("FileRepository").createUploadAdapter = (loader) =>
+    new CKEditorUploadAdapter(loader as { file: Promise<File> });
+}
+
 function CreateArticle() {
   const { message } = App.useApp();
-  const { id: routeParam } = useParams();
+  const { slug: articleSlug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
-  const isEdit = routeParam !== undefined;
+  const isEdit = articleSlug !== undefined && articleSlug.length > 0;
   const formType = isEdit ? FormType.edit : FormType.create;
   const PageTitleText =
     formType === FormType.edit ? "Edit  Article" : "Create  Article";
@@ -35,7 +69,7 @@ function CreateArticle() {
 
   // Fetch article data for editing
   const { data: articleResponse, isLoading: isLoadingArticle } = useArticle(
-    routeParam || ""
+    articleSlug ?? "",
   );
 
   // Fetch article categories
@@ -96,7 +130,7 @@ function CreateArticle() {
       }
     } catch (error) {
       message.error(
-        isEdit ? "Failed to update article" : "Failed to create article"
+        isEdit ? "Failed to update article" : "Failed to create article",
       );
       console.error("Article operation error:", error);
     }
@@ -156,7 +190,7 @@ function CreateArticle() {
         errorMessage: "Failed to upload image",
       });
     },
-    [message]
+    [message],
   );
 
   if (isEdit && isLoadingArticle) {
@@ -235,12 +269,10 @@ function CreateArticle() {
             editor={ClassicEditor}
             data={editorData}
             config={{
+              extraPlugins: [CKEditorUploadAdapterPlugin],
               placeholder: "Напишите текст отчёта...",
               toolbar: [
                 "heading",
-                "|",
-                "fontfamily",
-                "fontsize",
                 "|",
                 "bold",
                 "italic",

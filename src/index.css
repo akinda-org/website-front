@@ -44,7 +44,9 @@ body {
   -webkit-text-size-adjust: 100%;
   font-family: var(--font-product);
   font-family: Inter;
-  background: #FFFFFF;
+  background: var(--app-bg);
+  color: var(--app-text);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 input,
@@ -123,6 +125,11 @@ h6 {
   width: 100%;
   height: 100%;
 }
-.originalGoogleButton *{
+.originalGoogleButton * {
   width: 100% !important;
+}
+
+/* Prevent closed mobile drawer layers from blocking taps */
+.ant-drawer:not(.ant-drawer-open) {
+  pointer-events: none !important;
 }

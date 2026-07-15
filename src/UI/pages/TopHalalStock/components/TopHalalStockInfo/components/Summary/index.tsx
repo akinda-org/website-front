@@ -12,48 +12,43 @@ import styles from "./index.module.css";
 export default function Summary() {
   const { symbol = "AAPL" } = useParams<{ symbol: string }>();
   const tabType = "summary";
-  const { data, isLoading, error } = useTrackTabAccess(tabType, symbol);
+  const { data, error } = useTrackTabAccess(tabType, symbol);
 
   const token = (data?.data as Record<string, unknown>)?.token ?? data?.data;
   const showLockDisplay = error ? is402Error(error) : false;
+  const tabAccessToken = typeof token === "string" ? token : undefined;
 
   if (showLockDisplay) {
     return <LockDisplay status={402} height="400px" />;
   }
 
-  if (isLoading) {
-    return (
-      <div className={styles.contentWrapper} style={{ minHeight: "400px" }}>
-        <div
-          style={{ display: "flex", justifyContent: "center", padding: "40px" }}
-        >
-          Loading...
-        </div>
-      </div>
-    );
-  }
-
-  const tabAccessToken = typeof token === "string" ? token : undefined;
-
   return (
     <div className={styles.contentWrapper}>
-      <div className={styles.separateTwoContainer}>
-        <TradingViewWidget symbol={symbol} />
-        <AkindaRankingScore tabAccessToken={tabAccessToken} />
+      <div className={styles.dashboardGrid}>
+        <div className={styles.gridCell}>
+          <div className={styles.chartCard}>
+            <div className={styles.chartInner}>
+              <TradingViewWidget symbol={symbol} />
+            </div>
+          </div>
+        </div>
+        <div className={styles.gridCell}>
+          <div className={styles.rankingCell}>
+            <AkindaRankingScore tabAccessToken={tabAccessToken} />
+          </div>
+        </div>
+        <div className={styles.gridCell}>
+          <div className={styles.bottomCell}>
+            <KeyStatsTable tabAccessToken={tabAccessToken} />
+          </div>
+        </div>
+        <div className={styles.gridCell}>
+          <div className={styles.bottomCell}>
+            <SwotAnalyzTable tabAccessToken={tabAccessToken} />
+          </div>
+        </div>
       </div>
-      <div className={styles.rankingContainer}>{/* <AmazonCharts /> */}</div>
-      <div className={styles.separateTwoContainer}>
-        <KeyStatsTable tabAccessToken={tabAccessToken} />
-        <SwotAnalyzTable tabAccessToken={tabAccessToken} />
-      </div>
-      {/* <div className={styles.separateTwoContainer}>
-        <AmznAnalisys />
-        <AmznNews />
-      </div> */}
-      {/* <div className={styles.separateTwoContainer}> */}
       <CompanyProfile tabAccessToken={tabAccessToken} />
-      {/* <Fillings /> */}
-      {/* </div> */}
     </div>
   );
 }

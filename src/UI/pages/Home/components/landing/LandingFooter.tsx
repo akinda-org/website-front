@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { SEO_CONFIG } from "../../../../../components/SEO/constants";
+import { Trans, useTranslation } from "react-i18next";
 import { Paths } from "../../../../../router/paths";
+import { trackForBusinessLinkClicked } from "../../../../../analytics/amplitudeTracking";
 import {
   APP_STORE_URL,
   HomeStaticAssets,
@@ -8,44 +9,65 @@ import {
 } from "../../figmaAssets";
 import styles from "./Landing.module.css";
 
-const MARKETING = SEO_CONFIG.siteUrl;
-
-const FOOTER_NAV = [
-  { label: "About us", href: `${MARKETING}/about`, external: true },
-  { label: "About founder", href: `${MARKETING}/about-founder`, external: true },
-  { label: "Our mission", href: `${MARKETING}/mission`, external: true },
+const FOOTER_NAV: {
+  labelKey:
+    | "aboutUs"
+    | "aboutFounder"
+    | "ourMission"
+    | "forBusiness"
+    | "stockScreener"
+    | "contactUs"
+    | "screeningMethodology"
+    | "privacyPolicy"
+    | "termsAndConditions"
+    | "disclosures";
+  href: string;
+  external: boolean;
+}[] = [
+  { labelKey: "aboutUs", href: Paths.ABOUT_US, external: false },
+  { labelKey: "aboutFounder", href: Paths.ABOUT_FOUNDER, external: false },
+  { labelKey: "ourMission", href: Paths.OUR_MISSION, external: false },
+  { labelKey: "forBusiness", href: Paths.FOR_BUSINESS, external: false },
+  { labelKey: "stockScreener", href: Paths.STOCK_SCREENER, external: false },
+  { labelKey: "contactUs", href: Paths.CONTACT, external: false },
   {
-    label: "Contact us",
-    href: "mailto:support@akinda.io",
-    external: true,
-  },
-  {
-    label: "Our Screening Methodology",
-    href: Paths.SCREENING,
+    labelKey: "screeningMethodology",
+    href: Paths.SHARIAH_SCREENING_METHODOLOGY,
     external: false,
   },
-  { label: "Privacy policy", href: `${MARKETING}/privacy`, external: true },
-] as const;
+  { labelKey: "privacyPolicy", href: Paths.PRIVACY_POLICY, external: false },
+  {
+    labelKey: "termsAndConditions",
+    href: Paths.TERMS_AND_CONDITIONS,
+    external: false,
+  },
+  { labelKey: "disclosures", href: Paths.DISCLOSURES, external: false },
+];
 
-const SOCIAL_LINKS: { href: string; icon: string; label: string }[] = [
+const SOCIAL_LINKS: {
+  href: string;
+  icon: string;
+  labelKey: "socialLinkedin" | "socialInstagram" | "socialTelegram";
+}[] = [
   {
     href: "https://www.linkedin.com/company/akindaio",
     icon: HomeStaticAssets.footerSocial.linkedin,
-    label: "LinkedIn",
+    labelKey: "socialLinkedin",
   },
   {
     href: "https://www.instagram.com/akinda.io?igsh=MTNzd2ZkbTF5b3E1YQ==",
     icon: HomeStaticAssets.footerSocial.instagram,
-    label: "Instagram",
+    labelKey: "socialInstagram",
   },
   {
     href: "https://t.me/akindaio",
     icon: HomeStaticAssets.footerSocial.telegram,
-    label: "Telegram",
+    labelKey: "socialTelegram",
   },
 ];
 
 export const LandingFooter = () => {
+  const { t } = useTranslation();
   const year = new Date().getFullYear();
   const s = HomeStaticAssets;
 
@@ -57,45 +79,61 @@ export const LandingFooter = () => {
             <div className={styles.landingFooterLogoRow}>
               <img
                 src={s.footerLogo}
-                alt="Akinda"
+                alt={t("home.footer.logoAlt")}
                 width={160}
                 height={20}
                 className={styles.landingFooterLogo}
               />
             </div>
             <p className={styles.landingFooterTagline}>
-              Screen, analyze and track global stocks based on transparent
-              Islamic financial criteria.
+              {t("home.footer.tagline")}
             </p>
             <nav
               className={styles.landingFooterNav}
-              aria-label="Footer navigation"
+              aria-label={t("home.footer.navAria")}
             >
-              {FOOTER_NAV.map((item) =>
-                item.external ? (
+              {FOOTER_NAV.map((item) => {
+                const label = t(`home.footer.${item.labelKey}`);
+                if (!item.external) {
+                  return (
+                    <Link
+                      key={item.labelKey}
+                      to={item.href}
+                      className={styles.landingFooterNavLink}
+                      onClick={
+                        item.labelKey === "forBusiness"
+                          ? () =>
+                              trackForBusinessLinkClicked({
+                                link_location: "landing_footer",
+                                destination: item.href,
+                              })
+                          : undefined
+                      }
+                    >
+                      {label}
+                    </Link>
+                  );
+                }
+                const isMail = item.href.startsWith("mailto:");
+                return (
                   <a
-                    key={item.label}
+                    key={item.labelKey}
                     href={item.href}
                     className={styles.landingFooterNavLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...(!isMail
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
                   >
-                    {item.label}
+                    {label}
                   </a>
-                ) : (
-                  <Link
-                    key={item.label}
-                    to={item.href}
-                    className={styles.landingFooterNavLink}
-                  >
-                    {item.label}
-                  </Link>
-                ),
-              )}
+                );
+              })}
             </nav>
           </div>
           <div className={styles.landingFooterApps}>
-            <p className={styles.landingFooterAppsTitle}>Get the app</p>
+            <p className={styles.landingFooterAppsTitle}>
+              {t("home.footer.getApp")}
+            </p>
             <div className={styles.landingFooterBadges}>
               <a
                 href={APP_STORE_URL}
@@ -105,7 +143,7 @@ export const LandingFooter = () => {
               >
                 <img
                   src={s.appStoreBadge}
-                  alt="Download on the App Store"
+                  alt={t("home.footer.appStoreAlt")}
                   width={120}
                   height={40}
                   className={styles.landingFooterBadgeImg}
@@ -119,7 +157,7 @@ export const LandingFooter = () => {
               >
                 <img
                   src={s.googlePlayBadge}
-                  alt="Get it on Google Play"
+                  alt={t("home.footer.playStoreAlt")}
                   width={135}
                   height={40}
                   className={styles.landingFooterBadgeImg}
@@ -132,64 +170,29 @@ export const LandingFooter = () => {
 
       <div className={styles.landingFooterInner}>
         <div className={styles.landingFooterLegal}>
+          <p>{t("home.footer.riskDisclaimer")}</p>
+          <p>{t("home.footer.accuracyDisclaimer")}</p>
+          <p>{t("home.footer.termsCaps")}</p>
           <p>
-            All investments involve risk, including the potential loss of
-            principal. The value of securities and other investments may
-            fluctuate due to market conditions, economic factors, or other
-            external influences, and past performance is not indicative of
-            future results. The materials, data, and information made available
-            on the Platform are provided solely for general informational and
-            educational purposes and shall not be construed as investment
-            advice, a recommendation to buy or sell any security, or a
-            solicitation to engage in any transaction. Users are solely
-            responsible for their investment decisions and are strongly
-            encouraged to seek independent legal, financial, and tax advice
-            before making any investment.
-          </p>
-          <p>
-            Akinda does not guarantee the accuracy, timeliness, or completeness
-            of any information made available on the Platform. Information is
-            subject to change without notice. Reasonable efforts are made to
-            maintain the integrity of the content; however, Akinda assumes no
-            responsibility for errors, misprints, or out-of-date information
-            provided on the Platform. The Platform may include data, products,
-            services, or other content provided by third-party sources. Akinda
-            does not control or assume responsibility for any third-party
-            content. All products, services, and content obtained from
-            third-party content are provided &quot;as is&quot; without warranty
-            of any kind, express or implied, including, but not limited to,
-            implied warranties of merchantability, fitness for a particular
-            purpose, title, non-infringement, security, or accuracy.
-          </p>
-          <p>
-            PLEASE READ THIS FULL DISCLOSURE CAREFULLY BEFORE USING THIS
-            SERVICE. BY USING THE SERVICE OR CLICKING AGREE, YOU ARE AGREEING TO
-            BE BOUND BY THESE DISCLOSURES AND ALL TERMS AND CONDITIONS ON THIS
-            WEBSITE/PLATFORM.
-          </p>
-          <p>
-            All trademarks, service marks, trade names, and logos displayed on
-            the Platform are the property of their respective owners.
-            References to third-party products, services, or providers do not
-            constitute endorsement or recommendation by Akinda.
+            {t("home.footer.trademarks")}
             <br />
             <br />
-            Akinda is owned and operated by Akinda Capital Technologies LLC
-            registered in Dover, Delaware, United States.
+            {t("home.footer.companyLine")}
             <br />
             <br />
           </p>
           <p>
-            Please visit our{" "}
-            <a
-              href={`${MARKETING}/disclosures`}
-              className={styles.landingFooterLegalLink}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Disclosures Page
-            </a>{" "}
-            for further information.
+            <Trans
+              i18nKey="home.footer.visitDisclosures"
+              components={{
+                disclosuresLink: (
+                  <Link
+                    to={Paths.DISCLOSURES}
+                    className={styles.landingFooterLegalLink}
+                  />
+                ),
+              }}
+            />
           </p>
         </div>
       </div>
@@ -197,26 +200,30 @@ export const LandingFooter = () => {
       <div className={styles.landingFooterInner}>
         <div className={styles.landingFooterBottom}>
           <p className={styles.landingFooterCopyright}>
-            © {year} Akinda. All rights reserved.
+            {t("home.footer.copyright", { year })}
           </p>
           <div className={styles.landingFooterSocials}>
-            {SOCIAL_LINKS.map(({ href, icon, label }) => (
-              <a
-                key={label}
-                href={href}
-                className={styles.landingFooterSocialLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-              >
-                <img
-                  src={icon}
-                  alt=""
-                  width={label === "Telegram" ? 28 : 24}
-                  height={label === "Telegram" ? 28 : 24}
-                />
-              </a>
-            ))}
+            {SOCIAL_LINKS.map(({ href, icon, labelKey }) => {
+              const label = t(`home.footer.${labelKey}`);
+              const isTelegram = labelKey === "socialTelegram";
+              return (
+                <a
+                  key={labelKey}
+                  href={href}
+                  className={styles.landingFooterSocialLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                >
+                  <img
+                    src={icon}
+                    alt=""
+                    width={isTelegram ? 28 : 24}
+                    height={isTelegram ? 28 : 24}
+                  />
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>

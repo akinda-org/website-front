@@ -1,26 +1,34 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Table from "../../components/CustomAntdComponents/Table";
 import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import { AddSymbolModal } from "./AddSymbolModal";
 import ChartsBlock from "./ChartsBlock";
+import { ConnectBrokerModal } from "./ConnectBrokerModal";
+import { BrokerSyncingState } from "./components/BrokerSyncingState";
 import { EmptyPortfolioState } from "./components/EmptyPortfolioState";
 import { EmptyStocksState } from "./components/EmptyStocksState/EmptyStocksState";
 import { PortfolioStats } from "./components/PortfolioStats";
 import { getPortfolioColumns } from "./components/PortfolioTableColumns";
+import { MobileStockList } from "./components/MobileStockList";
 import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
+import { LoadingSpinner } from "../../../router/router";
 import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
 import { useSnaptradeAccountHoldings } from "../../../api/services/financial-integration.hooks";
 import { useAuth } from "../../../api/auth/hooks";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
 import { Flex } from "antd";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
-import { LoadingSpinner } from "../../../router/LoadingSpinner";
-import { ConnectBroker } from "./ConnectBroker";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { usePageSEO } from "../../../components/SEO";
+import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 const PortfoliosContent: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = React.useState(false);
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const {
     isEmpty,
     stocks,
@@ -34,6 +42,7 @@ const PortfoliosContent: React.FC = () => {
     selectedPortfolioId,
     selectedAccountId,
     activeSelectionType,
+    currentAccount,
   } = usePortfoliosContext();
   const isBrokerAccountActive = activeSelectionType === "account";
 
@@ -48,6 +57,7 @@ const PortfoliosContent: React.FC = () => {
     data: accountHoldingsResponse,
     isLoading: isAccountHoldingsLoading,
     isFetching: isAccountHoldingsFetching,
+    refetch: refetchAccountHoldings,
   } = useSnaptradeAccountHoldings(selectedAccountId, {
     enabled: isBrokerAccountActive,
   });
@@ -57,8 +67,9 @@ const PortfoliosContent: React.FC = () => {
       getPortfolioColumns({
         onDeleteStock: deleteStock,
         showActions: !isBrokerAccountActive,
+        t,
       }),
-    [deleteStock, isBrokerAccountActive],
+    [deleteStock, isBrokerAccountActive, t, i18n.language],
   );
 
   const accountHoldings = React.useMemo<PortfolioStock[]>(
@@ -78,7 +89,10 @@ const PortfoliosContent: React.FC = () => {
         target_price: undefined,
         halal_status: holding.halal_status,
         ranking: undefined,
-        logoURL: undefined,
+        // Prefer backend logo when present; the shared portfolio renderers
+        // fall back to a ticker-based logo so broker holdings get the same
+        // company logos as manual portfolio rows.
+        logoURL: holding.logoURL,
         added_at: "",
         created_at: "",
         updated_at: "",
@@ -94,8 +108,7 @@ const PortfoliosContent: React.FC = () => {
 
   const pageSize = stocksPagination?.limit || stocksQuery.limit || 10;
   const totalPages = stocksPagination
-    ? (stocksPagination.total_pages ??
-      Math.ceil(stocksPagination.total / pageSize))
+    ? stocksPagination.total_pages ?? Math.ceil(stocksPagination.total / pageSize)
     : 0;
   const pagination = stocksPagination
     ? {
@@ -129,12 +142,13 @@ const PortfoliosContent: React.FC = () => {
 
   return (
     <>
+      <PageTitle withoutMb>{t("pages.portfolios.pageTitle")}</PageTitle>
       <TopBlockPortfolios onAddSymbol={() => setIsAddSymbolModalOpen(true)} />
       <>
         {isEmpty ? (
           <EmptyPortfolioState />
         ) : (
-          <Flex vertical gap={24}>
+          <Flex vertical gap={isMobile ? 16 : 24}>
             {!isBrokerAccountActive && (
               <PortfolioStats
                 analyticsData={analyticsResponse?.data}
@@ -142,8 +156,35 @@ const PortfoliosContent: React.FC = () => {
               />
             )}
             {isStocksEmpty ? (
-              <EmptyStocksState
-                onAddSymbol={() => setIsAddSymbolModalOpen(true)}
+              isBrokerAccountActive ? (
+                <BrokerSyncingState
+                  brokerName={currentAccount?.name}
+                  onRefresh={() => {
+                    void refetchAccountHoldings();
+                  }}
+                  isRefreshing={isAccountHoldingsFetching}
+                />
+              ) : (
+                <EmptyStocksState
+                  onAddSymbol={() => setIsAddSymbolModalOpen(true)}
+                />
+              )
+            ) : isMobile ? (
+              <MobileStockList
+                stocks={tableData}
+                isLoading={isTableLoading}
+                showActions={!isBrokerAccountActive}
+                onDeleteStock={deleteStock}
+                pagination={
+                  !isBrokerAccountActive && pagination
+                    ? {
+                        current: pagination.current,
+                        total: pagination.total,
+                        pageSize: pagination.pageSize,
+                      }
+                    : undefined
+                }
+                onPageChange={(page) => handleTableChange({ current: page })}
               />
             ) : (
               <div>
@@ -162,6 +203,7 @@ const PortfoliosContent: React.FC = () => {
                   <CustomPagination
                     current={pagination.current}
                     total={pagination.total}
+                    pageSize={pagination.pageSize}
                     onChange={(page) => handleTableChange({ current: page })}
                   />
                 )}
@@ -180,12 +222,14 @@ const PortfoliosContent: React.FC = () => {
         isAddSymbolModalOpen={isAddSymbolModalOpen}
         setIsAddSymbolModalOpen={setIsAddSymbolModalOpen}
       />
-      <ConnectBroker />
+      <ConnectBrokerModal />
     </>
   );
 };
 
 export default function Portfolios() {
+  usePageSEO("myPortfolio");
+
   return (
     <PortfoliosProvider>
       <PortfoliosContent />

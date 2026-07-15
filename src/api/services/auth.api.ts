@@ -1,4 +1,5 @@
 import api from "../auth/api";
+import { getPushTokenFields } from "../auth/pushToken";
 import type {
   RegisterRequest,
   LoginRequest,
@@ -15,20 +16,40 @@ import type {
   GoogleAuthResponse,
   AppleAuthRequest,
   AppleAuthResponse,
+  DeviceTokenRequest,
+  LogoutRequest,
 } from "./auth.type";
 
 // Register user
 export const registerUser = async (
   data: RegisterRequest
 ): Promise<AuthResponse> => {
-  const response = await api.post<AuthResponse>("/auth/register", data);
+  const response = await api.post<AuthResponse>("/auth/register", {
+    ...data,
+    ...getPushTokenFields(),
+  });
   return response.data;
 };
 
 // Login user
 export const loginUser = async (data: LoginRequest): Promise<AuthResponse> => {
-  const response = await api.post<AuthResponse>("/auth/login", data);
+  const response = await api.post<AuthResponse>("/auth/login", {
+    ...data,
+    ...getPushTokenFields(),
+  });
   return response.data;
+};
+
+// Register the native push (FCM) device token for the current session
+export const sendDeviceToken = async (
+  data: DeviceTokenRequest
+): Promise<void> => {
+  await api.post("/auth/device-token", data);
+};
+
+// Logout the current session (optionally invalidating the device token)
+export const logoutUser = async (data: LogoutRequest = {}): Promise<void> => {
+  await api.post("/auth/logout", data);
 };
 
 // Forgot password
@@ -79,7 +100,10 @@ export const resetPasswordOtp = async (
 export const googleAuth = async (
   data: GoogleAuthRequest
 ): Promise<GoogleAuthResponse> => {
-  const response = await api.post<GoogleAuthResponse>("/auth/google", data);
+  const response = await api.post<GoogleAuthResponse>("/auth/google", {
+    ...data,
+    ...getPushTokenFields(),
+  });
   return response.data;
 };
 
@@ -88,6 +112,9 @@ export const googleAuth = async (
 export const appleAuth = async (
   data: AppleAuthRequest
 ): Promise<AppleAuthResponse> => {
-  const response = await api.post<AppleAuthResponse>("/auth/apple", data);
+  const response = await api.post<AppleAuthResponse>("/auth/apple", {
+    ...data,
+    ...getPushTokenFields(),
+  });
   return response.data;
 };

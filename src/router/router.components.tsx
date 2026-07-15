@@ -1,11 +1,9 @@
 import { Spin } from "antd";
 import { lazy, Suspense } from "react";
-import { Navigate } from "react-router-dom";
-
-import { useIsMobile } from "../hooks/useIsMobile";
-import { Paths } from "./paths";
 
 const AkindaAi = lazy(() => import("../UI/pages/AkindaAi"));
+const Backtesting = lazy(() => import("../UI/pages/Backtesting"));
+const Games = lazy(() => import("../UI/pages/Games"));
 
 export const LoadingSpinner = () => (
   <div
@@ -22,16 +20,26 @@ export const LoadingSpinner = () => (
   </div>
 );
 
-/** Renders Akinda AI on desktop; redirects to home on mobile. */
-export const AkindaAiRoute = () => {
-  const isMobile = useIsMobile();
-  if (isMobile) return <Navigate to={Paths.HOME} replace />;
-  return (
-    <Suspense fallback={<LoadingSpinner />}>
-      <AkindaAi />
-    </Suspense>
-  );
-};
+/** Akinda AI (embedded app) — same route on all viewports. */
+export const AkindaAiRoute = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <AkindaAi />
+  </Suspense>
+);
+
+/** Portfolio backtesting (embedded app) — same route on all viewports. */
+export const BacktestingRoute = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <Backtesting />
+  </Suspense>
+);
+
+/** Daily games (embedded app) — same route on all viewports. */
+export const GamesRoute = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <Games />
+  </Suspense>
+);
 
 // Dashboard and other placeholder components
 export const Profile = () => <>it is empty</>;

@@ -1,6 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Flex } from "antd";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "../../../../components/CustomAntdComponents/Button";
 import styles from "./EmptyStocksState.module.css";
 
@@ -11,8 +12,12 @@ interface EmptyStocksStateProps {
 export const EmptyStocksState: React.FC<EmptyStocksStateProps> = ({
   onAddSymbol,
 }) => {
+  const { t } = useTranslation();
   return (
-    <section className={styles.section} aria-label="Empty portfolio symbols">
+    <section
+      className={styles.section}
+      aria-label={t("pages.portfolios.emptyStocks.ariaLabel")}
+    >
       <div className={styles.card}>
         <div className={styles.emptyInner}>
           <img
@@ -41,12 +46,10 @@ export const EmptyStocksState: React.FC<EmptyStocksStateProps> = ({
               </div>
               <div className={styles.textBlock}>
                 <p className={styles.title}>
-                  You haven&apos;t added your symbols yet.
+                  {t("pages.portfolios.emptyStocks.title")}
                 </p>
                 <p className={styles.description}>
-                  As soon as you add your{" "}
-                  <span className={styles.descriptionEmphasis}>symbols</span>,
-                  it&apos;ll appear here.
+                  {t("pages.portfolios.emptyStocks.description")}
                 </p>
               </div>
             </Flex>
@@ -58,7 +61,7 @@ export const EmptyStocksState: React.FC<EmptyStocksStateProps> = ({
                 className={styles.primaryCta}
                 onClick={onAddSymbol}
               >
-                Add Symbol
+                {t("pages.portfolios.emptyStocks.addSymbol")}
               </Button>
             </div>
           </div>

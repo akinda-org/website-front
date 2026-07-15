@@ -1,0 +1,219 @@
+import type React from "react";
+import { App, Dropdown, Flex, Popconfirm } from "antd";
+import dayjs from "dayjs";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { ColumnsType } from "antd/es/table";
+import { EllipsisOutlined } from "@ant-design/icons";
+import Table from "../../components/CustomAntdComponents/Table";
+import { EditIcon, TrashtIcon } from "../../../assets/icons";
+import { TableActionButton } from "../../components/TableValues/TableActionButton/TableActionButton";
+import {
+  usePromocodes,
+  useDeletePromocode,
+} from "../../../api/services/promocode.hooks";
+import type {
+  Promocode,
+  GetPromocodesResponse,
+} from "../../../api/services/promocode.type";
+import { PathGenerators } from "../../../router/paths";
+import { PromocodesTableTitle } from "./components/PromocodesTableTitle";
+import { PromocodeTypeBadge } from "./components/PromocodeTypeBadge/PromocodeTypeBadge";
+import { PromocodeUsageProgress } from "./components/PromocodeUsageProgress/PromocodeUsageProgress";
+import styles from "./index.module.css";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+
+const STATUS_STYLE_MAP: Record<string, { label: string; className: string }> = {
+  Active: { label: "Active", className: styles.badgeActive },
+  "Limit reached": {
+    label: "Limit reached",
+    className: styles.badgeLimitReached,
+  },
+  Expired: { label: "Expired", className: styles.badgeExpired },
+  Inactive: { label: "Inactive", className: styles.badgeInactive },
+};
+
+function StatusBadge({ status }: { status: string }) {
+  const style = STATUS_STYLE_MAP[status] ?? {
+    label: status,
+    className: styles.badgeInactive,
+  };
+  return <span className={style.className}>{style.label}</span>;
+}
+
+export default function Promocodes() {
+  const { message } = App.useApp();
+  const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const isMobile = useIsMobile();
+
+  const {
+    data: promocodesResponse,
+    isLoading,
+    error,
+  } = usePromocodes({ page: currentPage, limit: pageSize });
+
+  const deletePromocodeMutation = useDeletePromocode();
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deletePromocodeMutation.mutateAsync(id);
+      message.success("Promo code deleted successfully");
+    } catch {
+      message.error("Failed to delete promo code");
+    }
+  };
+
+  const columns: ColumnsType<Promocode> = [
+    {
+      title: "Name",
+      key: "name",
+      width: isMobile ? "100%" : undefined,
+      render: (record: Promocode) => (
+        <div>
+          <div className={styles.codeName}>{record.code}</div>
+          <div className={styles.promocodeTitle}>{record.title}</div>
+        </div>
+      ),
+    },
+    {
+      title: "Type",
+      key: "type",
+      onHeaderCell: () => ({ className: "promocodes-col-type" }),
+      onCell: () => ({ className: "promocodes-col-type" }),
+      render: (record: Promocode) => <PromocodeTypeBadge type={record.type} />,
+    },
+    {
+      title: "Validity",
+      key: "validity",
+      onHeaderCell: () => ({ className: "promocodes-col-validity" }),
+      onCell: () => ({ className: "promocodes-col-validity" }),
+      render: (record: Promocode) => (
+        <div className={styles.validity}>
+          {record.start_date
+            ? dayjs(record.start_date).format("D.MM.YYYY")
+            : "-"}{" "}
+          — {record.end_date ? dayjs(record.end_date).format("D.MM.YYYY") : "-"}
+        </div>
+      ),
+    },
+    {
+      title: "Usage",
+      key: "usage",
+      dataIndex: "usage_limit",
+      onHeaderCell: () => ({ className: "promocodes-col-usage" }),
+      onCell: () => ({ className: "promocodes-col-usage" }),
+      width: 200,
+      render: (_: unknown, record: Promocode) => (
+        <PromocodeUsageProgress
+          variant="table"
+          currentUsage={
+            record?.used_count ?? record?.usage_count ?? 0
+          }
+          usageLimit={record?.usage_limit ?? null}
+        />
+      ),
+    },
+    {
+      title: "Status",
+      key: "status",
+      onHeaderCell: () => ({ className: "promocodes-col-status" }),
+      onCell: () => ({ className: "promocodes-col-status" }),
+      render: (record: Promocode) => <StatusBadge status={record.status} />,
+    },
+    {
+      key: "actions",
+      fixed: "right" as const,
+      width: 52,
+      onCell: () => ({ onClick: (e: React.MouseEvent) => e.stopPropagation() }),
+      render: (record: Promocode) => (
+        <Dropdown
+          trigger={["click"]}
+          menu={{
+            items: [
+              {
+                key: "edit",
+                label: (
+                  <Flex align="center" gap={8}>
+                    <EditIcon />
+                    Edit
+                  </Flex>
+                ),
+                onClick: () =>
+                  navigate(PathGenerators.PROMOCODES_CREATE_ID(record.id)),
+              },
+              {
+                key: "delete",
+                label: (
+                  <Popconfirm
+                    title="Delete promo code"
+                    description="Are you sure you want to delete this promo code?"
+                    onConfirm={() => handleDelete(record.id)}
+                    okText="Yes"
+                    cancelText="No"
+                  >
+                    <Flex align="center" gap={8}>
+                      <TrashtIcon />
+                      Delete
+                    </Flex>
+                  </Popconfirm>
+                ),
+              },
+            ],
+          }}
+        >
+          <TableActionButton
+            icon={<EllipsisOutlined style={{ fontSize: 16 }} />}
+            title="More"
+          />
+        </Dropdown>
+      ),
+    },
+  ];
+
+  if (error) {
+    return <div>Error loading promo codes: {error.message}</div>;
+  }
+
+  const responseData = (promocodesResponse as GetPromocodesResponse)?.data;
+
+  const tableData =
+    responseData?.map((item: Promocode) => ({
+      ...item,
+      key: item.id,
+    })) ?? [];
+
+  return (
+    <Table
+      bordered
+      columns={columns}
+      dataSource={tableData}
+      title={() => <PromocodesTableTitle />}
+      loading={isLoading}
+      onRow={(record) => ({
+        onClick: () =>
+          navigate(PathGenerators.PROMOCODES_DETAILS_ID(record.id)),
+        style: { cursor: "pointer" },
+      })}
+      pagination={{
+        current: currentPage,
+        pageSize: pageSize,
+        total: promocodesResponse?.pagination.total ?? 0,
+        showSizeChanger: true,
+        showQuickJumper: true,
+        showTotal: (total, range) =>
+          `${range[0]}-${range[1]} of ${total} promo codes`,
+        onChange: (page, size) => {
+          setCurrentPage(page);
+          setPageSize(size ?? 10);
+        },
+        onShowSizeChange: (_, size) => {
+          setPageSize(size);
+          setCurrentPage(1);
+        },
+      }}
+    />
+  );
+}

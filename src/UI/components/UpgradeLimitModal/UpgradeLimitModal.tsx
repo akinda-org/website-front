@@ -1,10 +1,11 @@
 import { LockOutlined } from "@ant-design/icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { BaseModal } from "../CustomAntdComponents/BaseModal";
 import { Button } from "../CustomAntdComponents/Button";
-import { LOCK_DISPLAY_402 } from "../LockDisplay/LockDisplay";
 import { Paths } from "../../../router/paths";
+import { useIsIOS } from "../../../hooks/useIsIOS";
 import styles from "./UpgradeLimitModal.module.css";
 
 interface UpgradeLimitModalProps {
@@ -16,7 +17,9 @@ export const UpgradeLimitModal: React.FC<UpgradeLimitModalProps> = ({
   open,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const isIOS = useIsIOS();
 
   const handleUpgradeClick = () => {
     onClose();
@@ -28,21 +31,23 @@ export const UpgradeLimitModal: React.FC<UpgradeLimitModalProps> = ({
       open={open}
       onCancel={onClose}
       width={400}
-      title={LOCK_DISPLAY_402.text}
+      title={t("pages.lockDisplay.upgradePrompt")}
       icon={<LockOutlined className={styles.icon} />}
       iconWithBorder
       footer={
         <>
           <Button onClick={onClose} className={styles["cancel-button"]}>
-            Cancel
+            {t("pages.lockDisplay.cancel")}
           </Button>
-          <Button
-            type="primary"
-            onClick={handleUpgradeClick}
-            className={styles["upgrade-button"]}
-          >
-            {LOCK_DISPLAY_402.buttonText}
-          </Button>
+          {!isIOS && (
+            <Button
+              type="primary"
+              onClick={handleUpgradeClick}
+              className={styles["upgrade-button"]}
+            >
+              {t("pages.lockDisplay.upgradeButton")}
+            </Button>
+          )}
         </>
       }
     >

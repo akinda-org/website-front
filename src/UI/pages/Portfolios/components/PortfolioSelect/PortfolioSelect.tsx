@@ -1,5 +1,6 @@
 import React from "react";
 import { LinkOutlined, PlusOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 import { usePortfoliosContext } from "../../Portfolios.context";
 import styles from "./PortfolioSelect.module.css";
 
@@ -18,6 +19,7 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
   onOpenChange,
   triggerRef,
 }) => {
+  const { t } = useTranslation();
   const {
     portfolios,
     accounts,
@@ -43,7 +45,7 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
       ...portfolios.map((portfolio) => ({
         value: portfolio.id,
         name: portfolio.name,
-        badge: "Manual",
+        badge: "",
         isAccount: false,
       })),
     ],
@@ -106,15 +108,19 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
 
   const optionListContent = React.useMemo(() => {
     if (isLoading) {
-      return <div className={styles.infoState}>Loading portfolios...</div>;
+      return (
+        <div className={styles.infoState}>
+          {t("pages.portfolios.portfolioSelect.loading")}
+        </div>
+      );
     }
 
     if (options.length === 0) {
       return (
         <div className={styles.infoState}>
           {isError
-            ? "Unable to load portfolios"
-            : "No portfolios or broker accounts available"}
+            ? t("pages.portfolios.portfolioSelect.loadError")
+            : t("pages.portfolios.portfolioSelect.empty")}
         </div>
       );
     }
@@ -137,24 +143,28 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
               <span
                 className={`${styles.badge} ${option.isAccount ? styles.accountBadge : styles.portfolioBadge}`}
               >
-                {option.badge}
+                {t("pages.portfolios.badgeBroker")}
               </span>
             )}
           </div>
         </button>
       );
     });
-  }, [handleChange, isError, isLoading, options, selectedValue]);
+  }, [handleChange, isError, isLoading, options, selectedValue, t]);
 
   const dropdownContent = React.useMemo(
     () => (
       <div className={`${styles.dropdown} ${styles.customDropdown}`}>
-        <div className={styles.dropdownHeader}>Your portfolios</div>
+        <div className={styles.dropdownHeader}>
+          {t("pages.portfolios.portfolioSelect.yourPortfolios")}
+        </div>
         <div className={styles.dropdownMenu} role="listbox">
           {optionListContent}
         </div>
         <div className={styles.divider} />
-        <div className={styles.dropdownHeader}>Add portfolio</div>
+        <div className={styles.dropdownHeader}>
+          {t("pages.portfolios.portfolioSelect.addPortfolio")}
+        </div>
         <div className={styles.actionGroup}>
           <button
             type="button"
@@ -164,7 +174,9 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
             <span className={styles.createIcon}>
               <PlusOutlined />
             </span>
-            <span className={styles.createText}>Create Manually</span>
+            <span className={styles.createText}>
+              {t("pages.portfolios.portfolioSelect.createManually")}
+            </span>
           </button>
           <button
             type="button"
@@ -174,12 +186,14 @@ export const PortfolioSelect: React.FC<PortfolioSelectProps> = ({
             <span className={styles.createIcon}>
               <LinkOutlined />
             </span>
-            <span className={styles.createText}>Connect Broker</span>
+            <span className={styles.createText}>
+              {t("pages.portfolios.portfolioSelect.connectBroker")}
+            </span>
           </button>
         </div>
       </div>
     ),
-    [handleConnectBrokerClick, handleNewPortfolioClick, optionListContent],
+    [handleConnectBrokerClick, handleNewPortfolioClick, optionListContent, t],
   );
 
   return (

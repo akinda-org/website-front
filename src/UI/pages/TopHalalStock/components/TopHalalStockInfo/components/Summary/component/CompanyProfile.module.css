@@ -1,6 +1,6 @@
 .container {
-  background: #fdfdfd;
-  border: 1px solid #e9eaeb;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
   width: 100%;
   display: flex;
@@ -8,10 +8,10 @@
 }
 
 .header {
-  background: #ffffff;
+  background: var(--app-surface);
   border-radius: 12px 12px 0 0;
   padding: 20px 24px;
-  border-bottom: 1px solid #e9eaeb;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .headerContent {
@@ -27,7 +27,7 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 28px;
-  color: #181d27;
+  color: var(--app-text-heading);
   margin: 0;
   flex: 1;
 }
@@ -54,7 +54,7 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
-  color: #535862;
+  color: var(--app-text-secondary);
   margin-bottom: 16px;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -75,7 +75,7 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
-  color: #6941c6;
+  color: var(--app-brand-muted);
   text-decoration: none;
 }
 
@@ -97,7 +97,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  color: #535862;
+  color: var(--app-text-secondary);
   margin-bottom: 4px;
 }
 
@@ -106,7 +106,7 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
-  color: #414651;
+  color: var(--app-text-heading);
 }
 
 .detailLink {
@@ -114,7 +114,7 @@
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
-  color: #6941c6;
+  color: var(--app-brand-muted);
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -132,18 +132,18 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
-  color: #414651;
+  color: var(--app-text-heading);
   flex: 1;
 }
 
 .loading {
   padding: 40px;
   text-align: center;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .empty {
   padding: 40px;
   text-align: center;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }

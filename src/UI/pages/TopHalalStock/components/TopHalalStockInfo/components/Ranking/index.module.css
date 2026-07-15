@@ -1,6 +1,7 @@
 .wrapper {
   display: grid;
   gap: 24px;
+  color: var(--app-text-heading);
 }
 
 .separateTwoContainer {

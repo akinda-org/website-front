@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
 import { createUseStyles } from "react-jss";
@@ -11,19 +12,28 @@ import { useAuth } from "../../../../../../../../api/auth/AuthProvider";
 import { LockDisplay } from "../../../../../../../components/LockDisplay/LockDisplay";
 
 const useStyles = createUseStyles({
-  container: {
+  tableShell: {
+    height: "100%",
+    minHeight: 0,
+    width: "100%",
+    display: "flex",
+    flexDirection: "column",
     backgroundColor: "white",
     borderRadius: "12px",
     border: `1px solid ${Color.border.secondary}`,
     overflow: "hidden",
-    padding: "24px",
-    marginTop: "24px",
+    boxSizing: "border-box",
+  },
+  shellFill: {
+    flex: 1,
+    minHeight: 0,
+    pointerEvents: "none",
   },
   title: {
     fontSize: "18px",
     fontWeight: 600,
     lineHeight: "28px",
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     padding: "20px 24px",
   },
   tableContainer: {
@@ -33,7 +43,7 @@ const useStyles = createUseStyles({
         border: "none",
         backgroundColor: "transparent",
         padding: "0 0 16px 0",
-        color: "#6B7280",
+        color: "var(--app-text-heading)",
         fontSize: "12px",
         fontWeight: "600",
         textTransform: "uppercase",
@@ -52,12 +62,12 @@ const useStyles = createUseStyles({
     },
   },
   metricLabel: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     fontSize: "14px",
   },
   scoreLabel: {
-    color: "#181d27",
+    color: "var(--app-text-heading)",
     fontWeight: "500",
     fontSize: "14px",
     minWidth: "40px",
@@ -68,13 +78,14 @@ const useStyles = createUseStyles({
     display: "flex",
     alignItems: "center",
     gap: "12px",
+    color: "var(--app-text-heading)",
   },
   loadingContainer: {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
     padding: "40px",
-    color: "#6B7280",
+    color: "var(--app-text-heading)",
   },
   errorContainer: {
     display: "flex",
@@ -128,7 +139,7 @@ const scoreNameToMetricMap: Record<string, string> = {
   "dividend score": "Dividend",
 };
 
-// Metric order for display
+// Metric order for display (API mapping keys)
 const metricOrder = [
   "Profitability",
   "Liquidity ratio",
@@ -137,7 +148,17 @@ const metricOrder = [
   "Growth",
   "Momentum",
   "Dividend",
-];
+] as const;
+
+const metricLabelKeys: Record<(typeof metricOrder)[number], string> = {
+  Profitability: "pages.topHalal.info.peers.scoreProfitability",
+  "Liquidity ratio": "pages.topHalal.info.peers.scoreLiquidityRatio",
+  "Financial strength": "pages.topHalal.info.peers.scoreFinancialStrength",
+  Value: "pages.topHalal.info.peers.scoreValue",
+  Growth: "pages.topHalal.info.peers.scoreGrowth",
+  Momentum: "pages.topHalal.info.peers.scoreMomentum",
+  Dividend: "pages.topHalal.info.peers.scoreDividend",
+};
 
 interface RankingDataItem {
   key: string;
@@ -154,6 +175,7 @@ interface AkindaRankingScoreProps {
 export const AkindaRankingScore = ({
   tabAccessToken,
 }: AkindaRankingScoreProps) => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const { symbol } = useParams<{ symbol: string }>();
   const { user } = useAuth();
@@ -194,18 +216,18 @@ export const AkindaRankingScore = ({
 
         return {
           key: `${index + 1}`,
-          metric,
+          metric: t(metricLabelKeys[metric]),
           score,
           maxScore: 10,
           color,
         };
       })
       .filter((item): item is RankingDataItem => item !== null);
-  }, [overallRankData]);
+  }, [overallRankData, t]);
 
   // Get average score for title
   const averageScore = overallRankData?.data.find(
-    (item) => item.name === "average score"
+    (item) => item.name === "average score",
   )?.total_score;
 
   const columns: ColumnsType<RankingDataItem> = [
@@ -240,17 +262,21 @@ export const AkindaRankingScore = ({
 
   if (isLoading) {
     return (
-      <div className={classes.container}>
-        <div className={classes.loadingContainer}>Loading...</div>
+      <div className={classes.tableShell}>
+        <div className={classes.loadingContainer}>
+          {t("pages.common.loading")}
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className={classes.container}>
+      <div className={classes.tableShell}>
         <div className={classes.errorContainer}>
-          Error loading ranking data: {error.message}
+          {t("pages.topHalal.info.rankingTables.loadingRanking", {
+            message: error.message,
+          })}
         </div>
       </div>
     );
@@ -258,17 +284,22 @@ export const AkindaRankingScore = ({
 
   const titleText =
     averageScore !== undefined
-      ? `Akinda ranking score: ${averageScore?.toFixed(2)}/10`
-      : "Akinda ranking score";
+      ? t("pages.topHalal.info.rankingTables.akindaTitleWithScore", {
+          score: averageScore.toFixed(2),
+        })
+      : t("pages.topHalal.info.rankingTables.akindaTitle");
 
   return (
-    <Table
-      title={() => <div className={classes.title}>{titleText}</div>}
-      columns={columns}
-      dataSource={rankingData}
-      pagination={false}
-      showHeader={false}
-      bordered
-    />
+    <div className={classes.tableShell}>
+      <Table
+        title={() => <div className={classes.title}>{titleText}</div>}
+        columns={columns}
+        dataSource={rankingData}
+        pagination={false}
+        showHeader={false}
+        bordered={false}
+      />
+      <div className={classes.shellFill} aria-hidden />
+    </div>
   );
 };

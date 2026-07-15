@@ -16,7 +16,7 @@
   height: 130px;
   flex: 0 0 195px;
   padding-bottom: calc(130 / 752 * 100%);
-  background-color: #f9fafb;
+  background-color: var(--app-surface-muted);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -76,7 +76,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f9fafb;
+  background-color: var(--app-surface-muted);
   border-radius: 8px;
 }
 
@@ -88,21 +88,21 @@
 
 .cardTitle {
   overflow: hidden;
-  color: #181d27;
+  color: var(--app-text-heading);
   font-size: 18px;
   font-weight: 600;
   line-height: 28px;
 }
 
 .cardBodyText {
-  color: #535862;
+  color: var(--app-text);
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
 }
 
 .cardAuthor {
-  color: #717680;
+  color: var(--app-text-muted);
   font-size: 12px;
   font-weight: 400;
   line-height: 18px;
@@ -146,12 +146,12 @@
 /* Neutral status - Yellow */
 .statusNeutral {
   border: 1px solid #fedf89;
-  background: #fffaeb;
+  background: var(--app-warm-highlight);
   color: #dc6803;
 }
 
 .readTime {
-  color: #6941c6;
+  color: var(--app-brand-muted);
   text-align: center;
   font-size: 12px;
   font-weight: 500;

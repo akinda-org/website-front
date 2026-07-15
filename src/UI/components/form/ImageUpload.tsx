@@ -6,7 +6,6 @@ import { Upload, Typography } from "antd";
 import { createUseStyles } from "react-jss";
 
 import { UploadCloudIcon } from "../../../assets/icons";
-import { Color } from "../../../assets/colors";
 
 export interface ImageUploadProps {
   /**
@@ -84,8 +83,8 @@ const useStyles = createUseStyles({
   control: {
     width: "100%",
     borderRadius: 16,
-    border: `1px dashed ${Color.border.primary}`,
-    backgroundColor: "#FFFFFF",
+    border: "1px dashed var(--app-border)",
+    backgroundColor: "var(--app-surface)",
     padding: 24,
     display: "flex",
     flexDirection: "column",
@@ -95,15 +94,15 @@ const useStyles = createUseStyles({
     cursor: "pointer",
     transition: "border-color 0.2s ease, box-shadow 0.2s ease",
     "&:hover": {
-      borderColor: Color.brand.secondary,
-      boxShadow: "0 0 0 4px rgba(127, 86, 217, 0.08)",
+      borderColor: "var(--app-brand)",
+      boxShadow: "0 0 0 4px var(--app-upload-hover-ring)",
     },
   },
   controlDisabled: {
     cursor: "not-allowed",
     opacity: 0.6,
     "&:hover": {
-      borderColor: Color.border.primary,
+      borderColor: "var(--app-border)",
       boxShadow: "none",
     },
   },
@@ -111,21 +110,21 @@ const useStyles = createUseStyles({
     width: 48,
     height: 48,
     borderRadius: 16,
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     display: "grid",
     placeItems: "center",
-    backgroundColor: "#F5F5F7",
-    color: Color.brand.secondary,
+    backgroundColor: "var(--app-surface-muted)",
+    color: "var(--app-brand)",
   },
   textPrimary: {
-    color: Color.brand.secondary,
+    color: "var(--app-text-heading)",
     fontWeight: 600,
   },
   textSecondary: {
-    color: Color.text.tertiary["600"],
+    color: "var(--app-text-muted)",
   },
   hint: {
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-subtle)",
     fontSize: 12,
   },
   previewImage: {
@@ -135,7 +134,7 @@ const useStyles = createUseStyles({
     objectFit: "cover",
   },
   replaceHint: {
-    color: Color.text.quaternary["500"],
+    color: "var(--app-text-subtle)",
     fontSize: 12,
   },
 });

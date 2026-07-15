@@ -8,6 +8,22 @@
   padding: 0;
 }
 
+@media (max-width: 768px) {
+  .base-modal :global(.ant-modal) {
+    max-width: calc(100vw - 32px) !important;
+    width: calc(100vw - 32px) !important;
+    margin: 16px auto;
+  }
+
+  .modal-content {
+    gap: 20px;
+  }
+
+  .modal-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
 .modal-content {
   display: flex;
   flex-direction: column;
@@ -50,8 +66,9 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: var(--radius-lg, 10px);
-  border: 1px solid var(--Colors-Border-border-primary, #d5d7da);
-  background: var(--Colors-Background-bg-primary, #fff);
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text-heading);
 }
 
 .title-section {
@@ -62,14 +79,14 @@
   margin: 0 0 4px 0;
   font-size: 16px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--app-text-heading);
   line-height: 1.2;
 }
 
 .modal-subtitle {
   margin: 0;
   font-size: 14px;
-  color: #6c757d;
+  color: var(--app-text-muted);
   line-height: 1.4;
 }
 
@@ -99,12 +116,12 @@
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: #24292f;
+  color: var(--app-text-heading);
   line-height: 1.4;
 }
 
 .required {
-  color: #d73a49;
+  color: #f04438;
   margin-left: 2px;
 }
 
@@ -132,16 +149,16 @@
   width: 100%;
   height: 44px;
   border-radius: 8px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--app-border);
   transition: all 0.3s ease;
 }
 
 .date-picker :global(.ant-picker:hover) {
-  border-color: #7f56d9;
+  border-color: var(--app-brand);
 }
 
 .date-picker :global(.ant-picker-focused) {
-  border-color: #7f56d9;
+  border-color: var(--app-brand);
   box-shadow: 0 0 0 2px rgba(127, 86, 217, 0.1);
 }
 
@@ -150,38 +167,38 @@
   height: 40px;
   padding: 0 20px;
   border-radius: 8px;
-  border: 1px solid #d0d7de;
-  background: #ffffff;
-  color: #24292f;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text-heading);
   font-weight: 500;
   transition: all 0.2s ease;
 }
 
 .cancel-button:hover {
-  background: #f6f8fa;
-  border-color: #d0d7de;
-  color: #24292f;
+  background: var(--app-surface-muted);
+  border-color: var(--app-border);
+  color: var(--app-text-heading);
 }
 
 .save-button {
   height: 40px;
   padding: 0 20px;
   border-radius: 8px;
-  background: #7f56d9;
-  border: 1px solid #7f56d9;
-  color: #ffffff;
+  background: var(--app-brand);
+  border: 1px solid var(--app-brand);
+  color: var(--app-on-dark);
   font-weight: 500;
   transition: all 0.2s ease;
 }
 
 .save-button:hover {
-  background: #6941c6;
-  border-color: #6941c6;
-  color: #ffffff;
+  background: var(--app-brand-muted);
+  border-color: var(--app-brand-muted);
+  color: var(--app-on-dark);
 }
 
 .save-button:focus {
-  background: #6941c6;
-  border-color: #6941c6;
-  color: #ffffff;
+  background: var(--app-brand-muted);
+  border-color: var(--app-brand-muted);
+  color: var(--app-on-dark);
 }

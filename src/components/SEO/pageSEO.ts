@@ -76,14 +76,14 @@ export const PAGE_META_TAGS: Record<string, PageSEOConfig> = {
 
   // Academy
   academy: {
-    title: "Investment Academy | Learn Halal Investing & Islamic Finance",
+    title: "Halal Investing Courses - Akinda Academy",
     description:
-      "Learn about Halal investing, Islamic finance principles, and portfolio management through comprehensive educational resources and expert guidance.",
+      "Explore halal investing courses at Akinda Academy. Learn Muslim investing, halal stock strategies, and portfolio skills with beginner, intermediate, and advanced lessons in English and Uzbek.",
     keywords:
-      "investment education, halal investing course, islamic finance education, investment academy, portfolio management training, learn halal investing",
-    ogTitle: "Investment Academy | Learn Halal Investing",
+      "halal investing courses, akinda academy, muslim investing, halal stock investing, islamic finance education, learn halal investing, investment courses uzbekistan",
+    ogTitle: "Halal Investing Courses - Akinda Academy",
     ogDescription:
-      "Master Halal investing and Islamic finance with our comprehensive educational resources.",
+      "Learn halal investing step by step with Akinda Academy—from Muslim investing basics to advanced portfolio strategies.",
     ogImage: DEFAULT_OG_IMAGE,
     canonical: "https://akinda.io/academy",
   },
@@ -130,6 +130,104 @@ export const PAGE_META_TAGS: Record<string, PageSEOConfig> = {
     canonical: "https://akinda.io/top-halal-stocks",
   },
 
+  // My Portfolio
+  myPortfolio: {
+    title: "My Portfolio | Halal Investment Tracking - Akinda",
+    description:
+      "Track your halal stock portfolio, monitor performance, and manage Sharia-compliant holdings in one place with Akinda.",
+    keywords:
+      "my halal portfolio, portfolio tracking, halal investment tracker, Sharia-compliant holdings, stock portfolio management",
+    ogTitle: "My Portfolio | Track Your Halal Investments",
+    ogDescription:
+      "Monitor your halal stock portfolio and Sharia-compliant holdings with Akinda.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/my-portfolio",
+  },
+
+  // Akinda AI
+  akindaAi: {
+    title: "Akinda AI | Halal Stock Analysis & Trading Insights",
+    description:
+      "Use Akinda AI for intelligent halal stock analysis, trading insights, and Sharia-compliant investment research powered by AI.",
+    keywords:
+      "akinda ai, halal stock ai, AI stock analysis, islamic finance ai, trading analysis, Sharia-compliant research",
+    ogTitle: "Akinda AI | Halal Stock Analysis",
+    ogDescription:
+      "Get AI-powered halal stock analysis and Sharia-compliant trading insights with Akinda AI.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/akinda_ai",
+  },
+
+  // Investing Calculator
+  investingCalculator: {
+    title: "Investing Calculator | Halal Investment Growth Planner - Akinda",
+    description:
+      "Project your halal investment growth with Akinda's compound interest calculator. Plan monthly contributions and long-term returns.",
+    keywords:
+      "investing calculator, compound interest calculator, halal investment planner, portfolio growth calculator, islamic finance calculator",
+    ogTitle: "Investing Calculator | Plan Your Halal Returns",
+    ogDescription:
+      "Calculate compound growth for your halal investments with monthly contributions and long-term projections.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/investing-calculator",
+  },
+
+  // Backtesting
+  backtesting: {
+    title: "Portfolio Backtesting | Test Halal Investment Strategies - Akinda",
+    description:
+      "Backtest halal portfolio strategies with historical data. Evaluate Sharia-compliant investment performance before you invest.",
+    keywords:
+      "portfolio backtesting, halal portfolio backtest, investment strategy testing, Sharia-compliant backtesting, stock portfolio simulation",
+    ogTitle: "Portfolio Backtesting | Halal Strategy Testing",
+    ogDescription:
+      "Test halal investment strategies against historical data with Akinda's portfolio backtesting tool.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/backtesting",
+  },
+
+  // Ready-Made Portfolio
+  readyMadePortfolio: {
+    title: "Ready-Made Halal Portfolio | Sharia-Compliant Stock Picks - Akinda",
+    description:
+      "Explore Akinda's ready-made halal portfolio with expertly screened Sharia-compliant stocks you can follow or replicate.",
+    keywords:
+      "ready-made halal portfolio, halal stock portfolio, Sharia-compliant portfolio, curated halal stocks, islamic investment portfolio",
+    ogTitle: "Ready-Made Halal Portfolio | Expert Stock Picks",
+    ogDescription:
+      "Browse a curated ready-made portfolio of Sharia-compliant halal stocks selected by Akinda experts.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/ready-made-portfolio",
+  },
+
+  // Stock Screener (public)
+  stockScreener: {
+    title: "Free Halal Stock Screener: Find Shariah Compliant Stocks Globally",
+    description:
+      "Use Akinda's free halal stock screener to filter AAOIFI-compliant stocks by sector, ratings, and fundamentals. Find Shariah-compliant investments worldwide.",
+    keywords:
+      "halal stock screener, shariah compliant stocks, free stock screener, islamic stock filter, AAOIFI screener, halal investing",
+    ogTitle: "Free Halal Stock Screener | Akinda",
+    ogDescription:
+      "Find Shariah-compliant stocks globally with Akinda's free halal stock screener.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/stock-screener",
+  },
+
+  // For Business (API)
+  forBusiness: {
+    title: "Halal Stock API - Shariah Compliance Data",
+    description:
+      "Enterprise-grade Shariah-compliant stock data API. AAOIFI screening, AI SEC analysis, and REST endpoints for fintech, banks, and robo-advisors.",
+    keywords:
+      "akinda api, halal stock api, shariah compliance api, islamic finance api, enterprise halal data, AAOIFI screening api",
+    ogTitle: "Halal Stock API - Shariah Compliance Data",
+    ogDescription:
+      "Level up your platform with AAOIFI-compliant halal stock screening via simple REST endpoints.",
+    ogImage: DEFAULT_OG_IMAGE,
+    canonical: "https://akinda.io/for-business",
+  },
+
   // Auth Pages
   login: {
     title: "Login | Akinda Halal Investment Platform",
@@ -166,10 +264,12 @@ export const PAGE_META_TAGS: Record<string, PageSEOConfig> = {
   },
 };
 
+export type PageSEOKey = keyof typeof PAGE_META_TAGS;
+
 /**
  * Get SEO configuration for a specific page
  */
-export const getPageSEO = (pageName: string): PageSEOConfig | null => {
+export const getPageSEO = (pageName: PageSEOKey): PageSEOConfig | null => {
   return PAGE_META_TAGS[pageName] || null;
 };
 

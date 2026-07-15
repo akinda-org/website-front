@@ -1,7 +1,7 @@
 import React from "react";
 import { createUseStyles } from "react-jss";
 import classNames from "classnames";
-import { Color } from "../../../assets/colors";
+import { useTranslation } from "react-i18next";
 import CustomSelect from "../CustomSelect/CustomSelect";
 
 /**
@@ -28,21 +28,36 @@ const useStyles = createUseStyles({
   wrapper: {
     display: "flex",
     alignItems: "center",
-    justifyContent: "end",
+    justifyContent: "space-between",
     padding: "12px 24px 16px",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     borderBottomLeftRadius: "8px",
     borderBottomRightRadius: "8px",
     borderTop: "none",
+    background: "var(--app-surface)",
+    width: "100%",
+    minWidth: 0,
+    boxSizing: "border-box",
+    "@media (max-width: 768px)": {
+      justifyContent: "flex-start",
+      padding: "8px 4px",
+    },
   },
   paginationGroup: {
     display: "flex",
     alignItems: "stretch",
-    border: `1px solid ${Color.border.secondary}`,
+    border: "1px solid var(--app-border)",
     borderRadius: "8px",
     overflow: "hidden",
     boxShadow: "0px 1px 2px 0px rgba(10, 13, 18, 0.05)",
     isolation: "isolate",
+    background: "var(--app-surface)",
+    flexShrink: 0,
+    "@media (max-width: 768px)": {
+      overflowX: "auto",
+      WebkitOverflowScrolling: "touch",
+      maxWidth: "100%",
+    },
   },
   button: {
     display: "flex",
@@ -51,27 +66,28 @@ const useStyles = createUseStyles({
     minHeight: "40px",
     minWidth: "40px",
     padding: "8px",
-    backgroundColor: "white",
-    borderRight: `1px solid ${Color.border.primary}`,
+    backgroundColor: "var(--app-surface)",
+    borderRight: "1px solid var(--app-border)",
     cursor: "pointer",
     transition: "all 0.2s ease",
     fontFamily: "'Inter', sans-serif",
     fontSize: "14px",
     fontWeight: 600,
     lineHeight: "20px",
-    color: Color.text.quaternary[500],
+    color: "var(--app-text)",
     userSelect: "none",
+    flexShrink: 0,
 
     "&:last-child": {
       borderRight: "none",
     },
 
     "&:hover:not($disabled):not($active)": {
-      backgroundColor: "#FAFAFA",
+      backgroundColor: "var(--app-surface-muted)",
     },
 
     "&:active:not($disabled)": {
-      backgroundColor: "#F5F5F5",
+      backgroundColor: "var(--app-bg)",
     },
   },
   prevNextButton: {
@@ -79,17 +95,31 @@ const useStyles = createUseStyles({
     gap: "6px",
     paddingLeft: "14px",
     paddingRight: "16px",
-    color: Color.text.secondary[700],
-
-    background: "white",
+    color: "var(--app-text-heading)",
+    flexShrink: 0,
+    background: "var(--app-surface)",
+    "@media (max-width: 768px)": {
+      minWidth: "36px",
+      paddingLeft: "8px",
+      paddingRight: "8px",
+    },
   },
   nextButton: {
     extend: "prevNextButton",
     paddingLeft: "16px",
     paddingRight: "14px",
+    "@media (max-width: 768px)": {
+      paddingLeft: "8px",
+      paddingRight: "8px",
+    },
+  },
+  prevNextLabel: {
+    "@media (max-width: 768px)": {
+      display: "none",
+    },
   },
   active: {
-    backgroundColor: "#FAFAFA",
+    backgroundColor: "var(--app-surface-muted)",
     cursor: "default",
   },
   disabled: {
@@ -102,6 +132,10 @@ const useStyles = createUseStyles({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    color: "var(--app-text-muted)",
+    "& svg path": {
+      stroke: "currentColor",
+    },
   },
   selectWrapper: {
     minWidth: "109px !important",
@@ -121,7 +155,7 @@ const ArrowLeftIcon: React.FC = () => (
   >
     <path
       d="M15.8332 10H4.1665M4.1665 10L9.99984 15.8333M4.1665 10L9.99984 4.16667"
-      stroke="#A4A7AE"
+      stroke="currentColor"
       strokeWidth="1.67"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -142,7 +176,7 @@ const ArrowRightIcon: React.FC = () => (
   >
     <path
       d="M4.1665 10H15.8332M15.8332 10L9.99984 4.16667M15.8332 10L9.99984 15.8333"
-      stroke="#A4A7AE"
+      stroke="currentColor"
       strokeWidth="1.67"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -205,6 +239,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
   className,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
 
   const effectivePageSize = pageSize || 10;
   const totalPages = Math.ceil(total / effectivePageSize);
@@ -225,7 +260,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
   return (
     <div className={classNames(classes.wrapper, className)}>
       <div>
-        {pageSize && (
+        {onPageSizeChange && (
           <CustomSelect
             className={classes.selectWrapper}
             value={String(pageSize)}
@@ -252,12 +287,14 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           })}
           onClick={() => handlePageChange(current - 1)}
           disabled={!canGoPrev}
-          aria-label="Previous page"
+          aria-label={t("pages.common.pagination.previous")}
         >
           <span className={classes.icon}>
             <ArrowLeftIcon />
           </span>
-          Previous
+          <span className={classes.prevNextLabel}>
+            {t("pages.common.pagination.previous")}
+          </span>
         </button>
 
         {/* Page Numbers */}
@@ -299,9 +336,11 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
           })}
           onClick={() => handlePageChange(current + 1)}
           disabled={!canGoNext}
-          aria-label="Next page"
+          aria-label={t("pages.common.pagination.next")}
         >
-          Next
+          <span className={classes.prevNextLabel}>
+            {t("pages.common.pagination.next")}
+          </span>
           <span className={classes.icon}>
             <ArrowRightIcon />
           </span>

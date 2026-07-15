@@ -13,6 +13,7 @@ import {
 } from "../../../../../../api/services/portfolio.hooks";
 import { is402Error } from "../../../../../../api/utils/error.utils";
 import { Paths } from "../../../../../../router/paths";
+import { useTranslation } from "react-i18next";
 import styles from "./AddToWatchlistModal.module.css";
 import { useAuth } from "../../../../../../api/auth/AuthProvider";
 import { UpgradeLimitModal } from "../../../../../components/UpgradeLimitModal/UpgradeLimitModal";
@@ -28,19 +29,12 @@ interface AddToWatchlistFormFields {
   quantity: number;
 }
 
-/** Rounds to 2 decimals; positive values that round to 0 become 0.01. */
-const roundQuantityToHundredth = (value: number): number => {
-  if (!Number.isFinite(value)) return value;
-  const rounded = Math.round(value * 100) / 100;
-  if (value > 0 && rounded === 0) return 0.01;
-  return rounded;
-};
-
 export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
   open,
   onCancel,
   symbol,
 }) => {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const [form] = Form.useForm<AddToWatchlistFormFields>();
   const navigate = useNavigate();
@@ -76,16 +70,16 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
     try {
       const values = await form.validateFields();
       const { portfolioId, quantity } = values;
-      const normalizedQuantity = roundQuantityToHundredth(quantity);
 
       await createPortfolioStockMutation({
         folder_id: portfolioId,
         ticker: symbol.toUpperCase(),
-        quantity: normalizedQuantity,
+        quantity,
       });
 
       const portfolio = portfolios.find((p) => p.id === portfolioId);
-      const portfolioName = portfolio?.name || "portfolio";
+      const portfolioName =
+        portfolio?.name || t("pages.topHalal.defaultPortfolioName");
 
       message.success({
         content: (
@@ -93,7 +87,7 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
             onClick={() => navigate(`/portfolios?portfolioId=${portfolioId}`)}
             style={{ cursor: "pointer", textDecoration: "underline" }}
           >
-            Stock added to {portfolioName} successfully. Click to view.
+            {t("pages.topHalal.addSuccess", { portfolio: portfolioName })}
           </span>
         ),
         duration: 5,
@@ -113,7 +107,7 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
       const errorMessage =
         error instanceof Error
           ? error.message
-          : "Failed to add stock to portfolio.";
+          : t("pages.topHalal.addError");
       message.error(errorMessage);
     }
   };
@@ -134,13 +128,15 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
         open={open}
         onCancel={handleCancel}
         width={400}
-        title="Add to Portfolio"
-        subtitle={`Add ${symbol.toUpperCase()} to your portfolio`}
+        title={t("pages.topHalal.addToPortfolio")}
+        subtitle={t("pages.topHalal.addToPortfolioWithSymbol", {
+          symbol: symbol.toUpperCase(),
+        })}
         icon={<BriefCaseIcon />}
         footer={
           <>
             <Button onClick={handleCancel} className={styles["cancel-button"]}>
-              Cancel
+              {t("pages.topHalal.cancel")}
             </Button>
             {hasPortfolios ? (
               <Button
@@ -150,7 +146,7 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
                 disabled={isAddingStock}
                 loading={isAddingStock}
               >
-                Done
+                {t("pages.topHalal.done")}
               </Button>
             ) : (
               <Button
@@ -160,7 +156,7 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
                 icon={<PlusOutlined />}
                 disabled={isPortfoliosLoading}
               >
-                Create Portfolio
+                {t("pages.topHalal.createPortfolio")}
               </Button>
             )}
           </>
@@ -174,7 +170,7 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
             initialValues={{ portfolioId: undefined, quantity: undefined }}
           >
             <Form.Item
-              label="Symbol"
+              label={t("pages.topHalal.symbol")}
               name="symbol"
               initialValue={symbol.toUpperCase()}
             >
@@ -184,17 +180,22 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
             {hasPortfolios ? (
               <>
                 <Form.Item
-                  label="Portfolio"
+                  label={t("pages.topHalal.portfolio")}
                   name="portfolioId"
-                  rules={[{ required: true, message: "Portfolio is required" }]}
+                  rules={[
+                    {
+                      required: true,
+                      message: t("pages.topHalal.portfolioRequired"),
+                    },
+                  ]}
                 >
                   <Select
-                    placeholder="Select portfolio"
+                    placeholder={t("pages.topHalal.selectPortfolio")}
                     loading={isPortfoliosLoading}
                     notFoundContent={
                       isPortfoliosLoading
-                        ? "Loading portfolios..."
-                        : "No portfolios found"
+                        ? t("pages.topHalal.loadingPortfolios")
+                        : t("pages.topHalal.noPortfoliosFound")
                     }
                     getPopupContainer={(triggerNode) =>
                       triggerNode.parentElement || document.body
@@ -209,52 +210,34 @@ export const AddToWatchlistModal: React.FC<AddToWatchlistModalProps> = ({
                 </Form.Item>
 
                 <Form.Item
-                  label="Quantity"
+                  label={t("pages.topHalal.quantity")}
                   name="quantity"
                   rules={[
-                    { required: true, message: "Quantity is required" },
+                    {
+                      required: true,
+                      message: t("pages.topHalal.quantityRequired"),
+                    },
                     {
                       type: "number",
-                      min: 0.01,
-                      message: "Quantity must be at least 0.01",
+                      min: 1,
+                      message: t("pages.topHalal.quantityMin"),
                       transform: (value) => (value === "" ? undefined : value),
                     },
                   ]}
                 >
                   <InputNumber
-                    placeholder="Enter quantity"
+                    placeholder={t("pages.topHalal.enterQuantity")}
                     style={{ width: "100%" }}
-                    min={0.01}
-                    step={0.01}
-                    precision={2}
+                    min={1}
                     size="large"
                     controls
-                    onBlur={() => {
-                      const current = form.getFieldValue("quantity");
-                      if (
-                        current === null ||
-                        current === undefined ||
-                        current === ""
-                      ) {
-                        return;
-                      }
-                      const n =
-                        typeof current === "number"
-                          ? current
-                          : Number(current);
-                      if (Number.isNaN(n)) return;
-                      const rounded = roundQuantityToHundredth(n);
-                      if (rounded !== n) {
-                        form.setFieldValue("quantity", rounded);
-                      }
-                    }}
                   />
                 </Form.Item>
               </>
             ) : (
               <div className={styles["no-portfolios-message"]}>
-                <p>You don't have any portfolios yet.</p>
-                <p>Create a portfolio to add stocks to your watchlist.</p>
+                <p>{t("pages.topHalal.noPortfoliosYet")}</p>
+                <p>{t("pages.topHalal.createPortfolioHint")}</p>
               </div>
             )}
           </Form>

@@ -3,8 +3,8 @@ import { App, Form } from "antd";
 import type { FC } from "react";
 import type { RcFile } from "antd/es/upload";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { createUseStyles } from "react-jss";
-import { Color } from "../../../assets/colors";
 import { FormIds, Roles, type FormTypeType } from "../../../type";
 import { Input } from "../CustomAntdComponents/Input";
 import Select from "../CustomAntdComponents/Select";
@@ -74,7 +74,7 @@ const useStyles = createUseStyles({
   avatarInitials: {
     fontWeight: 600,
     fontSize: 20,
-    color: Color.brand.secondary,
+    color: "var(--app-text-heading)",
   },
 });
 
@@ -83,6 +83,7 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
   onSubmit,
   initialValues,
 }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const classes = useStyles();
@@ -129,15 +130,15 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
       const uploadedUrl = await uploadFile({
         file,
         messageApi: message,
-        successMessage: "Avatar uploaded successfully",
-        errorMessage: "Failed to upload avatar",
+        successMessage: t("pages.personalInfo.form.avatarUploadSuccess"),
+        errorMessage: t("pages.personalInfo.form.avatarUploadError"),
       });
 
       form.setFieldValue("avatar", uploadedUrl);
 
       return uploadedUrl;
     },
-    [form, message]
+    [form, message, t],
   );
 
   // Get client_type_id from selected role
@@ -180,38 +181,45 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
     >
       <Form.Item
         name="firstName"
-        label="First Name"
-        rules={[{ required: true, message: "Please input your first name!" }]}
+        label={t("pages.personalInfo.form.firstName")}
+        rules={[
+          { required: true, message: t("pages.personalInfo.form.firstNameRequired") },
+        ]}
       >
-        <Input placeholder="Enter first name" />
+        <Input placeholder={t("pages.personalInfo.form.enterFirstName")} />
       </Form.Item>
 
       <Form.Item
         name="lastName"
-        label="Last Name"
-        rules={[{ required: true, message: "Please input your last name!" }]}
+        label={t("pages.personalInfo.form.lastName")}
+        rules={[
+          { required: true, message: t("pages.personalInfo.form.lastNameRequired") },
+        ]}
       >
-        <Input placeholder="Enter last name" />
+        <Input placeholder={t("pages.personalInfo.form.enterLastName")} />
       </Form.Item>
 
       <Form.Item
         name="email"
-        label="Email Address"
+        label={t("pages.personalInfo.form.email")}
         rules={[
-          { required: true, message: "Please input your email!" },
-          { type: "email", message: "Please enter a valid email address" },
+          { required: true, message: t("pages.personalInfo.form.emailRequired") },
+          {
+            type: "email",
+            message: t("pages.personalInfo.form.emailInvalid"),
+          },
         ]}
       >
         <Input />
       </Form.Item>
 
-      <Form.Item name="avatar" label="Avatar" valuePropName="value">
+      <Form.Item name="avatar" label={t("pages.personalInfo.form.avatar")} valuePropName="value">
         <div className={classes.avatarSection}>
           <div className={classes.avatar}>
             {avatarUrl ? (
               <img
                 src={avatarUrl}
-                alt="Avatar preview"
+                alt={t("pages.personalInfo.form.avatarPreviewAlt")}
                 className={classes.avatarImage}
               />
             ) : avatarInitials ? (
@@ -225,36 +233,50 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
             onUploadSuccess={(url) => {
               form.setFieldValue("avatar", url);
             }}
-            title="Click to upload avatar"
-            description="or drag and drop"
-            hint="SVG, PNG, JPG or GIF (max. 800×400px)"
-            replaceHint="Click or drag to replace avatar"
-            previewAlt="Avatar preview"
+            title={t("pages.personalInfo.form.uploadAvatarTitle")}
+            description={t("pages.personalInfo.form.uploadAvatarDescription")}
+            hint={t("pages.personalInfo.form.uploadAvatarHint")}
+            replaceHint={t("pages.personalInfo.form.uploadAvatarReplaceHint")}
+            previewAlt={t("pages.personalInfo.form.avatarPreviewAlt")}
           />
         </div>
       </Form.Item>
 
-      <Form.Item name="tags" label="Tags">
+      <Form.Item name="tags" label={t("pages.personalInfo.form.tags")}>
         <Select
           mode="multiple"
-          placeholder="Select tags"
+          placeholder={t("pages.personalInfo.form.selectTags")}
           style={{ width: "100%" }}
           suffixIcon={<DownOutlined />}
         >
-          <Select.Option value="frontend">Frontend</Select.Option>
-          <Select.Option value="backend">Backend</Select.Option>
-          <Select.Option value="design">Design</Select.Option>
-          <Select.Option value="management">Management</Select.Option>
+          <Select.Option value="frontend">
+            {t("pages.personalInfo.tagOptions.frontend")}
+          </Select.Option>
+          <Select.Option value="backend">
+            {t("pages.personalInfo.tagOptions.backend")}
+          </Select.Option>
+          <Select.Option value="design">
+            {t("pages.personalInfo.tagOptions.design")}
+          </Select.Option>
+          <Select.Option value="management">
+            {t("pages.personalInfo.tagOptions.management")}
+          </Select.Option>
         </Select>
       </Form.Item>
       <Form.Item
         name="role"
-        label="Role"
-        rules={[{ required: true, message: "Please select a role!" }]}
+        label={t("pages.personalInfo.form.role")}
+        rules={[
+          { required: true, message: t("pages.personalInfo.form.roleRequired") },
+        ]}
       >
         <Select
           loading={rolesLoading}
-          placeholder={rolesError ? "Error loading roles" : "Select a role"}
+          placeholder={
+            rolesError
+              ? t("pages.personalInfo.form.rolesLoadError")
+              : t("pages.personalInfo.form.selectRole")
+          }
           disabled={!!rolesError || Roles.SUPER_ADMIN !== (userRole || "")}
           onChange={handleRoleChange}
         >
@@ -266,27 +288,31 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         </Select>
       </Form.Item>
 
-      <Form.Item name="company" label="Company">
-        <Input placeholder="Enter company name" />
+      <Form.Item name="company" label={t("pages.personalInfo.form.company")}>
+        <Input placeholder={t("pages.personalInfo.form.enterCompany")} />
       </Form.Item>
 
-      <Form.Item name="bio" label="Bio">
+      <Form.Item name="bio" label={t("pages.personalInfo.form.bio")}>
         <TextArea
-          placeholder="Enter bio"
+          placeholder={t("pages.personalInfo.form.enterBio")}
           maxLength={275}
           showCount={{
             formatter: ({ count, maxLength }) =>
-              `${maxLength! - count} characters left`,
+              t("pages.personalInfo.form.charactersLeft", {
+                count: maxLength! - count,
+              }),
           }}
         />
       </Form.Item>
 
-      <Form.Item name="note" label="Note">
+      <Form.Item name="note" label={t("pages.personalInfo.form.note")}>
         <TextArea
           maxLength={275}
           showCount={{
             formatter: ({ count, maxLength }) =>
-              `${maxLength! - count} characters left`,
+              t("pages.personalInfo.form.charactersLeft", {
+                count: maxLength! - count,
+              }),
           }}
         />
       </Form.Item>
@@ -295,25 +321,33 @@ const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
         <>
           <Form.Item
             name="password"
-            label="Password"
-            rules={[{ required: true, message: "Password is required" }]}
+            label={t("pages.personalInfo.form.password")}
+            rules={[
+              {
+                required: true,
+                message: t("pages.personalInfo.form.passwordRequired"),
+              },
+            ]}
           >
             <Input.Password />
           </Form.Item>
 
           <Form.Item
             name="repeatPassword"
-            label="Repeat Password"
+            label={t("pages.personalInfo.form.repeatPassword")}
             dependencies={["password"]}
             rules={[
-              { required: true, message: "Please confirm your password!" },
+              {
+                required: true,
+                message: t("pages.personalInfo.form.repeatPasswordRequired"),
+              },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   if (!value || getFieldValue("password") === value) {
                     return Promise.resolve();
                   }
                   return Promise.reject(
-                    new Error("The two passwords do not match!")
+                    new Error(t("pages.personalInfo.form.passwordsMismatch")),
                   );
                 },
               }),

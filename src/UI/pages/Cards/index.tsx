@@ -1,16 +1,7 @@
-import {
-  Divider,
-  Empty,
-  Flex,
-  Form,
-  Modal,
-  Popconfirm,
-  Switch,
-  Tag,
-  Typography,
-} from "antd";
+import { Divider, Empty, Flex, Form, Modal, Popconfirm, Switch, Tag, Typography } from "antd";
 import { PlusOutlined, CreditCardOutlined } from "@ant-design/icons";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { Button } from "../../components/CustomAntdComponents/Button";
 import { Input } from "../../components/CustomAntdComponents/Input";
@@ -35,6 +26,7 @@ interface EditCardFormValues {
 }
 
 export default function Cards() {
+  const { t } = useTranslation();
   const addPaymentModalClasses = useAddPaymentMethodModalStyles();
   const [form] = Form.useForm<EditCardFormValues>();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,18 +64,18 @@ export default function Cards() {
     }
   };
 
-  // const handleToggleActive = async (card: Card) => {
-  //   try {
-  //     await updateCardMutation.mutateAsync({
-  //       id: card.id,
-  //       data: {
-  //         is_active: !card.is_active,
-  //       },
-  //     });
-  //   } catch (error) {
-  //     console.error("Toggle active error:", error);
-  //   }
-  // };
+  const handleToggleActive = async (card: Card) => {
+    try {
+      await updateCardMutation.mutateAsync({
+        id: card.id,
+        data: {
+          is_active: !card.is_active,
+        },
+      });
+    } catch (error) {
+      console.error("Toggle active error:", error);
+    }
+  };
 
   const handleSetDefault = async (card: Card) => {
     try {
@@ -140,9 +132,9 @@ export default function Cards() {
     <div>
       <Flex align="center" justify="space-between" className={styles.top}>
         <div>
-          <PageTitle withoutMb>My Cards</PageTitle>
+          <PageTitle withoutMb>{t("pages.cards.pageTitle")}</PageTitle>
           <Text type="secondary" className={styles.subtitle}>
-            Manage your payment cards and set default card for subscriptions
+            {t("pages.cards.subtitle")}
           </Text>
         </div>
         <Button
@@ -151,26 +143,23 @@ export default function Cards() {
           icon={<PlusOutlined />}
           onClick={handleAddCard}
         >
-          Add Card
+          {t("pages.cards.addCard")}
         </Button>
       </Flex>
       <Divider className={styles.divider} />
 
       {!isLoading && (!cards || cards.length === 0) ? (
         <Empty
-          image={
-            <CreditCardOutlined style={{ fontSize: 64, color: "#d9d9d9" }} />
-          }
+          image={<CreditCardOutlined style={{ fontSize: 64, color: "#d9d9d9" }} />}
           imageStyle={{ height: 120 }}
           description={
             <div>
               <Text type="secondary" style={{ fontSize: "16px" }}>
-                No cards added yet
+                {t("pages.cards.emptyTitle")}
               </Text>
               <div style={{ marginTop: 8 }}>
                 <Text type="secondary">
-                  Add your first payment card to start using subscription
-                  services
+                  {t("pages.cards.emptyDescription")}
                 </Text>
               </div>
             </div>
@@ -182,7 +171,7 @@ export default function Cards() {
             icon={<PlusOutlined />}
             onClick={handleAddCard}
           >
-            Add Your First Card
+            {t("pages.cards.addFirstCard")}
           </Button>
         </Empty>
       ) : (
@@ -190,25 +179,16 @@ export default function Cards() {
           {cards?.map((card: Card) => (
             <div key={card.id} className={styles.cardItem}>
               <div className={styles.cardInfo}>
-                <Flex
-                  justify="space-between"
-                  align="flex-start"
-                  style={{ marginBottom: 12 }}
-                >
+                <Flex justify="space-between" align="flex-start" style={{ marginBottom: 12 }}>
                   <Flex gap={8} align="center">
-                    <CreditCardOutlined
-                      style={{ color: "#7f56d9", fontSize: "20px" }}
-                    />
-                    <Typography.Title
-                      level={5}
-                      style={{ margin: 0, fontSize: "16px" }}
-                    >
+                    <CreditCardOutlined style={{ color: "#7f56d9", fontSize: "20px" }} />
+                    <Typography.Title level={5} style={{ margin: 0, fontSize: "16px" }}>
                       {card.card_name}
                     </Typography.Title>
                   </Flex>
                   {card.is_default && (
                     <Tag color="purple" style={{ margin: 0 }}>
-                      Default
+                      {t("pages.cards.defaultTag")}
                     </Tag>
                   )}
                 </Flex>
@@ -217,15 +197,13 @@ export default function Cards() {
                   {formatCardNumber(card.card_number)}
                 </div>
 
-                <Flex
-                  justify="space-between"
-                  align="center"
-                  style={{ marginTop: 12 }}
-                >
+                <Flex justify="space-between" align="center" style={{ marginTop: 12 }}>
                   <div className={styles.cardExpire}>
-                    Expires {formatExpireDate(card.expire_date)}
+                    {t("pages.cards.expires", {
+                      date: formatExpireDate(card.expire_date),
+                    })}
                   </div>
-                  {/* <Flex gap={8} align="center">
+                  <Flex gap={8} align="center">
                     <Switch
                       checked={card.is_active}
                       onChange={() => handleToggleActive(card)}
@@ -233,9 +211,11 @@ export default function Cards() {
                       size="small"
                     />
                     <Tag color={card.is_active ? "green" : "red"}>
-                      {card.is_active ? "Active" : "Inactive"}
+                      {card.is_active
+                        ? t("pages.cards.active")
+                        : t("pages.cards.inactive")}
                     </Tag>
-                  </Flex> */}
+                  </Flex>
                 </Flex>
 
                 <Divider style={{ margin: "16px 0" }} />
@@ -248,7 +228,7 @@ export default function Cards() {
                       onClick={() => handleSetDefault(card)}
                       disabled={updateCardMutation.isPending}
                     >
-                      Set Default
+                      {t("pages.cards.setDefault")}
                     </Button>
                   )}
                   <Button
@@ -257,26 +237,25 @@ export default function Cards() {
                     icon={<EditIcon />}
                     onClick={() => handleEditCard(card)}
                   >
-                    Edit
+                    {t("pages.cards.edit")}
                   </Button>
                   <Popconfirm
-                    title="Delete Card"
+                    title={t("pages.cards.deleteCard")}
                     description={
                       <div>
-                        <Text>Are you sure you want to delete this card?</Text>
+                        <Text>{t("pages.cards.deleteConfirmLine")}</Text>
                         {card.is_default && (
                           <div style={{ marginTop: 8 }}>
                             <Text type="warning">
-                              This is your default card. You may want to set
-                              another card as default first.
+                              {t("pages.cards.deleteDefaultWarning")}
                             </Text>
                           </div>
                         )}
                       </div>
                     }
                     onConfirm={() => handleDeleteCard(card.id)}
-                    okText="Yes, Delete"
-                    cancelText="Cancel"
+                    okText={t("pages.cards.deleteOk")}
+                    cancelText={t("pages.cards.cancel")}
                     okButtonProps={{ danger: true }}
                   >
                     <Button
@@ -286,7 +265,7 @@ export default function Cards() {
                       icon={<TrashtIcon />}
                       disabled={deleteCardMutation.isPending}
                     >
-                      Delete
+                      {t("pages.cards.delete")}
                     </Button>
                   </Popconfirm>
                 </Flex>
@@ -300,7 +279,7 @@ export default function Cards() {
         open={showAddCardFlow}
         onCancel={handleExitAddFlow}
         footer={null}
-        width={600}
+        width="min(600px, calc(100vw - 24px))"
         centered
         closable={false}
         destroyOnClose
@@ -331,28 +310,29 @@ export default function Cards() {
         >
           <Form.Item
             name="card_name"
-            label="Cardholder Name"
+            label={t("pages.cards.cardholderName")}
             rules={[
-              { required: true, message: "Please enter cardholder name!" },
               {
-                min: 2,
-                message: "Cardholder name must be at least 2 characters",
+                required: true,
+                message: t("pages.cards.cardholderRequired"),
               },
-              {
-                max: 50,
-                message: "Cardholder name must not exceed 50 characters",
-              },
+              { min: 2, message: t("pages.cards.cardholderMin") },
+              { max: 50, message: t("pages.cards.cardholderMax") },
             ]}
-            tooltip="Enter the name as it appears on your card"
+            tooltip={t("pages.cards.cardHolderTooltip")}
           >
-            <Input placeholder="John Doe" size="large" maxLength={50} />
+            <Input
+              placeholder="John Doe"
+              size="large"
+              maxLength={50}
+            />
           </Form.Item>
 
           <Form.Item
             name="is_default"
-            label="Set as Default Card"
+            label={t("pages.cards.setDefaultCard")}
             valuePropName="checked"
-            tooltip="Default card will be used automatically for new subscriptions"
+            tooltip={t("pages.cards.defaultCardTooltip")}
           >
             <Switch />
           </Form.Item>
@@ -360,7 +340,7 @@ export default function Cards() {
           <Form.Item>
             <Flex gap={12} justify="flex-end" className={styles.formActions}>
               <Button onClick={handleModalCancel} size="large">
-                Cancel
+                {t("pages.cards.cancel")}
               </Button>
               <Button
                 type="primary"

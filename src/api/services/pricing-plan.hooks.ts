@@ -17,6 +17,7 @@ import {
   buyPricingPlan,
   assignPricingPlan,
   cancelPricingPlan,
+  resumePricingPlan,
   getPricingPlanHistory,
   getPaymentInfo,
 } from "./pricing-plan.api";
@@ -31,6 +32,7 @@ import type {
   BuyPricingPlanRequest,
   AssignPricingPlanRequest,
   CancelPricingPlanRequest,
+  ResumePricingPlanRequest,
   GetPricingPlanHistoryQuery,
 } from "./pricing-plan.type";
 
@@ -301,6 +303,26 @@ export const useCancelPricingPlan = () => {
   });
 };
 
+export const useResumePricingPlan = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: ResumePricingPlanRequest) => resumePricingPlan(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.history() });
+      queryClient.invalidateQueries({ queryKey: pricingPlanKeys.paymentInfo() });
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to resume auto-renewal"
+      );
+    },
+  });
+};
+
 // Get pricing plan history
 export const usePricingPlanHistory = (
   query: GetPricingPlanHistoryQuery = {}
@@ -317,5 +339,19 @@ export const usePaymentInfo = () => {
     queryKey: pricingPlanKeys.paymentInfo(),
     queryFn: getPaymentInfo,
   });
+};
+
+/**
+ * Returns whether the current user has any active (purchased) pricing plan.
+ * A plan is considered active when its `user_activated` flag is `true`.
+ */
+export const useHasActiveSubscription = () => {
+  const { data: plans, isLoading, isFetching } = usePricingPlans();
+
+  const hasActiveSubscription = Boolean(
+    plans?.some((planData) => planData.plan.user_activated === true),
+  );
+
+  return { hasActiveSubscription, isLoading, isFetching };
 };
 

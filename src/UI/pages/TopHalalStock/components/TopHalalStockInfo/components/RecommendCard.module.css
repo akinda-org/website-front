@@ -2,11 +2,11 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 16px;
   padding: 24px;
   gap: 24px;
-  border: 1px solid var(--Colors-Border-border-secondary, #e9eaeb);
+  border: 1px solid var(--app-border);
   .logo {
     width: 64px;
     height: 64px;
@@ -25,12 +25,14 @@
     flex-direction: column;
     gap: 8px;
     .overtitle {
-      color: #888;
+      margin: 0;
+      color: var(--app-text-muted);
       font-size: 13px;
       font-weight: 500;
       line-height: var(--Line-height-text-sm, 20px);
     }
     .title {
+      margin: 0;
       font-size: 20px;
       font-weight: 600;
       display: flex;
@@ -49,9 +51,10 @@
       flex-wrap: wrap;
       gap: 8px;
       .price {
+        margin: 0;
         font-size: 18px;
         font-weight: 600;
-        color: #222;
+        color: var(--app-text);
       }
       .stats {
         font-size: 15px;
@@ -70,7 +73,7 @@
         color: #f04438;
       }
       .statsNeutral {
-        color: #6b7280;
+        color: var(--menu-link);
       }
       .time {
         color: #aaa;
@@ -94,10 +97,28 @@
   }
   .statusMessage {
     font-size: 14px;
-    color: #6b7280;
+    color: var(--menu-link);
   }
   .errorMessage {
     font-size: 14px;
     color: #f04438;
   }
+}
+
+.halalStatusTag {
+  cursor: pointer;
+  user-select: none;
+  transition:
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.halalStatusTag:hover {
+  opacity: 0.92;
+  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+}
+
+.halalStatusTag:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
 }

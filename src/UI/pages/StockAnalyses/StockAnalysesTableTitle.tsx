@@ -1,29 +1,30 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Flex, Tag } from "antd";
 import dayjs from "dayjs";
 import { useQueryState } from "nuqs";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../api/auth/AuthProvider";
 import { useStockCategories } from "../../../api/services/stock-category.hooks";
-import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Paths } from "../../../router/paths";
 import { Button } from "../../components/CustomAntdComponents/Button";
-import Tabs from "../../components/CustomAntdComponents/Tabs";
-import CustomSelect from "../../components/CustomSelect/CustomSelect";
 import { showDataMonipulationButtonsByRole } from "../TopHalalStock/components/TopHalalStockInfo/components/Ownership/utils";
+import styles from "./StockAnalyses.module.css";
+import { useTranslation } from "react-i18next";
+import { translateStockCategoryName } from "./stockCategoryLabel";
 
-export const StockAnalysesTableTitle = ({
-  last_updated,
-}: {
+interface StockAnalysesPageHeaderProps {
   last_updated: string;
+}
+
+export const StockAnalysesPageHeader: React.FC<StockAnalysesPageHeaderProps> = ({
+  last_updated,
 }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userRole = user?.role?.name;
   const showDataManipulationButtons = showDataMonipulationButtonsByRole(
     userRole || "",
   );
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
 
   const [selectedCategory, setSelectedCategory] = useQueryState("category", {
     defaultValue: "all",
@@ -43,80 +44,60 @@ export const StockAnalysesTableTitle = ({
     setSelectedCategory(categoryId === "all" ? "all" : categoryId);
   };
 
-  const handleSelectChange = (value: string | undefined) => {
-    const newValue = value || "all";
-    setSelectedCategory(newValue);
-  };
-
   const tabsItems = [
-    {
-      label: "All",
-      key: "all",
-    },
+    { label: t("pages.stockAnalyses.all"), key: "all" },
     ...(categoriesResponse?.data.map((category) => ({
-      label: category.name,
+      label: translateStockCategoryName(category.name, t),
       key: category.id,
     })) || []),
   ];
 
-  const selectOptions = tabsItems.map((item) => ({
-    label: item.label,
-    value: item.key,
-  }));
-
   return (
-    <>
-      <Flex
-        align="start"
-        justify="space-between"
-        gap={8}
-        style={{ padding: "20px 24px" }}
-        wrap={true}
-      >
-        <Flex align="start" gap={8} wrap>
-          Stock Analyses
-          {shouldShowLastUpdated ? (
-            <Tag
-              style={{
-                padding: "2px 8px",
-                borderRadius: "9999px",
-                textTransform: "capitalize",
-              }}
-              color="purple"
-            >
-              Updated: {lastUpdatedDayJs.format("MMM DD, YYYY")}
-            </Tag>
-          ) : null}
-        </Flex>
-        <Flex align="start" gap={16} wrap>
-          {!isCategoriesLoading ? (
-            isMobile ? (
-              <CustomSelect
-                value={selectedCategory}
-                onChange={handleSelectChange}
-                placeholder="Select category"
-                options={selectOptions}
-              />
-            ) : (
-              <Tabs
-                items={tabsItems}
-                activeKey={selectedCategory}
-                onChange={handleCategoryChange}
-              />
-            )
-          ) : null}
-          {!!showDataManipulationButtons && (
-            <Button
-              size="large"
-              icon={<PlusOutlined />}
-              type="primary"
-              onClick={handleAddClick}
-            >
-              Add stock
-            </Button>
-          )}
-        </Flex>
-      </Flex>
-    </>
+    <div className={styles.pageHeader}>
+      <div className={styles.titleSection}>
+        <h1 className={styles.pageTitle}>{t("pages.stockAnalyses.title")}</h1>
+        {shouldShowLastUpdated && (
+          <p className={styles.pageSubtitle}>
+            {t("pages.stockAnalyses.updated", {
+              date: lastUpdatedDayJs.format("MMM DD, HH:mm"),
+            })}
+          </p>
+        )}
+      </div>
+
+      <div className={styles.headerActions}>
+        {!isCategoriesLoading && (
+          <div className={styles.buttonGroup}>
+            {tabsItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`${styles.buttonGroupItem} ${
+                  selectedCategory === item.key
+                    ? styles.buttonGroupItemActive
+                    : ""
+                }`}
+                onClick={() => handleCategoryChange(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!!showDataManipulationButtons && (
+          <Button
+            size="large"
+            icon={<PlusOutlined />}
+            type="primary"
+            onClick={handleAddClick}
+          >
+            {t("pages.stockAnalyses.addStock")}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 };
+
+

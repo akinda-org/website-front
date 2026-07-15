@@ -1,5 +1,6 @@
 import { App } from "antd";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { LinkIcon } from "../../../assets/icons";
 import { BaseModal } from "../../components/CustomAntdComponents/BaseModal";
 import { Button } from "../../components/CustomAntdComponents/Button";
@@ -18,6 +19,7 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
   open,
   onCancel,
 }) => {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const { currentPortfolio } = usePortfoliosContext();
   const [isSharingEnabled, setIsSharingEnabled] = useState(false);
@@ -65,7 +67,7 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
       message.error(
         error instanceof Error
           ? error.message
-          : "Failed to update portfolio sharing settings"
+          : t("pages.portfolios.shareModal.updateFailed")
       );
     } finally {
       setIsUpdating(false);
@@ -79,9 +81,9 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
 
     try {
       await navigator.clipboard.writeText(shareableLink);
-      message.success("Link copied");
+      message.success(t("pages.portfolios.shareModal.linkCopied"));
     } catch (error) {
-      message.error("Failed to copy link");
+      message.error(t("pages.portfolios.shareModal.copyFailed"));
     }
   };
 
@@ -94,8 +96,8 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
       open={open}
       onCancel={onCancel}
       width={500}
-      title="Share your portfolio"
-      subtitle="Turn on sharing to generate a link and allow others to view your portfolio"
+      title={t("pages.portfolios.shareModal.title")}
+      subtitle={t("pages.portfolios.shareModal.subtitle")}
       icon={<LinkIcon />}
       iconWithBorder={false}
       loading={isUpdating}
@@ -103,7 +105,7 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
         <div className={styles["modal-content-wrapper"]}>
           <div className={styles["switch-section"]}>
             <label className={styles["switch-label"]}>
-              Enable portfolio sharing
+              {t("pages.portfolios.shareModal.enableSharing")}
             </label>
             <Switch
               checked={isSharingEnabled}
@@ -114,7 +116,9 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
 
           {isSharingEnabled && shareableLink && (
             <div className={styles["link-section"]}>
-              <label className={styles["field-label"]}>Shareable link</label>
+              <label className={styles["field-label"]}>
+                {t("pages.portfolios.shareModal.shareableLink")}
+              </label>
               <div className={styles["input-with-button"]}>
                 <Input
                   value={shareableLink}
@@ -126,7 +130,7 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
                   onClick={handleCopyLink}
                   className={styles["copy-button"]}
                 >
-                  Copy link
+                  {t("pages.portfolios.shareModal.copyLink")}
                 </Button>
               </div>
             </div>
@@ -135,7 +139,7 @@ export const SharePortfolioModal: React.FC<SharePortfolioModalProps> = ({
           {isSharingEnabled && !shareableLink && (
             <div className={styles["loading-section"]}>
               <p className={styles["loading-text"]}>
-                Generating shareable link...
+                {t("pages.portfolios.shareModal.generatingLink")}
               </p>
             </div>
           )}

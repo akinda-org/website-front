@@ -1,5 +1,6 @@
 import { App, Badge, Divider, Drawer, Flex, Popover } from "antd";
 import { createUseStyles } from "react-jss";
+import { useTranslation } from "react-i18next";
 import { BellIcon, MessageCheckSquareIcon } from "../../../../assets/icons";
 import { Button } from "../../../components/CustomAntdComponents/Button";
 import { InfoCircleOutlined } from "@ant-design/icons";
@@ -25,12 +26,12 @@ const useStyles = createUseStyles({
     width: "100%",
     alignItems: "center",
     padding: "16px",
-    background: "#fff",
-    borderBottom: "1px solid #E5E8ED",
+    background: "var(--app-surface)",
+    borderBottom: "1px solid var(--app-border)",
     gap: "4px",
   },
   heading: {
-    color: "#181D27",
+    color: "var(--app-text-heading)",
     fontFamily: "Inter",
     fontSize: "16px",
     fontStyle: "normal",
@@ -39,14 +40,15 @@ const useStyles = createUseStyles({
   },
   badge: {
     borderRadius: "6px",
-    border: "1px solid #E9EAEB",
-    background: "#FAFAFA",
+    border: "1px solid var(--app-border)",
+    background: "var(--app-surface-muted)",
+    color: "var(--app-text-heading)",
     display: "flex",
     padding: "2px 6px",
     alignItems: "center",
   },
   markAll: {
-    color: "#6941C6",
+    color: "var(--app-brand)",
     fontFamily: "Inter",
     fontSize: "14px",
     fontStyle: "normal",
@@ -62,6 +64,12 @@ const useStyles = createUseStyles({
   notificationIcon: {
     fontSize: "20px",
     cursor: "pointer",
+    color: "var(--app-text-muted)",
+  },
+  stateMessage: {
+    padding: "16px",
+    textAlign: "center",
+    color: "var(--app-text-muted)",
   },
   divider: {
     margin: "10px 0px !important",
@@ -73,14 +81,14 @@ const useStyles = createUseStyles({
       width: "6px",
     },
     "&::-webkit-scrollbar-track": {
-      background: "#f1f1f1",
+      background: "var(--app-surface-muted)",
       borderRadius: "3px",
     },
     "&::-webkit-scrollbar-thumb": {
-      background: "#888",
+      background: "var(--app-border)",
       borderRadius: "3px",
       "&:hover": {
-        background: "#555",
+        background: "var(--app-text-muted)",
       },
     },
   },
@@ -93,7 +101,7 @@ const useStyles = createUseStyles({
     alignSelf: "stretch",
   },
   title: {
-    color: "#414651",
+    color: "var(--app-text-heading)",
     fontFamily: "Inter",
     fontSize: "14px",
     fontStyle: "normal",
@@ -101,7 +109,7 @@ const useStyles = createUseStyles({
     lineHeight: "20px",
   },
   desc: {
-    color: "#535862",
+    color: "var(--app-text-secondary)",
     fontFamily: "Inter",
     fontSize: "14px",
     fontStyle: "normal",
@@ -111,6 +119,13 @@ const useStyles = createUseStyles({
     WebkitLineClamp: 2,
     WebkitBoxOrient: "vertical",
     overflow: "hidden",
+    "& a": {
+      color: "var(--app-brand)",
+    },
+    "& p": {
+      color: "inherit",
+      margin: 0,
+    },
   },
   image: {
     marginTop: "4px",
@@ -120,13 +135,20 @@ const useStyles = createUseStyles({
     borderRadius: "8px",
   },
   descDetail: {
-    color: "#535862",
+    color: "var(--app-text-secondary)",
     fontFamily: "Inter",
     fontSize: "14px",
     fontStyle: "normal",
     fontWeight: 400,
     lineHeight: "20px",
     marginBottom: "16px",
+    "& a": {
+      color: "var(--app-brand)",
+    },
+    "& p": {
+      color: "inherit",
+      margin: 0,
+    },
   },
   imageDetail: {
     marginTop: "4px",
@@ -135,6 +157,7 @@ const useStyles = createUseStyles({
 });
 
 const NotificationMenuContent = memo(() => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const { message } = App.useApp();
   const [selectedNotificationId, setSelectedNotificationId] = useState<
@@ -169,9 +192,9 @@ const NotificationMenuContent = memo(() => {
   const handleMarkAllAsRead = async () => {
     try {
       await markAllAsReadMutation.mutateAsync();
-      message.success("All notifications marked as read");
+      message.success(t("pages.notifications.markAllSuccess"));
     } catch {
-      message.error("Failed to mark all as read");
+      message.error(t("pages.notifications.markAllError"));
     }
   };
 
@@ -194,7 +217,7 @@ const NotificationMenuContent = memo(() => {
   return (
     <div className={classes.popoverContent}>
       <div className={classes.header}>
-        <div className={classes.heading}>Notifications</div>
+        <div className={classes.heading}>{t("pages.notifications.title")}</div>
         {unreadCount > 0 && <div className={classes.badge}>{unreadCount}</div>}
         {unreadCount > 0 && (
           <div
@@ -208,19 +231,19 @@ const NotificationMenuContent = memo(() => {
             }}
           >
             <MessageCheckSquareIcon />
-            Mark all as read
+            {t("pages.notifications.markAllRead")}
           </div>
         )}
       </div>
 
       <div className={classes.notificationList}>
         {isLoadingNotifications ? (
-          <div style={{ padding: "16px", textAlign: "center" }}>
-            Loading notifications...
+          <div className={classes.stateMessage}>
+            {t("pages.notifications.loading")}
           </div>
         ) : notifications.length === 0 ? (
-          <div style={{ padding: "16px", textAlign: "center" }}>
-            No notifications
+          <div className={classes.stateMessage}>
+            {t("pages.notifications.empty")}
           </div>
         ) : (
           notifications.map((userNotification, index) => {
@@ -262,7 +285,7 @@ const NotificationMenuContent = memo(() => {
       </div>
 
       <Drawer
-        title="Notification"
+        title={t("pages.notifications.drawerTitle")}
         placement="right"
         width={500}
         open={isDrawerOpen}
@@ -278,7 +301,7 @@ const NotificationMenuContent = memo(() => {
                 setSelectedNotificationId(null);
               }}
             >
-              Close
+              {t("pages.notifications.close")}
             </Button>
           </Flex>
         }
@@ -294,7 +317,9 @@ const NotificationMenuContent = memo(() => {
             />
           </div>
         ) : (
-          <div>Loading notification details...</div>
+          <div className={classes.stateMessage}>
+            {t("pages.notifications.loadingDetail")}
+          </div>
         )}
       </Drawer>
     </div>

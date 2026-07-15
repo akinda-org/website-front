@@ -1,0 +1,154 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pageTitle {
+  margin: 0;
+  color: var(--colors-text-text-primary-900, #181d27);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.pageDescription {
+  margin: 0;
+  max-width: 720px;
+  color: var(--colors-text-text-tertiary-600, #535862);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--Colors-Border-border-secondary, #e9eaeb);
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.levelBadge {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+}
+
+.levelBeginner {
+  color: #067647;
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+}
+
+.levelIntermediate {
+  color: #6941c6;
+  background: #f4f3ff;
+  border: 1px solid #d9d6fe;
+}
+
+.levelAdvanced {
+  color: #b93815;
+  background: #fef6ee;
+  border: 1px solid #f9dbaf;
+}
+
+.count {
+  color: var(--colors-text-text-tertiary-600, #535862);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--colors-text-text-tertiary-600, #535862);
+  font-family: var(--Font-family-font-family-body, Inter);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+@media screen and (max-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .page {
+    gap: 16px;
+  }
+  .pageTitle {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .pageDescription {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .wrapper {
+    gap: 20px;
+  }
+  .section {
+    gap: 10px;
+  }
+  .sectionHeader {
+    padding-bottom: 8px;
+  }
+  .levelBadge {
+    font-size: 13px;
+    line-height: 18px;
+    padding: 3px 10px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
