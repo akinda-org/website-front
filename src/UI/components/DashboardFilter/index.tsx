@@ -72,6 +72,8 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({
         return "Date: This Week";
       case "month":
         return "Date: This Month";
+      case "last_month":
+        return "Date: Last Month";
       case "year":
         return "Date: This Year";
       default:
@@ -116,6 +118,12 @@ export const DashboardFilter: React.FC<DashboardFilterProps> = ({
           onClick={() => handleQuickFilter("month")}
         >
           This Month
+        </button>
+        <button
+          className={`${styles.quickFilterButton} ${filterState.filter === "last_month" ? styles.active : ""}`}
+          onClick={() => handleQuickFilter("last_month")}
+        >
+          Last Month
         </button>
         <button
           className={`${styles.quickFilterButton} ${filterState.filter === "year" ? styles.active : ""}`}

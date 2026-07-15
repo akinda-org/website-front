@@ -9,7 +9,7 @@ import { normalizeDashboardPurchasesResponse } from "./dashboard.purchases.norma
 
 /**
  * Get comprehensive dashboard statistics
- * @param filters - Filter options (today, week, month, year, daterange)
+ * @param filters - Filter options (today, week, month, last_month, year, daterange)
  * @returns Dashboard statistics
  */
 export const getDashboardStats = async (

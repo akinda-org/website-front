@@ -2,7 +2,13 @@
  * Dashboard API types (camelCase to match actual API response)
  */
 
-export type FilterType = "today" | "week" | "month" | "year" | "daterange";
+export type FilterType =
+  | "today"
+  | "week"
+  | "month"
+  | "last_month"
+  | "year"
+  | "daterange";
 
 export interface DashboardFilters {
   filter?: FilterType;
