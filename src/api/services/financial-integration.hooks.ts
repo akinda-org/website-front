@@ -45,6 +45,7 @@ import {
   getSnaptradeAccountHoldings,
   getSnaptradeAccounts,
   getSnaptradeLoginLink,
+  refreshSnaptradeAccount,
 } from "./financial-integration.api";
 import type {
   GetIncomeStatementQuery,
@@ -119,6 +120,7 @@ import type {
   GetAnalystRatingDescriptionResponse,
   GetSnaptradeAccountHoldingsResponse,
   GetSnaptradeAccountsResponse,
+  RefreshSnaptradeAccountResponse,
   SnaptradeLoginResponse,
 } from "./financial-integration.type";
 
@@ -272,6 +274,26 @@ export const useSnaptradeLogin = (
       options?.onSuccess?.(...args);
     },
     ...options,
+  });
+};
+
+export const useRefreshSnaptradeAccount = (
+  options?: Omit<
+    UseMutationOptions<RefreshSnaptradeAccountResponse, Error, string>,
+    "mutationFn"
+  >,
+) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...options,
+    mutationFn: (accountId: string) => refreshSnaptradeAccount(accountId),
+    onSuccess: (data, accountId, onMutateResult, context) => {
+      void queryClient.invalidateQueries({
+        queryKey: financialIntegrationKeys.snaptradeAccountHoldings(accountId),
+      });
+      options?.onSuccess?.(data, accountId, onMutateResult, context);
+    },
   });
 };
 

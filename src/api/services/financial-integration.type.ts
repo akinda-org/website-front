@@ -1389,6 +1389,13 @@ export interface GetSnaptradeAccountHoldingsResponse {
   success: boolean;
 }
 
+export interface RefreshSnaptradeAccountResponse {
+  data: Record<string, unknown>;
+  error: string;
+  message: string;
+  success: boolean;
+}
+
 export interface SnaptradeLoginResponse {
   data: string;
   error: string;

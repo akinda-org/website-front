@@ -901,6 +901,11 @@ export const pages = {
       refresh: "Yangilash",
       ariaLabel: "Broker hisobi sinxronlanmoqda",
     },
+    brokerRefresh: {
+      button: "Yangilash",
+      success: "Aktivlarni yangilash boshlandi. Yangilangan pozitsiyalar tez orada ko'rinadi.",
+      error: "Aktivlarni yangilab bo'lmadi. Qayta urinib ko'ring.",
+    },
     createModal: {
       createTitle: "Portfel yaratish",
       updateTitle: "Portfelni yangilash",
