@@ -288,11 +288,11 @@ export const useRefreshSnaptradeAccount = (
   return useMutation({
     ...options,
     mutationFn: (accountId: string) => refreshSnaptradeAccount(accountId),
-    onSuccess: (data, accountId, onMutateResult, context) => {
+    onSuccess: (data, accountId, context) => {
       void queryClient.invalidateQueries({
         queryKey: financialIntegrationKeys.snaptradeAccountHoldings(accountId),
       });
-      options?.onSuccess?.(data, accountId, onMutateResult, context);
+      options?.onSuccess?.(data, accountId, context);
     },
   });
 };
