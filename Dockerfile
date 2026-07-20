@@ -1,17 +1,20 @@
 # Multi-stage build for Vite React.js application
-FROM node:20.19-alpine AS base
+FROM node:20-alpine AS base
 
 WORKDIR /app
 
-# musl compatibility for native optional deps (esbuild/rollup)
-RUN apk add --no-cache libc6-compat
+# Install dependencies only when needed
+FROM base AS deps
+COPY package.json package-lock.json ./
+RUN npm ci --only=production --silent && \
+    npm cache clean --force
 
 # Build stage for Vite
 FROM base AS builder
 COPY package.json package-lock.json ./
 
-# Install all dependencies for building (do not use --silent — CI needs error output)
-RUN npm ci --no-audit --no-fund && \
+# Install all dependencies for building
+RUN npm ci --silent --no-audit --no-fund && \
     npm cache clean --force
 
 # Copy source code
@@ -31,7 +34,7 @@ ENV PRERENDER_CONCURRENCY=20
 RUN npm run build:ci
 
 # Production stage - serve static files with Node.js
-FROM node:20.19-alpine AS production
+FROM node:20-alpine AS production
 
 WORKDIR /app
 
