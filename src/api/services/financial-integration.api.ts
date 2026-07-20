@@ -73,6 +73,7 @@ import type {
   GetAnalystRatingDescriptionResponse,
   GetSnaptradeAccountHoldingsResponse,
   GetSnaptradeAccountsResponse,
+  RefreshSnaptradeAccountResponse,
   SnaptradeLoginResponse,
   SnaptradeHolding,
   SnaptradeAccount,
@@ -720,6 +721,20 @@ export const getSnaptradeAccountHoldings = async (
 export const getSnaptradeLoginLink = async (): Promise<SnaptradeLoginResponse> => {
   const response = await api.post<SnaptradeLoginResponse>(
     "/financial-integration/snaptrade/login"
+  );
+
+  return response.data;
+};
+
+/**
+ * Trigger an async holdings refresh for the SnapTrade connection
+ * that owns the given account.
+ */
+export const refreshSnaptradeAccount = async (
+  accountId: string,
+): Promise<RefreshSnaptradeAccountResponse> => {
+  const response = await api.post<RefreshSnaptradeAccountResponse>(
+    `/financial-integration/snaptrade/accounts/${accountId}/refresh`,
   );
 
   return response.data;
