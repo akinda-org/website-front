@@ -1,6 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { ReloadOutlined } from "@ant-design/icons";
+import { App, Flex } from "antd";
 import Table from "../../components/CustomAntdComponents/Table";
+import { Button } from "../../components/CustomAntdComponents/Button";
 import { CustomPagination } from "../../components/CustomPagination/CustomPagination";
 import { AddSymbolModal } from "./AddSymbolModal";
 import ChartsBlock from "./ChartsBlock";
@@ -15,10 +18,12 @@ import { PortfoliosProvider, usePortfoliosContext } from "./Portfolios.context";
 import { TopBlockPortfolios } from "./TopBlockPortfolios";
 import { LoadingSpinner } from "../../../router/router";
 import { usePortfolioAnalytics } from "../../../api/services/portfolio.hooks";
-import { useSnaptradeAccountHoldings } from "../../../api/services/financial-integration.hooks";
+import {
+  useRefreshSnaptradeAccount,
+  useSnaptradeAccountHoldings,
+} from "../../../api/services/financial-integration.hooks";
 import { useAuth } from "../../../api/auth/hooks";
 import { LockDisplay } from "../../components/LockDisplay/LockDisplay";
-import { Flex } from "antd";
 import type { PortfolioStock } from "../../../api/services/portfolio.type";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { usePageSEO } from "../../../components/SEO";
@@ -26,6 +31,7 @@ import { PageTitle } from "../../components/PageTitle/PageTitle";
 
 const PortfoliosContent: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { message } = App.useApp();
   const [isAddSymbolModalOpen, setIsAddSymbolModalOpen] = React.useState(false);
   const { user } = useAuth();
   const isMobile = useIsMobile();
@@ -57,9 +63,19 @@ const PortfoliosContent: React.FC = () => {
     data: accountHoldingsResponse,
     isLoading: isAccountHoldingsLoading,
     isFetching: isAccountHoldingsFetching,
-    refetch: refetchAccountHoldings,
   } = useSnaptradeAccountHoldings(selectedAccountId, {
     enabled: isBrokerAccountActive,
+  });
+  const {
+    mutate: refreshSnaptradeAccount,
+    isPending: isRefreshingAccount,
+  } = useRefreshSnaptradeAccount({
+    onSuccess: () => {
+      message.success(t("pages.portfolios.brokerRefresh.success"));
+    },
+    onError: () => {
+      message.error(t("pages.portfolios.brokerRefresh.error"));
+    },
   });
 
   const columns = React.useMemo(
@@ -119,6 +135,13 @@ const PortfoliosContent: React.FC = () => {
     : undefined;
   const isStocksEmpty = !isTableLoading && tableData.length === 0;
 
+  const handleRefreshBrokerAccount = React.useCallback(() => {
+    if (!selectedAccountId) {
+      return;
+    }
+    refreshSnaptradeAccount(selectedAccountId);
+  }, [refreshSnaptradeAccount, selectedAccountId]);
+
   const handleTableChange = (paginationConfig: {
     current?: number;
     pageSize?: number;
@@ -131,6 +154,21 @@ const PortfoliosContent: React.FC = () => {
       limit: pageSize,
     }));
   };
+
+  const brokerRefreshButton = isBrokerAccountActive ? (
+    <Flex justify="flex-end">
+      <Button
+        type="default"
+        size="large"
+        icon={<ReloadOutlined spin={isRefreshingAccount} />}
+        onClick={handleRefreshBrokerAccount}
+        loading={isRefreshingAccount}
+        disabled={!selectedAccountId}
+      >
+        {t("pages.portfolios.brokerRefresh.button")}
+      </Button>
+    </Flex>
+  ) : null;
 
   if (!user) {
     return <LockDisplay />;
@@ -159,10 +197,8 @@ const PortfoliosContent: React.FC = () => {
               isBrokerAccountActive ? (
                 <BrokerSyncingState
                   brokerName={currentAccount?.name}
-                  onRefresh={() => {
-                    void refetchAccountHoldings();
-                  }}
-                  isRefreshing={isAccountHoldingsFetching}
+                  onRefresh={handleRefreshBrokerAccount}
+                  isRefreshing={isRefreshingAccount}
                 />
               ) : (
                 <EmptyStocksState
@@ -170,24 +206,27 @@ const PortfoliosContent: React.FC = () => {
                 />
               )
             ) : isMobile ? (
-              <MobileStockList
-                stocks={tableData}
-                isLoading={isTableLoading}
-                showActions={!isBrokerAccountActive}
-                onDeleteStock={deleteStock}
-                pagination={
-                  !isBrokerAccountActive && pagination
-                    ? {
-                        current: pagination.current,
-                        total: pagination.total,
-                        pageSize: pagination.pageSize,
-                      }
-                    : undefined
-                }
-                onPageChange={(page) => handleTableChange({ current: page })}
-              />
+              <Flex vertical gap={16}>
+                <MobileStockList
+                  stocks={tableData}
+                  isLoading={isTableLoading}
+                  showActions={!isBrokerAccountActive}
+                  onDeleteStock={deleteStock}
+                  pagination={
+                    !isBrokerAccountActive && pagination
+                      ? {
+                          current: pagination.current,
+                          total: pagination.total,
+                          pageSize: pagination.pageSize,
+                        }
+                      : undefined
+                  }
+                  onPageChange={(page) => handleTableChange({ current: page })}
+                />
+                {brokerRefreshButton}
+              </Flex>
             ) : (
-              <div>
+              <Flex vertical gap={16}>
                 <Table
                   bordered
                   scroll={{ x: 1000 }}
@@ -207,7 +246,8 @@ const PortfoliosContent: React.FC = () => {
                     onChange={(page) => handleTableChange({ current: page })}
                   />
                 )}
-              </div>
+                {brokerRefreshButton}
+              </Flex>
             )}
             {!isBrokerAccountActive && (
               <ChartsBlock

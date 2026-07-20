@@ -894,6 +894,11 @@ export const pages = {
       refresh: "Refresh",
       ariaLabel: "Broker account is syncing",
     },
+    brokerRefresh: {
+      button: "Refresh",
+      success: "Holdings refresh started. Updated positions will appear shortly.",
+      error: "Failed to refresh holdings. Please try again.",
+    },
     createModal: {
       createTitle: "Create Portfolio",
       updateTitle: "Update Portfolio",
