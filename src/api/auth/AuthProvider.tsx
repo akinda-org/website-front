@@ -203,7 +203,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       // API может вернуть { user, session } или { data: { user, session } }
       const responseData = res.data.user ? res.data : res.data.data;
-      console.log(responseData);
 
       const { user: apiUser, session } = responseData;
       const accessToken = session?.token;
@@ -234,7 +233,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const response = await googleAuthApi({ id_token: idToken });
       const { user: apiUser, session } = response?.data;
-      console.log(response);
 
       const accessToken = session?.token;
 

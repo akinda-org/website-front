@@ -34,10 +34,18 @@ export const APPLE_REDIRECT_URI =
 export const APP_DEEP_LINK_SCHEME =
   import.meta.env.VITE_APP_DEEP_LINK_SCHEME ?? "akinda";
 
-/** Stripe publishable key. Override via VITE_STRIPE_PUBLISHABLE_KEY env var. */
+/**
+ * Stripe publishable key. Must be set via `VITE_STRIPE_PUBLISHABLE_KEY` env var
+ * (see `.env.example`). Card payment UI degrades gracefully when unset.
+ */
 export const STRIPE_PUBLISHABLE_KEY =
-  import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ??
-  "pk_live_51Nzw6wA8Bu9Sfv7SCekfiQ3IOkabLD2depWW2GAbojqNFkiW34hZxDHhptVcm9YKKSTBcPZyHceqPInGX3OA0WGP00fPR6nbZz";
+  import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? "";
+
+if (!STRIPE_PUBLISHABLE_KEY && import.meta.env.DEV) {
+  console.warn(
+    "[config] VITE_STRIPE_PUBLISHABLE_KEY is not set. Card payment features will be disabled until it is configured (see .env.example).",
+  );
+}
 
 export const getWebSocketUrl = (path: string, token: string): string => {
   const wsBase = API_BASE_URL.replace(/^https:\/\//, "wss://");

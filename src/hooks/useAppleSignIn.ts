@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { APPLE_REDIRECT_URI } from "../api/config";
 
-/** Apple Sign in config. Override via VITE_APPLE_CLIENT_ID env var. */
-export const APPLE_CLIENT_ID =
-  import.meta.env.VITE_APPLE_CLIENT_ID || "io.investSignin.akindaInvestMobile";
+/** Apple Sign in service ID. Set via `VITE_APPLE_CLIENT_ID` env var (see `.env.example`). */
+export const APPLE_CLIENT_ID = import.meta.env.VITE_APPLE_CLIENT_ID ?? "";
 export { APPLE_REDIRECT_URI };
 
 declare global {
@@ -92,6 +91,12 @@ export function useAppleSignIn(config: UseAppleSignInConfig) {
   }, []);
 
   useEffect(() => {
+    if (!clientId) {
+      log("VITE_APPLE_CLIENT_ID is not set; Apple sign-in disabled (see .env.example).");
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
     loadAppleSDK()
       .then(() => {

@@ -1,6 +1,7 @@
 import * as amplitude from "@amplitude/unified";
 
-const AMPLITUDE_API_KEY = "94b72c57d3513b69603236e48574ceb7";
+/** Amplitude project API key. Set via `VITE_AMPLITUDE_API_KEY` env var (see `.env.example`). */
+const AMPLITUDE_API_KEY = import.meta.env.VITE_AMPLITUDE_API_KEY ?? "";
 
 let initStarted = false;
 
@@ -11,6 +12,15 @@ function isBrowser(): boolean {
 /** Initialize Amplitude Analytics and Session Replay once per app lifecycle (client-only). */
 export function initAmplitude(): void {
   if (!isBrowser() || initStarted) return;
+
+  if (!AMPLITUDE_API_KEY) {
+    if (import.meta.env.DEV) {
+      console.warn(
+        "[amplitude] VITE_AMPLITUDE_API_KEY is not set. Analytics tracking is disabled (see .env.example).",
+      );
+    }
+    return;
+  }
 
   initStarted = true;
 

@@ -9,12 +9,12 @@
 ### Шаг 1: Откройте Google Cloud Console
 
 1. Перейдите на https://console.cloud.google.com/
-2. Выберите проект с OAuth клиентом `505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com`
+2. Выберите проект с OAuth клиентом (см. значение `VITE_GOOGLE_CLIENT_ID` в вашем `.env`)
 
 ### Шаг 2: Настройте Authorized JavaScript origins
 
 1. Перейдите в **APIs & Services** → **Credentials**
-2. Найдите OAuth 2.0 Client ID: `505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com`
+2. Найдите нужный OAuth 2.0 Client ID
 3. Нажмите на него для редактирования
 4. В разделе **Authorized JavaScript origins** добавьте следующие origins:
 
@@ -54,7 +54,7 @@ https://your-production-domain.com
 ## Важные замечания
 
 - Изменения в Google Cloud Console могут применяться до 5 минут
-- Убедитесь, что используете правильный Client ID
+- Убедитесь, что используете правильный Client ID (задаётся через `VITE_GOOGLE_CLIENT_ID`, см. `.env.example`)
 - Для production обязательно используйте HTTPS
 - Не используйте `localhost` в production настройках
 

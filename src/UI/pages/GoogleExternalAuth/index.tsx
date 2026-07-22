@@ -24,8 +24,8 @@ declare global {
   }
 }
 
-const GOOGLE_CLIENT_ID =
-  "505669149554-oals51cp64aq1bcplg8rkmr1hlfn1fne.apps.googleusercontent.com";
+/** Google OAuth web client ID. Set via `VITE_GOOGLE_CLIENT_ID` env var (see `.env.example`). */
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "";
 
 const useStyles = createUseStyles({
   container: {
@@ -65,6 +65,15 @@ function GoogleExternalAuth() {
   useEffect(() => {
     if (!window.google || initializedRef.current || !containerRef.current)
       return;
+
+    if (!GOOGLE_CLIENT_ID) {
+      if (import.meta.env.DEV) {
+        console.warn(
+          "[Google Sign In] VITE_GOOGLE_CLIENT_ID is not set. Google sign-in is disabled (see .env.example).",
+        );
+      }
+      return;
+    }
 
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
